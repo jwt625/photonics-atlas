@@ -1,0 +1,43 @@
+# Audit patch lit_334 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_334-audit.md).
+# 64 metrics: 60 ok / 3 imprecise / 1 wrong; 12 components: 11 ok / 1 imprecise / 0 wrong. 0 misses.
+# After the patch: 12 components, 63 metrics.
+# Fixes: wu2018b Fig. 3(b) notch depth re-read (dip minimum about 0.64, not 0.62); chen2012b 1.8 dB/m surface-scattering
+# estimate deleted (computed from the model of ref. 5 with the AFM roughness data of refs. 5 / 31; rule 3, D719),
+# value recorded in the component notes; jiang2018b link crosstalk rows m5 / m6 take wavelength_inferred (the
+# 1520-1610 nm window is not printed with these two values).
+components:
+  cmp_lit_chen2012b_adiabatic_sbend:
+    notes: 'Curvature kappa(s) = a1 s + a2 s^2 + a3 s^3 matched to the spiral end point (Sec. 2.2, Fig. 3). Measured in
+      the 7 m spiral of Fig. 4(a) (contact-aligner lithography). Not entered: Fig. 5 per-wavelength intercepts of a 1 m
+      spiral (about -0.17 to +0.13 dB, error bars about +/- 0.1 dB, 1536-1598 nm; values include unphysical negative
+      losses and the paper reads them only as ''weak variation''); surface-scattering loss of the 10 um wide
+      S-connection estimated at 1.8 dB/m (p.10; calculated with the model of ref. 5 from the AFM roughness data of refs.
+      5 / 31, both inputs cited, no own measurement in the value; rule 3). Fab empty: ''fabricated via procedures
+      outlined in Ref. [5]'' (passive, no org; D80b). Kavli Nanoscience Institute at Caltech is named in the
+      acknowledgment list next to the DARPA and IQIM / NSF funding, not as a place of work: not a facility (D611
+      yang2018a precedent, D83e).'
+    why: 'p.10 Sec. 3: records the deleted 1.8 dB/m estimate and why it is out (rule 3, D719)'
+metrics:
+  cmp_lit_wu2018b_ln_microdisk_d140-m3:
+    value: '1.9'
+    notes: 'Fig. 3(b): measured dip minimum about 0.64 (0.63-0.65; Lorentz fit minimum about 0.655) of the normalized
+      transmission -> about 1.9 dB (1.85-2.0 dB) against the axis value 1.0; against the off-resonance level of the fit
+      (about 0.96) the notch is about 1.8 dB.'
+    why: 'p.2 Fig. 3(b), 8x crop: the black trace bottoms near 0.64 between the 0.6 and 0.7 gridlines, not 0.62; 2.1 dB
+      overstates the notch'
+  cmp_lit_jiang2018b_mdm_link_euler_sbend-m5:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''The crosstalks of the TM0 and TM1 are below -20 dB over a 90 nm bandwidth''; the window is not
+      printed with the value: 1520-1610 nm is the measured span of Fig. 8 and of the preceding sentence (rule 8).'
+    why: 'p.8: the 90 nm window is located only by the Fig. 8 span; rule 8 inferred flag'
+  cmp_lit_jiang2018b_mdm_link_euler_sbend-m6:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''the crosstalk may rise to -18 dB'' for TM2 / TM3 with no wavelength; window = the measured span of
+      Fig. 8(c)-(d) (1520-1610 nm; the worst points sit near 1520-1525 nm, about -17 to -18 dB). The paper also gives
+      ''~-20 dB over ... 1520 nm to 1610 nm for all the four channels''.'
+    why: 'p.8; p.9 Fig. 8(c)-(d): no wavelength printed with the -18 dB value; rule 8 inferred flag'
+delete_metrics:
+  - id: cmp_lit_chen2012b_adiabatic_sbend-m2
+    why: 'p.10 Sec. 3: 1.8 dB/m is calculated "based on a model outlined in Ref. [5]" from "AFM roughness data [5,31]";
+      model and roughness inputs are both cited from the authors'' earlier papers and nothing in the value is measured
+      here (rule 3 "values computed from them", D719 chung2019a precedent); value moved to the component notes'

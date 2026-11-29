@@ -1,0 +1,65 @@
+# Audit patch lit_325 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_325-audit.md).
+# 55 metrics: 51 ok / 4 imprecise / 0 wrong; 10 components: 10 ok / 0 imprecise / 0 wrong. 2 misses added (D153).
+# After the patch: 10 components, 57 metrics.
+# Fixes: tien2011a isolation note gains the printed 1551.25 nm of the near-field images (caption (c) = panel (d));
+# fang2017 passive insertion loss scope per_component -> de_embedded (whole circuit, fiber-to-chip couplers excluded)
+# and statistic best ("minimum insertion loss"); fang2017 control-circuit bare wavelengths author_estimate -> measured
+# (own device, own data, D80a); fang2017 control circuit 220 nm Si / 2 um BOX (App. A covers the devices).
+metrics:
+  cmp_lit_tien2011a_ceyig_ring_isolator-m1:
+    notes: 'printed ''about 9 dB'' (p.5) and ''9-dB isolation at resonance in the 1550 nm wavelength regime'' (abstract,
+      D393: stated wavelength); the Fig. 5(b) spectra span 1551.0-1551.4 nm (dip contrast reads about 9-10 dB, +/- 0.5
+      dB). The near-field on / off-resonance images for the two field directions are printed at 1551.25 nm (caption item
+      (c), drawn as panel (d)), which coincides with an inward-field dip of Fig. 5(b) near 1551.25 nm; the 9 dB itself is
+      not tied to that wavelength in the text, so the printed regime is kept.'
+    why: 'p.6 Fig. 5 caption: "Near field infrared image at the waveguide output facet with different directions of fields
+      at 1551.25 nm" is a printed operating wavelength of the isolation demonstration the note omitted'
+  cmp_lit_fang2017_om_isolator-m2:
+    scope: de_embedded
+    statistic: best
+    why: 'p.11 App. A: "minimum insertion loss for transmission from one port to the other port ... about 11 dB" is the
+      minimum of the calculated Fig. 6(f) spectrum for the whole two-cavity circuit with the fiber-to-chip couplers
+      excluded: a device-level value with the couplers removed (de_embedded, isolator precedents), not one instance
+      isolated from a cascade (per_component); "minimum" -> statistic best'
+  cmp_lit_fang2017_omc_cavities_j1p4ghz-m1:
+    basis: measured
+    notes: 'printed ''bare cavity wavelengths''; how the uncoupled values were obtained (direct measurement or a fit of the
+      hybridized spectra, as App. A describes for the main circuit) is not stated; either route is the authors'' own data
+      on their own device (D80a), no assumed or cited input.'
+    why: 'p.18 App. D: a resonance wavelength of the authors'' own device rests on no assumed, nominal or cited input; the
+      "origin not stated" clause of rule 4 covers loss-budget terms, and the main circuit''s fit-based wavelengths are
+      already measured'
+  cmp_lit_fang2017_omc_cavities_j1p4ghz-m2:
+    basis: measured
+    notes: 'printed ''bare cavity wavelengths''; how the uncoupled values were obtained (direct measurement or a fit of the
+      hybridized spectra, as App. A describes for the main circuit) is not stated; either route is the authors'' own data
+      on their own device (D80a), no assumed or cited input.'
+    why: 'p.18 App. D: same reasoning as -m1'
+add_metrics:
+  - metric_id: cmp_lit_fang2017_omc_cavities_j1p4ghz-m3
+    component_id: cmp_lit_fang2017_omc_cavities_j1p4ghz
+    source_id: lit:fang2017
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si device layer of the SOI wafer (D402)
+    basis: design_target
+    locator: p.8 App. A; p.18 App. D
+    notes: 'App. A states the 220 nm device layer for ''the devices''; App. D says the control circuit is another
+      optomechanical crystal circuit measured on the same set-up.'
+    verified_on: '2026-11-29'
+    why: 'D153 stated layout geometry: p.8 App. A "The devices were fabricated from a silicon-on-insulator wafer with a
+      silicon device layer thickness of 220 nm"; entered on the main cavity row only'
+  - metric_id: cmp_lit_fang2017_omc_cavities_j1p4ghz-m4
+    component_id: cmp_lit_fang2017_omc_cavities_j1p4ghz
+    source_id: lit:fang2017
+    parameter: box_thickness_um
+    value: '2'
+    unit: um
+    condition: buried oxide of the SOI wafer, removed under the device by the HF:H2O undercut
+    basis: design_target
+    locator: p.8 App. A; p.18 App. D
+    notes: 'App. A states the 2 um buried oxide for ''the devices''.'
+    verified_on: '2026-11-29'
+    why: 'D153 stated layout geometry: p.8 App. A "buried-oxide layer thickness of 2 um"; entered on the main cavity row
+      only'

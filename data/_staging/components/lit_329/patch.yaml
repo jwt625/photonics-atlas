@@ -1,0 +1,80 @@
+# Audit patch lit_329 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_329-audit.md).
+# 69 metrics: 63 ok / 6 imprecise / 0 wrong; 9 components: 9 ok / 0 imprecise / 0 wrong. 4 misses added (D153).
+# After the patch: 9 components, 73 metrics.
+# Fixes: jin2018 small-signal mechanical resonances (6 rows) name the measured sample (Fig. 6(a) caption: the device of
+# Fig. 4(d)); jin2018 released reference waveguide gets its cross-section ('identical released waveguide', p.10;
+# 175 nm x 2.2 um on 4 um thermal SiO2, p.14); roelkens2006a photodetector ridge width (identical layout as the
+# 3 um laser ridges, p.4 / p.6).
+metrics:
+  cmp_lit_jin2018_pzt_actuator-m5:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); strong resonance peak (group A) of the small-signal
+      tuning response, 0 V DC; ascribed to fundamental vibrations of areas adjacent to the coupling regions (100-160 um
+      undercut)'
+    why: 'p.10 Sec. 4 and p.11 Fig. 6(a) caption: the response is measured on "the same device as in the heightmap of
+      Fig. 4(d)"; the static rows name the best device, so the resonance rows should name theirs'
+  cmp_lit_jin2018_pzt_actuator-m6:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); strong resonance peak (group A) of the small-signal
+      tuning response, 0 V DC; ascribed to fundamental vibrations of areas adjacent to the coupling regions (100-160 um
+      undercut)'
+    why: 'p.10 Sec. 4 and p.11 Fig. 6(a) caption: measured on the Fig. 4(d) device'
+  cmp_lit_jin2018_pzt_actuator-m7:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); strong resonance peak (group A) of the small-signal
+      tuning response, 0 V DC; ascribed to fundamental vibrations of areas adjacent to the coupling regions (100-160 um
+      undercut)'
+    why: 'p.10 Sec. 4 and p.11 Fig. 6(a) caption: measured on the Fig. 4(d) device'
+  cmp_lit_jin2018_pzt_actuator-m8:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); many competing resonances (group B), 0 V DC;
+      ascribed to fundamental vibrations of regions away from the directional couplers (undercut about 80 um)'
+    why: 'p.11 Fig. 6(a) caption: measured on the Fig. 4(d) device'
+  cmp_lit_jin2018_pzt_actuator-m9:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); distinct resonance (group C), 0 V DC; ascribed to
+      first higher-order vibrations of the areas adjacent to the coupling regions'
+    why: 'p.11 Fig. 6(a) caption: measured on the Fig. 4(d) device'
+  cmp_lit_jin2018_pzt_actuator-m10:
+    condition: 'Fig. 4(d) device (undercut about 75 um / > 155 um); distinct resonance (group C), 0 V DC; ascribed to
+      first higher-order vibrations of the areas adjacent to the coupling regions'
+    why: 'p.11 Fig. 6(a) caption: measured on the Fig. 4(d) device'
+add_metrics:
+  - metric_id: cmp_lit_jin2018_released_wg_no_pzt-m2
+    component_id: cmp_lit_jin2018_released_wg_no_pzt
+    parameter: width_nm
+    value: '2200'
+    unit: nm
+    basis: derived
+    locator: p.10 Sec. 4; p.14 Appendix
+    notes: 'printed 2.2 um waveguide core (p.14); um -> nm (D157). The reference is an ''identical released waveguide''
+      without PZT processing (p.10).'
+    why: 'D153 stated layout geometry: waveguide_xsec template requires width_nm; p.10 calls the structure identical to
+      the ring waveguide, p.14 prints the 2.2 um core'
+  - metric_id: cmp_lit_jin2018_released_wg_no_pzt-m3
+    component_id: cmp_lit_jin2018_released_wg_no_pzt
+    parameter: core_thickness_nm
+    value: '175'
+    unit: nm
+    condition: LPCVD stoichiometric Si3N4 deposition
+    basis: design_target
+    locator: p.10 Sec. 4; p.14 Appendix
+    notes: 'identical released waveguide (p.10); 175 nm LPCVD Si3N4 (p.14).'
+    why: 'D153 stated layout geometry: waveguide_xsec template requires core_thickness_nm (p.14 Appendix)'
+  - metric_id: cmp_lit_jin2018_released_wg_no_pzt-m4
+    component_id: cmp_lit_jin2018_released_wg_no_pzt
+    parameter: box_thickness_um
+    value: '4'
+    unit: um
+    condition: thermal SiO2 lower cladding (released over the undercut)
+    basis: design_target
+    locator: p.10 Sec. 4; p.14 Appendix
+    notes: 'identical released waveguide (p.10); 4 um thermal oxide (p.14). The 1.5 um upper-cladding CMP is part of the
+      actuator process (p.14), so no cladding thickness is entered for this unprocessed reference.'
+    why: 'D153 stated layout geometry: lower cladding stated on p.14 for the waveguide process'
+  - metric_id: cmp_lit_roelkens2006a_pd_l50-m4
+    component_id: cmp_lit_roelkens2006a_pd_l50
+    parameter: ridge_width_um
+    value: '3'
+    unit: um
+    condition: III-V ridge width (identical layout as the laser diodes)
+    basis: design_target
+    locator: p.4 Sec. 5; p.6 Sec. 6
+    notes: 'photodetectors have an identical layout as the laser diodes, only shorter (p.6); laser ridges 3 um wide
+      (p.4). The 2.8 um Fig. 7 label belongs to the measured laser only.'
+    why: 'stated geometry: p.6 ties the photodetector layout to the laser layout, p.4 prints the 3 um ridge'

@@ -1,0 +1,122 @@
+# Audit patch lit_328 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_328-audit.md).
+# 69 metrics: 63 ok / 6 imprecise / 0 wrong; 19 components: 18 ok / 1 imprecise / 0 wrong. 9 misses added (D153 / D402).
+# After the patch: 19 components, 78 metrics.
+# Fixes: chauhan2021 kappa_0 / kappa_ex rows carry 674 nm without wavelength_inferred (not printed in their sentence); chauhan2021 Q rows do not record the
+# ref. 43 superscript on the p.3 Q sentence; shu2022 Fig. 2(i) axis reading vs the 180 GHz label; acoleyen2010 4x4 lobe
+# angle conflicts between Fig. 6(a) and Fig. 5(b); shu2022 Ge PD "vertical junction" is not printed. Adds: 220 nm Si layer on
+# six shu2022 SiPh rows; 220 nm / 70 nm / 2 um cross-section on the acoleyen2010 input grating coupler.
+components:
+  cmp_lit_shu2022_ge_pd:
+    core_material: "Si 220 nm on 2 um BOX, 200 mm SOI wafer, CMOS-compatible processes; epitaxial Ge absorber (printed 'vertical epitaxial Ge photodetector'; junction orientation not described)"
+    tags: ge_pd;vertical_epitaxial;foundry
+    why: 'p.3 Fig. 2(h) caption and p.4 print only "vertical epitaxial Ge photodetector(s)"; a vertical junction is not stated'
+metrics:
+  cmp_lit_chauhan2021_ring_674-m1:
+    notes: 'Printed 27.7 Million. The p.3 sentence giving Q_i / Q_L carries a superscript to ref. 43 (the authors'' paper in preparation); p.5 states the Q "is measured (Fig. 3d)" and Fig. 3(d) shows this paper''s own trace, so the value is kept (D408: no attribution to the other paper).'
+    why: 'p.3 "loaded Q = 27.7 Million43" vs p.5 / p.6 Fig. 3(d): record why D259 / D408 is not triggered'
+  cmp_lit_chauhan2021_ring_674-m2:
+    notes: 'Printed 55.4 Million; extraction from the loaded Q with a coupling regime the paper does not state (D403); Q_i = 2 Q_L exactly, i.e. exact critical coupling assumed (Fig. 3(d) dip reaches near zero but no extinction is printed). The p.3 Q sentence carries a superscript to ref. 43 (the authors'' paper in preparation); p.5 states the measurement with Fig. 3(d) of this paper, so kept (D408).'
+    why: 'p.3 ref. 43 superscript after the Q values; p.5 "is measured (Fig. 3d)"; record the D408 reading and the exact factor of 2'
+  cmp_lit_chauhan2021_ring_674-m4:
+    wavelength_inferred: 'true'
+    notes: 'Consistent with Q_i 55.4 Million at 674 nm; same coupling-regime caveat (D403). Wavelength not printed in the Supp. Note 5 sentence; 674 nm inferred because the same sentence uses the 674 nm device (14.7 mW threshold, 8.95 mm ring radius).'
+    why: 'p.22 Supp. Note 5 prints no wavelength with the 8.0 MHz linewidths; 674 nm is inferred from the 14.7 mW / 8.95 mm device, so wavelength_inferred (rule 8)'
+  cmp_lit_chauhan2021_ring_674-m5:
+    wavelength_inferred: 'true'
+    notes: 'Implies critical coupling; the paper does not state how the split was determined (D403). Wavelength not printed in the Supp. Note 5 sentence; 674 nm inferred because the same sentence uses the 674 nm device (14.7 mW threshold, 8.95 mm ring radius).'
+    why: 'p.22 Supp. Note 5 prints no wavelength with the 8.0 MHz linewidths; 674 nm is inferred from the 14.7 mW / 8.95 mm device, so wavelength_inferred (rule 8)'
+  cmp_lit_shu2022_mrr_array-m1:
+    notes: 'Fig. 2(i) shows the resonance near 1544.6 nm at 0 mW and the 20 mW resonance with a 180 GHz label on the arrow between them. On the printed wavelength axis the two dips are only about 1.0 nm apart (about 130 GHz at 1545 nm, reading about +/-0.1 nm), not the 1.43 nm that 180 GHz implies; the printed 180 GHz (caption and p.4 text) is kept.'
+    why: 'p.3 Fig. 2(i): dips at about 1544.6 and 1545.6 nm on the 1542-1548 nm axis; the old note restated the label without the axis conflict'
+  cmp_lit_acoleyen2010_opa_4x4-m3:
+    notes: 'Read off the Fig. 6(a) marker at 1550 nm (reading uncertainty about +/-0.1 deg). Conflict in the paper: Fig. 5(b), stated to be at 1550 nm, places the arrowed peak (the one Fig. 6(a) tracks) near 11.3 deg; Fig. 6(a) value kept because that plot is the dedicated tracking of this peak and its slope matches the printed -0.20 deg/nm. For the 2x2 OPA the two figures agree (about 11.0-11.1 deg).'
+    why: 'p.5 Fig. 5(b) arrowed peak at about 11.3 deg vs p.5 Fig. 6(a) 4x4 marker at about 10.5 deg at 1550 nm (about 0.8 deg apart, well outside the stated reading uncertainty)'
+add_metrics:
+  - metric_id: cmp_lit_shu2022_si_edge_coupler-m3
+    component_id: cmp_lit_shu2022_si_edge_coupler
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); BOX 2 um. Taper geometry not described.'
+    why: 'D153: edge_taper cross-section requires core_thickness_nm; p.8 Methods states the 220 nm Si layer of the SiPh PIC'
+  - metric_id: cmp_lit_shu2022_si_grating_coupler-m2
+    component_id: cmp_lit_shu2022_si_grating_coupler
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); BOX 2 um. Etch depth and period not stated.'
+    why: 'D153: gc_1d cross-section requires core_thickness_nm; p.8 Methods states the 220 nm Si layer'
+  - metric_id: cmp_lit_shu2022_si_waveguide-m2
+    component_id: cmp_lit_shu2022_si_waveguide
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); BOX 2 um. Waveguide width and etch not stated.'
+    why: 'D153: waveguide_xsec cross-section requires core_thickness_nm; p.8 Methods states the 220 nm Si layer'
+  - metric_id: cmp_lit_shu2022_tin_heater-m3
+    component_id: cmp_lit_shu2022_tin_heater
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); waveguide width and heater dimensions not stated.'
+    why: 'D153: heater_ps cross-section requires core_thickness_nm; p.8 Methods states the 220 nm Si layer'
+  - metric_id: cmp_lit_shu2022_ge_pd-m4
+    component_id: cmp_lit_shu2022_ge_pd
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); the Methods sentence names the Si-Ge PDs explicitly. Ge thickness not stated.'
+    why: 'D153: ge_pd cross-section requires core_thickness_nm; p.8 Methods "The silicon photonics PIC, including its silicon modulators and Si-Ge PDs ... silicon-layer thickness of 220 nm"'
+  - metric_id: cmp_lit_shu2022_mrr_array-m4
+    component_id: cmp_lit_shu2022_mrr_array
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: silicon layer of the 200 mm SOI wafer
+    basis: design_target
+    locator: p.8 Methods
+    notes: 'Foundry wafer Si layer (D402); ring radius, width and gap not stated.'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; p.8 Methods states the 220 nm Si layer'
+  - metric_id: cmp_lit_acoleyen2010_input_gc-m2
+    component_id: cmp_lit_acoleyen2010_input_gc
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si top layer of the SOI wafer
+    basis: design_target
+    locator: p.2 Sec. 2; p.6 Sec. 4.3
+    why: 'D153: gc_1d cross-section requires core_thickness_nm; p.6 "grating couplers fabricated with one etch of 70nm in a 220nm silicon top layer"'
+  - metric_id: cmp_lit_acoleyen2010_input_gc-m3
+    component_id: cmp_lit_acoleyen2010_input_gc
+    parameter: etch_depth_nm
+    value: '70'
+    unit: nm
+    condition: grating-coupler shallow etch
+    basis: design_target
+    locator: p.2 Sec. 2; p.6 Sec. 4.3
+    notes: 'Grating period of the input coupler not stated (the 625 nm period belongs to the focusing emitter, p.3).'
+    why: 'D153: gc_1d cross-section requires etch_depth_nm; p.2 second etch of 70 nm for the grating couplers, p.6 restated'
+  - metric_id: cmp_lit_acoleyen2010_input_gc-m4
+    component_id: cmp_lit_acoleyen2010_input_gc
+    parameter: box_thickness_um
+    value: '2'
+    unit: um
+    condition: buried oxide of the SOI wafer
+    basis: design_target
+    locator: p.2 Sec. 2
+    why: 'D153 stated geometry (optional gc_1d cross-section dimension); p.2 oxide thickness of 2 um'

@@ -1,0 +1,148 @@
+# Audit patch lit_337 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_337-audit.md).
+# 70 metrics: 65 ok / 5 imprecise / 0 wrong; 13 components: 9 ok / 4 imprecise / 0 wrong. 5 misses added (D153 / D402).
+# After the patch: 13 components, 75 metrics.
+# Fixes: dahlem2010 platform soi -> soi_strip on the dual filterbank, ring and heater rows (Fig. 4(b) strip cross-section,
+# D824 precedent); vos2007 Q / FSR / width conditions say "stated as achievable, not stated as measured" and the
+# component note names the mis-cited ref. [12]; bogaerts2004 interference-taper condition says the 3 dB / > 70 % value is
+# at the curve maximum; notes record the lit:dumon2004 cross-check (racetrack, 500 nm wire) and the Fig. 9 noise floor
+# under the counter-propagating 45 dB row. Misses: bogaerts2004 racetrack 220 nm / 1 um stack, interference-taper 220 nm,
+# grating-coupler 10 um ridge width and 2 mm access taper.
+components:
+  cmp_lit_dahlem2010_dual_filterbank:
+    platform: soi_strip
+    notes: >-
+      Fab org_mit: 'We report the fabrication' (abstract) and 'We fabricated a twenty-channel second-order dual
+      filterbank' (p.11 Sec. 4); all authors at MIT RLE (one now at the University of Canterbury). NSF MRSEC at MIT
+      appears only in the funding sentence (program acknowledgement, not a facility, D80c). Eleven of the 20 channels of
+      the lower filterbank were tuned and characterized (heater damage, wire-bond contacts; the upper filterbank had no
+      heaters, p.7). Ring radius and width are changed slightly per channel to set the resonance; the Fig. 4 values are
+      the nominal design. A ~3.6 um heater-ring misalignment occurred on the tested samples (p.4). Platform soi_strip:
+      the Fig. 4(b) cross-section of the bus-ring region shows rectangular 105 nm Si strips on the 3 um oxide with no
+      slab (etch not named in the text; D824 dai2011a precedent). Mode-solver frequency sensitivities 16.2 / 40 GHz/nm
+      carry ref. [12] (not entered). Design target > 30 dB extinction at +/-80 GHz not entered (design requirement; the
+      measured value is entered).
+    why: 'p.4 Fig. 4(b): 495 nm and 600 nm Si blocks, 105 nm high, directly on the 3 um SiO2 with HSQ above and no slab:
+      a strip cross-section stated by the figure (lit_323 dai2011a soi -> soi_strip, D824)'
+  cmp_lit_dahlem2010_ring:
+    platform: soi_strip
+    why: 'same ring cross-section as the dual filterbank, p.4 Fig. 4(b) strip (D824)'
+  cmp_lit_dahlem2010_ti_microheater:
+    platform: soi_strip
+    why: 'the light-guiding stack under the heater is the Fig. 4(b) strip ring (skill rule 11, D824)'
+  cmp_lit_vos2007_racetrack_sensor:
+    notes: >-
+      Fab empty: 'fabricated with standard CMOS processing, in particular deep ultraviolet lithography' (p.2, citing
+      ref. [12], which the reference list gives as the CRC Handbook of Chemistry and Physics: an apparent mis-citation)
+      and the adapted CMOS process 'previously reported in [11]' (p.4, Bogaerts et al., J. Lightwave Technol. 2005); no
+      org named for this chip (D80b, D433). Grating couplers used for fiber coupling are cited to ref. [11] (no values).
+      Q > 20,000 / FSR 15 nm / ~75 pm are stated as 'easily achievable with standard CMOS processes and optimized design'
+      for 500 x 220 nm and R 5 um (p.3), not as measured on this chip: entered author_estimate as design-stated
+      performance (D82a). D159 not triggered: one candidate device, the sentence names the device's 5 um radius (p.3,
+      Fig. 1(a), p.6), and p.4 uses the ~75 pm peak width for this sensor's 5 pm detection limit (one fifteenth). Not
+      entered (no registry parameter): bulk sensitivity 70 nm/RIU (measured, Lorentzian fits, Fig. 2), minimal
+      detectable shift 5 pm, 1e-5 RIU, 10 ng/ml avidin, 0.7 fg / 1 fg mass (theory). Measured resonance near 1545.6 nm
+      (Fig. 1(b)) not entered.
+    why: 'p.1 reference list: ref. [12] is the CRC Handbook, so "process cited to refs. [11] / [12]" misdescribes p.2; the
+      D159 / D82a reading is recorded in place of the open coordinator remark'
+  cmp_lit_bogaerts2004_racetrack:
+    notes: >-
+      Fab org_imec: 'For our experiments we used the advanced CMOS research environment of IMEC, Belgium' with the 248 nm
+      stepper (p.2 Sec. 2.1); acknowledgment thanks 'the people of the P-Line for the processing' (p.9). Wafer supplier
+      SOITEC (Unibond, p.2) is a note only. Class wdm.mrr as the add-drop racetrack of the same printed geometry in
+      lit:dumon2004 (cmp_lit_dumon2004_racetrack_adddrop). Geometry (bend radius 5 um, straight coupling section 3 um) is
+      in a sentence that cites ref. [7] (the group's PTL, lit:dumon2004): kept in the label, not entered as metric rows
+      (D408 strict). The Q and drop-efficiency sentence is first-person ('we found'), carries no citation and refers to
+      the Fig. 5 spectrum shown here without a reprint mark, so D259 / D408 do not remove it. lit:dumon2004 prints
+      Q > 3000 for its racetrack but a drop loss of around 3 dB (about 50 %), not > 80 %, so the drop value is not a
+      restatement of [7]; the two rows may still describe the same device (cross-note).
+    why: 'p.5 Sec. 3.2 / p.6 Fig. 5 vs lit:dumon2004 p.3 Sec. III (drop loss around 3 dB): resolves the open overlap
+      remark with the evidence'
+metrics:
+  cmp_lit_bogaerts2004_interference_taper-m1:
+    condition: 'two tapers in series (10 um ridge -> 550 nm wire -> 10 um ridge) between two grating fiber couplers,
+      compared with the fiber-to-fiber reference curve of the grating couplers (Fig. 11); value at the maximum of the
+      taper curve (3 dB below the reference); efficiency stated roughly constant over 1525-1575 nm'
+    why: 'p.8 Sec. 4.2: "At its maximum, the transmission curve of the interference coupler is 3dB below the reference";
+      the range on p.9 is "roughly constant", so the condition must not read as > 70 % at every wavelength of the span'
+  cmp_lit_bogaerts2004_interference_taper-m2:
+    condition: 'two tapers in series (10 um ridge -> 550 nm wire -> 10 um ridge) between two grating fiber couplers,
+      compared with the fiber-to-fiber reference curve of the grating couplers (Fig. 11); value at the maximum of the
+      taper curve (3 dB below the reference); efficiency stated roughly constant over 1525-1575 nm'
+    why: 'as m1 (p.8 Sec. 4.2, p.9)'
+  cmp_lit_vos2007_racetrack_sensor-m1:
+    condition: 'value stated as easily achievable for a 500 x 220 nm wire and R 5 um with standard CMOS processes and
+      optimized design; not stated as measured on this chip'
+    why: 'p.3 Sec. 2.1: the sentence is a capability statement in the theory section; the row must not read as a
+      measurement of the fabricated sensor'
+  cmp_lit_vos2007_racetrack_sensor-m2:
+    condition: 'value stated as easily achievable for a 500 x 220 nm wire and R 5 um with standard CMOS processes and
+      optimized design; not stated as measured on this chip'
+    why: 'as m1 (p.3 Sec. 2.1)'
+  cmp_lit_vos2007_racetrack_sensor-m3:
+    condition: '3-dB peak width that follows from Q > 20,000 in the p.3 capability statement (500 x 220 nm, R 5 um);
+      p.4 uses it as the peak width of this sensor (5 pm = one fifteenth); not stated as measured'
+    why: 'p.3 Sec. 2.1 ("This results in a 3dB peak width ... of about 75pm") and p.4 Sec. 4: origin of the width made
+      explicit'
+  cmp_lit_bogaerts2004_wire_w500_si_etch-m1:
+    notes: 'printed 0.24 dB/mm (Fig. 4(b) label 0.24 +/- 0.16 dB/mm), x 10 to dB/cm; wavelength = Fig. 4(a) spectrum
+      axis 1550-1550.5 nm, not stated with the value. Same value and fit uncertainty as lit:dumon2004
+      (cmp_lit_dumon2004_wire_500nm-m1, 2.4 +/- 1.6 dB/cm, probably the same length series); kept because the value
+      sentence is first-person and uncited and only the method sentence cites [7] (D408).'
+    why: 'p.5 Fig. 4(b) label vs merged cmp_lit_dumon2004_wire_500nm-m1: record the cross-check for later dedup'
+  cmp_lit_dahlem2010_counterprop_filterbank-m4:
+    notes: 'printed ''about 45 dB''; for the same level the paper says it lies below the measurement noise floor and is
+      extrapolated from a coupled-mode-theory fit (p.6, dual filterbank); D435. Fig. 9: noise floor about -35 to -40 dB
+      against a drop peak near -2 dB, so 45 dB lies below the measured range here too.'
+    why: 'p.9 Fig. 9 (embedded image read): the caption does not repeat the fit statement; the figure shows the level is
+      outside the data, supporting author_estimate'
+add_metrics:
+  - metric_id: cmp_lit_bogaerts2004_racetrack-m3
+    component_id: cmp_lit_bogaerts2004_racetrack
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    basis: design_target
+    locator: p.2 Sec. 2
+    notes: 'purchased SOI wafer (D402); racetrack is a Si-only-etched wire (p.4 Fig. 3(c) caption)'
+    why: 'D153 / D402: ring_bus cross-section needs core_thickness_nm; 220 nm Si stated for all devices on p.2'
+  - metric_id: cmp_lit_bogaerts2004_racetrack-m4
+    component_id: cmp_lit_bogaerts2004_racetrack
+    parameter: box_thickness_um
+    value: '1'
+    unit: um
+    basis: design_target
+    locator: p.2 Sec. 2
+    notes: 'purchased SOI wafer (D402); Si-only etch leaves the buried oxide intact'
+    why: 'D153 / D402: 1 um oxide stated on p.2, entered on the wire rows but not on the racetrack'
+  - metric_id: cmp_lit_bogaerts2004_interference_taper-m4
+    component_id: cmp_lit_bogaerts2004_interference_taper
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    basis: design_target
+    locator: p.2 Sec. 2
+    notes: 'purchased SOI wafer (D402)'
+    why: 'D153 / D402: 220 nm Si stated on p.2 for all devices; missing on this row'
+  - metric_id: cmp_lit_bogaerts2004_gc_50nm-m10
+    component_id: cmp_lit_bogaerts2004_gc_50nm
+    parameter: width_nm
+    value: '10000'
+    unit: nm
+    condition: broad ridge waveguide in which the grating is etched (the waveguide the grating couples into)
+    basis: derived
+    locator: p.7 Sec. 4.1; p.8 Fig. 9(a)
+    notes: 'printed 10 um wide ridge (p.7; Fig. 9(a) label ''10um ridge waveguide to match width of fibre mode''), um ->
+      nm (D157); width of the grating region itself not printed separately (bogaerts2007a precedent: width_nm 10000)'
+    why: 'D153 stated geometry: p.7 Sec. 4.1 "couple light into a 10um wide ridge waveguide"; p.7 Fig. 8 grating "in a
+      broad ridge waveguide"'
+  - metric_id: cmp_lit_bogaerts2004_gc_50nm-m11
+    component_id: cmp_lit_bogaerts2004_gc_50nm
+    parameter: taper_length_um
+    value: '2000'
+    unit: um
+    condition: linear taper from the 10 um ridge to the 500 nm mode-filter wire in the loopback measurement structure
+    basis: derived
+    locator: p.8 Fig. 9(a)
+    notes: 'Fig. 9(a) label ''2mm long linear taper'', mm -> um (D157); taper of the measurement structure, part of the
+      halved loopback path'
+    why: 'D153 stated geometry: gc_1d taper_length_um printed as a Fig. 9(a) label'

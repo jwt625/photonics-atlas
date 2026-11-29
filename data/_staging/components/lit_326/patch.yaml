@@ -1,0 +1,51 @@
+# Audit patch lit_326 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_326-audit.md).
+# 150 metrics: 146 ok / 4 imprecise / 0 wrong; 20 components: 17 ok / 3 imprecise / 0 wrong. No misses added.
+# After the patch: 20 components, 150 metrics.
+# Fixes: zhang2018a Q / linewidth / tuning rows re-anchored from the 1630 nm dynamics-setup laser (Fig. S2) to the
+# boxed doublet near 1604 nm of the full spectrum (Fig. S3) that p.2 cites for Fig. 1(c); the GHz/V conversion
+# becomes 4.29 pm/V. pintus2013 BiCeIG rows: tag ce_yig -> garnet (the material is Bi_xCe_3-xFe5O12, not Ce:YIG).
+components:
+  cmp_lit_pintus2013_te_bicig_r25_n1:
+    tags: magneto_optic;garnet;microring;circulator;nrps
+    why: 'p.12 Table 3 title: Bi_xCe_3-xFe5O12 instead of Ce:YIG; the ce_yig tag would put the row in a Ce:YIG filter'
+  cmp_lit_pintus2013_te_bicig_r25_n3:
+    tags: magneto_optic;garnet;microring;circulator;nrps;ring_array
+    why: 'p.12 Table 3 title: Bi_xCe_3-xFe5O12 instead of Ce:YIG; the ce_yig tag would put the row in a Ce:YIG filter'
+  cmp_lit_pintus2013_te_bicig_r25_n5:
+    tags: magneto_optic;garnet;microring;circulator;nrps;ring_array
+    why: 'p.12 Table 3 title: Bi_xCe_3-xFe5O12 instead of Ce:YIG; the ce_yig tag would put the row in a Ce:YIG filter'
+metrics:
+  cmp_lit_zhang2018a_photonic_molecule-m2:
+    wavelength_nm: '1604'
+    notes: 'Fig. 1(c) / 1(d) give only detuning. The p.2 text points from Fig. 1(c) to the supplementary full spectrum;
+      Fig. S3 (p.8, 1598-1612 nm) marks one doublet with a dashed box at about 1604.1 nm (read +/- 0.1 nm), so about
+      1604 nm is inferred (rule 8). The ''centered around 1630 nm'' laser of Fig. S2 (p.8) belongs to the dynamics
+      setup and is not used.'
+    why: 'p.2 "(Fig. 1c; also, see Supplementary for full spectrum)" + p.8 Fig. S3 dashed box near 1604 nm: the
+      Fig. 1(c) doublet is the boxed one, not a resonance at the 1630 nm dynamics-laser setting'
+  cmp_lit_zhang2018a_photonic_molecule-m3:
+    wavelength_nm: '1604'
+    notes: 'Printed 1.9 x 10^6 (text and Fig. 1(c) label). Fig. 1(c) / 1(d) give only detuning. The p.2 text points
+      from Fig. 1(c) to the supplementary full spectrum; Fig. S3 (p.8, 1598-1612 nm) marks one doublet with a dashed
+      box at about 1604.1 nm (read +/- 0.1 nm), so about 1604 nm is inferred (rule 8). The ''centered around 1630 nm''
+      laser of Fig. S2 (p.8) belongs to the dynamics setup and is not used.'
+    why: 'p.2 "(Fig. 1c; also, see Supplementary for full spectrum)" + p.8 Fig. S3 dashed box near 1604 nm'
+  cmp_lit_zhang2018a_photonic_molecule-m4:
+    wavelength_nm: '1604'
+    notes: 'Printed conflict (D417): text p.2 gives Q_i = 2.5 x 10^6, the Fig. 1(c) caption 2.3 x 10^6; text value
+      entered. Extraction not described; the coupling regime comes from the design (''designed to be
+      critically-coupled'', p.5), not from the data (D403). Fig. 1(c) / 1(d) give only detuning; the p.2 text points
+      from Fig. 1(c) to the supplementary full spectrum, whose dashed box (Fig. S3, p.8) marks the doublet at about
+      1604.1 nm, so about 1604 nm is inferred (rule 8).'
+    why: 'p.2 "(Fig. 1c; also, see Supplementary for full spectrum)" + p.8 Fig. S3 dashed box near 1604 nm'
+  cmp_lit_zhang2018a_photonic_molecule-m6:
+    value: '4.29'
+    wavelength_nm: '1604'
+    notes: 'Printed 0.5 GHz/V (microwave-optical coupling / tuning efficiency, Pockels effect, from the Fig. 1(d)
+      anti-crossing asymptote); converted with lambda^2 / c at 1604 nm (4.29 pm/V; churaev2023, snigirev2023
+      precedents). Wavelength inferred (rule 8): Fig. 1(d) shows the same zero-bias doublet as Fig. 1(c), which p.2
+      ties to the supplementary full spectrum; Fig. S3 (p.8) boxes the doublet at about 1604.1 nm. At the 1630 nm
+      setting of the dynamics laser (Fig. S2) the conversion would give 4.43 pm/V. A GHz/V tuning parameter would avoid
+      the conversion (registry gap).'
+    why: 'conversion wavelength 1630 nm came from the dynamics-setup laser (Fig. S2); p.2 and the Fig. S3 dashed box
+      place the characterized doublet near 1604 nm: (1604 nm)^2 x 0.5 GHz/V / c = 4.29 pm/V'

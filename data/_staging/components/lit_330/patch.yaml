@@ -1,0 +1,36 @@
+# Audit patch lit_330 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_330-audit.md).
+# 33 metrics: 26 ok / 1 imprecise / 6 wrong (scope); 6 components: 5 ok / 0 imprecise / 1 wrong (scope). No misses.
+# After the patch: 5 components, 27 metrics.
+# Fixes: gyger2020 per-facet coupling note (p.12 Supp. S3 puts the left / right coupling balance at +/- 1 dB);
+# boyraz2004 fiber-ring Raman laser row deleted under D411 / D706 (bench-top ~8 m fiber cavity, the only integrated
+# part is the gain waveguide, which keeps its own row); the laser values move to the amplifier row notes.
+# If the coordinator keeps the laser row (audit question 3), drop the delete_components op and the
+# cmp_lit_boyraz2004_si_raman_rib_wg_2cm component op.
+components:
+  cmp_lit_boyraz2004_si_raman_rib_wg_2cm:
+    notes: 'Fab empty: no fabrication statement (both authors UCLA; D80b). Waveguide cross-section and coupling optics
+      not stated. Stimulated Raman gain with 30 ps, 25 MHz pump pulses at 1540 nm from a mode-locked fiber laser + EDFA
+      (setup); CW probe at 1675 nm (p.2-3). Gain medium of the pulsed Si Raman laser of the paper; the laser is a ~8 m
+      fiber ring (WDM couplers, 5/95 tap, polarization controllers; p.3 Fig. 2) and is not a row (bench-top fiber
+      cavity, D411 / D706). Laser values (not entered): threshold 9 W peak pump (p.1 Abstract, p.4, Fig. 3); emission
+      peak 1675 nm and 3-dB width 0.36 nm (p.4 Fig. 4(a)); 25 MHz pulse train, 17.7 ps pulses from the Gaussian
+      deconvolution of the 25 ps autocorrelation, time-bandwidth product 0.68 (p.5 Fig. 5); slope efficiency 8.5 %
+      (output peak power / input peak pump power, p.4); highest Fig. 3 output point about 0.95 W peak at about 23.5 W
+      pump; total cavity loss 3.7 dB at 1675 nm incl. the Si waveguide (p.3).'
+    why: 'consequence of deleting the fiber-ring laser row (audit question 3): the cross-note pointed to the deleted row;
+      the laser results stay findable on the gain-medium row (p.1-5)'
+metrics:
+  cmp_lit_gyger2020_inverse_nanotaper-m1:
+    notes: '''The coupling loss is less than 2 dB/facet'' stated directly (D167). The per-facet value rests on a
+      symmetric split: p.12 Supp. S3 puts the balance of the coupling loss between the two chip sides at +/- 1 dB (the
+      pump-power uncertainty). Band: experiment near 193.5 THz (Fig. 2(a)); no wavelength stated with the value. p.9 /
+      p.11 use a 7 dB chip insertion loss instead (see waveguide row).'
+    why: 'p.12 Supp. S3 (P_P uncertainty from the left / right coupling-loss balance, +/- 1 dB): the per-facet bound is
+      not an individually isolated facet value; record it in notes, basis measured kept (D167)'
+delete_components:
+  - id: cmp_lit_boyraz2004_si_raman_fiber_ring_laser
+    why: 'D411 / D706 (resan2005 / kim2004 precedent; D642 fontaine2019): the laser cavity is a bench-top ~8 m fiber
+      ring of purchased fiber parts (WDM couplers, 5/95 tap, polarization controllers, length set to the 40 ns pump
+      period; p.3 Fig. 2); the only integrated part is the SOI gain waveguide, which keeps its own row with its own
+      measured gain and loss. Contract v4 keeps fiber lasers out. Threshold, spectrum, pulse and output values move to
+      the amplifier row notes'
