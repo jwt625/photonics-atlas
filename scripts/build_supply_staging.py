@@ -250,7 +250,13 @@ def vendor_requests(reqs: list[Row], m: Any, gazetteer: list[Vendor], log: Any) 
             curated.setdefault(norm_key(q["printed"]), []).append(cur)
     out = [q for q in reqs if q["kind"] != "vendor"]
     grouped = {norm_key(v) for g in groups.values() for v in [*g["printed"], g["name"]] if v}
-    out += [q for q in old_vendor if norm_key(q["printed"]) not in grouped]  # resolved / no longer held: kept as record
+    for q in old_vendor:  # resolved / no longer held: kept as record, status refreshed from the registry (D298)
+        if norm_key(q["printed"]) in grouped:
+            continue
+        hit, _ = m.match(q["printed"], "")
+        if len(hit) == 1:
+            q = {**q, "status": "resolved", "resolved_org_id": hit[0]}
+        out.append(q)
     for _key, g in sorted(groups.items()):
         printed = g["name"] or g["printed"].most_common(1)[0][0]
         variants = sorted(g["printed"])
