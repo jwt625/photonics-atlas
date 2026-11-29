@@ -1,0 +1,127 @@
+# gf_11 audit corrections (2026-11-29, DevLog/audits/2026-11-29-gf_11-audit.md). Apply after patch.yaml
+# (replay order: patch.yaml, then this file). Coordinator questions 1-5 of the audit name the ops to drop if a ruling goes
+# the other way (ma2017 sidewall re-key and gauss_apod-m8, luquegonzalez2019 nominal-m11, maeda2024 m12).
+components:
+  cmp_lit_ma2017_csbgw_uniform:
+    notes: 'Fab: ''Our SBGWs were fabricated by Applied Nanotools Inc.'' (p.2-3 Sec. III, EBL 5 nm grid, single etch): fab org_applied_nanotools; process_name
+      empty (no PDK or process named). CMC Microsystems and Lumerical are acknowledged for design and simulation software only (p.4): not fab, not facility.
+      Measured through three full-etch TM grating couplers and a Y-junction (refs. [16], [17], no values) whose losses are calibrated out (p.3). Spiral
+      layout: Archimedean spiral, central S-bend radius R0 15 um, waveguide gap g 2 um, 3 mm grating in a spiral of maximum radius 59 um (p.1-2; no reflector-class
+      bend / gap parameter). Measured with a Luna optical vector analyzer (p.3). Group delay average slope -11 ps/nm over the passband, measured (p.3, Fig.
+      8(a)) and simulated (p.2 Sec. II, Fig. 4(a)), entered as dispersion_ps_per_nm (D851). The apodized C-SBGW (4 mm, dW0 60 nm; measured delay 31.2 ps
+      at the centre wavelength vs 32 ps simulated, p.3) is the row cmp_lit_ma2017_csbgw_gauss_apod (group_delay_ps, D851).'
+    why: 'audit: the simulated -11 ps/nm slope is printed in Sec. II (p.2, after the Fig. 4(a-b) sentence), now m8; audit note-sentence check: sentence(s)
+      about the D851 back-fill corrected; rest unchanged'
+  cmp_lit_maeda2024_inp_tfln_taper:
+    notes: 'Inter-material transition on the printed chip (class per maeda2023 / niels2025a coupon-transition precedent). TEM-extracted lateral misalignment
+      about 150 nm (p.4 Fig. 6(c)). Simulated misalignment tolerance about 1.0 um within 0.5 dB (p.3 Fig. 4) entered as misalignment_excess_loss_db (D851).
+      TEM misalignment entered as placement_error_um (D851). Fill-factor design curves (Fig. 3(a)) not entered. Layer convention: core_thickness_nm = TFLN
+      film (lower layer), layer2_thickness_nm = InP membrane, lower_width_nm = TFLN waveguide. Fab empty: first-person fabrication sentences (p.3-5) with
+      authors at NTT Device Technology Labs, University of Tokyo and Keio University; fabricating org not named (maeda2023 precedent, D154, D395). Acknowledgment
+      thanks named people for fabrication support (no org).'
+    why: 'audit miss: D851 misalignment_excess_loss_db allows waveguide_platform, so the p.3 Fig. 4 tolerance is now entered (m12); stale no-parameter sentence
+      rewritten (p.3 Sec. II-A, Fig. 4)'
+  cmp_lit_lu2021_ppln_microring_opo:
+    notes: 'Source copy is the arXiv preprint (2101.04735v1) of the Optica paper; values from the preprint only. Triply resonant chi(2) OPO with fundamental
+      TM modes (p.2). Mode Q values (Fig. 1(d)): coupling Qs Q_s,1 1.5 M, Q_i,1 510 k, Q_p,1 1 M are not entered (q_external is resonator-only; registry
+      gap). OPO tuning 180 nm / 23 THz (p.1) is entered as tuning_range_nm with the p.3 endpoints 1450-1650 nm (125 C, 5 nm pump change) in its notes (D417),
+      and the signal / idler wavelengths 1529.7 / 1568.4 nm at 120 uW pump (p.2) as center_wavelength_nm (D851). Not entered (no frequency_converter parameter):
+      degenerate OPO at 140 C (p.3; wavelength not printed), g/2pi = 1.2 MHz extracted from Eq. (1) (p.2), intracavity pump photon number at threshold ~5.4e4
+      (p.2). Ring radius not printed (only Lambda = 2 pi R / M = 3 um, which would give about 70 um; not entered). Table I values for other platforms are
+      cited work. On-chip powers use the calibrated facet losses of cmp_lit_lu2021_facet_taper. Fab empty: ''The devices are fabricated on a commercial
+      LNOI wafer'' (passive, no org named, p.5 Methods); authors at Yale and USTC; staff thanked for assistance in device fabrication (p.7) name no org.
+      Wafer supplier NANOLN (p.5, note only, D428).'
+    why: 'audit: imprecise rewrite (the 1450-1650 nm endpoints are not a separate row, only m19 notes; p.1, p.3); audit note-sentence check: sentence(s)
+      about the D851 back-fill corrected; rest unchanged'
+  cmp_lit_luquegonzalez2019_swg_grin_ssc_dc_plus15:
+    core_material: Si 220 nm fully etched SWG GRIN metamaterial on 2 um BOX; lens width 16 um, period 240 nm, 44 periods (nominal design, Table 1); duty
+      cycle offset +15 % from nominal (offset definition not stated, so the nominal tip 50 nm and centre minimum feature 80 nm do not carry over); input
+      taper 15 periods, 0.5 -> 2.5 um
+    why: 'audit: a +15 % duty-cycle offset changes the duty-cycle-defined tip and centre-gap sizes; the nominal Table 1 values (p.5) are not this lens (p.4
+      Sec. 4, p.6)'
+metrics:
+  cmp_lit_ma2017_csbgw_uniform-m7:
+    notes: Printed 'the group delay has an average slope of -11 ps/nm'; sign as printed. Design Bragg wavelength 1554 nm (p.2), C band inferred (as m1).
+      The simulated slope of the same value printed in Sec. II (p.2, Fig. 4(a)) is m8.
+    why: 'audit: filler''s ''no simulated slope is printed'' is wrong: p.2 Sec. II prints -11 ps/nm for the simulated Fig. 4 group delay'
+  cmp_lit_ma2017_csbgw_uniform-m4:
+    parameter: sidewall_corrugation_depth_nm
+    condition: per-side sidewall corrugation depth dW = (Wmax - Wmin)/2 (Fig. 1(b) definition), uniform along the grating
+    locator: p.3 Sec. III; p.2 Fig. 1(b)
+    why: 'audit miss (D851 on the same page): Fig. 1(b) defines dW = (Wmax - Wmin)/2, the per-side corrugation depth; sidewall_corrugation_depth_nm (D851)
+      replaces the width_nm workaround (gf_06 re-key precedent); p.2 Fig. 1(b), p.3 Sec. III'
+  cmp_lit_ma2017_csbgw_gauss_apod-m5:
+    parameter: sidewall_corrugation_depth_nm
+    condition: maximum (centre) per-side sidewall corrugation depth dW0 of the Gaussian apodization, dW = (Wmax - Wmin)/2 (Fig. 1(b) definition)
+    locator: p.3 Sec. III; p.2 Fig. 1(b)
+    why: 'audit: dW0 is the per-side corrugation depth (p.2 Fig. 1(b) dW = (Wmax - Wmin)/2); D851 sidewall_corrugation_depth_nm with the apodization maximum
+      in condition'
+  cmp_lit_mao2021_pbs_swg_slot-m15:
+    parameter: slot_width_nm
+    condition: slot ws etched along the cross (slot) waveguide, vertical slot; slot fill not stated
+    why: 'audit miss (D851 on the same Table 1): slot_width_nm allows polarization; the slot ws of the cross waveguide replaces the width_nm workaround
+      (p.2 Sec. 2, p.5 Table 1)'
+  cmp_lit_luquegonzalez2019_swg_grin_ssc_nominal-m11:
+    value: '50'
+    qualifier: ''
+    condition: 'smallest feature of the lens layout: edge block (tip) L_Tip at the lens edge (design); the centre minimum feature MFSC is 80 nm'
+    locator: p.5 Table 1; p.2-3
+    notes: 'Table 1 lists L_Tip = 50 nm and MFSC = 80 nm (p.5); ''MFSC of 80 nm in the center'' and ''tip width LTip = 50 nm'' (p.2-3). The MFSC is the
+      centre gap the period study varies; the tip is the smallest feature (D851 min_feature_nm: smallest feature, which feature in condition).'
+    why: 'audit: D851 min_feature_nm is the smallest feature incl. tips; Table 1 (p.5) gives L_Tip 50 nm < MFSC 80 nm'
+  cmp_lit_marchetti2017_apodized_gc_260nm-m26:
+    notes: 'Printed ''F0 to 0.9, which corresponded to a value of LE = 60 nm for the first trench'' (p.3). The text layer''s ''F0 = 0.9522'' is F0 = 0.95
+      with the reference superscript 22 (page render p.3): the highest-CE F0 = 0.95 of ref. [22] ''implies a minimum feature size of about 60 nm'' as printed
+      and is not the design used.'
+    why: 'audit: text-layer artefact; the p.3 render prints F0 = 0.95 with superscript ref. 22'
+  cmp_lit_lu2008_qd_mll_92ghz-m14:
+    condition: OSNR of the laser output spectrum at 0.01 nm optical resolution, CW, 18 C; 'up to 62 dB' (maximum over operating conditions), printed in
+      the Fig. 2 paragraph (45 mA spectrum, centre 1541 nm) and in Sec. 1 / Sec. 3 without a current
+    why: 'audit: ''up to'' is a maximum and Sec. 1 / Sec. 3 print it without a current; the 45 mA tie was an inference (p.2, p.3, p.6)'
+add_metrics:
+- metric_id: cmp_lit_ma2017_csbgw_uniform-m8
+  component_id: cmp_lit_ma2017_csbgw_uniform
+  parameter: dispersion_ps_per_nm
+  value: '-11'
+  unit: ps/nm
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: tm
+  mode: TM0
+  basis: simulated
+  condition: simulated average group-delay slope over the passband (FDTD-calculated coupling coefficient + TMM, tau = d phi / d omega, Eq. (4)), Fig. 4(a)
+  locator: p.2 Sec. II; p.3 Fig. 4(a)
+  notes: Printed 'the average slope of the group delay is negative, with a slope of -11 ps/nm over the passband' right after 'Figs. 4(a) and 4(b) present
+    the simulated reflection response and group delay of the uniform and apodized BGWs'; the sentence covers both curves of the one chirp design, entered
+    on both rows (gauss_apod-m8). C band inferred (design 1554 nm).
+  why: 'audit miss: D851 dispersion_ps_per_nm, simulated slope (rows.csv row 1765 recorded measured and simulated; the filler dropped the simulated one);
+    p.2 Sec. II'
+- metric_id: cmp_lit_ma2017_csbgw_gauss_apod-m8
+  component_id: cmp_lit_ma2017_csbgw_gauss_apod
+  parameter: dispersion_ps_per_nm
+  value: '-11'
+  unit: ps/nm
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: tm
+  mode: TM0
+  basis: simulated
+  condition: simulated average group-delay slope over the passband (FDTD-calculated coupling coefficient + TMM, Eq. (4)), Fig. 4(b)
+  locator: p.2 Sec. II; p.3 Fig. 4(b)
+  notes: Same p.2 sentence as csbgw_uniform-m8, printed after the Fig. 4(a)-(b) sentence (uniform and apodized); not restated per device. C band inferred.
+  why: 'audit miss: D851 dispersion_ps_per_nm, simulated slope on the apodized C-SBGW (p.2 Sec. II, p.3 Fig. 4(b)); see coordinator question 2'
+- metric_id: cmp_lit_maeda2024_inp_tfln_taper-m12
+  component_id: cmp_lit_maeda2024_inp_tfln_taper
+  parameter: misalignment_excess_loss_db
+  value: '0.5'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1280'
+  scope: per_component
+  condition: lateral misalignment perpendicular to propagation of about 1.0 um (tip width 0.1 um); printed as a misalignment tolerance of 'approximately
+    1.0 um ... within 0.5 dB-down'; calculated transmittance InP inverse taper to TFLN waveguide
+  basis: simulated
+  locator: p.3 Sec. II-A; p.3 Fig. 4
+  notes: Fig. 4 (lambda 1280 nm) plots total transmittance vs misalignment 0-1.0 um with a dashed -0.5 dB line; read about -0.1 dB aligned and about -0.6
+    dB at 1.0 um (+/- 0.05 dB, D454); the printed bound is entered.
+  why: 'audit miss: D851 misalignment_excess_loss_db (waveguide_platform allowed), the note sentence called it no-parameter; p.3 Sec. II-A, Fig. 4'

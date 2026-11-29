@@ -1,0 +1,198 @@
+# gf_14 audit corrections (2026-11-29, DevLog/audits/2026-11-29-gf_14-audit.md). Apply after patch.yaml
+# (replay order: patch.yaml, then this file). Corrections only: 14 metric field changes on rows patch.yaml or the new
+# components added, 6 add_metrics (misses), 8 components notes / field changes. No deletions. Coordinator questions of
+# the audit name the ops to drop if a ruling goes the other way (serries2001 quaternary m15, salamin2018 pd_l20_s200 notes).
+metrics:
+  cmp_lit_salamin2018_pd_l20_s200-m1:
+    condition: NRZ OOK, random bit sequence of length 2^18, BER 1.6e-2 after offline DSP (timing / carrier recovery, linear and non-linear equalization); signal SOA-amplified
+      to 9.5 dBm and fed through a GC; RF amplifier after the PD; line rate limited by the 30 GHz modulator
+    why: 'audit: p.18 Methods, the BER was evaluated offline with linear and non-linear equalization after a 50 ohm RF amplifier; the criterion needs the DSP in condition'
+  cmp_lit_sacher2014b_dual_level_gc-m21:
+    locator: p.6 Sec. 2.1; p.5 Fig. 3(b)
+    why: 'audit: Fig. 3 (with panel (b), directionality vs Delta-L) is on p.5 of text.md; the > 80 % sentence is on p.6'
+  cmp_lit_samusenko2016_ring_bs2_water-m9:
+    locator: p.7 Sec. V; p.8 Fig. 12
+    why: 'audit: Fig. 12 (BS2 sensing data) is on p.8 of text.md (caption after the page-8 marker); the ~80 nm/RIU sentence is on p.7'
+  cmp_lit_samusenko2016_ring_bs3_water-m9:
+    locator: p.7 Sec. V
+    why: 'audit: Fig. 12 shows the BS2 sample only (p.7 ''in Fig. 12 we show the results of the measurements on BS2''); the BS3 value ~68 nm/RIU is text-only on p.7'
+  cmp_lit_sato2008_ba_laser_inas3nm-m8:
+    temperature_k: '298.15'
+    why: 'audit: p.4 Sec. IV Jth printed at 25 C; temperature column set as on the sibling threshold_ma row (m1)'
+  cmp_lit_sato2008_ba_laser_inas5nm-m9:
+    temperature_k: '298.15'
+    why: 'audit: p.4 Sec. IV Jth printed at 25 C; temperature column set as on the sibling threshold_ma row'
+  cmp_lit_schall2016_graphene_heater-m8:
+    wavelength_nm: '1310'
+    band: ''
+    notes: Printed 5.8 x 10^-4 dB/um; x1e4 (dB/um -> dB/cm). Corresponds to about a 10 % Q change, within the Q measurement tolerance; no measured graphene absorption
+      could be extracted (p.7). Wavelength of the Fig. 5(b) absorption curve not stated; the simulated mode of Fig. 5(a) is at 1310 nm (grating couplers optimized
+      for 1310 nm, p.4).
+    why: 'audit: p.7 Fig. 5(a) caption gives the simulated TE mode at 1310 nm and p.4 the 1310 nm grating-coupler design; stated wavelength (inferred for Fig. 5(b))
+      instead of o_band'
+  cmp_lit_seidler2013_slot_nanobeam_n8-m12:
+    basis: author_estimate
+    wavelength_inferred: 'true'
+    notes: Printed sigma_Si = 0.72; x100 (fraction -> %). Rests on assumed literature thermo-optic coefficients of Si and air and neglected thermal expansion (rule
+      4). Resonance wavelength read off Fig. 11 as on m5.
+    why: 'audit: p.16 sigma_Si from the measured shift uses the known dn/dT values of Si and air (assumed / cited inputs): author_estimate, not derived (rule 4);
+      wavelength is the Fig. 11 reading of m5 (wavelength_inferred true there)'
+  cmp_lit_seidler2013_slot_nanobeam_n9-m12:
+    basis: author_estimate
+    wavelength_inferred: 'true'
+    notes: Printed sigma_Si = 0.68; x100 (fraction -> %). Rests on assumed literature thermo-optic coefficients of Si and air and neglected thermal expansion (rule
+      4). Resonance wavelength read off Fig. 11 as on m5.
+    why: 'audit: p.16 sigma_Si from the measured shift uses the known dn/dT values of Si and air (assumed / cited inputs): author_estimate, not derived (rule 4);
+      wavelength is the Fig. 11 reading of m5'
+  cmp_lit_seidler2013_slot_nanobeam_n8-m13:
+    wavelength_inferred: 'true'
+    why: 'audit: p.16 the FDTD sigma_Si is stated without a wavelength; the measured resonance of this device (Fig. 11 reading, m5) is used, so wavelength_inferred'
+  cmp_lit_seidler2013_slot_nanobeam_n9-m13:
+    wavelength_inferred: 'true'
+    why: 'audit: p.16 the FDTD sigma_Si is stated without a wavelength; the measured resonance of this device (Fig. 11 reading, m5) is used, so wavelength_inferred'
+  cmp_lit_sharma2022_mems_switch_1x3-m19:
+    condition: electrostatic pull-in of the switching actuator with serpentine springs, 59 um device layer (ANSYS static structural analysis)
+    locator: p.6 Sec. 2.3; p.5 Fig. 4(c)
+    why: 'audit: p.5-6 Sec. 2.3 the electrostatic / structural simulations were run in ANSYS (COMSOL is used for the optical and dynamic simulations); 130 V is printed
+      on p.6, Sec. 2.3 (section 2.2 is the optical design)'
+  cmp_lit_sharma2022_mems_switch_1x3-m20:
+    condition: electrostatic pull-in of the gap-closing actuator with serpentine springs, 59 um device layer (ANSYS static structural analysis)
+    locator: p.5-6 Sec. 2.3; p.5 Fig. 4(c)
+    why: 'audit: p.5-6 Sec. 2.3 the pull-in simulations were run in ANSYS, not COMSOL; 62 V printed on p.5 and p.6 (Sec. 2.3)'
+  cmp_lit_shang2015_waveguide-m6:
+    condition: planarized LTO (SiO2) surface after CMP, AFM, RMS; which planarized layer (interlayer or overcladding) and scan area not stated
+    locator: p.5 Sec. 4; p.6 Fig. 4(n)
+    why: 'audit: p.5 Sec. 4 both the interlayer cladding and the overcladding are planarized LTO and Fig. 4(n) (caption p.6) says only ''SiO2 surface after CMP'';
+      ''interlayer'' is not printed'
+add_metrics:
+- metric_id: cmp_lit_shamsansari2022_ring_sample_c-m10
+  component_id: cmp_lit_shamsansari2022_ring_sample_c
+  parameter: absorption_loss_db_per_cm
+  value: '0.002'
+  unit: dB/cm
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: material (absorption)-limited loss of the annealed Sample C ring, corresponding to kappa_abs/2pi 1.1 MHz and Q_abs 1.8e8; Kerr-calibrated photothermal
+    method (Eq. 1); pump about 1550 nm
+  basis: derived
+  locator: p.3; p.1 Abstract
+  notes: Printed about 0.2 dB/m; x 0.01 (dB/m -> dB/cm).
+  why: 'D851 absorption_loss_db_per_cm (found during audit: p.3 next to the back-filled q_absorption; the notes called it not entered)'
+- metric_id: cmp_lit_serries2001_ridge_fp_ternary_barriers-m14
+  component_id: cmp_lit_serries2001_ridge_fp_ternary_barriers
+  parameter: max_operating_temperature_k
+  value: '320'
+  unit: K
+  condition: device A, CW, highest heat-sink temperature with lasing (Fig. 2 spectra, Fig. 4 threshold data end at 320 K)
+  basis: measured
+  locator: p.2 Sec. on Fig. 2; p.2 Fig. 4
+  why: 'D851 max_operating_temperature_k (found during audit: p.2 ''lasing up to'' 320 K, same paper as rows 1680 / 3143)'
+- metric_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers-m15
+  component_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers
+  parameter: max_operating_temperature_k
+  value: '330'
+  unit: K
+  qualifier: ge
+  condition: device B, CW, lasing at 330 K (42 mW/facet), the highest heat-sink temperature reported; higher temperatures not reported
+  basis: measured
+  locator: p.2 Sec. on Fig. 2; p.1 Abstract
+  why: 'D851 max_operating_temperature_k (found during audit: p.2 lasing ''even at 330 K'', end of the measured range, so ge)'
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_a-m8
+  component_id: cmp_lit_shi2010_zn_vcsel_device_a
+  parameter: current_aperture_diameter_um
+  value: '6'
+  unit: um
+  condition: 'oxide aperture: circular current-confined area defined by oxidation'
+  basis: design_target
+  locator: p.4 Sec. 2
+  why: 'D851 current_aperture_diameter_um (found during audit: p.4, the notes listed the 6 um oxide aperture as no registry parameter)'
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m9
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: current_aperture_diameter_um
+  value: '6'
+  unit: um
+  condition: 'oxide aperture: circular current-confined area defined by oxidation (same structure as device A, only the Zn-diffusion depth differs)'
+  basis: design_target
+  locator: p.3-4 Sec. 2
+  why: 'D851 current_aperture_diameter_um (found during audit: p.4, one oxidation step for devices A and B)'
+- metric_id: cmp_lit_shi2010_control_shallow_zn-m3
+  component_id: cmp_lit_shi2010_control_shallow_zn
+  parameter: current_aperture_diameter_um
+  value: '6'
+  unit: um
+  condition: oxide aperture; controls have 'the same diameter of oxide aperture' as devices A / B (6 um, p.4)
+  basis: design_target
+  locator: p.4 Sec. 3
+  why: 'D851 current_aperture_diameter_um (found during audit: p.4 Sec. 3 states the controls share the oxide-aperture diameter)'
+components:
+  cmp_lit_roy2026_mems_switch_cell:
+    notes: 'Unit cell of a modified crossbar 8x8 (3.5 mm x 1.8 mm, p.2): the full switch has no reported performance, so no row. Electrostatic SOI cantilever under
+      Metal 2 (nominal 3 um gap), normally ON. Fab: taped out through the AIM MPW run (p.1); the authors post-processed the dies (resist, passivation removal, alumina,
+      timed wet release, first-person account p.2-3; all authors UC Berkeley): fab AIM + UC Berkeley (adya2024, xiao2022, sattari2020 precedents). No registry parameter
+      (gap): deflection about 700 nm at 35 V (Fig. 2(a)); Fig. 4(a) repeatability over cycles (endurance_cycles not allowed for switch_fabric). Pull-in about 40 V,
+      which destroys the actuator (Fig. 4(b)), is entered as pull_in_voltage_v (D851). About 1 us switching is a design projection (p.4), not entered. Supplementary
+      sections cited in the text are not in the cached file. Processing done in part at Marvell Nanolab and Stanford Nanofabrication Facility (p.5).'
+    why: 'audit note-sentence check: the rewritten sentence kept the pull-in value (now entered, D851) under the ''No registry parameter (gap):'' list head; moved
+      to its own sentence, rest unchanged (p.3 Fig. 4(b))'
+  cmp_lit_salamin2018_pd_l10_s160:
+    notes: 'Frequency-response device, same batch and structure as the static devices (p.14, p.17). The 72 Gbit/s OOK eye (BER 1.6e-2, 1316 nm, 8.5 V) was taken on
+      a different device (20 um, 200 nm slot; p.15, p.17), entered as data_rate_gbps on cmp_lit_salamin2018_pd_l20_s200 (D851). Fab: author contributions (p.21):
+      two authors designed and fabricated the devices, two more contributed to the fabrication; all authors at ETH Zurich, Institute of Electromagnetic Fields (p.2),
+      so fab = ETH Zurich (D154, flory2020 precedent). Facilities (p.20 acknowledgements): work carried out partially at the BRNC (printed ''Binning and Rohrer Nanotechnology
+      Center'') and the FIRST lab cleanroom at ETH Zurich. Cached text is the ACS ''Just Accepted'' manuscript; Supporting Information (S1-S4) not cached.'
+    why: 'audit note-sentence check: the 72 Gbit/s sentence still said no registry parameter / no row, but gf_14 adds the 20 um / 200 nm row with data_rate_gbps 72
+      (p.15, p.17 Methods); rest unchanged'
+  cmp_lit_salamin2018_pd_l3_s160:
+    notes: 'Static-measurement device (p.16 Methods). Not entered: NEP 1-5 pW/Hz^0.5 (p.12; device not named, D159; nep_w_per_rthz exists since D851), capacitance
+      ''a few fF'' (p.5, S1 not cached), a-Ge resistivity about 500 ohm cm (p.10, material). Flat IQE 1270-1330 nm limited by the GC (p.12). Fab: author contributions
+      (p.21): two authors designed and fabricated the devices, two more contributed to the fabrication; all authors at ETH Zurich, Institute of Electromagnetic Fields
+      (p.2), so fab = ETH Zurich (D154, flory2020 precedent). Facilities (p.20 acknowledgements): work carried out partially at the BRNC (printed ''Binning and Rohrer
+      Nanotechnology Center'') and the FIRST lab cleanroom at ETH Zurich. Cached text is the ACS ''Just Accepted'' manuscript; Supporting Information (S1-S4) not
+      cached.'
+    why: 'audit note-sentence check: nep_w_per_rthz now exists (D851), so ''no parameter'' is no longer the reason; the value stays out because p.12 does not name
+      the device (''this diode'', dark current in the uncached Fig. S3d); rest unchanged'
+  cmp_lit_salamin2018_pd_l20_s200:
+    notes: 'Data-reception device (p.15, p.17 Methods): 20 um long, 200 nm slot, chosen for optimal coupling around 1310 nm; only the 72 Gbit/s OOK experiment is
+      reported for it. The p.13 ''Frequency response and data experiment'' paragraph names only the 10 um / 160 nm device; the Methods (p.17) assign the eye-diagram
+      experiment to this 20 um / 200 nm device explicitly, so the Methods assignment is used. Fab: author contributions (p.21): two authors designed and fabricated
+      the devices, two more contributed to the fabrication; all authors at ETH Zurich, Institute of Electromagnetic Fields (p.2), so fab = ETH Zurich (D154, flory2020
+      precedent). Facilities (p.20 acknowledgements): work carried out partially at the BRNC (printed ''Binning and Rohrer Nanotechnology Center'') and the FIRST
+      lab cleanroom at ETH Zurich. Cached text is the ACS ''Just Accepted'' manuscript; Supporting Information (S1-S4) not cached. New row in the D851 back-fill (gf_14).'
+    why: 'audit: p.13 (section heading covering both dynamic experiments) names the 10 um / 160 nm device, p.17 Methods names the 20 um / 200 nm device for the eye
+      diagram; the wording conflict belongs in notes (D417), the specific Methods statement resolves the identity (no D159)'
+  cmp_lit_shamsansari2022_ring_sample_c:
+    notes: 'kappa_abs / 2 pi = 1.1 MHz, response ratio 1.5, corresponding to a material(absorption)-limited Q of 180 million (about 0.2 dB/m) (p.3); scattering from
+      line-edge roughness limits the intrinsic loss, average kappa_int / 2 pi about 34 MHz near 1550 nm (sample not named, not entered). Absorption-limited Q and
+      the about 0.2 dB/m absorption loss entered as q_absorption / absorption_loss_db_per_cm (D851); the absorption loss is not a propagation-loss measurement. All
+      three samples made from the same wafer in one fabrication run (p.1). ''Fabrication is performed at'' the Harvard University Center for Nanoscale Systems (p.4)
+      is a stated place: fab org_harvard_university and facility org_center_for_nanoscale_systems (D448; wang2014d / zhang2018a precedent); the author list over Harvard,
+      EPFL, HyperLight and NTT Research does not change it. LN film from NanoLN (supplier, note only). Material absorption rate kappa_abs / 2 pi from Kerr-calibrated
+      photothermal response (Eq. 1, n2 = 1.51e-19 m2/W measured on an auxiliary z-cut ring) is entered as kappa_absorption_mhz on the Sample A-C rows (D851). Intrinsic
+      Q statistics are over TE resonances 1480-1680 nm (Fig. 1(c)).'
+    why: 'audit note-sentence check: sentence(s) saying a value now entered by the D851 back-fill / this audit has no parameter / is not entered rewritten; rest unchanged'
+  cmp_lit_serries2001_ridge_fp_ternary_barriers:
+    notes: 'Fab pending org round: abstract ''We have fabricated and analyzed'' (p.1, first person) and all authors at Fraunhofer-Institut fur Angewandte Festkorperphysik
+      (p.1 footnote), which is not in the registry (parent org_fraunhofer_gesellschaft exists; not substituted). Index-guided ridge FP laser (laser.other: no FP subtype).
+      Differential quantum efficiency 25 % (300 K) / 5.9 % (320 K) (p.3, Fig. 5) and internal quantum efficiency 72 % (cavity-length series at 280 K, p.3) entered
+      as differential_quantum_efficiency_pct / internal_quantum_efficiency_pct (D851). Not entered: internal loss printed ''6.9 %'' (p.3; unit as printed); threshold
+      current densities (Fig. 4, log-axis plot only, not read; 250-320 K). Lasing up to 320 K heat-sink temperature (entered as max_operating_temperature_k, D851);
+      emits about 30 nm shorter than device B over the whole range (p.2). Fig. 2 spectra at I about 1.1 Ith.'
+    why: 'audit note-sentence check: sentence(s) saying a value now entered by the D851 back-fill / this audit has no parameter / is not entered rewritten; rest unchanged'
+  cmp_lit_shi2010_zn_vcsel_device_a:
+    notes: 'Oxide aperture 6 um (entered as current_aperture_diameter_um, D851); optical aperture about 5 um and mesa 22 um (no registry parameters). Near single-mode;
+      multimode from 5 mA (Fig. 3(b)). Maximum external (differential) quantum efficiency about 90 % at about 1.2 mA entered as differential_quantum_efficiency_pct
+      (D851). Not entered: calculated diffraction-limited divergence about 8 deg (calculation for a 5 um aperture); low-frequency roll-off near 3 GHz (Fig. 4(a),
+      no 3-dB value printed). Comparison values of other works (about 100 ohm, refs. [1]-[8]) not entered. Fab: ''details of the fabrication process have been given
+      in our previous work [9]'' (p.4); epi layer ''was grown'' (passive); authors printed at National Central University, National Taiwan University and IQE (Europe)
+      Ltd. (an epi-wafer supplier, not stated as the grower): fab empty (D80b). Grant acknowledgment only.'
+    why: 'audit note-sentence check: sentence(s) saying a value now entered by the D851 back-fill / this audit has no parameter / is not entered rewritten; rest unchanged'
+  cmp_lit_shang2023_te0_te1_mode_mux:
+    notes: 'Fab empty: ''Devices are fabricated from commercially available 400 nm thick z-cut LN thin films (NANOLN)'' with passive EBL / Ar RIE steps (p.9 Methods),
+      no org named (D80b); NANOLN is the film supplier (note only). No facility acknowledged. TE0 in the 2 um wide input goes to the upper 1 um output arm, TE1 is
+      converted to TE0 into the lower arm; the two 1 um outputs are separated by a 2 um gap (p.4; gap not entered: a separation of the output arms, not the in-plane
+      gap of a coupled section that gap_nm takes for mode_converter, D851). Minimum feature size 0.2 um at the middle slice of the rib (p.4-5). Measured as back-to-back
+      pairs joined by a 50 um long, 2 um wide multimode waveguide (p.5); pair average IL < 3 dB over 1520-1600 nm (Fig. 2(d)) and two-pair totals 6.18 dB (S31) /
+      6.21 dB (S42) (p.9 Methods) are not entered as rows (pair totals, not one component); the single-device value m1 is the authors'' halving. Simulated pair: average
+      IL < 2 dB, crosstalk < -16.5 dB (p.5, Fig. 2(c)), not entered (pair).'
+    why: 'audit note-sentence check: D851 now allows gap_nm on mode_converter, so the stated reason is stale; the 2 um output-arm separation is still not a coupled-section
+      gap (p.4); rest unchanged'

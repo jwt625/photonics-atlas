@@ -1,0 +1,249 @@
+# Fresh-context audit of gf_10 (D851 back-fill), 2026-11-29. Applied after patch.yaml.
+# metrics: corrections to rows added by patch.yaml; delete_metrics: one duplicate operating point; components: core_material / notes of
+# the two new rows and notes sentences made stale by patch.yaml or by the audit misses; add_metrics: audit misses on components already
+# in gf_10. Audit: DevLog/audits/2026-11-29-gf_10-audit.md
+metrics:
+  cmp_lit_liu2022d_ecl-m10:
+    condition: white frequency-noise level (average, dashed line of Fig. 7); sidedness of the PSD not stated; optical frequency noise
+      analyzer; laser at 1549 nm
+    why: 'p.6 Sec. III and Fig. 7 caption: the paper does not say single- or double-sided; the D851 definition asks for "sidedness in condition
+      when unstated", the filler wrote "single-sideband PSD"'
+  cmp_lit_loi2019_inp_fp_laser_utp-m12:
+    basis: simulated
+    why: 'p.3 Sec. II-B: R ~15.5 % comes out of the Fimmwave laser-to-polymer coupling simulation (same paragraph as eta 90.5 % and T ~75
+      %); a computed value is simulated, not author_estimate (rule 4, D80-D82)'
+  cmp_lit_liu2021b_metalens_square_pillars-m7:
+    condition: design focal distance of the square-pillar metalens (diameter 30 um), focus in SiO2 (n_f of SiO2, Eq. 1), reached at 1550
+      nm (3D FDTD, Fig. 1(h))
+    why: 'p.1 Sec. II Eq. (1): light is focused in SiO2; the D851 focal_length_um definition asks for the medium in condition'
+  cmp_lit_liu2021b_metalens_square_pillars-m8:
+    condition: '3D FDTD focal distance vs wavelength, focus in SiO2: 11.0 um at 1500 nm to 9.8 um at 1600 nm (chromatic aberration), range
+      over wavelength'
+    why: 'p.1 Sec. II Eq. (1): light is focused in SiO2; the D851 focal_length_um definition asks for the medium in condition'
+  cmp_lit_liu2021b_metalens_rect_pillars_achromatic-m1:
+    condition: 3D FDTD focal distance of the achromatic rectangular-pillar metalens, focus in SiO2, constant over 1500-1600 nm
+    why: 'p.1 Sec. II Eq. (1) and p.2 Sec. II: light is focused in SiO2; the D851 focal_length_um definition asks for the medium in condition'
+delete_metrics:
+- id: cmp_lit_liu2020b_soliton_comb_19p6ghz-m13
+  why: 'p.1 Abstract vs p.5 text: the abstract bound below -105 dBc/Hz at 10 kHz restates the same Fig. 3(d) measurement that m11 holds as
+    ~-110 dBc/Hz at 10 kHz (same carrier, same offset; phase noise was measured on the 19.6 GHz comb only); one row per operating point
+    (rule 9), the more precise text value stays'
+components:
+  cmp_lit_liu2020b_soliton_comb_19p6ghz:
+    notes: 'Ring row: cmp_lit_liu2020b_ring_20ghz (D396). Pumped by a CW laser through EDFA with laser piezo tuning; single solitons in every
+      one of > 20 tested samples (p.6). SSB phase noise of the photodetected 19.6 GHz carrier (~-80 / -110 / -130 dBc/Hz at 1 / 10 / 100
+      kHz, p.4-5 Fig. 3(d); abstract below -140 dBc/Hz at 1 MHz) entered as phase_noise_dbc_per_hz (D851); the abstract bound below -105
+      dBc/Hz at 10 kHz restates the -110 dBc/Hz point (not a separate row). Not entered (registry gaps): injection-locking range |frep -
+      finj| < 40 kHz (p.5 Fig. 4(b)), PM-to-PM transduction -55 dB and AM-to-PM 79 Hz/mW (p.10 Supp.), Raman self-frequency shift ~4.9
+      nm in sample B (p.6), quiet-point detuning ~439 MHz (p.4). Fab: samples fabricated in the EPFL Center of MicroNanoTechnology (CMi)
+      and J.L. designed and fabricated the Si3N4 samples (p.7 Acknowledgments, Author contribution; D83c, lihachev2022 / ji2024 precedent).
+      process_name as printed (p.2, refs. 46-47 describe the process). Cached text is the arXiv v3 preprint titled ''Nanophotonic soliton-based
+      microwave synthesizers'' (arXiv id matches the source row; D430 / D433).'
+    why: 'follows the deletion of m13 (p.1 Abstract restates the p.5 10 kHz point); only the phase-noise sentence changed'
+  cmp_lit_ling2024_racetrack_beta:
+    core_material: x-cut congruent LiNbO3 600 nm on 4.7 um SiO2 on Si (LNOI); EBL + Ar-ion milling, 300 nm etch, 1.5 um racetrack width
+    notes: 'Racetrack beta of Supp. Sec. I A (p.10): mode dispersion of the 1.5 um wide racetrack measured (Supp. Fig. S.1(d)); fitted beta2
+      -0.01 ps2/m entered as gvd_ps2_per_km (D851). Q stated only as ''at a similar level'' to alpha (p.10, not entered). Ring inside / design
+      of CE comb laser beta (cmp_lit_ling2024_ce_comb_laser_beta, D396 cross-note); sibling of cmp_lit_ling2024_racetrack_alpha_test. New
+      row at the D851 back-fill (gf_10). Fab: J.L. and Z.G. (both University of Rochester) designed and fabricated the devices (p.9 Author
+      contributions); work performed in part at the Cornell NanoScale Facility and the Cornell Center for Materials Research (p.9 Acknowledgements;
+      both entered, CCMR as org_cornell_center_for_materials_research, D934). arXiv preprint text (arXiv:2310.20157v1), same title as the
+      source row; journal version unread. Individual components (racetracks, Sagnac mirrors) fabricated and tested on the same wafer as the
+      lasers (p.10 Supp. Sec. I). Measurement wavelength not stated beyond the telecom band; dispersion referred to 1550 nm (p.10).'
+    why: 'p.10 Supp. Sec. I A: racetrack beta is 1.5 um wide (the copied core_material said 1.6 um); the notes copied from racetrack alpha
+      carried alpha-only sentences (intrinsic Q 1.6e6, beta2 -0.02 ps2/m "no parameter", the alpha in-laser pulley coupler)'
+  cmp_lit_liu2021b_metalens_rect_pillars_achromatic:
+    core_material: Si pillars, height 700 nm, lattice period 600 nm, square and rectangular pillars (side lengths w and l; extended meta-atom
+      library matching phase and group delay), on SiO2; quadratic phase profile, focal distance 10 um
+    notes: 'Achromatic design of Fig. 1(g), (h) (p.2): rectangular pillars matching phase and group delay; focal distance constant at 10 um
+      over 1500-1600 nm (3D FDTD), entered as focal_length_um (D851). Sibling of cmp_lit_liu2021b_metalens_square_pillars. New row at the
+      D851 back-fill (gf_10). Design only (RCWA meta-atom library, 3D FDTD), no fabrication; in scope as a chip-scale lens for an integrated
+      optical antenna (D411; he2026 class precedent). Authors at C2N; no fab or facility. Platform as printed (''700-nm silicon-on-insulator
+      platform'', p.2). Steering, divergence and the 30 um diameter are stated for the square-pillar design (Fig. 1(c)-(e) caption), not
+      for this one.'
+    why: 'p.1-2 Sec. II: the core_material and notes were copied from the square-pillar row (square widths 100-450 nm, 30 um diameter, "focal
+      distance ... not entered", footprint m6, "has no row"); the achromatic design uses the extended square + rectangular library and
+      its diameter is not stated'
+  cmp_lit_liu2021a_ring_40ghz:
+    notes: '''We fabricate'' (p.3, p.4), all authors EPFL: fab_org_ids org_epfl; samples fabricated in the EPFL CMi (p.7 acknowledgment):
+      facility_org_ids. Statistics over 10,197 TE00 resonances from 26 resonators and a wafer map of the C7 chips. Absorption rate kappa_abs/2pi
+      ~0.2 MHz (mean, ~0.4 MHz near 1520 nm) entered as kappa_absorption_mhz (D851). Absorption-limited Q ~1e9 (q_absorption) and GVD D2/2pi
+      ~224 kHz (d2_khz) entered (D851, gf_10 audit). Not entered: soliton at 10 mW (system result). Abstract words the 30e6 value as a mean,
+      the text (p.3) and Fig. 3(a) as the most probable value; entered as typical.'
+    why: 'p.7 and p.3: the absorption-limited Q and D2/2pi have D851 parameters (q_absorption, d2_khz) and are added by this audit; only
+      the not-entered sentence changed'
+  cmp_lit_loi2019_inp_fp_laser_utp:
+    notes: 'No fab org: laser coupons and SOI recesses fabricated in passive voice; authors at Tyndall National Institute, X-Celeprint and
+      Cork Institute of Technology (not unambiguous, D80b). Front-facet reflectivity about 32 % in air and 15.5 % with the polymer (estimated)
+      entered as reflectivity_pct (D851). Laser-to-SOI lateral misalignment 1.6 um entered as placement_error_um (D851, gf_10 audit). Not
+      entered: simulated Zt about 132 K/W (laser printed on the SOI surface) and 49 K/W (modified via), both configurations not built; Fig.
+      3 caption prints 90 -> 45 K/W while the text and Fig. 3 labels give 99 / 49 K/W; facet setback 1.4 um (set by the 1.4 um encapsulation
+      ledge, no parameter). Recess depth printed 1.54 um in the abstract, 1.57 um in Sec. III-B / Fig. 5.'
+    why: 'p.5 Sec. III-B, Fig. 6(b): the measured lateral misalignment now has a D851 parameter (placement_error_um, laser allowed) and is
+      added by this audit; only that clause changed'
+  cmp_lit_li2025f_fp2x1_nv_trim:
+    notes: 'Fab org_zhejiang_university: ''we design and fabricate ... 2 x 1 and 2 x 2 multimode FP cavities'' (p.8), all authors Zhejiang
+      University (D80b first-person + one org). Platform empty: the guiding stack is not stated in the main text (D422 / D423). Same device
+      as cmp_lit_li2025f_fp2x1_cavity (resonator row; D396). Threshold ~9 V and trimming range up to 3.4 nm on the resonator row; the ~50
+      pJ minimum trimming energy is entered here as switching_energy_pj (m3, D851). The 0.02 s endurance pulse width is set by the function
+      generator, not the switching speed (p.4); ''more than 10^10 cycles'' for thin-film PZT is cited from ref. [55] (rule 3).'
+    why: 'patch.yaml put the 50 pJ on this row (m3) but left the sentence placing it on the resonator row; only that sentence changed'
+  cmp_lit_liang2017_nanobeam_phc:
+    notes: 'Rectangular-hole nanobeam with slanted sidewalls; lattice constant tapered from 600 to 540 nm toward the center (Fig. 1(d)); tapered-fiber
+      coupling in air at room temperature (p.5, p.10). Geometry is the nominal design: the width of the device behind Fig. 4(a)-(c) is not
+      stated; Fig. 4(d) shows siblings W0+5 to W0+20 nm with lattice shifts -20 to +20 nm covering resonances about 1480-1560 nm (design series,
+      no Q given, no rows). Simulated mode volumes 1.03 and 1.80 (lambda/n)^3 (p.4) and the 1.003 GHz breathing mode with Qm 1465 (p.10)
+      entered (D851); the 1.71 / 4.68 / 11.18 MHz flexural modes with Qm 82 / 79 / 6142 (p.11-12, Fig. 6(d)-(f)) entered by the gf_10 audit.
+      Not in the registry for this class (values in the report): simulated TE-like bandgap 28 THz, 203-231 THz (p.4), photorefractive tuning
+      about 0.64 GHz/aJ or 84 MHz/photon (p.9), fQ 1.47e12 Hz, g0/2pi 71 kHz (p.10). The resonance behind the 15 pm linewidth (m5) is unnamed;
+      its 30 % coupling depth (p.7-9) stays here, not converted. Fab empty: passive fabrication sentence and an over-etch process the authors
+      developed, no fabrication statement naming authors or an org; authors at University of Rochester and (one) Shanghai Jiao Tong University
+      (p.1, p.4; D80b). Facility: study performed in part at CNF (p.13).'
+    why: 'p.11-12 Fig. 6(d)-(f): the other mechanical modes now have D851 parameters (mech_frequency_mhz, mech_q) and are added by this audit;
+      only the mechanical-mode sentences changed'
+  cmp_lit_lin2021a_pbs_cascaded_mzi:
+    notes: 'Design only: all values calculated (Lumerical FDTD / MODE plus transfer matrix, p.6); no fabrication. DC (Table 1, p.4): W1 0.55
+      um, Lt 8 um, Lx1 10 um, Ly1 0.6 um, SWG period 210 nm, duty cycle 130/210, N1 = 2, S1 130 nm, SWG gap 80 nm. Re-optimized with filters:
+      Lc1 1.8 um, Lc2 22 um, delta L 0.55 um (p.7). Filters (Table 2, p.8): two cascaded 180-deg Euler bends Rmin 0.72 um (TM filter, TE1
+      crosstalk < -30 dB, Fig. 5(c)); interleaved SWG Bragg reflector W2 0.6 um, periods 400 / 400 nm (total 800 nm), duty cycles 0.5 / 0.7,
+      S2 100 nm, N2 = 5, TE reflection centred near 1.75 um (TE filter). SWG period 210 nm, N1 = 2, N2 = 5, the 400 nm filter periods, Rmin
+      0.72 um and the silicon duty cycles 130/210, 0.5 and 0.7 (fill_factor) entered (D851); the 80 nm SWG gap is the spacing between SWG
+      segments, not a coupling gap (not entered). Tolerance (p.8): width change +/-5 nm / +/-10 nm keeps the IL < 0.5 dB and ER > 20 dB bandwidth
+      over 250 nm / 210 nm for TM (entered as il_er_bw_nm, D851); TM arm-width errors of +/-1-2 nm shown in Fig. 8 (not entered). Footprint
+      not stated.'
+    why: 'p.4 Sec. 2.1 and p.7 Sec. 2.3: the silicon duty cycles rho1-rho3 are fill_factor values (now allowed on polarization, D851) added
+      by this audit; only the entered-values sentence changed'
+add_metrics:
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m19
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_frequency_mhz
+  value: '1.71'
+  unit: MHz
+  condition: mechanical mode seen in the power spectrum of the cavity transmission (laser locked half way on the blue-detuned side); air,
+    room temperature; first-order flexural mode by FEM (meff 7.2 pg)
+  basis: measured
+  locator: p.11 Fig. 6(d) caption; p.11-12
+  why: D851 mech_frequency_mhz (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m20
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_frequency_mhz
+  value: '4.68'
+  unit: MHz
+  condition: mechanical mode seen in the power spectrum of the cavity transmission (laser locked half way on the blue-detuned side); air,
+    room temperature; second-order flexural mode by FEM (meff 7.9 pg)
+  basis: measured
+  locator: p.11 Fig. 6(e) caption; p.11-12
+  why: D851 mech_frequency_mhz (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m21
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_frequency_mhz
+  value: '11.18'
+  unit: MHz
+  condition: mechanical mode seen in the power spectrum of the cavity transmission; air, room temperature; 'likely' a high-order flexural
+    mode (p.12)
+  basis: measured
+  locator: p.11 Fig. 6(f) caption; p.12
+  why: D851 mech_frequency_mhz (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m22
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_q
+  value: '82'
+  unit: '1'
+  condition: mechanical Q of the 1.71 MHz mode, Lorentzian fit of the measured spectrum; air, room temperature (air damping)
+  basis: measured
+  locator: p.11 Fig. 6(d) label; p.11 text
+  notes: Text gives 'Qs ~80' for the 1.71 and 4.68 MHz modes; the Fig. 6(d) label prints Qm = 82.
+  why: D851 mech_q (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m23
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_q
+  value: '79'
+  unit: '1'
+  condition: mechanical Q of the 4.68 MHz mode, Lorentzian fit of the measured spectrum; air, room temperature (air damping)
+  basis: measured
+  locator: p.11 Fig. 6(e) label; p.11 text
+  notes: Text gives 'Qs ~80' for the 1.71 and 4.68 MHz modes; the Fig. 6(e) label prints Qm = 79.
+  why: D851 mech_q (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_liang2017_nanobeam_phc-m24
+  component_id: cmp_lit_liang2017_nanobeam_phc
+  parameter: mech_q
+  value: '6142'
+  unit: '1'
+  condition: mechanical Q of the 11.18 MHz mode, fit of the measured spectrum; air, room temperature
+  basis: measured
+  locator: p.12; p.11 Fig. 6(f) label
+  why: D851 mech_q (audit gf_10 miss, same page as rows 3465 / 3489)
+- metric_id: cmp_lit_lin2021a_pbs_cascaded_mzi-m16
+  component_id: cmp_lit_lin2021a_pbs_cascaded_mzi
+  parameter: fill_factor
+  value: '0.619'
+  unit: '1'
+  condition: duty cycle of silicon rho1 of the SWG in the DC coupling region (Lambda1 210 nm)
+  basis: derived
+  locator: p.4 Sec. 2.1; p.4 Table 1
+  notes: Printed rho1 = 130/210; 130 / 210 = 0.619 (derived).
+  why: D851 fill_factor allowance on polarization (audit gf_10 miss, same sentence as rows 3854 / 5796)
+- metric_id: cmp_lit_lin2021a_pbs_cascaded_mzi-m17
+  component_id: cmp_lit_lin2021a_pbs_cascaded_mzi
+  parameter: fill_factor
+  value: '0.5'
+  unit: '1'
+  condition: duty cycle of silicon rho2 of the first interleaved SWG of the TE Bragg filter (Lambda2 400 nm)
+  basis: design_target
+  locator: p.7 Sec. 2.3; p.7 Fig. 5(b); p.8 Table 2
+  why: D851 fill_factor allowance on polarization (audit gf_10 miss, same sentence as rows 3855 / 5797)
+- metric_id: cmp_lit_lin2021a_pbs_cascaded_mzi-m18
+  component_id: cmp_lit_lin2021a_pbs_cascaded_mzi
+  parameter: fill_factor
+  value: '0.7'
+  unit: '1'
+  condition: duty cycle of silicon rho3 of the second interleaved SWG of the TE Bragg filter (Lambda3 400 nm)
+  basis: design_target
+  locator: p.7 Sec. 2.3; p.7 Fig. 5(b); p.8 Table 2
+  why: D851 fill_factor allowance on polarization (audit gf_10 miss, same sentence as rows 3855 / 5797)
+- metric_id: cmp_lit_lin2021a_pbs_no_filter-m8
+  component_id: cmp_lit_lin2021a_pbs_no_filter
+  parameter: fill_factor
+  value: '0.619'
+  unit: '1'
+  condition: duty cycle of silicon rho1 of the SWG in the DC coupling region (Lambda1 210 nm); same DC as Table 1
+  basis: derived
+  locator: p.4 Sec. 2.1; p.4 Table 1
+  notes: Printed rho1 = 130/210; 130 / 210 = 0.619 (derived).
+  why: D851 fill_factor allowance on polarization (audit gf_10 miss; sibling rows m6 / m7 carry N1 and Lambda1 of the same DC)
+- metric_id: cmp_lit_liu2021a_ring_40ghz-m21
+  component_id: cmp_lit_liu2021a_ring_40ghz
+  parameter: q_absorption
+  value: '1000000000'
+  unit: '1'
+  qualifier: approx
+  statistic: mean
+  band: unspecified
+  condition: absorption-loss-limited Q corresponding to the mean kappa_abs/2pi ~0.2 MHz (Kerr-calibrated thermal response); four 40-GHz-FSR
+    samples pooled with 10- and 100-GHz-FSR samples of the same process from other wafers; abstract 'exceeds 10^9'
+  basis: author_estimate
+  locator: p.7; p.1 Abstract
+  notes: Rests on the measured response ratio with simulated Veff and dT/dPabs (as m18). Wavelength not stated (mean over resonances).
+  why: D851 q_absorption (audit gf_10 miss; same sentence as rows 3199 / 3200; the component notes called it 'no parameter')
+- metric_id: cmp_lit_liu2021a_ring_40ghz-m22
+  component_id: cmp_lit_liu2021a_ring_40ghz
+  parameter: d2_khz
+  value: '224'
+  unit: kHz
+  qualifier: approx
+  condition: measured GVD D2/2pi of the 40-GHz-FSR microresonator used for the 10 mW soliton; mode family not stated
+  basis: measured
+  locator: p.3
+  notes: Printed 'The measured GVD is D2/2pi ~224 kHz'.
+  why: D851 d2_khz (audit gf_10 miss; the component notes called it 'dispersion not in registry')
+- metric_id: cmp_lit_loi2019_inp_fp_laser_utp-m13
+  component_id: cmp_lit_loi2019_inp_fp_laser_utp
+  parameter: placement_error_um
+  value: '1.6'
+  unit: um
+  statistic: single
+  condition: lateral (x) offset of the micro-transfer-printed laser's emitting facet relative to the SOI after printing in a type-2 recess;
+    the 1.4 um longitudinal setback is set by the encapsulation ledge (not entered)
+  basis: measured
+  locator: p.5 Sec. III-B; p.5 Fig. 6(b)
+  why: D851 placement_error_um (audit gf_10 miss; the component notes called it 'no parameter')

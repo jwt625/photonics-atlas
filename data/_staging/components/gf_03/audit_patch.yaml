@@ -1,0 +1,681 @@
+# gf_03 audit patch (fresh-context audit, 2026-11-29). Apply after patch.yaml. Corrections only:
+# one metric notes fix (chen2025b duty cycle), 11 missed D851 values on components already in the batch, and the notes
+# refresh of 44 components whose notes still called the back-filled values not entered. See
+# DevLog/audits/2026-11-29-gf_03-audit.md.
+metrics:
+  cmp_lit_chen2025b_asbg_adf_wg195_lg300_ld2p5-m21:
+    notes: duty cycle eta printed 0.65 (p.5); the Fig. 1(b) top view marks eta x Lambda over a full-width (unrecessed) segment
+      of the corrugated sidewall, so eta is the tooth fraction and needs no 1 - x conversion (D253)
+    why: 'Q3 ruling: the Fig. 1(b) schematic fixes the convention (p.2 Fig. 1(b)); value unchanged, notes corrected'
+add_metrics:
+- metric_id: cmp_lit_chee2012_hpw_pbs_design-m7
+  component_id: cmp_lit_chee2012_hpw_pbs_design
+  parameter: extinction_bw_nm
+  value: '70'
+  unit: nm
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: full width with ER > 15 dB of the 6.5 um coupler (ER of each port, Fig. 4(b)), EME; band edges not printed (stated
+    to cover the C band)
+  basis: simulated
+  locator: p.6 Sec. 3.1; p.6 Fig. 4(b)
+  notes: printed 'The 15 dB bandwidth is 70 nm'; design wavelength 1.55 um (p.4)
+  why: D851 extinction_bw_nm on polarization; missed by the back-fill (gf_03 audit; same paper as row 2645; was a registry gap
+    in the component notes)
+- metric_id: cmp_lit_chee2012_hpw_pbs_design-m8
+  component_id: cmp_lit_chee2012_hpw_pbs_design
+  parameter: width_tolerance_nm
+  value: '-20'
+  value_max: '20'
+  unit: nm
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: Si waveguide core width variation (one-parameter EME sweep, Fig. 5(c)) within which the bar-port ER stays at
+    or above 15 dB
+  basis: simulated
+  locator: p.6-7 Sec. 3.2; p.7 Fig. 5(c)
+  notes: printed '15 dB extinction ratio for ... a waveguide width variation of +/- 20 nm'; +/- window as value..value_max;
+    the gap (+/-10 nm) and mask-misalignment (+/-30 nm) windows of the same sentence are not lateral-width windows (not entered)
+  why: D851 width_tolerance_nm on polarization; missed by the back-fill (gf_03 audit; same paper as row 2645)
+- metric_id: cmp_lit_chen2018_star_3x3_arbitrary-m5
+  component_id: cmp_lit_chen2018_star_3x3_arbitrary
+  parameter: width_tolerance_nm
+  value: '-50'
+  value_max: '50'
+  unit: nm
+  condition: waveguide width deviation; the average transmission efficiency (1500-1600 nm) of each of the three channels
+    changes by less than 0.08 dB over the whole simulated window (window set by the process precision, so the tolerance is
+    at least this window)
+  basis: simulated
+  locator: p.6 Sec. Discussion; p.6 Fig. 7
+  notes: printed 'width deviation within +/- 50 nm' and 'all changes of the efficiencies are less than 0.08 dB'
+  why: D851 width_tolerance_nm on crossing; missed by the back-fill (gf_03 audit; same paper and section as row 1362)
+- metric_id: cmp_lit_chen2023c_ring_ps_10um-m10
+  component_id: cmp_lit_chen2023c_ring_ps_10um
+  parameter: excess_prop_loss_db_per_cm
+  value: '240'
+  unit: dB/cm
+  wavelength_nm: '1340'
+  wavelength_max_nm: '1345'
+  wavelength_inferred: 'true'
+  condition: crystalline Sb2S3 state (20 nm x 450 nm Sb2S3 on the 500 nm x 220 nm Si waveguide), loss of the c-Sb2S3 hybrid
+    waveguide from the ring spectra; the a-Sb2S3 excess loss is stated negligible (cited), so the value is the excess over
+    the bare waveguide
+  basis: derived
+  locator: p.5; p.4 Fig. 1(d)
+  notes: printed 'estimated to be 0.024 dB/um (0.72 dB/pi)'; x1e4 dB/um -> dB/cm (derived); three times the simulated 0.26
+    dB/pi; Supp. Sec. S2.3 (p.29) restates '0.76 dB/um' (conflict, D417, see m3); wavelength not stated with the value, Fig.
+    1(d) axis 1340-1345 nm
+  why: D851 excess_prop_loss_db_per_cm (PCM cladding); missed by the back-fill (gf_03 audit; same paper and page as row 1644)
+- metric_id: cmp_lit_chauhan2022_ring_r8p9mm_674-m14
+  component_id: cmp_lit_chauhan2022_ring_r8p9mm_674
+  parameter: mode_area_um2
+  value: '3'
+  unit: um2
+  wavelength_nm: '674'
+  polarization: te
+  condition: simulated mode of the 2.3 um wide, 20 nm thick Si3N4 waveguide (Fig. 2(c)); mode-area definition not stated
+  basis: simulated
+  locator: p.4 Fig. 2(c)
+  notes: printed 'mode area = 3 um2' in the Fig. 2 caption
+  why: D851 mode_area_um2 on resonator; missed by the back-fill (gf_03 audit; same paper as row 4788)
+- metric_id: cmp_lit_chauhan2022_ring_r8p9mm_674-m15
+  component_id: cmp_lit_chauhan2022_ring_r8p9mm_674
+  parameter: confinement_factor_pct
+  value: '3.1'
+  unit: '%'
+  wavelength_nm: '674'
+  polarization: te
+  condition: confinement factor of the simulated mode of the 2.3 um wide Si3N4 waveguide (Fig. 2(c)); region and definition
+    not stated in the caption
+  basis: derived
+  locator: p.4 Fig. 2(c)
+  notes: printed 'confinement factor = 0.031' (simulated); x100 (derived)
+  why: D851 confinement_factor_pct on resonator; missed by the back-fill (gf_03 audit; same paper as row 4788)
+- metric_id: cmp_lit_cheng2023_camn_polarizer_design-m6
+  component_id: cmp_lit_cheng2023_camn_polarizer_design
+  parameter: extinction_bw_nm
+  value: '309'
+  unit: nm
+  qualifier: approx
+  condition: full width with ER > 20 dB (1294-1603 nm), 3D-FDTD of the designed CAMN TM-pass polarizer (Fig. 6(d))
+  basis: simulated
+  locator: p.8 Sec. 2.2; p.7 Fig. 6(d)
+  why: D851 extinction_bw_nm on polarization; missed by the back-fill (gf_03 audit; same paper as rows 3849 / 4318; was a registry
+    gap in the component notes)
+- metric_id: cmp_lit_cheng2023_camn_pbs_design-m5
+  component_id: cmp_lit_cheng2023_camn_pbs_design
+  parameter: extinction_bw_nm
+  value: '314'
+  unit: nm
+  qualifier: approx
+  polarization: te
+  mode: TE0
+  condition: full width with ER > 20 dB for TE0 input (1292-1606 nm), 3D-FDTD of the designed CAMN PBS
+  basis: simulated
+  locator: p.9 Sec. 2.3; p.8 Fig. 7(c)
+  why: D851 extinction_bw_nm on polarization; missed by the back-fill (gf_03 audit; same paper as rows 3849 / 4318)
+- metric_id: cmp_lit_cheng2023_camn_pbs_design-m6
+  component_id: cmp_lit_cheng2023_camn_pbs_design
+  parameter: extinction_bw_nm
+  value: '373'
+  unit: nm
+  qualifier: gt
+  polarization: tm
+  mode: TM0
+  condition: width with ER > 20 dB for TM0 input, for wavelengths above 1377 nm (upper edge outside the simulated window),
+    3D-FDTD of the designed CAMN PBS
+  basis: simulated
+  locator: p.9 Sec. 2.3; p.8 Fig. 7(d)
+  notes: printed '>373 nm (for wavelengths longer than 1377 nm)'
+  why: D851 extinction_bw_nm on polarization; missed by the back-fill (gf_03 audit; same paper as rows 3849 / 4318)
+- metric_id: cmp_lit_cheng2023a_masabg_pbs-m21
+  component_id: cmp_lit_cheng2023a_masabg_pbs
+  parameter: fill_factor
+  value: '0.5'
+  unit: '1'
+  condition: duty cycle of all hole gratings (UBG and ABG)
+  basis: design_target
+  locator: p.3 Sec. II
+  notes: printed 'the duty cycles of all gratings are set to be 0.5'; 0.5 needs no tooth / gap conversion (D253)
+  why: fill_factor on polarization (D851 class allowance); missed by the back-fill (gf_03 audit; same paper and section as
+    rows 4324 / 4325)
+- metric_id: cmp_lit_chen2015a_pr_cut_corner-m12
+  component_id: cmp_lit_chen2015a_pr_cut_corner
+  parameter: crosstalk_db
+  value: '8'
+  unit: dB
+  qualifier: approx
+  band: c_band
+  polarization: tm
+  condition: residual (unconverted) TM at the output relative to the input TM (TM-to-TM transmission, Fig. 7), about 15 %
+    unconverted; normalized by the transmission of a PBS with grating couplers; region of good conversion 1530-1550 nm
+  basis: measured
+  locator: p.8 Sec. 3; p.8 Fig. 7
+  notes: printed 'about -8dB with the reference of the input TM mode'; referenced to the input power, not an output-port ratio
+    (D424), so crosstalk_db, not per_db
+  why: D851 crosstalk_db on polarization (unwanted polarization at an output relative to the input); missed by the back-fill
+    (gf_03 audit; same paper and page as row 4531)
+components:
+  cmp_lit_chang2020_metalens:
+    notes: 'Fab: first-person fabrication in the Appendix (''We fabricate the switch network on a silicon-on-insulator (SOI)
+      wafer'', ''We deposit 990 nm amorphous silicon'', p.7 Device Fabrication); all authors at Columbia University (one with
+      a second National Chiao Tung University affiliation) -> org_columbia_university (D72 / D395; miller2019 precedent, same
+      group). Facility: ''performed in part at the CUNY Advanced Science Research Center NanoFabrication Facility'' (p.9 Acknowledgments).
+      Paper printed in Optics Express 29(2), 2021 (source id year 2020 from the online date). Class follows he2026 (metasurface
+      over a PIC steering by emitter selection: free_space_emitter.metasurface). Design focal length 90 um (p.4) entered as
+      focal_length_um (D851 registry back-fill, gf_03). Not entered: aperture not stated, phase profile polynomial with R
+      = 500 um normalization (p.4); 82 % focusing efficiency of ref. [30] (cited, rule 3). Part of cmp_lit_chang2020_beam_steerer_4x4.
+      No operating wavelength printed; C band inferred from the ring-resonance spectra (Fig. 2(b) about 1561-1562 nm, Fig.
+      5(a) about 1557-1559 nm); the laser was set slightly above the longest ring resonance (p.7).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.4'
+  cmp_lit_chang2020a_comb_1thz:
+    notes: 'Comb function of cmp_lit_chang2020a_ring_1thz (D396). Span > 250 nm at 300 uW pump (p.12, Fig. 4(b)) entered as
+      comb_span_nm (D851 registry back-fill, gf_03). Fab org_ucsb: author contributions name W.X., L.C. and J.P. (all UCSB)
+      as doing the fabrication, W.J. and S.L. (UCSB) assisting (p.33; D395). No facility named. Cached text is arXiv 1909.09778v1
+      (preprint of the Nature Communications 2020 paper); locators are preprint pages.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.12'
+  cmp_lit_chang2020a_comb_450ghz:
+    notes: 'Ring radius not stated. Comb span over 200 nm at 250 uW pump (p.12, Fig. 4(c)) entered as comb_span_nm (D851 registry
+      back-fill, gf_03). Soliton step observed with 2.5 dBm pump in the bus waveguide at 5 nm/s laser scan (p.16, Fig. 5);
+      no spectrum extracted. No separate resonator row: no resonator value is printed for this ring. Fab org_ucsb: author
+      contributions name W.X., L.C. and J.P. (all UCSB) as doing the fabrication, W.J. and S.L. (UCSB) assisting (p.33; D395).
+      No facility named. Cached text is arXiv 1909.09778v1 (preprint of the Nature Communications 2020 paper); locators are
+      preprint pages.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.12'
+  cmp_lit_chang2020a_ring_r100_gvd:
+    notes: 'Fabricated to characterize the waveguide GVD (p.10). Waveguide width not stated. Fitted D2/2pi = 10.8 MHz (anomalous
+      dispersion, p.10, Fig. 3(a)) entered as d2_khz (D851 registry back-fill, gf_03). Fab org_ucsb: author contributions
+      name W.X., L.C. and J.P. (all UCSB) as doing the fabrication, W.J. and S.L. (UCSB) assisting (p.33; D395). No facility
+      named. Cached text is arXiv 1909.09778v1 (preprint of the Nature Communications 2020 paper); locators are preprint pages.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.10'
+  cmp_lit_chang2026a_nh_tops_mzi:
+    notes: 'Phase shifter on the shorter arm of the asymmetric MZI switch (row nh_mzi_switch); 500 nm strip tapered to the
+      phase-shifter section (p.6). FOM 1/(Ppi tau) = 0.198 /mW/us (p.7; no parameter). Non-Hermitian design: the heater-loaded
+      WG2 is phase-mismatched to WG1 so the guided K+ mode stays in WG1 (p.2-6). Fabrication: EBL + ICP etch of 220 nm SOI,
+      second EBL / ICP for the 170 nm trench, 150 nm Au/Ti lift-off (p.9 Sec. 4.2); author contributions: T.L. (ShanghaiTech)
+      fabricated the samples (p.10), hence fab ShanghaiTech. Facilities (acknowledgements p.10): ShanghaiTech Material Device
+      Laboratory (SMDL) entered; ''Core Facility Platform of Electronics of ShanghaiTech University'' not in registry. Measured
+      additional (metal-induced) loss ~1.95 dB/cm (p.6, details in Supp. Note 8, not cached) and the simulated ~0.3 dB/cm
+      of the final Au design entered as excess_prop_loss_db_per_cm (D851 registry back-fill, gf_03); the simulated ~0.4 dB/cm
+      (Au) and ~0.9 dB/cm (Cu) points of the electrode-material comparison (Fig. 2(d), before the electrode was narrowed to
+      250 nm; Cu design not fabricated) not entered. W2 (heater-loaded Si waveguide) width 300 nm has no role parameter. Supplementary
+      Material not cached. Open licence (CC BY 4.0).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6'
+  cmp_lit_chauhan2021_ring_674:
+    notes: 'Source copy is the arXiv preprint (2102.10198v1) of the Nature Communications paper, same title; values from the
+      preprint only. Cavity of cmp_lit_chauhan2021_sbs_laser_674 (D396 cross-note). Fab: author contributions name J.W. and
+      Q.Z. as having fabricated the devices (p.17), both at UCSB (affiliation 1) -> org_ucsb (D80b). No facility is acknowledged
+      (p.17: DARPA contract, NDSEG fellowship, thanks to UCSB Physics colleagues for pump alignment). Q measured with an RF-calibrated
+      unbalanced fiber MZI (MZI FSR 3.99 +/- 0.02 MHz, p.11). The paper does not state how the coupling regime was determined
+      (Q_i = 2 Q_L; Fig. 3(d) dip reaches near zero transmission), so Q_i-based values are author_estimate (D403). Mode area
+      3.0 um2 at 674 nm (simulated, Supp. Note 4) entered as mode_area_um2 (D851 registry back-fill, gf_03). Not entered:
+      bend loss stated as negligible for the designs (p.20).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.20; p.22'
+  cmp_lit_chauhan2021_sbs_laser_674:
+    notes: 'Source copy is the arXiv preprint (2102.10198v1) of the Nature Communications paper, same title; values from the
+      preprint only. Ring cavity: cmp_lit_chauhan2021_ring_674 (D396). Fab: author contributions name J.W. and Q.Z. as having
+      fabricated the devices (p.17), both at UCSB (affiliation 1) -> org_ucsb (D80b). No facility is acknowledged (p.17: DARPA
+      contract, NDSEG fellowship, thanks to UCSB Physics colleagues for pump alignment). Pumped through the bus by a tapered
+      amplifier seeded by a 674 nm external-cavity diode laser (setup, not rows); max 35 mW on-chip. 45 % optical slope efficiency
+      (p.6 / Fig. 4(a)) entered as optical_slope_efficiency_pct (D851 registry back-fill, gf_03). Not entered: 25.110 GHz
+      Stokes shift, 290 MHz Brillouin gain bandwidth and 2.73 (W m)-1 gain coefficient of the 2 m spiral waveguide (no parameters);
+      below-threshold emission widths 16.5 MHz and 12.0 MHz (not lasing); model or forecast values: theoretical S1 threshold
+      7.0 mW with simulated G_B 1.03 (W m)-1 (p.22), 7 mW with closer FSR matching (p.10), estimated minimum fundamental linewidths
+      10.5 Hz (p.22), ~153 Hz at S2 onset and ~2 Hz (p.10), estimated G_B 0.49 (W m)-1 and gain rate 50.7 mHz (p.22).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6'
+  cmp_lit_chauhan2022_ring_r8p9mm_674:
+    notes: 'All-pass ring designed for 674 nm (critically coupled design (p.4); quasi-single TE mode at 2.3 um (p.3)); polarization
+      of the measurement not stated with the values. Photothermal absorption measurement on this ring (p.6, Fig. 5): resonance
+      redshift 5.4 MHz/mW of on-chip (bus) power (Fig. 5(b) fit) and 38.0 MHz/mW of absorbed power (with the simulated Rth
+      9.72 K/W): no parameter for an optical-power-induced shift (tuning_efficiency is per mW of heater / electrical input),
+      not entered. Absorption-limited Q about 340 million entered as q_absorption (D851 registry back-fill, gf_03); author_estimate
+      (rests on the simulated thermal impedance). Q from frequency sweeps calibrated by an unbalanced MZI (674 / 802 nm) or
+      by sidebands (461 / 698 nm), p.4-5. Loss from Q_i and the test-structure kappa^2 with a group index that is not printed
+      (supplement not cached): author_estimate (D76). Bend design: < 1e-4 dB/cm bend contribution for R > 0.33 mm (blue),
+      > 2.3 mm (red), > 5.5 mm (802 nm), simulated design statement, not entered. Simulated mode area 3 um2 and confinement
+      factor 0.031 (Fig. 2(c)) entered as mode_area_um2 / confinement_factor_pct (D851, gf_03 audit). Fab borderline (D84b;
+      isichenko2023 / puckett2021 precedent): the acknowledgment (p.8) thanks named Honeywell staff for help with upper-cladding
+      deposition and annealing of devices. The text says the waveguides are fabricated with a wafer-scale CMOS-compatible
+      LPCVD Si3N4 core process (p.3, passive) and ''we designed and fabricated resonators'' for 674 / 802 nm (p.3, first person),
+      but the author list spans UCSB and Honeywell, so that sentence names no single org (rule 12, D80b, D395): UCSB not entered.
+      No facility named.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6; p.4 Fig. 2(c)'
+  cmp_lit_cheben2006_swg_d_50um:
+    notes: 'Structure D with SMF-28 input; structure E of Table 1 is the same taper with a high-NA fiber input (''Using the
+      same taper'', p.6), entered here as a second operating point (rule 9). Width taper: w1 = 30 nm at the fiber end to w
+      = 150 nm along the first 2/3 of the length, then to w2 = 0.3 um (p.6); the 150 nm intermediate width has no registry
+      parameter. Fiber misalignment penalties for this structure (SMF-28): +0.07 dB at +/-1 um and +0.47 dB at +/-2 um transverse,
+      +0.24 dB at +/-2 deg angular (p.6, abstract) entered as misalignment_excess_loss_db (D851 registry back-fill, gf_03).
+      Design only: 2D FDTD (OptiFDTD, ref. 40; 10 nm mesh, 20,000 steps) of SWG edge couplers for SOI (p.5); the paper reports
+      no fabricated device. Efficiency = Gamma P2 / P1 with Gamma the overlap with the Si waveguide fundamental mode (p.5).
+      Authors at NRC Canada IMS; no fabrication, no facility.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6'
+  cmp_lit_chee2012_hpw_pbs_design:
+    notes: 'Design of Sec. 2-3 (p.3-7): waveguide spacing d 200 nm (entered as gap_nm (D851 registry back-fill, gf_03)), HPW
+      dielectric gap g 75 nm (SiO2 layer between the Si core and the Cu cap, p.4; not a coupling gap, not entered), Cu cap
+      320 nm, LC 6.5 um at 1.55 um. 15 dB ER bandwidth 70 nm (EME, Fig. 4(b)) entered as extinction_bw_nm (D851, gf_03 audit);
+      cross-port ER 40 dB called beyond the numerical accuracy (p.6), not entered; tolerances for 15 dB ER: width +/-20 nm
+      entered as width_tolerance_nm (D851, gf_03 audit); gap +/-10 nm and misalignment +/-30 nm not entered (not a lateral-width
+      window). Plasmonic loss < 0.4 dB from imaginary indices (p.4) not entered (partial term).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.4; p.6; p.6-7'
+  cmp_lit_chen2006a_ddc_12ring:
+    notes: 'Polarization-diverse DDC: on-chip PBS, two identical branches of six ring resonators (50 GHz FSR, thermo-optic
+      tuning of resonance and ring-to-waveguide coupling with thin-film heaters), on-chip PBC (p.1, Fig. 1); multi-channel
+      all-pass ring filter, so wdm.other (not a channel-filter wdm.mrr, D400; doerr2005 MZI TODC is wdm.cascaded_mzi by architecture).
+      Platform ''glass'' for the Hydex ''low loss, high index contrast glass material system'' (p.1). All Fig. 3 / Fig. 4
+      data at one set point (calibrated at 1544 nm, -1500 ps/nm). Fab empty: passive ''is fabricated'' / ''The PLC is fabricated
+      from Hydex'' (p.1), authors at Little Optics Division, Nomadics Inc and UMBC (D80b). Dispersion setting range -3000
+      to +2000 ps/nm (p.1; abstract +/- 3000 ps/nm) and group-delay ripple < 5 ps (p.1; conclusion ''below 4 ps'') entered
+      as dispersion_ps_per_nm / group_delay_ripple_ps (D851 registry back-fill, gf_03). Not entered (no parameter): clear-channel
+      bandwidth 20 GHz (no level), worst-case in-channel IL ripple (Fig. 4 right axis, about 0.3-0.6 dB), design ring FSR
+      50 GHz (measured 49.96 GHz entered), BER / Q-factor transmission results (system level). PBS / PBC / heaters have no
+      separate values (no rows).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.1; p.3'
+  cmp_lit_chen2010_apodized_gc_340nm:
+    notes: 'Fab empty: ''They were fabricated on an SOI wafer using electron beam lithography'' (passive, p.2; all authors
+      at CUHK, D80b). Cladding not stated (Fig. 2(a) simulates air and oxide top). Design: 11 apodized periods with groove
+      fraction f 0.08-0.37 followed by a uniform 610 nm grating (f = 0.4); number of uniform periods not stated. Simulated
+      directionality ~0.9 with the substrate interface (p.2) and ~0.82 without it (Fig. 2(a)) entered as directionality_pct
+      (D851 registry back-fill, gf_03); both refer to the etch-depth study grating (f = 0.5, period 610 nm). Fabry-Perot ripple
+      of the fiber-to-fiber transmission < 0.3 dB at the centre wavelength (p.3, back reflection not quantified). Measured
+      grating strengths alpha 0.013 / 0.074 / 0.19 / 0.31 um^-1 for uniform test gratings f = 0.1-0.4 (p.3, Fig. 4) entered
+      as emission_rate_db_per_cm on cmp_lit_chen2010_uniform_gc_f01 / f02 / f03 / f04 (D851 registry back-fill, gf_03).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2; p.3'
+  cmp_lit_chen2014a_si_ln_ring_r15:
+    notes: 'Passive ring of the hybrid Si-LiNbO3 EO ring modulator (p.2-3). Platform lnoi_loaded_si as the EO atlas files
+      Si waveguides under a bonded LN film (tan2024-a, weigel2018-a); light is mostly in the Si rib. EO-atlas candidate, not
+      entered (rule 2; the EO atlas has no row for this DOI): VpiL 9.1 V cm (from 3.3 pm/V), small-signal EO 3-dB bandwidth
+      about 5 GHz, 5.2 dB intensity swing at 1551.856 nm for -5 to 5 V, eye ER 4.7 / 4.5 / 4 / 3 dB at 1 / 4.5 / 5 / 9 Gb/s,
+      4.4 pJ/bit at 9 Gb/s, total fiber-to-fiber insertion loss 4.3 dB, S11 RC model (Fig. 5(b)). Not entered: 3 dB fiber-to-waveguide
+      (cantilever coupler) and 1.3 dB waveguide transmission split of the 4.3 dB (sentence cites refs. 18, 20, 21; D80i);
+      LN film roughness 6 nm (statistic not stated, not entered as surface_roughness_rms_nm). Simulated n_eff 2.66 and 11
+      % LN power fraction entered as effective_index / confinement_factor_pct (D851 registry back-fill, gf_03). Fab empty:
+      process described with passive verbs, all authors at The Ohio State University (D80b); no facility named (ARO funding
+      only).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2; p.3'
+  cmp_lit_chen2015_ubg_p444_wc60:
+    notes: 'Measured centre wavelength 1549.3 nm, matching the TMM simulation with the average n_eff adjusted by 0.84e-3 (p.11,
+      Fig. 8(b)): entered as center_wavelength_nm (D851 registry back-fill, gf_03). TM0 operation. Spiral design R0 = 15 um
+      (S-bend semicircles) and 2 um spacing between the spirals (p.6-7): no reflector parameter for a bend radius or spiral
+      gap (registry gap). Corrugation width W_corr = (Wmax - Wmin) / 2 (Fig. 2(c)) has no registry parameter; Wmax / Wmin
+      not printed. Light coupled by three full-etch GCs on a 127 um pitch and a Y-junction to collect the reflection (p.9;
+      both cited designs, refs. [52], [53], no values). Fab: the SBGWs were ''fabricated using electron beam (eBeam) lithography
+      at the University of Washington'' (p.9 Sec. 3.1): fab org_university_washington (simard2015 / eid2016 precedent). The
+      acknowledgment (p.13) thanks a named staff member for fabrication at the Washington Nanofabrication Facility (WNF),
+      which is not in the registry (facility role, report). CMC Microsystems is acknowledged for financial support only (not
+      a fab org). Single full etch of a 220 nm SOI wafer on 3 um BOX, 2 um SiO2 cladding (p.9); EBL shot pitch 6 nm (p.10).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.11'
+  cmp_lit_chen2015_cbg_wc60_4mm:
+    notes: 'Linear chirp dLambda/dL = -6 nm/cm from 444 nm (p.8; no chirp-rate parameter). Measured average group-delay slope
+      -11 ps/nm over the passband (Luna OVA, p.13, Fig. 12), as designed (TMM, Fig. 4, with an assumed 2 dB/cm propagation
+      loss): both entered as dispersion_ps_per_nm (measured and simulated rows) (D851 registry back-fill, gf_03). Group-delay
+      ripples attributed to the constant corrugation width. The 5 ps/nm TE chirped grating of ref. [56] is a cited value.
+      Duty cycle printed only for the U-SBGWs (p.8): fill_factor not entered here. TM0 operation. Spiral design R0 = 15 um
+      (S-bend semicircles) and 2 um spacing between the spirals (p.6-7): no reflector parameter for a bend radius or spiral
+      gap (registry gap). Corrugation width W_corr = (Wmax - Wmin) / 2 (Fig. 2(c)) has no registry parameter; Wmax / Wmin
+      not printed. Light coupled by three full-etch GCs on a 127 um pitch and a Y-junction to collect the reflection (p.9;
+      both cited designs, refs. [52], [53], no values). Fab: the SBGWs were ''fabricated using electron beam (eBeam) lithography
+      at the University of Washington'' (p.9 Sec. 3.1): fab org_university_washington (simard2015 / eid2016 precedent). The
+      acknowledgment (p.13) thanks a named staff member for fabrication at the Washington Nanofabrication Facility (WNF),
+      which is not in the registry (facility role, report). CMC Microsystems is acknowledged for financial support only (not
+      a fab org). Single full etch of a 220 nm SOI wafer on 3 um BOX, 2 um SiO2 cladding (p.9); EBL shot pitch 6 nm (p.10).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.8; p.13'
+  cmp_lit_chen2015a_pbs_bent_dc:
+    notes: 'Test structures of identical design on the same chip with TE or TM grating couplers at the ends (Fig. 4); Fig.
+      5 normalized to a straight waveguide with the corresponding grating couplers (p.6). Same design as the PBS in cmp_lit_chen2015a_hybrid_demux_awg.
+      TM couples to the cross port, TE stays in the through port. Sibling PBSs with bent-section angle-length theta = 13 /
+      15 / 17 deg (Fig. 6, raw spectra not normalized; theta = 15 deg ''likely the optimal''): no values printed, no rows;
+      the theta of the Fig. 5 device is not stated. Gap wg = 205 nm and coupling-region length L = 5.39 um (p.5) entered as
+      gap_nm / coupling_length_um (D851 registry back-fill, gf_03). Not entered: bend radii R1 = 20 um / R2 = 19.3 um (p.5;
+      no bend-radius parameter for the coupler arms). The design follows the authors'' refs. [23, 24] with parameters adjusted
+      for the upper cladding and Si thickness (p.5). Fab empty: fabrication is described in passive voice (p.5 Sec. 3: the
+      process ''was started from a 220nm-thick SOI wafer'', e-beam lithography with MA-N2403 and ICP etching, a second shallow
+      etch for the grating couplers), no org named; all four authors at Zhejiang University (D80b). No facility acknowledged
+      (funding only, p.10).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5'
+  cmp_lit_chen2015a_pr_cut_corner:
+    notes: 'Pure polarization rotator (D404: polarization.psr). Test circuit: TM grating coupler, PR, then a bent-coupler
+      PBS with a TE grating coupler at the through port and a TM grating coupler at the cross port (Fig. 4); Fig. 7 normalized
+      by the transmission of a PBS with grating couplers (p.8). Same design as the PR in cmp_lit_chen2015a_hybrid_demux_awg.
+      Dimensions chosen following the experimental results of ref. [26] (other authors; p.5). Cut corner: the Fig. 3 inset
+      dimensions He from the top surface down to the floor of the cut and We as the cut width (p.5), and the text says the
+      shallow-etched part has the grating-coupler etch depth: He = 70 nm entered as etch_depth_nm, We = 50 nm as width_nm.
+      TM-to-TE conversion efficiency about 85 % (p.8, p.10) and the 10 um linear width taper entered as polarization_conversion_efficiency_pct
+      / taper_length_um (D851 registry back-fill, gf_03); the residual TM about -8 dB relative to the input TM (referenced
+      to the input power, not an output-port ratio, D424) entered as crosstalk_db (D851, gf_03 audit). Performance attributed
+      to the control of the about 50 nm feature in an aligned second step (p.8). Fab empty: fabrication is described in passive
+      voice (p.5 Sec. 3: the process ''was started from a 220nm-thick SOI wafer'', e-beam lithography with MA-N2403 and ICP
+      etching, a second shallow etch for the grating couplers), no org named; all four authors at Zhejiang University (D80b).
+      No facility acknowledged (funding only, p.10).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5; p.8'
+  cmp_lit_chen2016_qd_ba_laser_50x3200:
+    notes: 'Fab: author contributions name S.C. and Q.J. (UCL) for device fabrication and J.W., M.T., H.L. (UCL) for growth
+      (p.5; D439 he2025 precedent); Cardiff authors ''contributed to the development of device processing'' (not entered).
+      Broad-area stripe 50 um by wet etching to about 100 nm above the active region, Si lapped to 120 um, as-cleaved uncoated
+      facets, epi-side up on In-Ag solder (p.2, p.6 Methods). Threshold current density 62.5 A cm-2 (12.5 A cm-2 per QD layer),
+      CW lasing up to 75 C (test stopped by the current source) and pulsed up to 120 C entered as threshold_current_density_a_per_cm2
+      / max_operating_temperature_k (D851 registry back-fill, gf_03). Not entered (no registry parameter): extrapolated MTTF
+      > 100,158 h (sublinear fit, 3,100 h ageing at 26 C, 210 mA = 1.75 Ith; 29.7 % power drop, 26.4 % in the first 500 h;
+      ageing device not identified with the Fig. 4(a) device). Supplementary Information not cached.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.1; p.3; p.4'
+  cmp_lit_chen2016a_si_lpin_gepd_ge160:
+    notes: 'Fab: fabricated in imec''s fully integrated Si photonics platform together with Si modulators and passive devices
+      (p.2 Sec. 2); process flow in the authors'' ref. [16]. Doping profile (Fig. 2(a)) and field maps are simulated. Responsivities
+      refer to the power reaching the PD: fiber grating coupler loss calibrated out with a reference straight waveguide next
+      to the PD (p.4 Sec. 3.1). Not entered: equivalent-circuit 3-dB bandwidth 120 / 140 GHz at -1 / -2 V (50 ohm load, model,
+      p.8 Sec. 4); Fig. 6(b) bandwidth vs input power (at -1 V it falls from about 60 GHz near 0.4 mW to about 40 GHz near
+      2.2 mW; text: almost no drop below 1.3 mW at higher bias); simulated confinement factors and modal absorption (p.10).
+      56 Gbps OOK eyes at 1550 / 1310 nm entered as data_rate_gbps (D851 registry back-fill, gf_03).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.8'
+  cmp_lit_chen2016c_si_lpin_gepd_20um:
+    notes: 'Fab org_imec: ''The Si-LPIN GePDs were fabricated in imec''s fully integrated Si Photonics Platform along with
+      Si modulators [19] and various passive devices [20]'' (p.2 Sec. II; D455: the sentence names the org with the process);
+      thanks to imec''s mask preparation team and process line (p.5) are staff thanks, no facility. 20 um long version of
+      the 14 um device of lit:chen2016a (cmp_lit_chen2016a_si_lpin_gepd_ge160); the 20 um device and its values are new in
+      this paper (p.5 Sec. IV). 80 / 100 Gbps OOK RZ eye diagrams at -1 / -2 V with 0.51 mW average waveguide-coupled power
+      (p.5, Figs. 8-9) entered as data_rate_gbps (D851 registry back-fill, gf_03). The paper says the eye diagrams indicate
+      a small bandwidth reduction vs the 14 um device, no value. Responsivity reference plane not stated (data experiments
+      quote waveguide-coupled power).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5'
+  cmp_lit_chen2018_star_3x3_arbitrary:
+    notes: Design only (p.5 Discussion). Channels optimized one by one. Width deviation +/- 50 nm changes the average transmission
+      by less than 0.08 dB (Fig. 7) entered as width_tolerance_nm (D851, gf_03 audit).
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6'
+  cmp_lit_chen2019_utc_pd_d10:
+    notes: 'Fab empty: growth and mesa processing in passive voice, no org named (all authors at ShanghaiTech University,
+      first author also SIMIT / UCAS; D80b). Parasitic capacitance 49.6 fF from the C vs area fit over the three diameters
+      (Fig. 4). 100 % cutoff wavelength about 2.25 um (p.2, no parameter). Responsivity 0.07 A/W at 2 um is stated for ''the
+      devices'' (p.1 abstract, p.2 Sec. 3B, p.6 conclusion) from one top-illuminated FTIR spectrum whose device (diameter)
+      is not given; not entered on any diameter row (D159 / D254: one value stated for the device family). Fig. 5 inset reads
+      about 0.063 A/W at 0 V and 0.073-0.074 A/W at -1 to -4 V. 30 Gbit/s eye at -3 V (Fig. 11, 2004 nm) entered as data_rate_gbps
+      (D851 registry back-fill, gf_03). Not entered: RC-limit bandwidth 41.4 GHz (computed from the fitted circuit, Fig. 9(e))
+      and the rough transit-time limit about 31 GHz (Eq. 1); Fig. 12 RF output vs photocurrent curves beyond Table 2.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.4-5'
+  cmp_lit_chen2021_adiabatic_prs:
+    notes: 'Fab: ''We fabricate the designed PRS'' (p.3), all authors City University of Hong Kong; staff thanked for help
+      in fabrication (p.5). Chip 10 mm: 8 mm PRS + 1 mm straights each side, polished facets. Step-I-only devices imaged (Fig.
+      4(b)) without quantitative values (no row). Measured operating span 1500-1630 nm limited by the laser; simulated hybridization
+      ranges suggest 1300-1800 nm (Fig. 6); no bandwidth parameter defined at a crosstalk criterion (not entered). Simulated
+      conversion efficiencies 99.6% (TE0) / 97.6% (TM0) for a shortened 2.7 mm device with 450 nm gap (p.3): the TM0 value
+      entered as polarization_conversion_efficiency_pct (D851 registry back-fill, gf_03); the TE0 value is not a polarization
+      conversion (TE0 stays TE0), not entered. Platform propagation loss about 2 dB/cm from a microresonator Q about 2e5 not
+      shown in this paper (not entered). Taper lengths 4000 um (Step I, Fig. 1(a) label) and 3000 um (Step II slow taper,
+      p.2) entered as taper_length_um, and the 1000 nm Step II top gap as gap_nm (D851 registry back-fill, gf_03). Polarization
+      crosstalk entered as per_db (crosstalk_db not allowed for polarization).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.3; p.2'
+  cmp_lit_chen2021c_te10_dc_mux:
+    notes: 'Fab: ''is fabricated on a silicon-on-insulator (SOI) wafer ... by a single step of electron beam lithography and
+      ICP etching'' (passive, no org named, p.5 Sec. 3): fab empty (D80b). No acknowledgment section. Etch depth not stated:
+      platform soi. Characterized through grating couplers with a tunable laser, polarization controller and photodetector
+      (p.5). Directional-coupler design follows refs. [21], [22]; the loss is this paper''s own measurement of its fabricated
+      pair (Lmux = (L2 - L1)/2, Lorentz reciprocity, p.5). Gap 100 nm (Table 2) entered as gap_nm (D851 registry back-fill,
+      gf_03).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5 Table 2'
+  cmp_lit_chen2023c_ring_ps_10um:
+    notes: 'Phase-shifter element characterized through its host ring ring_r30 (D396). c-Sb2S3 hybrid-waveguide loss 0.024
+      dB/um (p.5, Fig. 1(d); its per-pi form is m3) entered as excess_prop_loss_db_per_cm (240 dB/cm) (D851, gf_03 audit).
+      Not entered: Supp. Sec. S2.3 (p.29) restates the ring-measured loss as ''0.76 dB/um'', which conflicts with 0.024 dB/um
+      / 0.72 dB/pi on p.5 (D417 note); fitted extinction coefficient 0.015 vs 0.005 from ellipsometry (p.29; material value);
+      a-Sb2S3 excess loss ''negligible'' with a citation (p.5). Simulated delta n_eff ~0.018 at 1310 nm (p.3, p.25) entered
+      as delta_neff (D851 registry back-fill, gf_03). SET pulse could be shortened to ~100 us after the first few cycles (p.5,
+      p.17, Supp. Sec. S12; switching time has no parameter). Fab: author contributions (p.18) state that R.C. simulated and
+      fabricated the Sb2S3 silicon photonic devices (Z.F. and J.Z. helped); R.C. is at the University of Washington (p.1):
+      fab org_university_washington (D395). Facilities (p.18): ''Part of this work was conducted at the Washington Nanofabrication
+      Facility / Molecular Analysis Facility'' (not in the registry, report) and ''Part of this work was performed at the
+      Stanford Nano Shared Facilities (SNSF)'' (pre-merger name, D80d; chen2024a precedent). SOI wafer supplier printed ''WaferPro''
+      (p.15, note only). Spectra normalized to the nearest on-chip reference waveguide; 25-degree angled fiber coupling, stage
+      at 26 C (p.16). Cached text is the arXiv v1 preprint of the Nature Communications paper (same work as the source row).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5; p.3; p.25'
+  cmp_lit_chen2024_opa_64ch_half_lambda:
+    notes: 'MPW service provided by CUMEC (p.7), all components from its PDK. Facet polished; chip on a TEC at 296 K; laser
+      power 200 mW; PD at about 150 mm with a cylindrical lens (p.4, p.7). Main-lobe steps 0.5 deg over 0-5 deg (p.5). Worst-case
+      total heating about 4 W (p.7) entered as power_consumption_w (D851 registry back-fill, gf_03). Target patterns 35 dB
+      Dolph-Chebyshev / Bayliss, 20 dB pulse-shaped, target beamwidth 2.06 deg (p.5-6): not entered as results. Authors state
+      the Bayliss SLSR is limited by the PD spot at the null (p.5). Supplement not in the cached text.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.7'
+  cmp_lit_chen2024c_chained_grating_antenna:
+    notes: 'Antenna element of the Tx and Rx OPAs. Measured unidirectionality (upward fraction P1 / (P1 + P2)) about 91 %
+      at 1560 nm, minimum 82 % over 1510-1630 nm (p.11 Supp. Fig. S1; main text ''~90 %'', p.3): entered as directionality_pct
+      (D851 registry back-fill, gf_03). The etching width wp has no role-specific parameter (notes only). Simulated element
+      far-field 3-dB width 77 deg at wp 1 um (p.12) is a different, unfabricated design (not entered). Fab: ''fabricated on
+      a multilayered SiN-on-SOI ... platform'' (p.3, passive); author contributions (p.8): ''G.L. support the wafer fabrication
+      process'', G.L. affiliated with ''Advance Micro Foundry Pte. Ltd.'' (printed spelling; registry org_amf ''Advanced Micro
+      Foundry'') -> org_amf as the fabrication-support org of the fabrication sentence (D395 / D398 reading; borderline).
+      No facility named. process_name empty (no PDK or process named). The chip is packaged with a PM fiber array and wire-bonded
+      to a 256-channel DAC board (p.3, Fig. 1(e)); packaging org not stated.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.11'
+  cmp_lit_chen2025a_ppln_opa_12p3mm:
+    notes: 'D396: same waveguide as cmp_lit_chen2025a_ppln_shg_12p3mm (the SHG of the FW generates the pump on chip). Normalized
+      on-chip gain 0.78 dB/(W mm) (p.6) has no registry parameter. OSNR > 28 dB for 20-200 GHz bandwidth settings and ~36
+      dB at 20 GHz (p.6) entered as osnr_db (D851 registry back-fill, gf_03); idler within 0.2 dB of the signal (p.6): no
+      parameter. BER / sensitivity results of the 1.25 / 3.125 Gbps module test (p.8, Fig. 4) are link metrics: not entered.
+      Simulated > 40 dB gain below 100 mW for a 100 mm, sub-1 nm thickness-variation waveguide (p.9): projection, not entered.
+      Simulated beta2 ~0.28 ps2/m at 1550 nm (p.4) entered as gvd_ps2_per_km (D851 registry back-fill, gf_03). No fab org:
+      ''We fabricate the OPA devices'' (p.2) names no fabricator; authors at Nanjing University and five other institutions
+      (D80b). No facility acknowledged. 4-inch ion-beam-trimmed x-cut TFLN wafer, DUV lithography for waveguides and poling
+      electrodes, etch-before-pole, Ar RIE (p.3-4).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.6; p.4'
+  cmp_lit_chen2025b_asbg_adf_fano_wg220_lg300_ld0:
+    notes: 'Ld = 0 device (Fig. 13(g)): the direct WG1-WG3 coupling (fitted k14 0.0307) interferes with the cavity path. Table
+      II ''This work'' (IL 1.2 dB, Q 6x10^3, ER > 52 dB, slope rate 34 dB/nm, size 300 x 22 um2) is assigned to this device:
+      the paper calls it the device with an apparent Fano lineshape, and 1528-1529 nm / 0.25 nm gives Q about 6.1e3; the Ld
+      = 0.5 um sibling (Fig. 13(h), fitted k14 0.0211) has no printed value and no row. Slope rate 34 dB/nm entered as fano_slope_rate_db_per_nm
+      (D851 registry back-fill, gf_03); the paper does not define SR. Widths, tapers and S-bends as the headline row. Fab
+      empty: the only fabrication sentence is passive (''was fabricated on an SOI platform using electron beam lithography'',
+      p.8); authors at Nanjing University, Jiangnan University (one also Wuxi Suntech Power) and Yongjiang Laboratory (D80b,
+      D154); no acknowledgment section. Measured with a polarization-controlled SLED through grating couplers and a spectrometer;
+      spectra are ''normalized'' (reference not stated, p.8). Mode scheme: TE0 of WG1 -> forward TE1 of WG2 via asymmetric
+      DC, ASBG reflects TE1 <-> backward TE0, resonance between them, TE1 -> TE0 of WG3 (drop). Grating period not printed.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2; p.10'
+  cmp_lit_cheng2022_crow_mzi_fano:
+    notes: 'CROW of two rings with Cr/Au heaters on top (PS1, PS2), followed by a 50:50 DC at the output; operated with I1
+      = 0 and I2 = 6.5 mA. Fit of the measured spectrum, Table 1 (p.7): t1 0.991, t2 0.992, t3 0.991, phiPS2 1.979 pi, a 0.99812
+      (amplitude coefficients, kept here, not converted to power_coupling_pct). Resonance shift about 0.23 pm per 0.1 mA near
+      6.5 mA (p.8) entered as tuning_efficiency_pm_per_ma (D851 registry back-fill, gf_03). Not entered: slope rate about
+      8.1e4 dB/nm, obtained by a linear fit in the linear region of the edge (p.7), a local slope, not the D851 peak-to-dip
+      average (5.75 pm peak-to-dip, p.8 Fig. 5(b)); Fano parameter q 1.951 (p.8; no parameter). The 50:50 DC has no measured
+      value (no row). Table 2 comparison rows not entered. Fab: the fabrication sentence names the TriPleX ADS technology
+      of LioniX (p.5); no separate statement of who ran the wafers; authors at Southeast University (p.1). Judgment call,
+      see report.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.7; p.8'
+  cmp_lit_cheng2023_camn_polarizer:
+    notes: 'Fab: devices fabricated by EBL at Applied Nanotools (p.9). Coupling via PDK vertical GCs and an 8 deg polished
+      fiber array; measured range 1507-1575 nm limited by the GCs. CAMN Lambda0 0.354 um to Lambdamax 0.433 um, hole diameter
+      0.215 um, row spacing g 0.3 um, N 12 (p.9); TE1 filter 0.35 um wide, about 58.8 um long. Mean reflection suppression
+      ratio (TM0 transmission over TE0 reflection) about 26.4 dB over 1507-1575 nm, measured with a 3 dB DC routing circuit
+      (p.10-12): not entered (back_reflection_db not allowed for polarization). Period and number of periods entered as period_nm
+      / n_periods (D851 registry back-fill, gf_03); hole diameter not entered (hole_diameter_nm not allowed for polarization).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.9'
+  cmp_lit_cheng2023_camn_polarizer_design:
+    notes: 'Simulated design (3D-FDTD, p.7-8); differs from the fabricated CAMN (p.9). 20 dB ER bandwidth about 309 nm (1294-1603
+      nm) entered as extinction_bw_nm (D851, gf_03 audit); simulated reflection suppression > 10 / 20 / 30 dB beyond about
+      1282 / 1317 / 1346 nm. The bare CAMN (Fig. 3: 20 dB ER bandwidth about 312 nm, mean IL about 0.6 dB TE / 0.9 dB TM)
+      and the chirp study (3 dB reflection bandwidth about 421 nm at c 25.6 nm/um, d 0.2 um; unchirped maximum about 255 nm)
+      are building-block simulations, not entered as rows.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.8'
+  cmp_lit_cheng2023_camn_pbs_design:
+    notes: Simulated design (3D-FDTD, p.8-9). 20 dB ER bandwidths about 314 nm (TE0, 1292-1606 nm) and >373 nm (TM0, above
+      1377 nm) entered as extinction_bw_nm (D851, gf_03 audit). Table 2 size 53.7 x 1.26 um2 not entered.
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.9'
+  cmp_lit_cheng2023a_masabg_pbs:
+    notes: 'Fab empty: the fabrication sentence is passive (''is fabricated on a 220 nm thick commercially available SOI wafer'',
+      100 keV EBL, p.5 Sec. III) and names no org; all authors at WNLO / HUST. The acknowledgment thanks the Center of Optoelectronic
+      Micro&Nano Fabrication and Characterizing Facility, WNLO of HUST ''for the support in device fabrication'' (p.7) ->
+      facility_org_ids (rule 12, li2026aa precedent); borderline D448 fab candidate (org_huazhong_university_of_science_and_technology)
+      for the audit. Commercial SOI wafer, vendor not stated. Design values (p.3-4, all design): hole-row centre separation
+      S 400 nm, hole width 160 nm (UBG), first apodized hole 50 nm, Bragg period 400 nm (UBG), first apodized pitch 200 nm,
+      UBG periods N = 30, apodized periods Nt = 21 per side, duty cycle 0.5; Bragg periods and period counts entered as period_nm
+      / n_periods (D851 registry back-fill, gf_03), duty cycle as fill_factor (D851, gf_03 audit). Simulated ER > 20 / > 30
+      dB bandwidths about 280 / 240 nm (p.4-5) and the measured about 240 / 190 nm (p.6) entered as extinction_bw_nm (D851
+      registry back-fill, gf_03). Fabrication tolerance +/- 10 nm (simulated, Fig. 7, p.5): criterion not quantified (''little
+      deterioration''), not entered as width_tolerance_nm. TE input exits the Drop port (TE0 reflected as TE1 and demultiplexed),
+      TM passes to the Thru port. Measured with three GC sets (cmp_lit_cheng2023a_te_gc1..3 / tm_gc1..3) at two fiber angles
+      each, six 50 nm wavebands (p.6). Table I rows of other works not entered (rule 3).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.3-4; p.4-6; p.5'
+  cmp_lit_cheng2023a_te0_te1_mode_demux:
+    notes: 'Fab empty: the fabrication sentence is passive (''is fabricated on a 220 nm thick commercially available SOI wafer'',
+      100 keV EBL, p.5 Sec. III) and names no org; all authors at WNLO / HUST. The acknowledgment thanks the Center of Optoelectronic
+      Micro&Nano Fabrication and Characterizing Facility, WNLO of HUST ''for the support in device fabrication'' (p.7) ->
+      facility_org_ids (rule 12, li2026aa precedent); borderline D448 fab candidate (org_huazhong_university_of_science_and_technology)
+      for the audit. Commercial SOI wafer, vendor not stated. Separate test device with TE GCs (Fig. 10(a), p.7); the same
+      design sits inside the PBS (cmp_lit_cheng2023a_masabg_pbs). Gaps Wg1 / Wg2 / Wg3 = 1.2 / 0.16 / 1.2 um (design, p.4)
+      entered as gap_nm (D851 registry back-fill, gf_03). Measured TE0-to-TE1 / TE1-to-TE0 leakage is described in the text
+      only as ''low crosstalk'' (p.7); the worst plotted points (about -14 dB near 1474 nm in both Fig. 10(b) and Fig. 10(c))
+      are entered as figure reads (m13 / m14); elsewhere the traces lie between about -17 dB and below the -30 dB axis limit.
+      Measured IL normalization is not stated for this test device (scope unspecified).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.4'
+  cmp_lit_cheng2023b_subfreezing_vcsel_850:
+    notes: 'Values measured from 25 C to -50 C ambient (cryostat with temperature-controlled copper heat sink; temperature_k
+      holds the converted ambient temperature). D259a / D408: Fig. 2(a), Fig. 5(a) and Fig. 6 are ''Adapted with permission''
+      from the authors'' own OECC 2020 paper (ref. [32], whose title prints 40.1 GHz at 223 K); their values are not entered:
+      thresholds 0.6 / 0.62 / 0.7 / 1.05 mA at 25 / 0 / -25 / -50 C (Fig. 2(a) caption, p.4 text, Table 1 headers, Table 2
+      ''This Work''), 4.4 mW peak at 12.7 mA (25 C) and 8.4 mW maximum with roll-off at 17.4 mA (-50 C) (p.4), maximum f3dB
+      30.8 / 35 / 40.1 GHz at 25 / -25 / -50 C (9.5 / 14.0 / 14.7 mA; Fig. 5(a), abstract, Table 2), the 40.1 GHz 14.7 mA
+      trace again in Fig. 5(b) (same trace as Fig. 5(a)), junction temperatures 13 / 62 / 78 C at 10 / 14.7 / 16 mA (-50 C,
+      from Fig. 6). Fig. 5(a) caption names 25, 0 and -50 C; legend and text name 25, -25 and -50 C. Photon lifetime 5.5 ps
+      (25 C) and 4.1 ps (-50 C) (gamma vs fR^2 fit, Fig. 8, p.10) entered as photon_lifetime_ns (D851 registry back-fill,
+      gf_03). Not entered (no registry parameter): e-h recombination lifetime about 170 ps (25 C) to 113 ps (-50 C); optical
+      aperture about 4.8 um (Helmholtz estimate from mode spacing); 15 um mesa diameter; 8 nm gain-cavity detuning at 25 C
+      (design); rms spectral width about 2 nm and transverse-mode split about 7 nm (p.5-6); Table 1 pad resistance Rp and
+      junction resistance Rj. Fab empty: process steps in passive voice and ''We developed'' (p.3, D80b); authors at National
+      Taiwan University and UIUC. Facility pending org round: the acknowledgment thanks the Semiconductor Manufacturing Lab
+      of the Consortia of Key Technologies and the Nano-Electro-Mechanical-System Research Center, National Taiwan University,
+      for semiconductor device fabrication support (p.12); neither is in the registry. Staff thanks for FIB / SEM (NSTC, National
+      Taiwan University) not entered (D84b).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.10'
+  cmp_lit_cheng2024_ppln_shg_1cm:
+    notes: 'Fabricated by the authors (''we first employ EBL ...'', p.2 Sec. 2), but authors are split over USTC, City University
+      of Hong Kong and Hefei Guizhen Chip Technologies (not unambiguous, rule 12): fab empty. Work partially carried out at
+      the USTC Center for Micro and Nanoscale Research and Fabrication (p.7 Acknowledgments): not in the registry, facility
+      empty. SH peak (QPM) wavelength 774.33 nm at 293 K and 763.13 nm at 7 K (p.5, Fig. 2(b), pump 20 uW before the chip):
+      entered as center_wavelength_nm (D851 registry back-fill, gf_03). No measured normalized efficiency: >4000 %/W/cm2 is
+      a theoretical value tied to ref. [18], +3.8 % at 7 K a calculation; not entered. Photon-pair brightness ~8 MHz/uW, >100
+      THz bandwidth and CAR (average 1182) are photon-pair metrics (D250), not entered. Chip length 1.1 cm.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.5'
+  cmp_lit_cheung2010_hml_1ghz:
+    notes: 'Fab org_university_of_california_davis (borderline, D84a): the paper describes the integration process as ''our
+      integration process'' (p.2), the same method the group uses for AWGs, modulators and MZIs (refs. 3, 4); seven of eight
+      authors at UC Davis, one at the Agilent Measurement Research Laboratory (D154 / D395 caveat). No facility named. Laser
+      soldered on an Al plate on a TEC; light from the right facet into a lensed fiber. Many SA lengths were fabricated on
+      the chip; 150 um gave the best HML operation (p.2). Passive waveguides: cmp_lit_cheung2010_wg_w2p5, _wg_w5. RF carrier-to-noise
+      ratio about 50 dB at 10 MHz RBW and RF-peak power 55 dB above the noise floor entered as rf_beat_snr_db (D851 registry
+      back-fill, gf_03). Not entered (no registry parameter): RF peak width about 1 MHz at -20 dB; time-bandwidth products
+      5.1 (Fig. 4) and 3.6 (Fig. 5); overall cavity loss below 3 dB (p.2, roundtrip-loss parameter not in the registry); optical
+      spectrum widths (Fig. 2(c) about 5 nm, Fig. 4(d) / 5(c) 100 GHz markers; level not stated).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.3'
+  cmp_lit_cheung2014_awgr_512x512:
+    notes: 'Smit-type layout (bends part of the path-length difference, p.4). Spectrum measured with an optical vector network
+      analyzer from input port #323 across S, C and L bands (Fig. 6, about 1512-1600 nm); Fig. 6 traces are raw transmission
+      (about -45 dB peaks), no insertion loss printed: not entered. Not entered: Table II arrayed WG pitch d = 450 nm and
+      input WG pitch D = 450 nm (smaller than the printed 950 nm and 1.55 um widths; role unclear); Fig. 7 phase-error simulation
+      (contrast below 10 dB at rms effective-index variation 7.7e-5, a tolerance, no parameter); Fig. 3 simulated effective-index
+      curves (the Fig. 2(b) arm value is entered as effective_index (D851 registry back-fill, gf_03)); Table I rows of other
+      works. Fab org_university_of_california_davis (borderline, D72 / D84a; cheung2015 precedent): first-person fabrication
+      (''In this work, we design, fabricate, and demonstrate'', p.1; ''we employ photoresist reflow'', p.4 Sec. III); three
+      of four authors at UC Davis, the fourth printed at the Aidi Corporation (his biography, p.7, also lists a UC Davis professorship).
+      Wafer: 6-inch SOI from SOITEC (supplier, note only); 248 nm KrF ASML DUV stepper, resist reflow, LAM TCP HBr etch, dry
+      thermal oxidation and HF strip, 1 um LPCVD oxide, cleaved and polished facets (p.4 Sec. III). No facility named.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.3'
+  cmp_lit_chaw2025_vcsel_6p8um:
+    notes: 'Fab org_university_of_illinois_urbana_champaign: first-person process statements (p.2 ''We investigated the scaling
+      ... by reducing the oxide-aperture size using carefully controlled process parameters'' in the wet oxidation furnace;
+      p.4 ''our 14-year oxide-VCSEL process experience''), all authors at UIUC (Holonyak Micro and Nanotechnology Laboratory,
+      affiliation only; no facility statement, facility empty). Epitaxial wafer grown by IntelliEpi (wafer supplier, note
+      only; not in the registry). Oxide-aperture size from IR images of an adjacent process-monitor mesa (p.2); diameter entered
+      as current_aperture_diameter_um (D851 registry back-fill, gf_03). Designed for minimum gain-cavity detuning near 77
+      K (design FP dip 894 nm / PL 926 nm at RT, p.2). Not entered: Table I 6.8 um column (Ith 0.19 mA, intrinsic f3dB 39.2
+      / 40.5 GHz at I/Ith 5 / 7) and Table II 6.8 um energy per bit are attributed to ref. [15] (D259); TDECQ 2.56 dB cited
+      from [15]; power density 38.8 kW/cm2 at Pmax (no parameter). Ith values differ between Fig. 3 (spectrum device), Fig.
+      4(a) (L-I-V) and p.6 (40 K list): entered per locator.'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2'
+  cmp_lit_chaw2025_vcsel_4p5um:
+    notes: 'Fab org_university_of_illinois_urbana_champaign: first-person process statements (p.2 ''We investigated the scaling
+      ... by reducing the oxide-aperture size using carefully controlled process parameters'' in the wet oxidation furnace;
+      p.4 ''our 14-year oxide-VCSEL process experience''), all authors at UIUC (Holonyak Micro and Nanotechnology Laboratory,
+      affiliation only; no facility statement, facility empty). Epitaxial wafer grown by IntelliEpi (wafer supplier, note
+      only; not in the registry). Oxide-aperture size from IR images of an adjacent process-monitor mesa (p.2); diameter entered
+      as current_aperture_diameter_um (D851 registry back-fill, gf_03). Designed for minimum gain-cavity detuning near 77
+      K (design FP dip 894 nm / PL 926 nm at RT, p.2). Power density 62.6 kW/cm2 at Pmax (no parameter). Multimode at 2.9
+      K (Fig. 3(b)); one dominant peak at RT. 4.5 / 6.8 um devices on a different die from the 1.8 / 2.5 um devices (p.4).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2'
+  cmp_lit_chaw2025_vcsel_2p9um:
+    notes: 'Fab org_university_of_illinois_urbana_champaign: first-person process statements (p.2 ''We investigated the scaling
+      ... by reducing the oxide-aperture size using carefully controlled process parameters'' in the wet oxidation furnace;
+      p.4 ''our 14-year oxide-VCSEL process experience''), all authors at UIUC (Holonyak Micro and Nanotechnology Laboratory,
+      affiliation only; no facility statement, facility empty). Epitaxial wafer grown by IntelliEpi (wafer supplier, note
+      only; not in the registry). Oxide-aperture size from IR images of an adjacent process-monitor mesa (p.2); diameter entered
+      as current_aperture_diameter_um (D851 registry back-fill, gf_03). Designed for minimum gain-cavity detuning near 77
+      K (design FP dip 894 nm / PL 926 nm at RT, p.2). Nearly single mode at RT (SMSR 28 dB), three modes at 2.9 K (p.3).
+      Bandwidth values are the extracted intrinsic optical response (RC parasitics de-embedded with the group''s microwave
+      model, ref. [18]; S21 / S11 measured to 50 GHz after SOLT calibration), measured at 40 K. Resonance peak amplitude about
+      6 dB at 40 K (p.7). Table II theoretical energy-per-bit limit 14.06 / 28.69 fJ/bit at 1 / 2 mA (calculated, no parameter).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2'
+  cmp_lit_chaw2025_vcsel_2p5um:
+    notes: 'Fab org_university_of_illinois_urbana_champaign: first-person process statements (p.2 ''We investigated the scaling
+      ... by reducing the oxide-aperture size using carefully controlled process parameters'' in the wet oxidation furnace;
+      p.4 ''our 14-year oxide-VCSEL process experience''), all authors at UIUC (Holonyak Micro and Nanotechnology Laboratory,
+      affiliation only; no facility statement, facility empty). Epitaxial wafer grown by IntelliEpi (wafer supplier, note
+      only; not in the registry). Oxide-aperture size from IR images of an adjacent process-monitor mesa (p.2); diameter entered
+      as current_aperture_diameter_um (D851 registry back-fill, gf_03). Designed for minimum gain-cavity detuning near 77
+      K (design FP dip 894 nm / PL 926 nm at RT, p.2). Highest slope efficiency of the series (scaling down to 2.5 um, p.4).
+      Power density 171.1 kW/cm2 at Pmax (no parameter). Same die as the 1.8 um L-I-V device (p.4).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2'
+  cmp_lit_chaw2025_vcsel_1p8um:
+    notes: 'Fab org_university_of_illinois_urbana_champaign: first-person process statements (p.2 ''We investigated the scaling
+      ... by reducing the oxide-aperture size using carefully controlled process parameters'' in the wet oxidation furnace;
+      p.4 ''our 14-year oxide-VCSEL process experience''), all authors at UIUC (Holonyak Micro and Nanotechnology Laboratory,
+      affiliation only; no facility statement, facility empty). Epitaxial wafer grown by IntelliEpi (wafer supplier, note
+      only; not in the registry). Oxide-aperture size from IR images of an adjacent process-monitor mesa (p.2); diameter entered
+      as current_aperture_diameter_um (D851 registry back-fill, gf_03). Designed for minimum gain-cavity detuning near 77
+      K (design FP dip 894 nm / PL 926 nm at RT, p.2). Single mode at RT (SMSR 38.5 dB), two modes at 2.9 K (p.3). Power density
+      204.7 kW/cm2 at Pmax (no parameter). 40 K Ith: p.6 static list prints 0.30 mA, Fig. 9(b) label and Table I header print
+      0.29 mA for the bandwidth device: both entered with their locators. Bandwidth values are the extracted intrinsic response
+      (RC parasitics de-embedded, ref. [18]); > 50 GHz is the 50 GHz measurement limit. Resonance peak amplitude about 4.5
+      dB at 40 K (p.7). Table II theoretical energy-per-bit limit < 11.93 / < 26.37 fJ/bit at 1 / 2 mA; conclusion < 12 fJ/bit
+      (calculated with f3dB capped at 50 GHz, no parameter).'
+    why: 'notes refresh after the D851 back-fill: only the sentences that called the now-entered values not entered / without
+      a parameter are rewritten; locator p.2'

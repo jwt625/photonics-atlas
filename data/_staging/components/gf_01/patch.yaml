@@ -1,0 +1,1417 @@
+# Back-fill patch gf_01 (D851 registry back-fill, 2026-11-29): add_metrics for values earlier batches skipped as
+# registry gaps. Each op names the D851 parameter and the gf_01 rows.csv row_id. New component rows (and their metrics)
+# are written directly to components.csv / component_metrics.csv in this directory (see BATCH_REPORT.md).
+add_metrics:
+- metric_id: cmp_lit_a2013_adc_mode_mux_4ch_tm-m15
+  component_id: cmp_lit_a2013_adc_mode_mux_4ch_tm
+  parameter: gap_nm
+  value: '300'
+  unit: nm
+  condition: gap width wg between the narrow access waveguide and the bus in the ADC coupling regions (design, all three stages)
+  basis: derived
+  locator: p.2
+  notes: Printed 0.3 um; x1000 (um -> nm). Design value used for the FDTD coupling lengths.
+  why: D851 gap_nm; gf_01 rows.csv row 2573
+- metric_id: cmp_lit_a2017_dual_core_taper_mux_10ch-m63
+  component_id: cmp_lit_a2017_dual_core_taper_mux_10ch
+  parameter: gap_nm
+  value: '120'
+  unit: nm
+  condition: 'coupling-section gap wig1 = wig2 of the dual-core adiabatic tapers, all stages #1-#5 (design; minimum set by
+    fabrication)'
+  basis: design_target
+  locator: p.3 Sec. 2; p.4 Table 1
+  why: D851 gap_nm; gf_01 rows.csv row 2582
+- metric_id: cmp_lit_a2017_dual_core_taper_mux_10ch-m64
+  component_id: cmp_lit_a2017_dual_core_taper_mux_10ch
+  parameter: gap_nm
+  value: '900'
+  unit: nm
+  condition: 'input-end gap wig0 of the dual-core tapers, stages #3-#5 (design, Table 1)'
+  basis: derived
+  locator: p.4 Table 1; p.4 Sec. 2
+  notes: 'Printed 0.9 um in Table 1; x1000 (um -> nm). The p.4 text gives wig0 = 0.5 um for stage #5 (conflict with Table
+    1, kept in notes as printed, D417 precedent).'
+  why: 'D851 gap_nm; gf_01 rows.csv row 2584; row 2583 (0.5 um, p.4 text for stage #5) kept in notes, D417'
+- metric_id: cmp_lit_a2017_dual_core_taper_mux_10ch-m65
+  component_id: cmp_lit_a2017_dual_core_taper_mux_10ch
+  parameter: gap_nm
+  value: '500'
+  unit: nm
+  condition: 'input-end gap wig0 of the dual-core tapers, stages #1-#2 (design, Table 1)'
+  basis: derived
+  locator: p.4 Table 1
+  notes: Printed 0.5 um; x1000 (um -> nm).
+  why: 'D851 gap_nm (found during back-fill); Table 1 stages #1-#2'
+- metric_id: cmp_lit_a2017_dual_core_taper_mux_10ch-m66
+  component_id: cmp_lit_a2017_dual_core_taper_mux_10ch
+  parameter: gap_nm
+  value: '1200'
+  unit: nm
+  condition: 'output-end gap wig3 of the dual-core tapers, all stages #1-#5 (design, Table 1; p.4 text for stage #5)'
+  basis: derived
+  locator: p.4 Table 1; p.4 Sec. 2
+  notes: Printed 1.2 um; x1000 (um -> nm).
+  why: 'D851 gap_nm; gf_01 rows.csv row 2585; Table 1 prints 1.2 um for every stage, not only #5'
+- metric_id: cmp_lit_aamer2012_dc_pol_splitter-m3
+  component_id: cmp_lit_aamer2012_dc_pol_splitter
+  parameter: gap_nm
+  value: '300'
+  unit: nm
+  condition: gap of the 13 um directional-coupler polarization splitter
+  basis: design_target
+  locator: p.2 Sec. III; Fig. 3(d)
+  why: D851 gap_nm; gf_01 rows.csv row 2638
+- metric_id: cmp_lit_aamer2012_rotator_25um-m8
+  component_id: cmp_lit_aamer2012_rotator_25um
+  parameter: polarization_conversion_efficiency_pct
+  value: '82.2'
+  unit: '%'
+  qualifier: gt
+  wavelength_nm: '1545'
+  wavelength_max_nm: '1575'
+  wavelength_inferred: 'true'
+  polarization: te
+  condition: TE input -> TM, 25 um rotator in the polarization-diversity test circuit; normalized to the total output, PCE
+    = 10 log10(T_TE-TM / (T_TE-TE + T_TE-TM)) (Eq. 1); grating couplers and splitter normalized out
+  basis: derived
+  locator: p.3 Sec. IV, Eq. (1), Fig. 5; p.3 Sec. V
+  notes: Printed PCE above -0.85 dB over a 30 nm range; 10^(-0.085) x 100 = 82.2 %. Wavelength span from the Fig. 5 axis (1545-1575
+    nm); the text states only the 30 nm width.
+  why: D851 polarization_conversion_efficiency_pct; gf_01 rows.csv row 4520
+- metric_id: cmp_lit_abdulla2011_mems_racetrack_ring-m16
+  component_id: cmp_lit_abdulla2011_mems_racetrack_ring
+  parameter: pull_in_voltage_v
+  value: '9.2'
+  unit: V
+  condition: 40 um SiNx/Au bimorph cantilever over the ring, static DC actuation, white-light interferometry; at pull-in the
+    cantilever touches the waveguide
+  basis: measured
+  locator: p.7 Sec. 4.1, Fig. 6; p.9 Sec. 4.2
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4707
+- metric_id: cmp_lit_abediasl2015_si_wg-m4
+  component_id: cmp_lit_abediasl2015_si_wg
+  parameter: sidewall_roughness_rms_nm
+  value: '7.5'
+  unit: nm
+  condition: sidewall roughness estimated from the measured 1.27 dB/mm single-mode waveguide loss (coherence length 10 nm)
+  basis: author_estimate
+  locator: p.3 Sec. 2
+  notes: Printed as a roughness 'variance' of 7.5 nm; given in nm, entered as the rms sigma. Estimation model not stated.
+  why: D851 sidewall_roughness_rms_nm; gf_01 rows.csv row 5237
+- metric_id: cmp_lit_acoleyen2011_nems_slot_ps_9um-m9
+  component_id: cmp_lit_acoleyen2011_nems_slot_ps_9um
+  parameter: pull_in_voltage_v
+  value: '18'
+  unit: V
+  qualifier: ge
+  condition: free-standing 9 um slot (Sec. II parameters), Euler beam model with fixed (clamped) ends, residual axial stress
+    neglected; highest voltage with a stable solution
+  basis: simulated
+  locator: p.2 Sec. III, Fig. 4
+  notes: The paper states a stable solution up to 18 V; above the pull-in voltage no solution is found.
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4703
+- metric_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um-m11
+  component_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um
+  parameter: mech_q
+  value: '7'
+  unit: '1'
+  condition: fundamental mechanical resonance of one 5.8 um beam, fixed boundary conditions, gas (air) damping at atmospheric
+    pressure, calculated with the Eq. (12) model (ref. [16])
+  basis: simulated
+  locator: p.10 Sec. 5.2, Eq. (12)
+  notes: Printed 'a Qgas of only 7'; damping time 2Q/omega0 = 37 ns.
+  why: D851 mech_q; gf_01 rows.csv row 3482
+- metric_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um-m12
+  component_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um
+  parameter: pull_in_voltage_v
+  value: '34'
+  unit: V
+  qualifier: approx
+  condition: one 5.8 um slot beam, fixed (clamped) boundary conditions, Euler beam model
+  basis: simulated
+  locator: p.5; Fig. 4
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4704
+- metric_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um-m13
+  component_id: cmp_lit_acoleyen2012_nems_slot_ps_3x5p8um
+  parameter: pull_in_voltage_v
+  value: '15'
+  unit: V
+  qualifier: approx
+  condition: one 5.8 um slot beam, hinged boundary conditions, Euler beam model
+  basis: simulated
+  locator: p.5; Fig. 4
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4705
+- metric_id: cmp_lit_adya2024_gst_pin_8um_10nm-m3
+  component_id: cmp_lit_adya2024_gst_pin_8um_10nm
+  parameter: switching_energy_pj
+  value: '108350'
+  unit: pJ
+  condition: RESET (amorphization), 10 V / 500 ns pulse on the PIN micro-heater
+  basis: derived
+  locator: p.5
+  notes: Printed 108.35 nJ; x1000 (nJ -> pJ).
+  why: D851 switching_energy_pj; gf_01 rows.csv row 5860
+- metric_id: cmp_lit_adya2024_gst_pin_8um_10nm-m4
+  component_id: cmp_lit_adya2024_gst_pin_8um_10nm
+  parameter: switching_energy_pj
+  value: '4070000'
+  unit: pJ
+  condition: SET (crystallization), 4.5 V / 60 us pulse with 36 us falling edge
+  basis: derived
+  locator: p.5
+  notes: Printed 4.07e3 nJ; x1000 (nJ -> pJ).
+  why: D851 switching_energy_pj; gf_01 rows.csv row 5862
+- metric_id: cmp_lit_adya2024_gst_pin_8um_12p5nm-m7
+  component_id: cmp_lit_adya2024_gst_pin_8um_12p5nm
+  parameter: switching_energy_pj
+  value: '103000'
+  unit: pJ
+  condition: RESET (amorphization), 12 V / 350 ns pulse on the PIN micro-heater
+  basis: derived
+  locator: p.5-6
+  notes: Printed 103 nJ ('measured switching energies', p.6); x1000 (nJ -> pJ).
+  why: D851 switching_energy_pj; gf_01 rows.csv row 5861
+- metric_id: cmp_lit_adya2024_gst_pin_8um_12p5nm-m8
+  component_id: cmp_lit_adya2024_gst_pin_8um_12p5nm
+  parameter: switching_energy_pj
+  value: '3380000'
+  unit: pJ
+  condition: SET (crystallization), 4.5 V / 50 us pulse with 30 us falling edge
+  basis: derived
+  locator: p.6
+  notes: Printed 3.38e3 nJ; x1000 (nJ -> pJ).
+  why: D851 switching_energy_pj; gf_01 rows.csv row 5863
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m12
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: confinement_factor_pct
+  value: '80'
+  unit: '%'
+  qualifier: gt
+  wavelength_nm: '1533'
+  condition: 'pump (1480 nm) and signal (1533 nm) modes in the Al2O3:Er3+ active region, design calculation for the 2.5 um
+    wide / 270 nm etched channel'
+  basis: simulated
+  locator: p.4 Sec. 2
+  notes: One value stated for both modes (pump-signal overlap 97 %).
+  why: D851 confinement_factor_pct; gf_01 rows.csv row 963
+- metric_id: cmp_lit_agazzi2010_si_al2o3er_inverse_taper-m11
+  component_id: cmp_lit_agazzi2010_si_al2o3er_inverse_taper
+  parameter: misalignment_excess_loss_db
+  value: '0.2'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  scope: per_component
+  condition: '0.5 um horizontal misalignment of the Al2O3:Er3+ channel over the Si taper, taper coupler without the residual
+    Si structures (BPM); additional loss at that offset'
+  basis: simulated
+  locator: p.7 Sec. 4
+  notes: Simulation wavelength not stated; C-band operating range of the amplifier. Printed 'only 0.2 dB additional loss'.
+  why: D851 misalignment_excess_loss_db; gf_01 rows.csv row 3658
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m13
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: signal_enhancement_db
+  value: '7.2'
+  unit: dB
+  wavelength_nm: '1533'
+  polarization: te
+  condition: 1 uW signal, 53 mW launched 1480 nm pump; S = 10 log10(Ip / Iu), pumped vs unpumped transmitted signal of the
+    13.5 mm structure
+  basis: measured
+  locator: p.7 Sec. 3, Eq. (1), Fig. 5(a); p.1 Abstract
+  notes: Not a net gain (no net gain obtained, p.7). Audit raster re-read 7.20 dB.
+  why: D851 signal_enhancement_db; gf_01 rows.csv row 5515
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m14
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: signal_enhancement_db
+  value: '5.3'
+  unit: dB
+  wavelength_nm: '1525'
+  polarization: te
+  condition: 1 uW signal, last point at about 53 mW launched pump
+  basis: extracted_from_figure
+  locator: p.7 Fig. 5(a)
+  notes: Read off Fig. 5(a), +/- 0.1 dB (audit raster read 5.28 dB).
+  why: D851 signal_enhancement_db; gf_01 rows.csv row 5516
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m15
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: signal_enhancement_db
+  value: '2.45'
+  unit: dB
+  wavelength_nm: '1565'
+  polarization: te
+  condition: 1 uW signal, last point at about 53 mW launched pump
+  basis: extracted_from_figure
+  locator: p.7 Fig. 5(a)
+  notes: Read off Fig. 5(a), +/- 0.1 dB.
+  why: D851 signal_enhancement_db; gf_01 rows.csv row 5517
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m16
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: signal_enhancement_db
+  value: '6.4'
+  unit: dB
+  wavelength_nm: '1533'
+  polarization: te
+  condition: 100 uW signal (onset of saturation), last point at about 53 mW launched pump
+  basis: extracted_from_figure
+  locator: p.7 Fig. 5(b)
+  notes: Read off Fig. 5(b), +/- 0.1 dB (audit raster read 6.39 dB).
+  why: D851 signal_enhancement_db; gf_01 rows.csv row 5518
+- metric_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm-m17
+  component_id: cmp_lit_agazzi2010_al2o3er_si_al2o3er_amp_13p5mm
+  parameter: signal_enhancement_db
+  value: '7.1'
+  unit: dB
+  wavelength_nm: '1533'
+  polarization: te
+  condition: 10 uW signal, last point at about 53 mW launched pump
+  basis: extracted_from_figure
+  locator: p.7 Fig. 5(b)
+  notes: Read off Fig. 5(b), +/- 0.1 dB.
+  why: D851 signal_enhancement_db (found during back-fill); Fig. 5(b) 10 uW series
+- metric_id: cmp_lit_ahmmed2020_te2_pass_filter_3mode-m25
+  component_id: cmp_lit_ahmmed2020_te2_pass_filter_3mode
+  parameter: gap_nm
+  value: '4700'
+  unit: nm
+  condition: core separation D of the asymmetric directional couplers ADC1-ADC3 (design)
+  basis: derived
+  locator: p.6 Table 1
+  notes: 'Printed ''Core separation, D'' 4.70 um; x1000 (um -> nm). Read as edge-to-edge: a 4.70 um centre-to-centre spacing
+    would make the 14.25 um and 2.30 um wide cores overlap.'
+  why: D851 gap_nm; gf_01 rows.csv row 2602
+- metric_id: cmp_lit_ahmmed2020_te3_pass_filter_4mode-m31
+  component_id: cmp_lit_ahmmed2020_te3_pass_filter_4mode
+  parameter: gap_nm
+  value: '3580'
+  unit: nm
+  condition: core separation D of the asymmetric directional couplers ADC1-ADC3 (design)
+  basis: derived
+  locator: p.6 Table 1
+  notes: 'Printed ''Core separation, D'' 3.58 um; x1000 (um -> nm). Read as edge-to-edge: a 3.58 um centre-to-centre spacing
+    would make the 22.00 um and 2.83 um wide cores overlap.'
+  why: D851 gap_nm; gf_01 rows.csv row 2603
+- metric_id: cmp_lit_akca2018_wg_sin_rib_2um-m7
+  component_id: cmp_lit_akca2018_wg_sin_rib_2um
+  parameter: effective_index
+  value: '1.55'
+  unit: '1'
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: fundamental TE mode of the rib waveguide, BPM simulation
+  basis: simulated
+  locator: p.2 Sec. II-A
+  notes: Wavelength not printed with the value; the AWG spectrometers are centred at 1550 nm.
+  why: D851 effective_index; gf_01 rows.csv row 1894
+- metric_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2-m5
+  component_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2
+  parameter: absorbed_fraction_pct
+  value: '92.8'
+  unit: '%'
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: passive reference structure with the same 57.2 um U-shaped nanowire (no contacts) between two grating couplers;
+    transmission of 7 structures with L_NW 0-60 um, measured value at 57.2 um
+  basis: derived
+  locator: p.7 Methods
+  notes: Printed eta_A = 0.928; x100. Test-structure value. Measurement wavelength not printed; eta_A stated almost wavelength
+    independent in the band of interest (device characterized at 1550 nm).
+  why: D851 absorbed_fraction_pct; gf_01 rows.csv row 18
+- metric_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2-m6
+  component_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2
+  parameter: absorbed_fraction_pct
+  value: '91.7'
+  unit: '%'
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: best linear fit of log(T / T(L_NW = 0)) vs L_NW over the 7 passive reference structures, evaluated at 57.2 um
+  basis: derived
+  locator: p.7 Methods
+  notes: Printed 0.917; x100.
+  why: D851 absorbed_fraction_pct (found during back-fill); same passage
+- metric_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2-m7
+  component_id: cmp_lit_akhlaghi2015_tw_snspd_l57p2
+  parameter: absorbed_fraction_pct
+  value: '90'
+  unit: '%'
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: designed eta_A of the travelling-wave detector
+  basis: simulated
+  locator: p.5; p.7 Methods
+  notes: Printed simulated eta_A of 0.90; x100.
+  why: D851 absorbed_fraction_pct (found during back-fill); design value
+- metric_id: cmp_lit_akin2024_ingap_pm_meander_wg_1p6mm-m7
+  component_id: cmp_lit_akin2024_ingap_pm_meander_wg_1p6mm
+  parameter: output_power_mw
+  value: '0.08'
+  unit: mW
+  wavelength_nm: '1542.1'
+  ref_plane: on_chip
+  condition: peak on-chip second-harmonic (TM00) power for the TE00 pump at 1542.1 nm, on-chip pump 1.56 mW
+  basis: derived
+  locator: p.4; p.3 Fig. 2(c)
+  notes: Printed 80 uW; /1000 (uW -> mW). wavelength_nm is the pump wavelength.
+  why: D851 output_power_mw; gf_01 rows.csv row 4112
+- metric_id: cmp_lit_akin2024_ingap_pm_meander_wg_1p6mm-m8
+  component_id: cmp_lit_akin2024_ingap_pm_meander_wg_1p6mm
+  parameter: tuning_range_nm
+  value: '12.7'
+  unit: nm
+  condition: phase-matching (pump) wavelength tuned by chip temperature up to 95 C (thermoelectric-cooler limited), 0.17 nm/C
+  basis: measured
+  locator: p.4; p.3 Fig. 2(e)
+  why: D851 tuning_range_nm; gf_01 rows.csv row 6357
+- metric_id: cmp_lit_akiyama2005_qd_soa_6p15mm-m10
+  component_id: cmp_lit_akiyama2005_qd_soa_6p15mm
+  parameter: facet_angle_deg
+  value: '8'
+  unit: deg
+  condition: tilted waveguide with an 8 deg off angle plus window structure at the facets (lasing suppression)
+  basis: design_target
+  locator: p.2; Fig. 1
+  why: D851 facet_angle_deg; gf_01 rows.csv row 2095
+- metric_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4-m19
+  component_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4
+  parameter: osnr_db
+  value: '23.0'
+  unit: dB
+  condition: worst path I1 -> O2 (circuit gain lower than anticipated); resolution bandwidth 0.06 nm; switch circuit output
+  basis: measured
+  locator: p.5 Sec. IV
+  why: D851 osnr_db; gf_01 rows.csv row 4090; worst path
+- metric_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4-m20
+  component_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4
+  parameter: osnr_db
+  value: '39.5'
+  unit: dB
+  statistic: best
+  condition: path I3 -> O1; resolution bandwidth 0.06 nm; switch circuit output
+  basis: measured
+  locator: p.5 Sec. IV; Fig. 6
+  why: D851 osnr_db; gf_01 rows.csv row 4090; best path
+- metric_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4-m21
+  component_id: cmp_lit_alboresmejia2010_soa_crossbar_4x4
+  parameter: osnr_db
+  value: '37'
+  unit: dB
+  qualifier: gt
+  condition: five of the paths, including four-stage paths; resolution bandwidth 0.06 nm
+  basis: measured
+  locator: p.5 Sec. IV
+  why: D851 osnr_db (found during back-fill)
+- metric_id: cmp_lit_alloush2021_mll_946mhz-m15
+  component_id: cmp_lit_alloush2021_mll_946mhz
+  parameter: rf_linewidth_hz
+  value: '70750'
+  unit: Hz
+  temperature_k: '290.15'
+  condition: passive mode locking, fundamental tone at 946 MHz, gain 143 mA, absorber -3.7 V; 3 dB width of a Lorentzian fit
+    (short span, narrow RBW, value not printed)
+  basis: derived
+  locator: p.3 Sec. III; p.2 Fig. 2; p.2 Table I
+  notes: Printed 70.75 kHz (Table I rounds to 70 kHz); x1000 (kHz -> Hz). Heat sink 17 C.
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5119
+- metric_id: cmp_lit_alloush2021_mll_946mhz-m16
+  component_id: cmp_lit_alloush2021_mll_946mhz
+  parameter: rf_linewidth_hz
+  value: '1'
+  unit: Hz
+  qualifier: lt
+  temperature_k: '290.15'
+  condition: hybrid mode locking (RF-modulated absorber); determined by the RF source linewidth, limited by the 1 Hz resolution
+    bandwidth (Table I footnote)
+  basis: measured
+  locator: p.2 Table I
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5120
+- metric_id: cmp_lit_anthony2019_ge_pin_l50-m12
+  component_id: cmp_lit_anthony2019_ge_pin_l50
+  parameter: absorption_loss_db_per_cm
+  value: '1303'
+  unit: dB/cm
+  wavelength_nm: '1900'
+  bias_v: '-1'
+  condition: lumped alpha_sum of the detector section (intrinsic Ge/Si absorption, free-carrier absorption from doping, contact-metal
+    absorption); fit of photocurrent vs L_DET (Eq. 1) over p-i-n devices with L_Ge = 0, 0 dBm at the input coupler
+  basis: derived
+  locator: p.3 Sec. III, Eq. (1), Fig. 4
+  notes: Printed alpha_sum = 0.03 /um (power coefficient); x1e4 x 10/ln(10) = 1302.9 dB/cm. Fit over a device series of varying
+    L_DET with the same cross-section, not this 50 um device alone. alpha_Ge = 0.0017 /um (Ge in isolation, FEMSIM fit) is
+    a material value, not entered.
+  why: D851 absorption_loss_db_per_cm; gf_01 rows.csv row 36
+- metric_id: cmp_lit_arafat2024_ingaas_qw_pd-m6
+  component_id: cmp_lit_arafat2024_ingaas_qw_pd
+  parameter: absorbed_fraction_pct
+  value: '25'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1967'
+  wavelength_inferred: 'true'
+  condition: 'waveguide-coupled light: share of the measured 28 % relative power drop through the PD (output GC with vs without
+    PD, 100 um MMF collection) attributed to QW absorption; 3 % other losses'
+  basis: author_estimate
+  locator: p.3 Results
+  notes: The split of the measured 28 % drop is the authors' attribution. Wavelength of this measurement not printed; 1967
+    nm laser used for the PD characterization.
+  why: D851 absorbed_fraction_pct; gf_01 rows.csv row 7
+- metric_id: cmp_lit_arianfard2020_zigzag_mcslr_bpf-m4
+  component_id: cmp_lit_arianfard2020_zigzag_mcslr_bpf
+  parameter: group_delay_ps
+  value: '18'
+  unit: ps
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: passband peak of the zig-zag MC-SLR bandpass filter (L_SLR = L = 100 um, t_s = t_b = 0.78), Port 1 to Port 2,
+    scattering-matrix model
+  basis: simulated
+  locator: p.14-15; p.16 Fig. 10(b)
+  notes: Read off Fig. 10(b) at the peak near 1550.05 nm, +/- 0.5 ps.
+  why: D851 group_delay_ps; gf_01 rows.csv row 2774
+- metric_id: cmp_lit_arianfard2020_parallel_mcslr_fano-m4
+  component_id: cmp_lit_arianfard2020_parallel_mcslr_fano
+  parameter: fano_slope_rate_db_per_nm
+  value: '389'
+  unit: dB/nm
+  condition: Fano resonance of the parallel MC-SLR (L_SLR = L = 100 um, t_s 0.74, t_b 0.94), ER about 13.9 dB
+  basis: simulated
+  locator: p.5 Sec. III; Fig. 2(b)
+  notes: 'Paper definition: ratio of the ER to the corresponding wavelength difference at the Fano resonance.'
+  why: D851 fano_slope_rate_db_per_nm; gf_01 rows.csv row 5584; component is resonator.other (report said wdm.other)
+- metric_id: cmp_lit_asano2017_hetero_nanocavity-m20
+  component_id: cmp_lit_asano2017_hetero_nanocavity
+  parameter: hole_diameter_nm
+  value: '220'
+  unit: nm
+  condition: circular air holes of the triangular photonic-crystal lattice (design)
+  basis: derived
+  locator: p.3 Sec. 2
+  notes: Printed radius 110 nm; x2.
+  why: D851 hole_diameter_nm; gf_01 rows.csv row 2960
+- metric_id: cmp_lit_asano2017_hetero_nanocavity-m21
+  component_id: cmp_lit_asano2017_hetero_nanocavity
+  parameter: mode_volume_lambda_n3
+  value: '1.4'
+  unit: (lambda/n)^3
+  wavelength_nm: '1555.85'
+  wavelength_max_nm: '1567.5'
+  wavelength_inferred: 'true'
+  condition: design cavity, 3D FDTD; printed as 1.4 cubic resonant wavelengths in the material
+  basis: simulated
+  locator: p.3 Sec. 2
+  notes: 'Simulation wavelength not printed; measured resonances of this design 1555.85-1567.5 nm (Table 1, cavity #6).'
+  why: D851 mode_volume_lambda_n3; gf_01 rows.csv row 3778
+- metric_id: cmp_lit_asano2017_hetero_nanocavity-m22
+  component_id: cmp_lit_asano2017_hetero_nanocavity
+  parameter: photon_lifetime_ns
+  value: '9.2'
+  unit: ns
+  wavelength_nm: '1555.85'
+  wavelength_max_nm: '1567.5'
+  wavelength_inferred: 'true'
+  condition: 'best cavity #8 after the 4th oxidation / DHF cycle; time-domain decay after a 10 ns excitation pulse, fitted
+    to the later part (> 25 ns)'
+  basis: measured
+  locator: p.6; p.8 Fig. 3
+  notes: 'Corresponds to Q = 1.11e7 (q_loaded row). Resonance of cavity #8 not printed; range of this design from Table 1.'
+  why: D851 photon_lifetime_ns; gf_01 rows.csv row 4422
+- metric_id: cmp_lit_asano2017_hetero_nanocavity-m23
+  component_id: cmp_lit_asano2017_hetero_nanocavity
+  parameter: q_absorption
+  value: '17200000'
+  unit: '1'
+  qualifier: approx
+  statistic: mean
+  n_samples: '8'
+  wavelength_nm: '1555.85'
+  wavelength_max_nm: '1567.5'
+  wavelength_inferred: 'true'
+  condition: 'eight cavities after the 4th oxidation / DHF cycle: Avg(1/Q_abs) = Avg(1/Q_imp) 1.05e-7 minus FDTD Avg(1/Q_scat)
+    4.7e-8 for sigma_hole 0.25 nm (sigma_hole from S.D.(1/Q_imp), assuming the absorption does not fluctuate)'
+  basis: author_estimate
+  locator: p.9
+  notes: 'Printed Avg.(1/Q_abs) ~5.8e-8; Q_abs = 1 / 5.8e-8 = 1.72e7. Basis author_estimate: rests on the stated assumption.'
+  why: D851 q_absorption; gf_01 rows.csv row 4779
+- metric_id: cmp_lit_ashida2017_hetero_nanocavity-m12
+  component_id: cmp_lit_ashida2017_hetero_nanocavity
+  parameter: hole_diameter_nm
+  value: '210'
+  unit: nm
+  condition: circular air holes of the triangular lattice of the heterostructure nanocavity (design)
+  basis: derived
+  locator: p.3 Sec. 2
+  notes: Printed radius 105 nm; x2. The radius is stated for the heterostructure nanocavity only, not for the L3 drop filter.
+  why: D851 hole_diameter_nm; gf_01 rows.csv row 2950
+- metric_id: cmp_lit_ashida2018_phc_dh_nanocavity-m17
+  component_id: cmp_lit_ashida2018_phc_dh_nanocavity
+  parameter: hole_diameter_nm
+  value: '226'
+  unit: nm
+  qualifier: approx
+  condition: air-hole radius estimated by SEM for chips close to the wafer centre
+  basis: derived
+  locator: p.2 Sec. II; p.7 Table II
+  notes: Printed radius 'about 113 nm'; x2.
+  why: D851 hole_diameter_nm; gf_01 rows.csv row 2953
+- metric_id: cmp_lit_ashida2018_phc_dh_nanocavity-m18
+  component_id: cmp_lit_ashida2018_phc_dh_nanocavity
+  parameter: hole_diameter_nm
+  value: '226.8'
+  value_max: '237.2'
+  unit: nm
+  statistic: range
+  n_samples: '9'
+  condition: SEM radii of nine chips A6-D6 and E6-E10 from the wafer centre to the edge (not the spectrally measured chips);
+    SEM accuracy about 2 nm
+  basis: derived
+  locator: p.7 Table II; p.7 Sec. IV
+  notes: Printed radii 113.4-118.6 nm; x2.
+  why: D851 hole_diameter_nm (found during back-fill); Table II chip radii
+- metric_id: cmp_lit_asch2025_flipchip_taper-m10
+  component_id: cmp_lit_asch2025_flipchip_taper
+  parameter: misalignment_excess_loss_db
+  value: '10'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  scope: per_interface
+  condition: additional vertical SiN-to-EpoCore distance of 1 um; coupling efficiency reduction from Lumerical MODE EME
+  basis: simulated
+  locator: p.12
+  notes: Simulation wavelength not printed; O-band device.
+  why: D851 misalignment_excess_loss_db; gf_01 rows.csv row 3647
+- metric_id: cmp_lit_atsumi2018_elephant_coupler_7um-m3
+  component_id: cmp_lit_atsumi2018_elephant_coupler_7um
+  parameter: beam_divergence_deg
+  value: '14'
+  unit: deg
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  condition: far-field FWHM, full angle, X and Y axes; f-theta lens system; 1.55 um band TE input from the chip edge
+  basis: measured
+  locator: p.6 Sec. 4, Fig. 5(b)
+  why: D851 beam_divergence_deg; gf_01 rows.csv row 331
+- metric_id: cmp_lit_atsumi2018_elephant_coupler_7um-m4
+  component_id: cmp_lit_atsumi2018_elephant_coupler_7um
+  parameter: beam_divergence_deg
+  value: '23'
+  unit: deg
+  wavelength_nm: '1550'
+  polarization: te
+  condition: far-field 1/e2 full width, X and Y axes (printed figure label)
+  basis: measured
+  locator: p.6 Fig. 5(b)
+  why: D851 beam_divergence_deg; gf_01 rows.csv row 332
+- metric_id: cmp_lit_atsumi2018_elephant_coupler_9um-m9
+  component_id: cmp_lit_atsumi2018_elephant_coupler_9um
+  parameter: bw_0p5db_nm
+  value: '150'
+  unit: nm
+  qualifier: gt
+  polarization: te
+  condition: 0.5-dB-loss bandwidth of the loopback (two elephant couplers + ~5 mm Si waveguide), SLD + OSA, tip-lensed 5 um
+    beam-waist fibers
+  basis: measured
+  locator: p.7 Sec. 4; p.6 Fig. 6(b)
+  why: D851 bw_0p5db_nm; gf_01 rows.csv row 499
+- metric_id: cmp_lit_auth2019_qd_mll_9p4ghz-m20
+  component_id: cmp_lit_auth2019_qd_mll_9p4ghz
+  parameter: rf_linewidth_hz
+  value: '400'
+  unit: Hz
+  temperature_k: '293.15'
+  condition: fundamental 9.4 GHz repetition-rate (inter-mode beat) -3 dB line width, gain 105 mA, absorber reverse bias 0.6
+    V; Lorentzian line followed by the timing phase noise up to 10 MHz offset
+  basis: measured
+  locator: p.8 Sec. 3; p.8 Fig. 7(b); p.9 Table 2; p.1 Abstract
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5125
+- metric_id: cmp_lit_auth2019_qd_mll_9p4ghz-m21
+  component_id: cmp_lit_auth2019_qd_mll_9p4ghz
+  parameter: rf_linewidth_hz
+  value: '520000'
+  unit: Hz
+  temperature_k: '293.15'
+  condition: repetition-rate line width, gain 115 mA, absorber reverse bias 1.0 V
+  basis: derived
+  locator: p.9 Table 2
+  notes: Printed 520 kHz; x1000.
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5126
+- metric_id: cmp_lit_auth2019_qd_mll_9p4ghz-m22
+  component_id: cmp_lit_auth2019_qd_mll_9p4ghz
+  parameter: rf_linewidth_hz
+  value: '4000'
+  unit: Hz
+  temperature_k: '293.15'
+  condition: repetition-rate line width, gain 120 mA, absorber reverse bias 2.6 V
+  basis: derived
+  locator: p.9 Table 2
+  notes: Printed 4 kHz; x1000.
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5127
+- metric_id: cmp_lit_auth2019_qd_mll_9p4ghz-m23
+  component_id: cmp_lit_auth2019_qd_mll_9p4ghz
+  parameter: rf_beat_snr_db
+  value: '59'
+  unit: dB
+  temperature_k: '293.15'
+  condition: peak RF signal-to-noise ratio of the fundamental mode-locking beat, maximum of the bias map at gain 160 mA, absorber
+    reverse bias 1.4 V; RBW not printed
+  basis: measured
+  locator: p.4 Sec. 3; p.5 Fig. 3(a)
+  why: D851 rf_beat_snr_db; gf_01 rows.csv row 5092
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l0p5m-m6
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l0p5m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.6'
+  value_max: '0.8'
+  unit: 1/W/m
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: fitted from CE vs pump power of the 0.5 / 1 / 1.5 / 2 m spirals with the 2.5 x 0.67 um cross-section, assuming
+    4 dB/m average propagation loss
+  basis: author_estimate
+  locator: p.6
+  notes: 'Printed ''around 0.6-0.8 W-1m-1''; one value for the length series, entered on each of its rows. author_estimate:
+    rests on the assumed loss.'
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3939
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l0p5m-m7
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l0p5m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.75'
+  unit: 1/W/m
+  wavelength_nm: '1550'
+  condition: calculated from the simulated effective area and n2 = 2.5e-19 m2/W, 2.5 x 0.67 um cross-section
+  basis: simulated
+  locator: p.6
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3940
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1m-m6
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.6'
+  value_max: '0.8'
+  unit: 1/W/m
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: fitted from CE vs pump power of the 0.5 / 1 / 1.5 / 2 m spirals with the 2.5 x 0.67 um cross-section, assuming
+    4 dB/m average propagation loss
+  basis: author_estimate
+  locator: p.6
+  notes: 'Printed ''around 0.6-0.8 W-1m-1''; one value for the length series, entered on each of its rows. author_estimate:
+    rests on the assumed loss.'
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3939
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1m-m7
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.75'
+  unit: 1/W/m
+  wavelength_nm: '1550'
+  condition: calculated from the simulated effective area and n2 = 2.5e-19 m2/W, 2.5 x 0.67 um cross-section
+  basis: simulated
+  locator: p.6
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3940
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1p5m-m6
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1p5m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.6'
+  value_max: '0.8'
+  unit: 1/W/m
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: fitted from CE vs pump power of the 0.5 / 1 / 1.5 / 2 m spirals with the 2.5 x 0.67 um cross-section, assuming
+    4 dB/m average propagation loss
+  basis: author_estimate
+  locator: p.6
+  notes: 'Printed ''around 0.6-0.8 W-1m-1''; one value for the length series, entered on each of its rows. author_estimate:
+    rests on the assumed loss.'
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3939
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1p5m-m7
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l1p5m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.75'
+  unit: 1/W/m
+  wavelength_nm: '1550'
+  condition: calculated from the simulated effective area and n2 = 2.5e-19 m2/W, 2.5 x 0.67 um cross-section
+  basis: simulated
+  locator: p.6
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3940
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l2m-m6
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l2m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.6'
+  value_max: '0.8'
+  unit: 1/W/m
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: fitted from CE vs pump power of the 0.5 / 1 / 1.5 / 2 m spirals with the 2.5 x 0.67 um cross-section, assuming
+    4 dB/m average propagation loss
+  basis: author_estimate
+  locator: p.6
+  notes: 'Printed ''around 0.6-0.8 W-1m-1''; one value for the length series, entered on each of its rows. author_estimate:
+    rests on the assumed loss.'
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3939
+- metric_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l2m-m7
+  component_id: cmp_lit_ayan2023_sin_spiral_fwm_w2p5_l2m
+  parameter: nonlinear_gamma_per_w_m
+  value: '0.75'
+  unit: 1/W/m
+  wavelength_nm: '1550'
+  condition: calculated from the simulated effective area and n2 = 2.5e-19 m2/W, 2.5 x 0.67 um cross-section
+  basis: simulated
+  locator: p.6
+  why: D851 nonlinear_gamma_per_w_m; gf_01 rows.csv row 3940
+- metric_id: cmp_lit_babichev2025_ba_sl1-m4
+  component_id: cmp_lit_babichev2025_ba_sl1
+  parameter: internal_loss_per_cm
+  value: '8'
+  unit: 1/cm
+  temperature_k: '293.15'
+  condition: structure No. 1; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_loss_per_cm; gf_01 rows.csv row 3115
+- metric_id: cmp_lit_babichev2025_ba_sl1-m5
+  component_id: cmp_lit_babichev2025_ba_sl1
+  parameter: internal_quantum_efficiency_pct
+  value: '54'
+  unit: '%'
+  temperature_k: '293.15'
+  condition: structure No. 1; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_quantum_efficiency_pct; gf_01 rows.csv row 3136
+- metric_id: cmp_lit_babichev2025_ba_sl2-m4
+  component_id: cmp_lit_babichev2025_ba_sl2
+  parameter: internal_loss_per_cm
+  value: '6'
+  unit: 1/cm
+  temperature_k: '293.15'
+  condition: structure No. 2; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_loss_per_cm; gf_01 rows.csv row 3116
+- metric_id: cmp_lit_babichev2025_ba_sl2-m5
+  component_id: cmp_lit_babichev2025_ba_sl2
+  parameter: internal_quantum_efficiency_pct
+  value: '53'
+  unit: '%'
+  temperature_k: '293.15'
+  condition: structure No. 2; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_quantum_efficiency_pct; gf_01 rows.csv row 3137
+- metric_id: cmp_lit_babichev2025_ba_sl3-m4
+  component_id: cmp_lit_babichev2025_ba_sl3
+  parameter: internal_loss_per_cm
+  value: '10'
+  unit: 1/cm
+  temperature_k: '293.15'
+  condition: structure No. 3; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_loss_per_cm; gf_01 rows.csv row 3117
+- metric_id: cmp_lit_babichev2025_ba_sl3-m5
+  component_id: cmp_lit_babichev2025_ba_sl3
+  parameter: internal_quantum_efficiency_pct
+  value: '43'
+  unit: '%'
+  temperature_k: '293.15'
+  condition: structure No. 3; linear fit 1/eta_ext = (alpha_i/alpha_m + 1)/eta_i over cavity lengths, mirror loss from an
+    assumed facet reflectivity 0.32; pulsed 300 ns / 4 kHz, 20 C
+  basis: measured
+  locator: p.2 Table I; p.3 Sec. IV-A
+  notes: Standard cavity-length fit of the authors' data (D80a); the facet reflectivity is an assumed input.
+  why: D851 internal_quantum_efficiency_pct; gf_01 rows.csv row 3138
+- metric_id: cmp_lit_badri2019_mfe_slot_crossing_3x3-m16
+  component_id: cmp_lit_badri2019_mfe_slot_crossing_3x3
+  parameter: back_reflection_db
+  value: '12'
+  unit: dB
+  qualifier: gt
+  band: c_band
+  condition: return loss into the input port across the C band, 2-D FDTD
+  basis: simulated
+  locator: p.6
+  notes: Printed 'lower than -12 dB'.
+  why: D851 back_reflection_db; gf_01 rows.csv row 219
+- metric_id: cmp_lit_badri2019_mfe_slot_crossing_3x3-m17
+  component_id: cmp_lit_badri2019_mfe_slot_crossing_3x3
+  parameter: back_reflection_db
+  value: '7'
+  unit: dB
+  qualifier: ge
+  band: o_band
+  condition: return loss in the O band, worst case (2-D FDTD); insertion loss rises to 1.9 dB there
+  basis: simulated
+  locator: p.6
+  notes: Printed 'as high as -7 dB'.
+  why: D851 back_reflection_db; gf_01 rows.csv row 220
+- metric_id: cmp_lit_badri2019_simple_slot_intersection_3x3-m6
+  component_id: cmp_lit_badri2019_simple_slot_intersection_3x3
+  parameter: back_reflection_db
+  value: '13.0'
+  unit: dB
+  wavelength_nm: '1550'
+  condition: reflection back into input in1 of the plain three-slot intersection, 2-D FDTD
+  basis: simulated
+  locator: p.3 Fig. 2
+  notes: Printed -13.0 dB figure label.
+  why: D851 back_reflection_db; gf_01 rows.csv row 221
+- metric_id: cmp_lit_badri2019_mfe_slot_crossing_3x3-m18
+  component_id: cmp_lit_badri2019_mfe_slot_crossing_3x3
+  parameter: min_feature_nm
+  value: '18'
+  unit: nm
+  condition: smallest inclusion-layer width of the multilayer Maxwell fisheye lens (outer layers limited to 18 nm; inner layers
+    35 nm), design
+  basis: design_target
+  locator: p.4; Fig. 3(c)
+  why: D851 min_feature_nm; gf_01 rows.csv row 3588; row 3587 (35 nm inner layers) in condition
+- metric_id: cmp_lit_baghban2017_bragg_rect_lb252_dw50-m11
+  component_id: cmp_lit_baghban2017_bragg_rect_lb252_dw50
+  parameter: sidewall_corrugation_depth_nm
+  value: '50'
+  unit: nm
+  condition: rectangular corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 700 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1106
+- metric_id: cmp_lit_baghban2017_bragg_rect_lb252_dw75-m10
+  component_id: cmp_lit_baghban2017_bragg_rect_lb252_dw75
+  parameter: sidewall_corrugation_depth_nm
+  value: '75'
+  unit: nm
+  condition: rectangular corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 700 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1107
+- metric_id: cmp_lit_baghban2017_bragg_rect_lb252_dw100-m10
+  component_id: cmp_lit_baghban2017_bragg_rect_lb252_dw100
+  parameter: sidewall_corrugation_depth_nm
+  value: '100'
+  unit: nm
+  condition: rectangular corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 700 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1108
+- metric_id: cmp_lit_baghban2017_bragg_rect_lb252_dw125-m11
+  component_id: cmp_lit_baghban2017_bragg_rect_lb252_dw125
+  parameter: sidewall_corrugation_depth_nm
+  value: '125'
+  unit: nm
+  condition: rectangular corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 700 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1109
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb252_dw50-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb252_dw50
+  parameter: sidewall_corrugation_depth_nm
+  value: '50'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1106
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb252_dw75-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb252_dw75
+  parameter: sidewall_corrugation_depth_nm
+  value: '75'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1107
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb252_dw100-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb252_dw100
+  parameter: sidewall_corrugation_depth_nm
+  value: '100'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1108
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb252_dw125-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb252_dw125
+  parameter: sidewall_corrugation_depth_nm
+  value: '125'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 252.5 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1109
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb505_dw50-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb505_dw50
+  parameter: sidewall_corrugation_depth_nm
+  value: '50'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 505 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1106
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb505_dw75-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb505_dw75
+  parameter: sidewall_corrugation_depth_nm
+  value: '75'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 505 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1107
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb505_dw100-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb505_dw100
+  parameter: sidewall_corrugation_depth_nm
+  value: '100'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 505 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1108
+- metric_id: cmp_lit_baghban2017_bragg_sin_lb505_dw125-m11
+  component_id: cmp_lit_baghban2017_bragg_sin_lb505_dw125
+  parameter: sidewall_corrugation_depth_nm
+  value: '125'
+  unit: nm
+  condition: sinusoidal corrugation amplitude Delta w as drawn on one sidewall (Fig. 5), both sidewalls modulated in phase
+    (symmetric); w0 760 nm, period 505 nm, L_B 505 um
+  basis: design_target
+  locator: p.6 Sec. 3.2; p.7 Fig. 5(a)-(b); p.4 Sec. 2.2
+  notes: 'w(x) = w0 + Delta w f(x) with |f| <= 1 (p.6): the width swings by 2 Delta w, i.e. Delta w per sidewall, matching
+    the Fig. 5 drawing.'
+  why: D851 sidewall_corrugation_depth_nm; gf_01 rows.csv row 1109
+- metric_id: cmp_lit_baghdadi2021_dual_slot_noem_ps-m13
+  component_id: cmp_lit_baghdadi2021_dual_slot_noem_ps
+  parameter: mech_q
+  value: '0.72'
+  unit: '1'
+  condition: mechanical resonance seen in the step response of the MZI test structure (under-damped)
+  basis: measured
+  locator: p.5; Fig. 5(c)
+  why: D851 mech_q; gf_01 rows.csv row 3479
+- metric_id: cmp_lit_bai2023_parabolic_wedge_taper-m4
+  component_id: cmp_lit_bai2023_parabolic_wedge_taper
+  parameter: crosstalk_db
+  value: '34.7'
+  value_max: '35.3'
+  unit: dB
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1600'
+  polarization: te
+  condition: adjacent-channel coupling between neighbouring wedge tapers at the FPR-array interface, 200 nm gap, TE, simulated
+  basis: simulated
+  locator: p.3 Fig. 4(e)-(f); p.4
+  notes: 'Read off Fig. 4(e)/(f) over 1500-1600 nm, +/- 0.3 dB; text: parabolic taper 8 / 6 dB (TE / TM) lower than linear.'
+  why: D851 crosstalk_db; gf_01 rows.csv row 1440
+- metric_id: cmp_lit_bai2023_parabolic_wedge_taper-m5
+  component_id: cmp_lit_bai2023_parabolic_wedge_taper
+  parameter: crosstalk_db
+  value: '29.9'
+  value_max: '32.3'
+  unit: dB
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1600'
+  polarization: tm
+  condition: adjacent-channel coupling between neighbouring wedge tapers at the FPR-array interface, 200 nm gap, TM, simulated
+  basis: simulated
+  locator: p.3 Fig. 4(e)-(f); p.4
+  notes: 'Read off Fig. 4(e)/(f) over 1500-1600 nm, +/- 0.3 dB; text: parabolic taper 8 / 6 dB (TE / TM) lower than linear.
+    Report gave about 32 dB; the TM curve runs from about -32.3 dB at 1500 nm to -29.9 dB at 1600 nm.'
+  why: D851 crosstalk_db; gf_01 rows.csv row 1441
+- metric_id: cmp_lit_bai2023_linear_wedge_taper-m3
+  component_id: cmp_lit_bai2023_linear_wedge_taper
+  parameter: crosstalk_db
+  value: '28.0'
+  value_max: '28.7'
+  unit: dB
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1600'
+  polarization: te
+  condition: adjacent-channel coupling between neighbouring wedge tapers at the FPR-array interface, 200 nm gap, TE, simulated
+  basis: simulated
+  locator: p.3 Fig. 4(e)-(f); p.4
+  notes: 'Read off Fig. 4(e)/(f) over 1500-1600 nm, +/- 0.3 dB; text: parabolic taper 8 / 6 dB (TE / TM) lower than linear.'
+  why: D851 crosstalk_db; gf_01 rows.csv row 1442
+- metric_id: cmp_lit_bai2023_linear_wedge_taper-m4
+  component_id: cmp_lit_bai2023_linear_wedge_taper
+  parameter: crosstalk_db
+  value: '25.5'
+  value_max: '26.0'
+  unit: dB
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1600'
+  polarization: tm
+  condition: adjacent-channel coupling between neighbouring wedge tapers at the FPR-array interface, 200 nm gap, TM, simulated
+  basis: simulated
+  locator: p.3 Fig. 4(e)-(f); p.4
+  notes: 'Read off Fig. 4(e)/(f) over 1500-1600 nm, +/- 0.3 dB; text: parabolic taper 8 / 6 dB (TE / TM) lower than linear.
+    Report gave about 25 dB.'
+  why: D851 crosstalk_db; gf_01 rows.csv row 1443
+- metric_id: cmp_lit_bakonyi2003_qd_soa_2p4mm-m6
+  component_id: cmp_lit_bakonyi2003_qd_soa_2p4mm
+  parameter: pdg_db
+  value: '20'
+  unit: dB
+  qualifier: ge
+  wavelength_nm: '1300'
+  wavelength_inferred: 'true'
+  condition: polarization dependence of the chip gain (TM gain maximum blue-shifted)
+  basis: measured
+  locator: p.3; p.4 Sec. III
+  notes: Printed 'at least 20 dB' (p.3) and 'more than 20 dB' (p.4). Wavelength not printed with the value; gain measured
+    at 1300 nm.
+  why: D851 pdg_db; gf_01 rows.csv row 4245
+- metric_id: cmp_lit_barazani2023_mems_switch_1x4-m21
+  component_id: cmp_lit_barazani2023_mems_switch_1x4
+  parameter: pull_in_voltage_v
+  value: '68'
+  unit: V
+  condition: parallel-plate electrostatic gap-closing actuator (6 um electrostatic gap), wafer A devices; platform snaps to
+    the stoppers at 68 V (last stable 1.47 um at 66 V)
+  basis: measured
+  locator: p.9 Sec. V-A; Fig. 14
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4712
+- metric_id: cmp_lit_barazani2023_mems_switch_1x4-m22
+  component_id: cmp_lit_barazani2023_mems_switch_1x4
+  parameter: pull_in_voltage_v
+  value: '62'
+  value_max: '64'
+  unit: V
+  condition: parallel-plate electrostatic gap-closing actuator, wafer B device (last stable 1.39 um before pull-in)
+  basis: measured
+  locator: p.9 Sec. V-A; Fig. 14
+  why: D851 pull_in_voltage_v; gf_01 rows.csv row 4713
+- metric_id: cmp_lit_barbarin2006_ring_mll_sa40-m20
+  component_id: cmp_lit_barbarin2006_ring_mll_sa40
+  parameter: confinement_factor_pct
+  value: '28'
+  unit: '%'
+  wavelength_nm: '1530'
+  wavelength_inferred: 'true'
+  condition: bulk InGaAsP gain material
+  basis: author_estimate
+  locator: p.9
+  notes: 'Printed 0.28 (fraction); x100. Origin not stated. Wavelength: 1530 nm emission of the laser.'
+  why: D851 confinement_factor_pct; gf_01 rows.csv row 977
+- metric_id: cmp_lit_barbarin2006_ring_mll_sa40-m21
+  component_id: cmp_lit_barbarin2006_ring_mll_sa40
+  parameter: facet_angle_deg
+  value: '7'
+  unit: deg
+  condition: angled output facets with AR coating to reduce facet reflectivity
+  basis: design_target
+  locator: p.3 Sec. 2
+  why: D851 facet_angle_deg; gf_01 rows.csv row 2103
+- metric_id: cmp_lit_barbarin2006_ring_mll_sa40-m22
+  component_id: cmp_lit_barbarin2006_ring_mll_sa40
+  parameter: rf_beat_snr_db
+  value: '50'
+  unit: dB
+  condition: fundamental RF peak above the noise floor; Iamp 389 mA, SA -2.0 V, Iwg 140 mA; RBW 200 kHz, 20 GHz span
+  basis: measured
+  locator: p.4 Sec. 3.2; p.5 Fig. 2(a)
+  notes: Also 33 dB above the lower-frequency signal (separate ratio, not entered).
+  why: D851 rf_beat_snr_db; gf_01 rows.csv row 5090
+- metric_id: cmp_lit_barbarin2006_ring_mll_sa40-m23
+  component_id: cmp_lit_barbarin2006_ring_mll_sa40
+  parameter: rf_linewidth_hz
+  value: '400000'
+  unit: Hz
+  qualifier: lt
+  condition: -3 dB width of the fundamental RF peak; Iamp 389 mA, SA -2.0 V, Iwg 140 mA; RBW 16 kHz, 250 MHz span
+  basis: derived
+  locator: p.4 Sec. 3.2; p.5 Fig. 2(b); p.11 Sec. 4
+  notes: Printed < 400 kHz; x1000. The -20 dB width (2.8 MHz) is a separate quantity.
+  why: D851 rf_linewidth_hz; gf_01 rows.csv row 5121
+- metric_id: cmp_lit_barwicz2017_metamaterial_coupler-m5
+  component_id: cmp_lit_barwicz2017_metamaterial_coupler
+  parameter: width_nm
+  value: '120'
+  unit: nm
+  condition: Si nanorod width in the coupler section (design; rod period 400 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(a)
+  notes: Labelled design dimension in Fig. 3(a).
+  why: D851 width_nm; gf_01 rows.csv row 5838; coupler-section role
+- metric_id: cmp_lit_barwicz2017_mm_converter_62p5um-m3
+  component_id: cmp_lit_barwicz2017_mm_converter_62p5um
+  parameter: width_nm
+  value: '210'
+  unit: nm
+  condition: Si nanorod width at the end of the tapered-up section (design; rod period 400 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b)
+  notes: Labelled design dimension in Fig. 3(b); converter feature sizes as designed.
+  why: D851 width_nm; gf_01 rows.csv row 5836
+- metric_id: cmp_lit_barwicz2017_mm_converter_62p5um-m4
+  component_id: cmp_lit_barwicz2017_mm_converter_62p5um
+  parameter: width_nm
+  value: '160'
+  unit: nm
+  condition: rod width of the hybrid-waveguide section (design; period 300 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5837
+- metric_id: cmp_lit_barwicz2017_mm_converter_62p5um-m5
+  component_id: cmp_lit_barwicz2017_mm_converter_62p5um
+  parameter: width_nm
+  value: '120'
+  unit: nm
+  condition: bridge width between the rods of the hybrid-waveguide section (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5838; hybrid bridge role
+- metric_id: cmp_lit_barwicz2017_mm_converter_62p5um-m6
+  component_id: cmp_lit_barwicz2017_mm_converter_62p5um
+  parameter: width_nm
+  value: '400'
+  unit: nm
+  condition: solid output (routing) waveguide width (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(d)
+  notes: Labelled design dimension in Fig. 3(d).
+  why: D851 width_nm; gf_01 rows.csv row 5840
+- metric_id: cmp_lit_barwicz2017_mm_converter_125um-m3
+  component_id: cmp_lit_barwicz2017_mm_converter_125um
+  parameter: width_nm
+  value: '210'
+  unit: nm
+  condition: Si nanorod width at the end of the tapered-up section (design; rod period 400 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b)
+  notes: Labelled design dimension in Fig. 3(b); converter feature sizes as designed.
+  why: D851 width_nm; gf_01 rows.csv row 5836
+- metric_id: cmp_lit_barwicz2017_mm_converter_125um-m4
+  component_id: cmp_lit_barwicz2017_mm_converter_125um
+  parameter: width_nm
+  value: '160'
+  unit: nm
+  condition: rod width of the hybrid-waveguide section (design; period 300 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5837
+- metric_id: cmp_lit_barwicz2017_mm_converter_125um-m5
+  component_id: cmp_lit_barwicz2017_mm_converter_125um
+  parameter: width_nm
+  value: '120'
+  unit: nm
+  condition: bridge width between the rods of the hybrid-waveguide section (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5838; hybrid bridge role
+- metric_id: cmp_lit_barwicz2017_mm_converter_125um-m6
+  component_id: cmp_lit_barwicz2017_mm_converter_125um
+  parameter: width_nm
+  value: '400'
+  unit: nm
+  condition: solid output (routing) waveguide width (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(d)
+  notes: Labelled design dimension in Fig. 3(d).
+  why: D851 width_nm; gf_01 rows.csv row 5840
+- metric_id: cmp_lit_barwicz2017_mm_converter_250um-m4
+  component_id: cmp_lit_barwicz2017_mm_converter_250um
+  parameter: width_nm
+  value: '210'
+  unit: nm
+  condition: Si nanorod width at the end of the tapered-up section (design; rod period 400 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b)
+  notes: Labelled design dimension in Fig. 3(b); converter feature sizes as designed.
+  why: D851 width_nm; gf_01 rows.csv row 5836
+- metric_id: cmp_lit_barwicz2017_mm_converter_250um-m5
+  component_id: cmp_lit_barwicz2017_mm_converter_250um
+  parameter: width_nm
+  value: '160'
+  unit: nm
+  condition: rod width of the hybrid-waveguide section (design; period 300 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5837
+- metric_id: cmp_lit_barwicz2017_mm_converter_250um-m6
+  component_id: cmp_lit_barwicz2017_mm_converter_250um
+  parameter: width_nm
+  value: '120'
+  unit: nm
+  condition: bridge width between the rods of the hybrid-waveguide section (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5838; hybrid bridge role
+- metric_id: cmp_lit_barwicz2017_mm_converter_250um-m7
+  component_id: cmp_lit_barwicz2017_mm_converter_250um
+  parameter: width_nm
+  value: '400'
+  unit: nm
+  condition: solid output (routing) waveguide width (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(d)
+  notes: Labelled design dimension in Fig. 3(d).
+  why: D851 width_nm; gf_01 rows.csv row 5840
+- metric_id: cmp_lit_barwicz2017_mm_converter_500um-m3
+  component_id: cmp_lit_barwicz2017_mm_converter_500um
+  parameter: width_nm
+  value: '210'
+  unit: nm
+  condition: Si nanorod width at the end of the tapered-up section (design; rod period 400 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b)
+  notes: Labelled design dimension in Fig. 3(b); converter feature sizes as designed.
+  why: D851 width_nm; gf_01 rows.csv row 5836
+- metric_id: cmp_lit_barwicz2017_mm_converter_500um-m4
+  component_id: cmp_lit_barwicz2017_mm_converter_500um
+  parameter: width_nm
+  value: '160'
+  unit: nm
+  condition: rod width of the hybrid-waveguide section (design; period 300 nm)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5837
+- metric_id: cmp_lit_barwicz2017_mm_converter_500um-m5
+  component_id: cmp_lit_barwicz2017_mm_converter_500um
+  parameter: width_nm
+  value: '120'
+  unit: nm
+  condition: bridge width between the rods of the hybrid-waveguide section (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(c)
+  notes: Labelled design dimension in Fig. 3(c).
+  why: D851 width_nm; gf_01 rows.csv row 5838; hybrid bridge role
+- metric_id: cmp_lit_barwicz2017_mm_converter_500um-m6
+  component_id: cmp_lit_barwicz2017_mm_converter_500um
+  parameter: width_nm
+  value: '400'
+  unit: nm
+  condition: solid output (routing) waveguide width (design)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(d)
+  notes: Labelled design dimension in Fig. 3(d).
+  why: D851 width_nm; gf_01 rows.csv row 5840
+- metric_id: cmp_lit_bauters2013_sn100_sbend_2p8um-m6
+  component_id: cmp_lit_bauters2013_sn100_sbend_2p8um
+  parameter: il_er_bw_nm
+  value: '180'
+  unit: nm
+  qualifier: approx
+  condition: ER >= 20 dB and loss <= 0.2 dB at the same time; 100 nm thick cores at a 1 mm bend radius (mode-solver design)
+  basis: simulated
+  locator: p.4 Sec. 2
+  why: D851 il_er_bw_nm; gf_01 rows.csv row 1264
+- metric_id: cmp_lit_bauters2013_sn40_8sbend_4um-m6
+  component_id: cmp_lit_bauters2013_sn40_8sbend_4um
+  parameter: min_bend_radius_um
+  value: '9800'
+  unit: um
+  condition: each of the 8 s-bends, 9.8 mm radius through 3.66 deg
+  basis: derived
+  locator: p.6 Sec. 3
+  notes: Printed 9.8 mm; x1000.
+  why: D851 min_bend_radius_um; gf_01 rows.csv row 4871
+- metric_id: cmp_lit_bauters2013_sn40_8sbend_5um-m6
+  component_id: cmp_lit_bauters2013_sn40_8sbend_5um
+  parameter: min_bend_radius_um
+  value: '9800'
+  unit: um
+  condition: each of the 8 s-bends, 9.8 mm radius through 3.66 deg
+  basis: derived
+  locator: p.6 Sec. 3
+  notes: Printed 9.8 mm; x1000.
+  why: D851 min_bend_radius_um; gf_01 rows.csv row 4871
+- metric_id: cmp_lit_bauters2013_sn40_spiral_1m-m5
+  component_id: cmp_lit_bauters2013_sn40_spiral_1m
+  parameter: min_bend_radius_um
+  value: '9800'
+  unit: um
+  condition: centre s-bend of the 1 m spiral
+  basis: derived
+  locator: p.6 Sec. 3; Fig. 5(b)
+  notes: Printed 9.8 mm; x1000.
+  why: D851 min_bend_radius_um; gf_01 rows.csv row 4871
+- metric_id: cmp_lit_bauters2013_sn40_sbend28_3p5um-m7
+  component_id: cmp_lit_bauters2013_sn40_sbend28_3p5um
+  parameter: min_bend_radius_um
+  value: '28000'
+  unit: um
+  condition: single s-bend, 28 mm radius through 20.8 deg
+  basis: derived
+  locator: p.6 Sec. 3; Fig. 5(a)
+  notes: Printed 28 mm; x1000.
+  why: D851 min_bend_radius_um; gf_01 rows.csv row 4872
+- metric_id: cmp_lit_bauters2013_sn100_thinclad_sbend-m2
+  component_id: cmp_lit_bauters2013_sn100_thinclad_sbend
+  parameter: min_bend_radius_um
+  value: '1000'
+  unit: um
+  condition: s-bend of Fig. 6(a), thin SiO2 upper cladding
+  basis: derived
+  locator: p.7
+  notes: Printed 'at a 1-mm radius'; x1000.
+  why: D851 min_bend_radius_um (found during back-fill)
+- metric_id: cmp_lit_bauters2013_sn100_sbend_2p8um-m7
+  component_id: cmp_lit_bauters2013_sn100_sbend_2p8um
+  parameter: min_bend_radius_um
+  value: '1000'
+  unit: um
+  qualifier: approx
+  condition: s-bend of Fig. 6(a), 2.8 um core, 15 um upper cladding
+  basis: derived
+  locator: p.7
+  notes: Printed 'near a bend radius of 1 mm' and, for the same s-bend with thin cladding, 'at a 1-mm radius'; x1000.
+  why: D851 min_bend_radius_um (found during back-fill)
+- metric_id: cmp_lin2026a_lt_waveguide-m2
+  component_id: cmp_lin2026a_lt_waveguide
+  parameter: surface_roughness_rms_nm
+  value: '0.2'
+  unit: nm
+  condition: etched LT waveguide surface, AFM, 5 x 5 um2 scan (surface type not further specified)
+  basis: measured
+  locator: p.5 Fig. 2(f)
+  why: D851 surface_roughness_rms_nm; gf_01 rows.csv row 5228

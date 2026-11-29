@@ -1,0 +1,2726 @@
+# Back-fill patch gf_14 (D851 registry back-fill, 2026-11-29): add_metrics for values earlier batches skipped as
+# registry gaps, and components.notes rewrites of the sentences that called those values not entered / no
+# parameter. Each op names the D851 parameter and the gf_14 rows.csv row_id. New component rows (and their
+# metrics) are written directly to components.csv / component_metrics.csv in this directory (BATCH_REPORT.md).
+components:
+  cmp_lit_roeloffzen2013_obfn16_rr_delay_lines:
+    notes: '16 x 1 optical beamforming network (OBFN) for Ku-band phased-array antennas (Sec. 5.1, Figs. 9-10): binary-tree
+      combining circuit with 40 ring-resonator (RR) delay lines, an MZI-double-RR optical sideband filter and a carrier reinsertion
+      circuit; each RR tunable in coupling and round-trip phase by heaters (chromium heaters, p.12). Class resonator.ring
+      with the ring array as one row (D165; xiang2018 precedent): the registry has no delay-line class. These are the paper''s
+      own new measurements (abstract p.1 ''demonstrate new measurements ... on a 16 channel optical beamforming network'';
+      Figs. 9 / 10 carry no ''from [N]''), so kept (D259 / D408). Delay results entered as group_delay_ps (D851): a cascade
+      of 6 RRs reaches a maximum delay of 650 ps over a 4.5 GHz bandwidth (p.14, Fig. 10(d)); 2-, 3- and 4-RR cascades read
+      off Fig. 10(a)-(c). Design requirements, not entered: 16 inputs, 4.5 GHz optical bandwidth, maximum delay 290 ps (p.14).
+      No operating wavelength is printed for this chip. Fig. 9(c)-(d): processed wafer and packaged, fiber-pigtailed chip.
+      Fab empty: the TriPleX process is described passively (p.9, ''are fabricated using a LPCVD process'') with no fabricating
+      org named; LioniX BV and SATRAX BV appear only as author affiliations (Contract v7; zhuang2016 / bauters2011a precedent,
+      D545 / D806).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_rombouts2024_switch_4x4:
+    notes: 'Input split by two cascaded 2x2 MMIs to four paths, one gate SOA per path (350-650 um, minimal SOA spacing 250
+      um), shuffle with shallow crossings, two cascaded 2x2 MMIs to each output; edge-coupled I/O on the east side, 2 x 4.6
+      mm2 PIC (p.3 Sec. II-III, Fig. 2). Paths i4o1 and i4o3 have no SOA. SOA values on cmp_lit_rombouts2024_gate_soa_600um
+      (D396). chuck 20 C, lensed fibers, quasi-TE, losses of 90/10 splitter, polarization controllers and fibers calibrated
+      out (p.3 Sec. III). OSNR 38 dB at -5 dBm input (p.2) and the path i3o1 values of Fig. 7(a) are entered as osnr_db (D851);
+      the 47.5 dB maximum belongs to the 1x8 test path (cmp_lit_rombouts2024_test_1x8_path); the PAM-4 path OSNRs 35.4 / 34.0
+      / 31.4 dB (p.7) are not entered (measurement point not stated; the text ties them to the added external SOA). Not entered:
+      power penalties (0.3-0.5 dB 10 Gb/s NRZ, within 0.5 dB 100 Gb/s PAM-4, 0.11-0.70 dB LWDM channel averages; system metrics);
+      Fig. 11 per-path gain / loss bars and Fig. 10(b) per-length on/off ratios (figure-only, per-SOA); scaling projections
+      of Fig. 25 (16-port loss, 21 nm bandwidth, 38 dB crosstalk; model). Fab: ''All growth and processing steps are performed
+      by SMART Photonics'' (p.3 Sec. II); circuit integrated with the open-access SMART Photonics O-band PDK (p.3 Sec. II).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_rombouts2024_gate_soa_600um:
+    notes: 'MQW active layer, gain mainly TE; TM not evaluated (p.3 Sec. II, Sec. III). Individual SOA results of the paper
+      are for this SOA unless noted (p.4 Sec. III-B); gain values are SOA gain: measured output-input power difference plus
+      the Sec. III-A passive losses of the i3o1 path (2.2 dB/facet coupling, 3.9 dB per MMI for the four MMIs, 0.13 dB per
+      shuffle crossing, waveguide loss from mask length x specified 3 / 5 dB/cm; p.4, Fig. 11 caption). Cross-note cmp_lit_rombouts2024_switch_4x4
+      (D396). chuck 20 C, lensed fibers, quasi-TE, losses of 90/10 splitter, polarization controllers and fibers calibrated
+      out (p.3 Sec. III). OSNR 37.9-39 dB at 1285 nm (path i3o1 output) is entered as osnr_db on cmp_lit_rombouts2024_switch_4x4
+      (D851). Not entered: gain drop 7.5 dB from 20 to 50 C on path i1o1 (Fig. 8; no registry parameter); ASE / gain peak
+      blue-shift to 1285 nm (center_wavelength_nm not allowed for amplifier); gain and 3-dB bandwidth versus SOA length (Fig.
+      9, other SOAs, figure-only); saturation input power about -2 dBm (cited, ref. [41]). Fab: ''All growth and processing
+      steps are performed by SMART Photonics'' (p.3 Sec. II); circuit integrated with the open-access SMART Photonics O-band
+      PDK (p.3 Sec. II).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_rombouts2024_test_1x8_path:
+    notes: 'On-chip: 500 um SOA, three cascaded 2x2 MMIs, 450 um SOA on one MMI output (200 um SOA on the other); no crossings.
+      The 8x1 combiner is emulated by an external VOA set to 3 x 3.9 dB, placed after the chip (booster configuration B) or
+      before it (pre-amplifier configuration P) (p.3 Sec. II; p.9 Sec. IV, Fig. 21). Gain spectra smoothed with a Savitzky-Golay
+      filter because of Fabry-Perot ripple. SOA values on cmp_lit_rombouts2024_test_1x8_soas (D396). chuck 20 C, lensed fibers,
+      quasi-TE, losses of 90/10 splitter, polarization controllers and fibers calibrated out (p.3 Sec. III). OSNR 46.4 / 38.4
+      dB, 37.5 / 32.7 dB, up to 47.5 / 38.7 dB and 42 / 30 dB entered as osnr_db (D851). Not entered: LWDM power penalty at
+      most 1.4 dB (B) and 4.3 dB (P, channel 1) (system metrics). Fab: ''All growth and processing steps are performed by
+      SMART Photonics'' (p.3 Sec. II); circuit integrated with the open-access SMART Photonics O-band PDK (p.3 Sec. II).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_rombouts2025_switch_8x8:
+    notes: 'Strictly non-blocking broadcast and select: booster SOA, three 1x2 MMI stages, gate SOAs, shallow crossings, three
+      MMI combine stages; sparse layout, not all port pairs connected (29 paths in Fig. 3(b)). SOA density 4.2x: details on
+      the amplifier row (cmp_lit_rombouts2025_switch_path_soa, D396). Chuck at 20 C, lensed fibers, quasi-TE. OSNR 52 dB (Table
+      I) and 44 dB at the chip output (p.5) entered as osnr_db (D851); 34 dB at the receiver (after the external pre-amplifier)
+      not entered. Not entered: power penalties 1.25 dB LWDM, 0.8 dB PAM-4 and path values (system metrics); estimated fully
+      loaded in-band crosstalk power -71.5 dBm (absolute power, not a suppression); 3.9 dB per MMI (attributed to ref. [11]);
+      crossing loss stated as unknown. ''fabricated by SMART Photonics'' (p.2 Sec. II).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_ropp2021_uniform_grating_50nm:
+    notes: 'Simulated outcoupling strength 0.014 um-1 at Wy = period y (p.3) entered as emission_rate_db_per_cm 608 dB/cm
+      (power decay, D851). Uniform gratings with nominally the same geometry were also fabricated; Fig. 2(c)-(d) plot their
+      outcoupling strength and angle change without printed values: not read as device rows. Decay-profile data are in a supplement
+      that is not cached.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_ros2022_ops_bowtie_6um:
+    notes: 'The pi/2 OPS used in the unbalanced MZI (Fig. 2(a)-(b)) and the 2x2 switch (Fig. 2(c)-(d)); Fig. 1(c) caption
+      calls the SEM heater 6 um long while the text (p.3) and Fig. 2(a) give 10 um. Not entered: loss per length (0.03 dB/um
+      total, 0.018 dB/um crystallization change, 0.2 dB/pi; per-length loss rejected D250), simulated 0.09 pi/um and L_pi
+      11 um, Table 1 summary (IL 0.36 dB for a 12 um OPS). Switching energies (176 nJ amorphization, 4-38 uJ partial crystallization,
+      38.4 uJ crystallization in Table 1) entered as switching_energy_pj (D851). SOI wafers with doping and contacts fabricated
+      on the 90-nm CMOS line of Lincoln Laboratory''s 200 mm foundry (p.2, p.12 Methods); waveguides and Sb2Se3 cells patterned
+      by two EBL steps (passive, place not stated). Facility support acknowledged (p.13): MIT MTL, Materials Research Laboratory
+      and Lincoln Laboratory Microelectronics Laboratory (last two not in registry). Grating couplers, 18-channel fiber array,
+      C+L OVA (p.12). Microheater impedance ~1 kohm; pulse voltages quoted as on-device [generator setting] (p.3-4).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_ros2022_ops_bridge_heater:
+    notes: 'Sb2Se3 only on top of each of five 2 um-wide n-doped bridges between the n++ regions; amorphization starts at
+      800 ns with 21 V [10.8 V], pulse width 800-1050 ns sets the level; single partial-amorphization pulse of 388 nJ (entered
+      as switching_energy_pj, D851) (p.7-8, Fig. 5). SOI wafers with doping and contacts fabricated on the 90-nm CMOS line
+      of Lincoln Laboratory''s 200 mm foundry (p.2, p.12 Methods); waveguides and Sb2Se3 cells patterned by two EBL steps
+      (passive, place not stated). Facility support acknowledged (p.13): MIT MTL, Materials Research Laboratory and Lincoln
+      Laboratory Microelectronics Laboratory (last two not in registry). Grating couplers, 18-channel fiber array, C+L OVA
+      (p.12). Microheater impedance ~1 kohm; pulse voltages quoted as on-device [generator setting] (p.3-4).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_rouvie2008_apd_sinx:
+    notes: 'Fab org_iii_v_lab: p.3 Conclusion ''We have designed, fabricated, and assessed'' with all six authors at the printed
+      ''Alcatel-Thales III-V Laboratory'' (p.1 footnote; D72 / D80b); the printed former name has no alias in org_aliases.csv
+      (reported). Text layer drops the math; values read from the page renders p.1-3. Surface-illuminated discrete APD chip
+      (in scope as kang2008a / arabhavi2020 vertical detectors). Geometry not entered as absorber_width_um (D153 role ambiguity):
+      mesa diameter 210 um (absorber layer extent) vs Zn-diffused junction window 30 um diameter (multiplied area) (p.1 Sec.
+      II). Punchthrough about 11 V (p.1-2). Simulated fields 670 kV/cm (avalanche) and 70 kV/cm (absorption) at 25 V (p.1,
+      2-D drift-diffusion, Fig. 1). Multiplied dark current I_dM = 1.25 nA ''calculated'' (p.2; no parameter for the multiplied
+      component). Activation energies 0.50 / 0.45 eV (inset table Fig. 2, p.2). Breakdown-voltage temperature coefficient
+      8.7e-4 K^-1 (p.2; InP comparison 1.5e-3 K^-1 cited to ref. [1], not entered). Dark currents at M = 10 vary from 11 nA
+      at 283 K to 486 nA at 363 K, 17 nA at ambient (p.3); multiplication factors 60-70 reached with dark currents below 1
+      uA at 283-363 K (p.3): the 283 K / 363 K values and the 60-70 gains are not entered because the bias for each temperature
+      is not printed. Ionization coefficient ratio k = alpha/beta = 4.5 from the McIntyre fit of Fig. 4 (p.3) entered as ionization_coefficient_ratio
+      0.222 (beta/alpha, D851). Calculated receiver sensitivities -36.9 dBm at 2.5 Gb/s and -29.7 dBm at 10 Gb/s with assumed
+      TIA noise (p.3; system calculation, not entered). Responsivity constant from 363 K down to 200 K on ''previous equivalent
+      structures'' (p.2; earlier work, not entered).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_roy2026_mems_switch_cell:
+    notes: 'Unit cell of a modified crossbar 8x8 (3.5 mm x 1.8 mm, p.2): the full switch has no reported performance, so no
+      row. Electrostatic SOI cantilever under Metal 2 (nominal 3 um gap), normally ON. Fab: taped out through the AIM MPW
+      run (p.1); the authors post-processed the dies (resist, passivation removal, alumina, timed wet release, first-person
+      account p.2-3; all authors UC Berkeley): fab AIM + UC Berkeley (adya2024, xiao2022, sattari2020 precedents). No registry
+      parameter (gap): deflection about 700 nm at 35 V (Fig. 2(a)); pull-in about 40 V, which destroys the actuator (Fig.
+      4(b)), is entered as pull_in_voltage_v (D851); Fig. 4(a) repeatability over cycles (endurance_cycles not allowed for
+      switch_fabric). About 1 us switching is a design projection (p.4), not entered. Supplementary sections cited in the
+      text are not in the cached file. Processing done in part at Marvell Nanolab and Stanford Nanofabrication Facility (p.5).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_runge2015_inp_pin_pd_chip:
+    notes: 'Fab: p.1 ''chips have been fabricated on a 3-inch InP wafer'' (passive), all authors Fraunhofer HHI -> fab empty
+      (D80b). Class photodetector.other: InP-native waveguide pin PD (D152). Chip-level values include the SSC and the bias
+      network. PDL within -0.25 to +0.25 dB from O- to L-band (p.2, Fig. 1) and the RF output power at 1-dB compression -2.1
+      / -5.3 / -8.3 dBm (p.2 Tab. 1) are entered as pdl_db / rf_output_power_dbm (D851). Not entered (no registry parameter
+      on photodetector): optical return loss below -30 dB from O- to L-band with SMF at the SSC facet (p.2, Fig. 2; back_reflection_db
+      not allowed on photodetector), third-order output intercept point 10 / 9 / 7 dBm at 95 / 120 / 130 GHz, 2 V (p.2, Fig.
+      6). Not entered: ''a 3dB bandwidth of 100GHz and above is expected'' after packaging (p.3; projection), 1310 nm frequency
+      response matching 1550 nm up to the 67 GHz instrument limit (p.2; no bandwidth value). No PD or SSC dimensions printed.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014_prs:
+    notes: 'Polarization crosstalk < -13 dB (1530-1580 nm) and about -10 dB (1500-1530 nm), p.5, entered as crosstalk_db (wrong-polarization
+      power relative to the input, edge-coupler-normalized; D851). Adiabatic-coupler gap 200 nm (p.4), bi-level taper 50 +
+      50 um and coupler 300 um (Fig. 1(a) p.3) and bend radius 450 um (p.4) entered as gap_nm / taper_length_um / coupling_length_um
+      / min_bend_radius_um (D851). Free-space objective coupling, free-space linear polarizers at input and output. Fab: fabricated
+      in the IME baseline process (p.4, p.6), access sponsored by CMC Microsystems (p.10; D83d / D398). PRS inputs and outputs
+      lead to edge couplers with 220 nm square tips (no separate coupler value printed).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014_psr_cleanup:
+    notes: 'Polarization crosstalk < -22 dB (1500-1580 nm, p.7; 9 dB better than the PRS as printed; may be limited by polarizer
+      accuracy) is entered as crosstalk_db (wrong-polarization power relative to the input, edge-coupler-normalized; D851).
+      Built from four TE-branch and 2 + 2 TM-branch DC clean-up filters around the nominally identical PRS (cmp_lit_sacher2014_prs).
+      Nominally identical DCs: 10 um coupling, 400 nm gap, 10 um radius bends (p.6; entered as coupling_length_um / gap_nm
+      / min_bend_radius_um, D851). Unused ports end in tapers to 200 nm blunt tips; I/O edge couplers with 220 nm tips (p.7).
+      Fab as the PRS (p.6, p.10).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014_controller:
+    notes: 'Fabricated at IME through the OpSIS service (p.8, p.10); OpSIS not in the registry (report). 3-dB DCs: 13.5 um
+      coupling, 200 nm gap, 20 um radius S-bends (p.8; entered as coupling_length_um / gap_nm / min_bend_radius_um, D851).
+      Fixed 1570 nm, TE input. Output states by thermal tuners: circular state with 15 and 12 mW in the top-left and top-right
+      tuners, about 0.2 dB power fluctuation over polarizer angle (p.9; no registry parameter). The extinction rows are power
+      ratios behind the output polarizer. Phase between output TE and TM not measured (p.9). Tuner: cmp_lit_sacher2014_thermal_tuner.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014a_prs:
+    notes: 'Polarization crosstalk < -19 dB (1500-1580 nm, p.1 abstract, p.6) entered as crosstalk_db (wrong-polarization
+      power relative to the input, edge-coupler-normalized; D851). SiO2 spacer 50 nm nominal (about 10 nm in the Fig. 1(d)
+      XTEM, p.3-4), Si-Si coupler gap 200 nm and bend radius 500 um (p.5) and the section lengths 20, 200, 30, 200, 15 um
+      (Fig. 2(a) p.4) entered as gap_nm / min_bend_radius_um / taper_length_um / coupling_length_um (D851). XTEM labels on
+      generic platform waveguides, not tied to the PRS, so not entered: Si strip 146 nm x 486.6 nm, 91.4 deg; Si3N4 strip
+      409 nm x 956.4 nm, 97.6 deg; composite Si3N4 414.4 nm x 1.4 um over Si 150.3 nm x 374.8 nm (Fig. 1(b)-(d) p.3). Si3N4
+      inverse-taper edge couplers to tapered fibers with about 2 um spot (p.5); free-space measurement with linear polarizers
+      (p.6). Fab: custom process at IME, A*STAR (p.4).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014b_dual_level_gc:
+    notes: 'Fabricated in the Si3N4-on-SOI platform at IME, A*STAR (p.7 Sec. 2.2; process described in the authors'' refs.
+      [21, 23]); no PDK / process name printed, process_name left empty (sacher2017 precedent). Measured on a calibration
+      structure: two nominally identical GCs joined by a U-shaped 900 nm wide, 351 um long Si3N4 waveguide, GCs on a 250 um
+      pitch (p.8). Not entered: 135 nm SiO2 gap between the Si3N4 and Si teeth (gap_nm not allowed on fiber_chip_coupler);
+      Fig. 2(c) per-period design labels (wSi3N4 675-950 nm, wSi 400 nm, g 275-725 nm, offset L 50-350 nm; two leading Si-only
+      teeth); the < 1 nm 1-dB-bandwidth change for +/-100 nm x-axis layer misalignment (3D-FDTD, p.6). Simulated directionality
+      above 80 % (Fig. 3(b)) and the layer-misalignment peak-efficiency losses (< 0.1 dB for +/-100 nm along x, 0.2 dB for
+      +/-50 nm along z; p.6) are entered as directionality_pct / misalignment_excess_loss_db (D851). The same GC design is
+      used for the I/O of the 1x4 demux (Sec. 3, cmp_lit_sacher2014b_mrr_demux_1x4).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2014b_uniform_gc_design:
+    notes: 'Starting design of the apodization procedure (p.5): period 1.4 um, wSi3N4 = 750 nm, wSi = 400 nm, L = 250 nm,
+      two extra Si teeth before the first Si3N4 tooth; simulated directionality 80 % (entered as directionality_pct, D851).
+      Tooth widths not entered as width_nm (two tooth widths on one row would be ambiguous for the layout views). Not fabricated
+      as such.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2017_trans_si_sin1:
+    notes: 'Fab: the platform was realized on 8 in SOI substrates fabricated at the A*STAR Institute of Microelectronics (p.4
+      Sec. 1); DUV lithography + RIE, LPCVD SiN layers, SiO2 spacers by deposition, back etch and CMP (p.4 Sec. 2). No process
+      / PDK name printed. Cutback with up to 200 transitions; edge couplers in SiN1 (p.8). XTEM shows residual unetched SiN1
+      in some regions, named as a likely cause of the higher than simulated loss (p.4, p.9). Four dies measured, minor die-to-die
+      variation (Fig. 5(e)). Misalignment excess about 10 mdB at 1550 nm for +/- 60 nm offsets (p.9) entered as misalignment_excess_loss_db
+      (D851). The Si-SiN1-SiN2 cascade has its own row (trans_si_sin2).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sacher2017_trans_sin1_sin2:
+    notes: 'Fab: the platform was realized on 8 in SOI substrates fabricated at the A*STAR Institute of Microelectronics (p.4
+      Sec. 1); DUV lithography + RIE, LPCVD SiN layers, SiO2 spacers by deposition, back etch and CMP (p.4 Sec. 2). No process
+      / PDK name printed. Cutback with up to 136 transitions; edge couplers in SiN1 (p.8). Loss highest near 1520 nm where
+      the SiN propagation loss peaks (p.8). Four dies (Fig. 5(f)). Misalignment excess about 14 mdB at 1550 nm for +/- 60
+      nm offsets (p.9) entered as misalignment_excess_loss_db (D851).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_samusenko2016_ring_bs3_teos:
+    notes: 'Racetrack ring of the four-ring sensing circuit (Fig. 3, Fig. 8): R = 100 um bends, 35 um coupling zone, 600 nm
+      bus gap (p.3); in the circuit one ring stays covered by TEOS and three have 20 um sensor windows opened in the cladding
+      (p.4, Fig. 8(b), Fig. 11 inset). Lorentzian plus sinusoidal (Fabry-Perot) fit of the normalized transmission (p.6).
+      FSR ''about 0.67-0.70 nm'' printed jointly for all measured rings (entered as a range on each); FEM design FSR 0.7 nm
+      (p.3) not entered (design value of the same rings, noted). Ring waveguide width not stated. Over-coupled: Fig. 11 coupling-length
+      series puts critical coupling at about 10-20 um (p.7). Extracted critical coupling length 12 um (p.7; no parameter,
+      not entered). Losses in the ring estimated as about 0.1 dB per round trip from alpha and about 0.4 dB from the Table
+      II bend values (p.7): entered as roundtrip_loss_db (D851). Fab: passive ''The devices were fabricated'' (p.4 Sec. III);
+      acknowledgment thanks the ''MNF Facility of Fondazione Bruno Kessler, Centre for Materials and Microsystems, for device
+      fabrication'' (p.8), a stated place of fabrication (D448): fab org_fondazione_bruno_kessler, facility org_mnf_facility_of_fondazione_bruno_kessler.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_samusenko2016_ring_bs2_water:
+    notes: 'Racetrack ring of the four-ring sensing circuit (Fig. 3, Fig. 8): R = 100 um bends, 35 um coupling zone, 600 nm
+      bus gap (p.3); in the circuit one ring stays covered by TEOS and three have 20 um sensor windows opened in the cladding
+      (p.4, Fig. 8(b), Fig. 11 inset). Lorentzian plus sinusoidal (Fabry-Perot) fit of the normalized transmission (p.6).
+      FSR ''about 0.67-0.70 nm'' printed jointly for all measured rings (entered as a range on each); FEM design FSR 0.7 nm
+      (p.3) not entered (design value of the same rings, noted). Ring waveguide width not stated. Over-coupled: Fig. 11 coupling-length
+      series puts critical coupling at about 10-20 um (p.7). Extracted critical coupling length 10 um (p.7; no parameter,
+      not entered). Volumetric sensing on the opened rings (p.7): bulk sensitivity about 80 nm/RIU (BS2) and 68 nm/RIU (BS3)
+      entered as bulk_sensitivity_nm_per_riu on the two water rows (D851); LOD about 3e-6 RIU (BS2) not entered (sensor metric,
+      no component parameter). Fab: passive ''The devices were fabricated'' (p.4 Sec. III); acknowledgment thanks the ''MNF
+      Facility of Fondazione Bruno Kessler, Centre for Materials and Microsystems, for device fabrication'' (p.8), a stated
+      place of fabrication (D448): fab org_fondazione_bruno_kessler, facility org_mnf_facility_of_fondazione_bruno_kessler.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_samusenko2016_ring_bs3_water:
+    notes: 'Racetrack ring of the four-ring sensing circuit (Fig. 3, Fig. 8): R = 100 um bends, 35 um coupling zone, 600 nm
+      bus gap (p.3); in the circuit one ring stays covered by TEOS and three have 20 um sensor windows opened in the cladding
+      (p.4, Fig. 8(b), Fig. 11 inset). Lorentzian plus sinusoidal (Fabry-Perot) fit of the normalized transmission (p.6).
+      FSR ''about 0.67-0.70 nm'' printed jointly for all measured rings (entered as a range on each); FEM design FSR 0.7 nm
+      (p.3) not entered (design value of the same rings, noted). Ring waveguide width not stated. Over-coupled: Fig. 11 coupling-length
+      series puts critical coupling at about 10-20 um (p.7). Extracted critical coupling length 24 um (p.7; no parameter,
+      not entered). Volumetric sensing on the opened rings (p.7): bulk sensitivity about 80 nm/RIU (BS2) and 68 nm/RIU (BS3)
+      entered as bulk_sensitivity_nm_per_riu on the two water rows (D851); LOD about 3e-6 RIU (BS2) not entered (sensor metric,
+      no component parameter). Fab: passive ''The devices were fabricated'' (p.4 Sec. III); acknowledgment thanks the ''MNF
+      Facility of Fondazione Bruno Kessler, Centre for Materials and Microsystems, for device fabrication'' (p.8), a stated
+      place of fabrication (D448): fab org_fondazione_bruno_kessler, facility org_mnf_facility_of_fondazione_bruno_kessler.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sanchis2007_crossing_40deg:
+    notes: 'Crossing of two 500 nm wide single-mode Si wires (205 nm Si on 3 um silica) at angle 40 deg between IN and the
+      crossing waveguide; OUT1 = through, OUT2 / OUT3 = crossing-waveguide outputs; crossing loss normalized to a straight
+      waveguide of the same length; end-fire lensed-fiber coupling through 3 um wide tapered waveguides, TE polarizer before
+      the detector; several identical chips measured several times (number and statistic not stated) (p.2). Fab empty: EBL
+      + ICP with Cr lift-off described passively; the acknowledgment thanks three named people for contributions to the fabrication
+      without naming their org (D543); authors at the Valencia Nanophotonics Technology Center, UPV, plus DAS Photonics and
+      ESA. Platform soi (etch depth not stated). Crossing angle entered as crossing_angle_deg (D851). Other angles in Figs.
+      2-3 (3D-FDTD at 50 / 70 / 110 / 130 deg, 2D-FDTD curve) are simulation-only points: not entered.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sanchis2007_crossing_60deg:
+    notes: 'Crossing of two 500 nm wide single-mode Si wires (205 nm Si on 3 um silica) at angle 60 deg between IN and the
+      crossing waveguide; OUT1 = through, OUT2 / OUT3 = crossing-waveguide outputs; crossing loss normalized to a straight
+      waveguide of the same length; end-fire lensed-fiber coupling through 3 um wide tapered waveguides, TE polarizer before
+      the detector; several identical chips measured several times (number and statistic not stated) (p.2). Fab empty: EBL
+      + ICP with Cr lift-off described passively; the acknowledgment thanks three named people for contributions to the fabrication
+      without naming their org (D543); authors at the Valencia Nanophotonics Technology Center, UPV, plus DAS Photonics and
+      ESA. Platform soi (etch depth not stated). Crossing angle entered as crossing_angle_deg (D851). Other angles in Figs.
+      2-3 (3D-FDTD at 50 / 70 / 110 / 130 deg, 2D-FDTD curve) are simulation-only points: not entered. The 60 / 120 deg rows
+      carry the printed 1.6 dB insertion loss stated for ''these optimum crossing angles'' (p.3); Fig. 3 points read about
+      1.6 dB for both.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sanchis2007_crossing_90deg:
+    notes: 'Crossing of two 500 nm wide single-mode Si wires (205 nm Si on 3 um silica) at angle 90 deg between IN and the
+      crossing waveguide; OUT1 = through, OUT2 / OUT3 = crossing-waveguide outputs; crossing loss normalized to a straight
+      waveguide of the same length; end-fire lensed-fiber coupling through 3 um wide tapered waveguides, TE polarizer before
+      the detector; several identical chips measured several times (number and statistic not stated) (p.2). Fab empty: EBL
+      + ICP with Cr lift-off described passively; the acknowledgment thanks three named people for contributions to the fabrication
+      without naming their org (D543); authors at the Valencia Nanophotonics Technology Center, UPV, plus DAS Photonics and
+      ESA. Platform soi (etch depth not stated). Crossing angle entered as crossing_angle_deg (D851). Other angles in Figs.
+      2-3 (3D-FDTD at 50 / 70 / 110 / 130 deg, 2D-FDTD curve) are simulation-only points: not entered.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sanchis2007_crossing_120deg:
+    notes: 'Crossing of two 500 nm wide single-mode Si wires (205 nm Si on 3 um silica) at angle 120 deg between IN and the
+      crossing waveguide; OUT1 = through, OUT2 / OUT3 = crossing-waveguide outputs; crossing loss normalized to a straight
+      waveguide of the same length; end-fire lensed-fiber coupling through 3 um wide tapered waveguides, TE polarizer before
+      the detector; several identical chips measured several times (number and statistic not stated) (p.2). Fab empty: EBL
+      + ICP with Cr lift-off described passively; the acknowledgment thanks three named people for contributions to the fabrication
+      without naming their org (D543); authors at the Valencia Nanophotonics Technology Center, UPV, plus DAS Photonics and
+      ESA. Platform soi (etch depth not stated). Crossing angle entered as crossing_angle_deg (D851). Other angles in Figs.
+      2-3 (3D-FDTD at 50 / 70 / 110 / 130 deg, 2D-FDTD curve) are simulation-only points: not entered. The 60 / 120 deg rows
+      carry the printed 1.6 dB insertion loss stated for ''these optimum crossing angles'' (p.3); Fig. 3 points read about
+      1.6 dB for both.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sanchis2007_crossing_140deg:
+    notes: 'Crossing of two 500 nm wide single-mode Si wires (205 nm Si on 3 um silica) at angle 140 deg between IN and the
+      crossing waveguide; OUT1 = through, OUT2 / OUT3 = crossing-waveguide outputs; crossing loss normalized to a straight
+      waveguide of the same length; end-fire lensed-fiber coupling through 3 um wide tapered waveguides, TE polarizer before
+      the detector; several identical chips measured several times (number and statistic not stated) (p.2). Fab empty: EBL
+      + ICP with Cr lift-off described passively; the acknowledgment thanks three named people for contributions to the fabrication
+      without naming their org (D543); authors at the Valencia Nanophotonics Technology Center, UPV, plus DAS Photonics and
+      ESA. Platform soi (etch depth not stated). Crossing angle entered as crossing_angle_deg (D851). Other angles in Figs.
+      2-3 (3D-FDTD at 50 / 70 / 110 / 130 deg, 2D-FDTD curve) are simulation-only points: not entered.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sato2007_bh_dfb_2p1um:
+    notes: 'Fab empty: first-person ''we fabricated'' (p.2-3 Sec. IV), but the authors sit at NTT Photonics Laboratories,
+      NTT Corporation (5) and Hirosaki University (1; biography: with NTT Photonics Laboratories until 2006), so the own org
+      is not unambiguous (D154, D433). Designed Bragg wavelength longer than 2.1 um (p.3). Current-tuning rate 0.005 nm/mA
+      (p.3 Sec. IV) entered as tuning_efficiency_pm_per_ma (D851). Not entered: median lifetime estimated over 1e5 h from
+      an aging test of ten lasers at 2 mW, 45 C (extrapolated, p.3-4, Fig. 9; lifetime not in the registry, D77 / D81) and
+      stable operation for more than 4500 h. Sibling FP row: cmp_lit_sato2007_bh_fp_2p1um.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sato2008_ba_laser_inas3nm:
+    notes: 'Broad-area gain-guided stripe (40 um), cleaved uncoated facets (CL/CL), CW. Fab: first-person ''we fabricated
+      40-um-wide stripe broad-area lasers'' (p.3 Sec. IV), all five authors at NTT Photonics Laboratories, NTT Corporation
+      (rule 12); alias ''NTT Photonics Laboratories'' for the org round. Lasing peak 2.050 um (Fig. 8, p.4) not entered: the
+      value sentence cites the authors'' earlier Electron. Lett. 2007 paper [12] (D259 / D408); the conclusion repeats it
+      uncited and the abstract bound (5 nm laser longer than 2.3 um) comes from the same measurement. Wafer PL peak 2.07 um
+      is a material value (not entered). Printed threshold current density 1.49 kA/cm2 at 25 C is entered as threshold_current_density_a_per_cm2
+      (D851) and also stored as threshold_ma (derived). Sibling row: cmp_lit_sato2008_ba_laser_inas5nm.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sato2008_ba_laser_inas5nm:
+    notes: 'Broad-area gain-guided stripe (40 um), cleaved uncoated facets (CL/CL), CW. Fab: first-person ''we fabricated
+      40-um-wide stripe broad-area lasers'' (p.3 Sec. IV), all five authors at NTT Photonics Laboratories, NTT Corporation
+      (rule 12); alias ''NTT Photonics Laboratories'' for the org round. Lasing peak 2.320 um (Fig. 8, p.4) not entered: the
+      value sentence cites the authors'' earlier Electron. Lett. 2007 paper [12] (D259 / D408); the conclusion repeats it
+      uncited and the abstract bound (5 nm laser longer than 2.3 um) comes from the same measurement. Wafer PL peak 2.35 um
+      is a material value (not entered). Printed threshold current density 1.58 kA/cm2 at 25 C is entered as threshold_current_density_a_per_cm2
+      (D851) and also stored as threshold_ma (derived). Sibling row: cmp_lit_sato2008_ba_laser_inas3nm. TEM of the SCH (Fig.
+      7) shows flat interfaces, no defects.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sato2008a_bh_dfb_2p33um:
+    notes: 'Fab: first-person ''we fabricated'' (p.1 Sec. I; p.1-2 Sec. III), all seven authors at NTT Photonics Laboratories,
+      Nippon Telegraph and Telephone Corporation (rule 12; registry org_ntt, as in lit:sato2008). Maximum operating (lasing
+      and single-mode) temperature 95 C and current-tuning rate +0.007 nm/mA (p.1 Abstract, p.2) entered as max_operating_temperature_k
+      / tuning_efficiency_pm_per_ma (D851). Not entered: conduction-band offset 231 meV and electron confinement 128 meV (k.p
+      calculation, material values). Sibling FP row: cmp_lit_sato2008a_bh_fp_2p33um.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schall2016_graphene_heater:
+    notes: 'Fab empty: the rings were ''defined by electron beam lithography'' and the cladding / graphene steps are described
+      passively (p.3-4); all authors are at AMO GmbH (AMICA) but there is no first-person fabrication sentence (D80b). No
+      facility acknowledgment (grants only). Heater characterized through the resonance shift of cmp_lit_schall2016_si_ring
+      (D396 cross-row). Not entered: thermal breakdown at 33 mW heater power (p.5; no registry parameter); 48 h endurance
+      at 4 V with resistance drop 5.5 -> 4.8 kOhm and resonance 1357.89 / 1357.91 nm after 24 / 48 h (p.5, Fig. 3; not endurance_cycles);
+      FOM 73 nWs (p.6 Table 1, no parameter); heaters 4-6 kOhm across devices (p.4, family statement, D254); mobility 1000-3000
+      cm2/Vs and Fermi level -0.3 to -0.5 eV on reference samples (material). Table 1 other columns are cited works (not entered).
+      Simulated graphene absorption 5.8e-4 dB/um at 240 nm spacing (p.7) entered as excess_prop_loss_db_per_cm 5.8 dB/cm (D851).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuck2013_nbtin_w60_l25:
+    notes: 'Table 1 NEPmin 8.8e-20 (1542) / 1.9e-20 (768) W/Hz^0.5. Detectors are named by nanowire width / length only; the
+      paper states 600 nm wide waveguides for visible and 1 um for telecom light (p.2 Fig. 1 caption), so the 768 and 1542
+      nm values likely come from detectors of the same nanowire design on different waveguides; kept as one row per nanowire
+      design (waveguide width not entered: two values). On-chip photon flux set by per-device GC calibration and calibrated
+      attenuators, absolute photon-number uncertainty at most 5.9 % (p.5). Table 1 also lists the attenuation per um and DEoc/(Rdc
+      dt) (no registry parameter); its absorption efficiency atot (simulation / measurement split not stated) and NEPmin are
+      entered as absorbed_fraction_pct / nep_w_per_rthz (D851). Critical current 13 uA for the narrowest to 20 uA for the
+      wider nanowires at 1.6 K (p.5; family statement, D254). fab: author contributions (p.6): C.S. fabricated the devices;
+      all authors at Yale; process details in the authors'' ref. 26; sample preparation by R. Cantor acknowledged (org not
+      stated).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuck2013_nbtin_w60_l40:
+    notes: 'Text: 68 % detection efficiency for waveguide-coupled infrared photons (p.4). Table 1 NEPmin 4.0e-20 (1542) W/Hz^0.5.
+      Detectors are named by nanowire width / length only; the paper states 600 nm wide waveguides for visible and 1 um for
+      telecom light (p.2 Fig. 1 caption), so the 768 and 1542 nm values likely come from detectors of the same nanowire design
+      on different waveguides; kept as one row per nanowire design (waveguide width not entered: two values). On-chip photon
+      flux set by per-device GC calibration and calibrated attenuators, absolute photon-number uncertainty at most 5.9 % (p.5).
+      Table 1 also lists the attenuation per um and DEoc/(Rdc dt) (no registry parameter); its absorption efficiency atot
+      (simulation / measurement split not stated) and NEPmin are entered as absorbed_fraction_pct / nep_w_per_rthz (D851).
+      Critical current 13 uA for the narrowest to 20 uA for the wider nanowires at 1.6 K (p.5; family statement, D254). fab:
+      author contributions (p.6): C.S. fabricated the devices; all authors at Yale; process details in the authors'' ref.
+      26; sample preparation by R. Cantor acknowledged (org not stated).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuck2013_nbtin_w75_l25:
+    notes: 'Table 1 NEPmin 5.2e-20 (768) / 6.7e-19 (1542) W/Hz^0.5. Detectors are named by nanowire width / length only; the
+      paper states 600 nm wide waveguides for visible and 1 um for telecom light (p.2 Fig. 1 caption), so the 768 and 1542
+      nm values likely come from detectors of the same nanowire design on different waveguides; kept as one row per nanowire
+      design (waveguide width not entered: two values). On-chip photon flux set by per-device GC calibration and calibrated
+      attenuators, absolute photon-number uncertainty at most 5.9 % (p.5). Table 1 also lists the attenuation per um and DEoc/(Rdc
+      dt) (no registry parameter); its absorption efficiency atot (simulation / measurement split not stated) and NEPmin are
+      entered as absorbed_fraction_pct / nep_w_per_rthz (D851). Critical current 13 uA for the narrowest to 20 uA for the
+      wider nanowires at 1.6 K (p.5; family statement, D254). fab: author contributions (p.6): C.S. fabricated the devices;
+      all authors at Yale; process details in the authors'' ref. 26; sample preparation by R. Cantor acknowledged (org not
+      stated).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuck2013_nbtin_w75_l40:
+    notes: 'Dark-count, jitter and pulse-shape detector (p.2, p.6); NEPoc minimum 2.1e-20 W/Hz^0.5 at 58 % Ic (768 nm) and
+      7.1e-20 W/Hz^0.5 at 94 % Ic (1542 nm) (p.4). Rise-time constant 223 ps, kinetic inductance 0.75 nH/um, return current
+      3.8 uA (p.4, p.6; no parameter). At 5 K the dark count rate rises exponentially near Ic (Fig. 1(c), no values). Table
+      1 NEPmin 2.1e-20 (768) / 7.1e-20 (1542) W/Hz^0.5. Detectors are named by nanowire width / length only; the paper states
+      600 nm wide waveguides for visible and 1 um for telecom light (p.2 Fig. 1 caption), so the 768 and 1542 nm values likely
+      come from detectors of the same nanowire design on different waveguides; kept as one row per nanowire design (waveguide
+      width not entered: two values). On-chip photon flux set by per-device GC calibration and calibrated attenuators, absolute
+      photon-number uncertainty at most 5.9 % (p.5). Table 1 also lists the attenuation per um and DEoc/(Rdc dt) (no registry
+      parameter); its absorption efficiency atot (simulation / measurement split not stated) and NEPmin are entered as absorbed_fraction_pct
+      / nep_w_per_rthz (D851). Critical current 13 uA for the narrowest to 20 uA for the wider nanowires at 1.6 K (p.5; family
+      statement, D254). fab: author contributions (p.6): C.S. fabricated the devices; all authors at Yale; process details
+      in the authors'' ref. 26; sample preparation by R. Cantor acknowledged (org not stated).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuck2013_nbtin_w90_l25:
+    notes: 'Table 1 NEPmin 2.6e-19 (768) / 1.1e-17 (1542) W/Hz^0.5. Detectors are named by nanowire width / length only; the
+      paper states 600 nm wide waveguides for visible and 1 um for telecom light (p.2 Fig. 1 caption), so the 768 and 1542
+      nm values likely come from detectors of the same nanowire design on different waveguides; kept as one row per nanowire
+      design (waveguide width not entered: two values). On-chip photon flux set by per-device GC calibration and calibrated
+      attenuators, absolute photon-number uncertainty at most 5.9 % (p.5). Table 1 also lists the attenuation per um and DEoc/(Rdc
+      dt) (no registry parameter); its absorption efficiency atot (simulation / measurement split not stated) and NEPmin are
+      entered as absorbed_fraction_pct / nep_w_per_rthz (D851). Critical current 13 uA for the narrowest to 20 uA for the
+      wider nanowires at 1.6 K (p.5; family statement, D254). fab: author contributions (p.6): C.S. fabricated the devices;
+      all authors at Yale; process details in the authors'' ref. 26; sample preparation by R. Cantor acknowledged (org not
+      stated).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_schuler2016_pd_sample_b:
+    notes: 'Cached copy is the arXiv version (1610.05526) with the journal title; values as it reports them, incl. its Supporting
+      Information (text pages 12-19). Sample B = ''best device'' with Al2O3 instead of hBN (p.7, p.14). Device length along
+      the waveguide not printed for sample B. Not entered: open-circuit responsivity 3.5 V/W at zero bias (no V/W parameter);
+      device resistance ~110 ohm and mobility ~1000 cm2/Vs (p.7-8); impulse response 30 ps FWHM -> ~15 GHz (0.44/dt), stated
+      as the setup limit (p.8 Fig. 4(a)). Highest RF output -31 dBm at 1 GHz for 19.4 dBm optical input and 1.2 V bias (p.9)
+      entered as rf_output_power_dbm (D851). Light reaches the slot through the grating coupler, 2 mm strip waveguide and
+      strip-to-slot converter (rows gc, strip_wg, strip_slot_converter). No fab org: fabrication sentences are passive (''were
+      fabricated'', ''were defined'', p.3); authors at TU Wien (two institutes) and AMO GmbH, no statement naming who processed
+      the chip. No facility acknowledged.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sciancalepore2014_tpsg_eg:
+    notes: 'TPSG design with 82 grating teeth (p.2), 3rd-order DBR facets (period 450 nm, 56 % Si fill factor, entered as
+      fill_factor 0.56, D851) (p.3), input / output access waveguides tapered from 400 nm to 2 um / 1.6 um at the FPR (p.3).
+      Rowland radius 250 um and 2.5 um ''distance between waveguides'' (p.4) not entered (Rowland size is not an FPR length,
+      D444; gap vs pitch not stated). Excess loss over the nominal design 1-1.5 dB (p.3-4). Fig. 3(a) plots 4 solid and 2
+      dashed channels. Wafer-level test on a 12-inch automated prober with SMF probes and vertical grating couplers; fiber-coupler
+      losses de-embedded with a broadband source (p.3 Sec. IV). Fab empty: ''The fabrication process made use of CMOS 200-mm
+      pilot lines processing tools on SOI substrates'' (p.3 Sec. III) names no org (D80b, D433 szelag2017); authors at CEA-LETI,
+      Photon Design and Vistec Electron Beam (e-beam tool maker; note only). process_name empty: a process description, not
+      a named process (D588). Not entered here (D159): the wafer-level statistics of 25 dies (crosstalk averaging -30 dB,
+      worst -22 dB, isolation 22-47 dB, channel-centre dispersion 0.8 nm; p.4, Fig. 4) and the thermal coefficient about 60
+      pm/C of ''the demonstrator'' (p.4) are not tied to the TPSG or the PCG design (Fig. 4 shows six channels like both Fig.
+      3 panels); the abstract''s -30 dB / 0.7 dB / 3-3.5 dB summary mixes both.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_n6:
+    notes: 'Series of fabricated devices differing only in the number of holes N on either side of the slot (p.7, p.10 Fig.
+      7); one row per N (rule 9, deotare2009 precedent). Fig. 8 shows measured devices from two samples (sample 1 l = 484
+      nm; sample 2 l = 470 / 486 / 500 nm); 7-, 9- and 10-hole points exist only for sample 1 and match the Fig. 7 Q labels
+      (about 1.0e4 / 5e4 / 1.4e5), so the Fig. 7 series is read as sample 1 (slot length about 484 nm, design 484.5 nm; inference
+      from Fig. 8(a), not stated in the text); the Figs. 10-11 devices are from the same sample (p.13); SEM: design dimensions
+      reproduced within typical deviations < 10 nm (p.7). Mode volume 0.0096 (lambda_vac/n)^3 (simulated) is entered on cmp_lit_seidler2013_slot_nanobeam_opt_sim
+      (D851); Q/V not entered (no parameter). Fab borderline org_ibm_research_zurich (D84b, D715 analogue): fabrication is
+      described in passive voice (p.7 Sec. 3) and the acknowledgment thanks a staff member for assistance with the reactive
+      ion etching (p.16); all authors at IBM Research - Zurich (p.1). No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_n7:
+    notes: 'Series of fabricated devices differing only in the number of holes N on either side of the slot (p.7, p.10 Fig.
+      7); one row per N (rule 9, deotare2009 precedent). Fig. 8 shows measured devices from two samples (sample 1 l = 484
+      nm; sample 2 l = 470 / 486 / 500 nm); 7-, 9- and 10-hole points exist only for sample 1 and match the Fig. 7 Q labels
+      (about 1.0e4 / 5e4 / 1.4e5), so the Fig. 7 series is read as sample 1 (slot length about 484 nm, design 484.5 nm; inference
+      from Fig. 8(a), not stated in the text); the Figs. 10-11 devices are from the same sample (p.13); SEM: design dimensions
+      reproduced within typical deviations < 10 nm (p.7). Mode volume 0.0096 (lambda_vac/n)^3 (simulated) is entered on cmp_lit_seidler2013_slot_nanobeam_opt_sim
+      (D851); Q/V not entered (no parameter). Fab borderline org_ibm_research_zurich (D84b, D715 analogue): fabrication is
+      described in passive voice (p.7 Sec. 3) and the acknowledgment thanks a staff member for assistance with the reactive
+      ion etching (p.16); all authors at IBM Research - Zurich (p.1). No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_n8:
+    notes: 'Series of fabricated devices differing only in the number of holes N on either side of the slot (p.7, p.10 Fig.
+      7); one row per N (rule 9, deotare2009 precedent). Fig. 8 shows measured devices from two samples (sample 1 l = 484
+      nm; sample 2 l = 470 / 486 / 500 nm); 7-, 9- and 10-hole points exist only for sample 1 and match the Fig. 7 Q labels
+      (about 1.0e4 / 5e4 / 1.4e5), so the Fig. 7 series is read as sample 1 (slot length about 484 nm, design 484.5 nm; inference
+      from Fig. 8(a), not stated in the text); the Figs. 10-11 devices are from the same sample (p.13); SEM: design dimensions
+      reproduced within typical deviations < 10 nm (p.7). Mode volume 0.0096 (lambda_vac/n)^3 (simulated) is entered on cmp_lit_seidler2013_slot_nanobeam_opt_sim
+      (D851); Q/V not entered (no parameter). Fab borderline org_ibm_research_zurich (D84b, D715 analogue): fabrication is
+      described in passive voice (p.7 Sec. 3) and the acknowledgment thanks a staff member for assistance with the reactive
+      ion etching (p.16); all authors at IBM Research - Zurich (p.1). No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_n9:
+    notes: 'Series of fabricated devices differing only in the number of holes N on either side of the slot (p.7, p.10 Fig.
+      7); one row per N (rule 9, deotare2009 precedent). Fig. 8 shows measured devices from two samples (sample 1 l = 484
+      nm; sample 2 l = 470 / 486 / 500 nm); 7-, 9- and 10-hole points exist only for sample 1 and match the Fig. 7 Q labels
+      (about 1.0e4 / 5e4 / 1.4e5), so the Fig. 7 series is read as sample 1 (slot length about 484 nm, design 484.5 nm; inference
+      from Fig. 8(a), not stated in the text); the Figs. 10-11 devices are from the same sample (p.13); SEM: design dimensions
+      reproduced within typical deviations < 10 nm (p.7). Mode volume 0.0096 (lambda_vac/n)^3 (simulated) is entered on cmp_lit_seidler2013_slot_nanobeam_opt_sim
+      (D851); Q/V not entered (no parameter). Fab borderline org_ibm_research_zurich (D84b, D715 analogue): fabrication is
+      described in passive voice (p.7 Sec. 3) and the acknowledgment thanks a staff member for assistance with the reactive
+      ion etching (p.16); all authors at IBM Research - Zurich (p.1). No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_n10:
+    notes: 'Series of fabricated devices differing only in the number of holes N on either side of the slot (p.7, p.10 Fig.
+      7); one row per N (rule 9, deotare2009 precedent). Fig. 8 shows measured devices from two samples (sample 1 l = 484
+      nm; sample 2 l = 470 / 486 / 500 nm); 7-, 9- and 10-hole points exist only for sample 1 and match the Fig. 7 Q labels
+      (about 1.0e4 / 5e4 / 1.4e5), so the Fig. 7 series is read as sample 1 (slot length about 484 nm, design 484.5 nm; inference
+      from Fig. 8(a), not stated in the text); the Figs. 10-11 devices are from the same sample (p.13); SEM: design dimensions
+      reproduced within typical deviations < 10 nm (p.7). Mode volume 0.0096 (lambda_vac/n)^3 (simulated) is entered on cmp_lit_seidler2013_slot_nanobeam_opt_sim
+      (D851); Q/V not entered (no parameter). Measured Q/V up to 1.5e7 for the best 10-hole device (Fig. 8(c), measured Q
+      with simulated V; no parameter). Devices with more than 10 holes showed no detectable resonance (p.10). Fab borderline
+      org_ibm_research_zurich (D84b, D715 analogue): fabrication is described in passive voice (p.7 Sec. 3) and the acknowledgment
+      thanks a staff member for assistance with the reactive ion etching (p.16); all authors at IBM Research - Zurich (p.1).
+      No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seidler2013_slot_nanobeam_opt_sim:
+    notes: 'Simulated values for the optimized geometry of Fig. 1 (p.4-6); the number of holes of the quoted simulation is
+      not stated in the text (the Fig. 8(a) simulated mode-I curve saturates near 8e5 for N >= 11). The geometry was fabricated
+      (Fig. 4 SEM caption; devices with more than 10 holes showed no resonance, p.10), so row_kind fabricated (D80e). Simulated
+      mode volume 0.0096 (lambda_vac/n)^3 (35 attoliter) entered as mode_volume_lambda_n3 (D851). Not entered: simulated Q/V
+      near 1e8 (no parameter); Q about a factor two below and V 40 times smaller than the unslotted nanobeam of ref. [9] (comparison
+      with cited values). Fab borderline org_ibm_research_zurich (D84b, D715 analogue): fabrication is described in passive
+      voice (p.7 Sec. 3) and the acknowledgment thanks a staff member for assistance with the reactive ion etching (p.16);
+      all authors at IBM Research - Zurich (p.1). No shared facility named.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_seok2016_mems_switch_cell:
+    notes: 'Gap-closing electrostatic actuator; OFF: coupler 1 um above the bus, ON: 125 nm gap set by mechanical stoppers.
+      Digital (bistable) operation: pull-in at 42 V (entered as pull_in_voltage_v, D851), stays ON until the voltage drops
+      to 24 V (Fig. 5; release voltage not entered, no parameter). ''we have designed and fabricated a 64 x 64 digital switch''
+      (p.1) and fabricated at Berkeley Marvell Nanofabrication Lab (p.3): fab UC Berkeley (authors at UC Berkeley and EPFL;
+      D83c), facility Marvell Nanolab. Process details in Supplement 1 (not cached).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_serries2001_ridge_fp_ternary_barriers:
+    notes: 'Fab pending org round: abstract ''We have fabricated and analyzed'' (p.1, first person) and all authors at Fraunhofer-Institut
+      fur Angewandte Festkorperphysik (p.1 footnote), which is not in the registry (parent org_fraunhofer_gesellschaft exists;
+      not substituted). Index-guided ridge FP laser (laser.other: no FP subtype). Differential quantum efficiency 25 % (300
+      K) / 5.9 % (320 K) (p.3, Fig. 5) and internal quantum efficiency 72 % (cavity-length series at 280 K, p.3) entered as
+      differential_quantum_efficiency_pct / internal_quantum_efficiency_pct (D851). Not entered: internal loss printed ''6.9
+      %'' (p.3; unit as printed); threshold current densities (Fig. 4, log-axis plot only, not read; 250-320 K). Lasing up
+      to 320 K heat-sink temperature; emits about 30 nm shorter than device B over the whole range (p.2). Fig. 2 spectra at
+      I about 1.1 Ith.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_serries2001_ridge_fp_quaternary_barriers:
+    notes: 'Fab pending org round: abstract ''We have fabricated and analyzed'' (p.1, first person) and all authors at Fraunhofer-Institut
+      fur Angewandte Festkorperphysik (p.1 footnote), which is not in the registry (parent org_fraunhofer_gesellschaft exists;
+      not substituted). Index-guided ridge FP laser (laser.other: no FP subtype). Differential quantum efficiency 33 % (300
+      K) / 19 % (330 K) (p.3, Fig. 5) and internal quantum efficiency 71.5 % (cavity-length series at 280 K, p.3) entered
+      as differential_quantum_efficiency_pct / internal_quantum_efficiency_pct (D851). Not entered: internal loss printed
+      ''5.8 %'' (p.3; unit as printed); threshold current densities (Fig. 4, log-axis plot only, not read). The introduction
+      (p.1) says ''output power of up to 40 mW'' at 2.092 um, the abstract and conclusion 42 mW/facet at 330 K. Fig. 2 spectra
+      at I about 1.1 Ith.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shahin2025_vsacm_apd:
+    notes: 'Fab: fabricated on imec''s 300-mm Si-Pho platform (p.2), the wording of merged deng2026a and OFC Th3F.2 rows;
+      Q2 of the lit_80 audit. Charge layer average 5.5e17 cm-3 target, SIMS in Fig. 4(a). Text prints 49 GHz (p.5) and 50
+      GHz (abstract, Table I, p.6) for the same point. Dark current: below 50 nA up to -11.3 V (p.4) against Table I 0.055
+      uA at -11 V. Early reliability data cite ref. [12]: out. Effective k about 0.1 (p.7) and the 50 / 70 Gbps NRZ-OOK line
+      rates (Fig. 8) entered as ionization_coefficient_ratio / data_rate_gbps (D851); eye SNR, BER and jitter have no parameter
+      (-10 V, Fig. 8). Fig. 7 BW-gain points cover 5 dies.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shamsansari2022_ring_sample_a:
+    notes: 'Process of ref. [5]. kappa_abs / 2 pi = 8.4 MHz, photothermal / Kerr response ratio 11.0; photorefractive blue
+      shift with about 100 s time constant (p.2-3). The intro''s material-limited loss of about 1.5 dB/m for ion-sliced LN
+      is not tied explicitly to this sample. All three samples made from the same wafer in one fabrication run (p.1). ''Fabrication
+      is performed at'' the Harvard University Center for Nanoscale Systems (p.4) is a stated place: fab org_harvard_university
+      and facility org_center_for_nanoscale_systems (D448; wang2014d / zhang2018a precedent); the author list over Harvard,
+      EPFL, HyperLight and NTT Research does not change it. LN film from NanoLN (supplier, note only). Material absorption
+      rate kappa_abs / 2 pi from Kerr-calibrated photothermal response (Eq. 1, n2 = 1.51e-19 m2/W measured on an auxiliary
+      z-cut ring) is entered as kappa_absorption_mhz on the Sample A-C rows (D851). Intrinsic Q statistics are over TE resonances
+      1480-1680 nm (Fig. 1(c)).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shamsansari2022_ring_sample_b:
+    notes: 'kappa_abs / 2 pi = 1.8 MHz, response ratio 2.5; no photorefractive drift observed over up to a minute; all resonances
+      show back-scattering splitting (p.2-3). All three samples made from the same wafer in one fabrication run (p.1). ''Fabrication
+      is performed at'' the Harvard University Center for Nanoscale Systems (p.4) is a stated place: fab org_harvard_university
+      and facility org_center_for_nanoscale_systems (D448; wang2014d / zhang2018a precedent); the author list over Harvard,
+      EPFL, HyperLight and NTT Research does not change it. LN film from NanoLN (supplier, note only). Material absorption
+      rate kappa_abs / 2 pi from Kerr-calibrated photothermal response (Eq. 1, n2 = 1.51e-19 m2/W measured on an auxiliary
+      z-cut ring) is entered as kappa_absorption_mhz on the Sample A-C rows (D851). Intrinsic Q statistics are over TE resonances
+      1480-1680 nm (Fig. 1(c)).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shamsansari2022_ring_sample_c:
+    notes: 'kappa_abs / 2 pi = 1.1 MHz, response ratio 1.5, corresponding to a material(absorption)-limited Q of 180 million
+      (about 0.2 dB/m) (p.3); scattering from line-edge roughness limits the intrinsic loss, average kappa_int / 2 pi about
+      34 MHz near 1550 nm (sample not named, not entered). Absorption-limited Q entered as q_absorption (D851); the 0.2 dB/m
+      absorption loss is not entered (absorption only, not a propagation-loss measurement). All three samples made from the
+      same wafer in one fabrication run (p.1). ''Fabrication is performed at'' the Harvard University Center for Nanoscale
+      Systems (p.4) is a stated place: fab org_harvard_university and facility org_center_for_nanoscale_systems (D448; wang2014d
+      / zhang2018a precedent); the author list over Harvard, EPFL, HyperLight and NTT Research does not change it. LN film
+      from NanoLN (supplier, note only). Material absorption rate kappa_abs / 2 pi from Kerr-calibrated photothermal response
+      (Eq. 1, n2 = 1.51e-19 m2/W measured on an auxiliary z-cut ring) is entered as kappa_absorption_mhz on the Sample A-C
+      rows (D851). Intrinsic Q statistics are over TE resonances 1480-1680 nm (Fig. 1(c)).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shamsansari2022_ring_zcut_aux:
+    notes: 'Fit of the pump-mode transmission including a facet etalon (R 0.152, fringe period 11.0 GHz) (p.6 Supp.). Platform
+      left empty (etch / geometry not stated). All three samples made from the same wafer in one fabrication run (p.1). ''Fabrication
+      is performed at'' the Harvard University Center for Nanoscale Systems (p.4) is a stated place: fab org_harvard_university
+      and facility org_center_for_nanoscale_systems (D448; wang2014d / zhang2018a precedent); the author list over Harvard,
+      EPFL, HyperLight and NTT Research does not change it. LN film from NanoLN (supplier, note only). Material absorption
+      rate kappa_abs / 2 pi from Kerr-calibrated photothermal response (Eq. 1, n2 = 1.51e-19 m2/W measured on an auxiliary
+      z-cut ring) is entered as kappa_absorption_mhz on the Sample A-C rows (D851). Intrinsic Q statistics are over TE resonances
+      1480-1680 nm (Fig. 1(c)).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shang2015_waveguide:
+    notes: 'Waveguide length not stated. Bend: Fig. 1(b) caption gives simulated bend loss below 0.3 dB per 90 deg at each
+      radius, p.2 text below 0.1 dB per 90 deg for the chosen radius, and p.2 ''no measurable excess bending loss'' at 50
+      um (no number): no bend row. Overcladding of the fabricated chip not stated (Fig. 1(a) proposed design labels 2 um).
+      AFM RMS roughness of the planarized LTO 1 nm (p.5) entered as surface_roughness_rms_nm (D851). Fab: ''We fabricated
+      the devices'' (p.5 Sec. 4; all authors UC Davis; ASML PAS 5500/300 DUV stepper, 6-inch Si wafers); p.9 Acknowledgments:
+      fabricated in the Marvell Nanolab facility (UC Berkeley) and the North California Nanotechnology Center (UC Davis; not
+      in the registry, facility left out; fu2023 precedent for the fab / facility split).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shang2017_nonneighbor_crossing:
+    notes: Simulated only (Lumerical MODE / FDTD); fabricated crossings not reported. Reflection < -33.5 dB (Fig. 3(c)) entered
+      as back_reflection_db > 33.5 dB (D851).
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_sharma2022_mems_switch_1x3:
+    notes: 'Central suspended waveguide platform (162.5 x 520 um) with three waveguides, moved 4 um left / right by parallel-plate
+      switching actuators (serpentine springs) and pulled by a gap-closing actuator to close the two air gaps to the fixed
+      input / output waveguides; inverted tapers (400 nm tip, 20 um) at the air gaps; four 90-deg bends of 100 um radius per
+      path; outputs on a 127 um pitch. Measured pull-in: switching 170 V, gap closer 80 V (simulated 130 V / 62 V), entered
+      as pull_in_voltage_v (D851). Residual air gap up to 1 um from the cladding etch slope. Three samples; < 0.15 dB loss
+      variation over 10 measurements (sample 1). Table 3 / p.16 give an IL span 4.45-6.64 dB ''across multiple samples'' (inconsistent
+      with Table 2 per-sample 3.88-6.91 dB; not entered). Fabricated with a custom / proprietary process of AEPONYX Inc. in
+      a commercial foundry (p.1 Abstract, p.6 Sec. 3; acknowledgement thanks AEPONYX for device fabrication, p.19; one author
+      at AEPONYX): fab org AEPONYX missing from the registry (fab_org_ids empty, reported). CMC Microsystems thanked for design
+      software only (not a fab / facility role).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shen2016_utc_pd_3x10:
+    notes: 'Headline device. 40 / 54 Gb/s open eyes at -4 V entered as data_rate_gbps (D851). Not entered: model estimates
+      of transit-limited 123 / 85 GHz and RC-limited about 145 GHz bandwidth (p.4, assumed velocities and 100 ohm); n-contact
+      loss coefficients of the authors'' earlier work (ref. 23: 0.93 / 2.91 / 0.56 dB/um) and the 2.5 um p-contact spacing
+      from ref. 21 (rule 3); 6 dB ''typical'' fiber-to-PD loss used to set the LCA input (assumed, p.9). Fab: fabrication
+      described in passive voice (p.5 Sec. 2, Fig. 2); every author lists Eindhoven University of Technology (one also Ghent
+      University-IMEC, p.1), but no sentence names who fabricated the chip (passive wording only), so fab empty (Contract
+      v4 / v7: passive ''fabricated'' and a shared affiliation are not enough; ma2021 IMOS precedent). Facility: ''Nanolab
+      at TU/e'' (printed with an at sign) acknowledged for the use of the cleanroom facilities (p.12). No process / MPW name
+      printed (IMOS = platform). Double-sided processing: p-side processed before BCB bonding, n-side after substrate removal.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shen2019_gesbs_si_hbc:
+    notes: 'BEOL stack and the top 90 nm of BOX removed over the GeSbS region so that Si and GeSbS mode centres align; partially
+      etched Si (90 nm slab) used as etch stop and then removed; Si core terminated 1 um before the nominal GeSbS facet, leaving
+      a nominally 1 um wide deep-etched Si strip (p.5 Sec. 3.1). Measured in a loop (two Si GCs, two HBCs, 223 um GeSbS with
+      R = 15 um ring) against an all-Si SiO2-clad alignment loop (SAL) (Fig. 3(a)). Fab: Si GCs and waveguides fabricated
+      within the IME SiP platform (p.5); the GeSbS post-processing fabricator is not stated, fab_org_ids covers the Si part
+      only (judgment call). Back-reflection 9.2 % from Fabry-Perot analysis of 1.6 dB ripples (p.6) entered as back_reflection_db
+      10.4 dB (D851); 1-dB bandwidth > 100 nm of a single HBC (p.6) not entered: bw_1db_nm is not allowed for waveguide_platform.
+      Taper-width series 1-5 um (Fig. 5): only the 2.5 um optimum entered.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shi2010_zn_vcsel_device_b:
+    notes: 'Multimode. D-factor 9.5 GHz/mA^1/2 (Fig. 4(c)) and the error-free line rates 12.5 Gb/s at 2 mA / 0.25 Vpp (RT)
+      and 2.5 mA (85 C), 25 Gb/s at 85 C (7 mA, 0.5 Vpp) and 32 Gb/s at RT (8 mA) entered as d_factor_ghz_per_sqrt_ma / data_rate_gbps
+      (D851). Not entered (no registry parameter): data-rate / power-dissipation ratio 5.25 Gbit/s/mW (link-level); fR points
+      of Fig. 4(c). Threshold of device B not printed. Comparison D-factor 7.7 GHz/mA^1/2 of ref. [1] not entered (rule 3).
+      Fab: ''details of the fabrication process have been given in our previous work [9]'' (p.4); epi layer ''was grown''
+      (passive); authors printed at National Central University, National Taiwan University and IQE (Europe) Ltd. (an epi-wafer
+      supplier, not stated as the grower): fab empty (D80b). Grant acknowledgment only.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shi2010_control_shallow_zn:
+    notes: 'Comparison group of this study (p.4). D-factor 6 GHz/mA^1/2 (Fig. 4(c) label) entered as d_factor_ghz_per_sqrt_ma
+      (D851). Fab: ''details of the fabrication process have been given in our previous work [9]'' (p.4); epi layer ''was
+      grown'' (passive); authors printed at National Central University, National Taiwan University and IQE (Europe) Ltd.
+      (an epi-wafer supplier, not stated as the grower): fab empty (D80b). Grant acknowledgment only.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shi2010_zn_vcsel_device_a:
+    notes: 'Oxide aperture 6 um, optical aperture about 5 um, mesa 22 um (no registry parameters). Near single-mode; multimode
+      from 5 mA (Fig. 3(b)). Maximum external (differential) quantum efficiency about 90 % at about 1.2 mA entered as differential_quantum_efficiency_pct
+      (D851). Not entered: calculated diffraction-limited divergence about 8 deg (calculation for a 5 um aperture); low-frequency
+      roll-off near 3 GHz (Fig. 4(a), no 3-dB value printed). Comparison values of other works (about 100 ohm, refs. [1]-[8])
+      not entered. Fab: ''details of the fabrication process have been given in our previous work [9]'' (p.4); epi layer ''was
+      grown'' (passive); authors printed at National Central University, National Taiwan University and IQE (Europe) Ltd.
+      (an epi-wafer supplier, not stated as the grower): fab empty (D80b). Grant acknowledgment only.'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shi2013_cdc_phase_shifted:
+    notes: 'Same coupler design as cmp_lit_shi2013_cdc_uniform plus a quarter-wave high-index defect at the centre (p.8);
+      Table 1 fit coefficients on that row. Tuning coefficient -0.73 nm/mA (p.14, Fig. 10(b)) entered as tuning_efficiency_pm_per_ma
+      (D851). Not entered: small-signal modulation 3-dB bandwidth 90 MHz limited by carrier lifetime (p.15 Fig. 10(d); no
+      bandwidth parameter on resonator), photon-lifetime-limited bandwidth over 25 GHz (p.16, estimate), higher extinction
+      at 0.08 mA (Fig. 10(a), no number). Fabricated by BAE Systems via the OpSIS foundry service (p.10 Sec. 6.1): neither
+      org is in the registry, fab empty and both reported for the org round (D398 MPW access provider).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+  cmp_lit_shi2013_cdc_uniform:
+    notes: 'Spectra normalized to a pair of fiber grating couplers (p.10-13; GC performance not stated). Measured phase-match
+      wavelengths: drop lambda_D about 1519 nm, Bragg reflections lambda_r1 about 1548 nm and lambda_r2 about 1494 nm (p.13).
+      Corrugation amplitudes 50 nm (Wa) and 30 nm (Wb) (p.8) entered as sidewall_corrugation_depth_nm (D851). Not entered:
+      bandwidth between the first two nulls beside lambda_D about 3.8 nm (predicted 4.4 nm) (p.13; no null-to-null parameter),
+      simulated spectra of Figs. 6-7 (5 dB/cm assumed loss). Table 1 fit coefficients apply to both measured devices (Figs.
+      8 and 9). Fabricated by BAE Systems via the OpSIS foundry service (p.10 Sec. 6.1): neither org is in the registry, fab
+      empty and both reported for the org round (D398 MPW access provider).'
+    why: 'D851 back-fill gf_14: notes sentences on values now entered rewritten'
+add_metrics:
+- metric_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines-m5
+  component_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines
+  parameter: group_delay_ps
+  value: '650'
+  unit: ps
+  band: unspecified
+  condition: cascade of 6 RRs of the 16x1 OBFN, largest delay setting, flat top over a 4.5 GHz bandwidth; measured group-delay
+    response over one 25 GHz FSR
+  basis: measured
+  locator: p.14 Sec. 5.1; p.15 Fig. 10(d)
+  notes: No operating wavelength is printed for this chip.
+  why: D851 group_delay_ps; gf_14 rows.csv row 2768
+- metric_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines-m6
+  component_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines
+  parameter: group_delay_ps
+  value: '220'
+  unit: ps
+  qualifier: approx
+  band: unspecified
+  condition: cascade of 2 RRs of the 16x1 OBFN, flat top of the largest-delay curve; measured group-delay response
+  basis: extracted_from_figure
+  locator: p.15 Fig. 10(a)
+  notes: Read off Fig. 10(a) (top curve), reading uncertainty about +/-10 ps; no value printed in the text. No operating wavelength
+    is printed for this chip.
+  why: D851 group_delay_ps; gf_14 rows.csv row 2769
+- metric_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines-m7
+  component_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines
+  parameter: group_delay_ps
+  value: '330'
+  unit: ps
+  qualifier: approx
+  band: unspecified
+  condition: cascade of 3 RRs of the 16x1 OBFN, flat top of the largest-delay curve; measured group-delay response
+  basis: extracted_from_figure
+  locator: p.15 Fig. 10(b)
+  notes: Read off Fig. 10(b) (top curve), reading uncertainty about +/-10 ps; no value printed in the text. No operating wavelength
+    is printed for this chip.
+  why: D851 group_delay_ps; gf_14 rows.csv row 2770
+- metric_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines-m8
+  component_id: cmp_lit_roeloffzen2013_obfn16_rr_delay_lines
+  parameter: group_delay_ps
+  value: '440'
+  unit: ps
+  qualifier: approx
+  band: unspecified
+  condition: cascade of 4 RRs of the 16x1 OBFN, flat top of the largest-delay curve; measured group-delay response
+  basis: extracted_from_figure
+  locator: p.15 Fig. 10(c)
+  notes: Read off Fig. 10(c) (top curve), reading uncertainty about +/-10 ps; no value printed in the text. No operating wavelength
+    is printed for this chip.
+  why: D851 group_delay_ps; gf_14 rows.csv row 2771
+- metric_id: cmp_lit_rombouts2024_switch_4x4-m10
+  component_id: cmp_lit_rombouts2024_switch_4x4
+  parameter: osnr_db
+  value: '38'
+  unit: dB
+  condition: switch path output, input power -5 dBm into the PIC; resolution bandwidth not stated with this value
+  basis: measured
+  locator: p.2 Sec. I
+  notes: Printed with the chip summary ('an OSNR of 38 dB at an input power of -5 dBm'); p.5 states an average of 38 dB over
+    the SOA lengths (Fig. 10(a)).
+  why: D851 osnr_db; gf_14 rows.csv row 4076
+- metric_id: cmp_lit_rombouts2024_switch_4x4-m11
+  component_id: cmp_lit_rombouts2024_switch_4x4
+  parameter: osnr_db
+  value: '37.9'
+  unit: dB
+  wavelength_nm: '1285'
+  polarization: te
+  condition: path i3o1 (600 um gate SOA at 50 mA), PIC input -4.1 dBm, 0.1 nm resolution bandwidth, PIC output
+  basis: measured
+  locator: p.5 Sec. III-B; p.5 Fig. 7(a)
+  notes: Printed 'between 37.9 and 39 dB at 1285 nm with 50 and 100 mA, respectively'.
+  why: D851 osnr_db; gf_14 rows.csv row 4077
+- metric_id: cmp_lit_rombouts2024_switch_4x4-m12
+  component_id: cmp_lit_rombouts2024_switch_4x4
+  parameter: osnr_db
+  value: '39'
+  unit: dB
+  wavelength_nm: '1285'
+  polarization: te
+  condition: path i3o1 (600 um gate SOA at 100 mA), PIC input -4.1 dBm, 0.1 nm resolution bandwidth, PIC output
+  basis: measured
+  locator: p.5 Sec. III-B; p.5 Fig. 7(a)
+  notes: Printed 'between 37.9 and 39 dB at 1285 nm with 50 and 100 mA, respectively'.
+  why: D851 osnr_db; gf_14 rows.csv row 4077
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m5
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '46.4'
+  unit: dB
+  condition: booster (B) configuration of the 1x8 path; both SOAs 100 mA, PIC input -1.3 dBm (maximum-output-power settings
+    of Fig. 22)
+  basis: measured
+  locator: p.9 Sec. IV; p.9 Fig. 22
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4081
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m6
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '38.4'
+  unit: dB
+  condition: pre-amplifier (P) configuration of the 1x8 path; both SOAs 100 mA, PIC input -1.3 dBm (maximum-output-power settings
+    of Fig. 22)
+  basis: measured
+  locator: p.9 Sec. IV; p.9 Fig. 22
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4082
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m7
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '37.5'
+  unit: dB
+  statistic: best
+  condition: booster (B) configuration of the 1x8 path; minimum-insertion-loss settings of Fig. 23 (both SOAs 100 mA), input
+    -11.3 dBm; maximum over the settings
+  basis: measured
+  locator: p.9-10 Sec. IV; p.10 Fig. 23
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4083
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m8
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '32.7'
+  unit: dB
+  statistic: best
+  condition: pre-amplifier (P) configuration of the 1x8 path; minimum-insertion-loss settings of Fig. 23 (both SOAs 100 mA),
+    input -11.3 dBm; maximum over the settings
+  basis: measured
+  locator: p.9-10 Sec. IV; p.10 Fig. 23
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4084
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m9
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '47.5'
+  unit: dB
+  statistic: best
+  condition: booster (B) configuration of the 1x8 path; maximum OSNR after a small setup change allowing slightly higher input
+    powers (input power not printed)
+  basis: measured
+  locator: p.10 Sec. IV
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4085
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m10
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '38.7'
+  unit: dB
+  statistic: best
+  condition: pre-amplifier (P) configuration of the 1x8 path; maximum OSNR after a small setup change allowing slightly higher
+    input powers (input power not printed)
+  basis: measured
+  locator: p.10 Sec. IV
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4086
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m11
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '42'
+  unit: dB
+  condition: 'booster (B) configuration of the 1x8 path; LWDM 4 x 25 Gb/s transmission point: input -3.3 dBm, gate SOA 100
+    mA, booster SOA 90 mA'
+  basis: measured
+  locator: p.10 Sec. IV
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4087
+- metric_id: cmp_lit_rombouts2024_test_1x8_path-m12
+  component_id: cmp_lit_rombouts2024_test_1x8_path
+  parameter: osnr_db
+  value: '30'
+  unit: dB
+  condition: 'pre-amplifier (P) configuration of the 1x8 path; LWDM 4 x 25 Gb/s transmission point: input -3.3 dBm, gate SOA
+    100 mA, booster SOA 90 mA'
+  basis: measured
+  locator: p.10 Sec. IV
+  notes: OSNR read at the OSA of the Fig. 21 setup; the paper states the OSNR after the 1 x 8 switch does not change after
+    the external 8 x 1 combiner (p.10). Resolution bandwidth not restated for these values.
+  why: D851 osnr_db; gf_14 rows.csv row 4088
+- metric_id: cmp_lit_rombouts2025_switch_8x8-m12
+  component_id: cmp_lit_rombouts2025_switch_8x8
+  parameter: osnr_db
+  value: '52'
+  unit: dB
+  statistic: best
+  condition: Table I value of this work (best OSNR); consistent with the top of the PIC curves of Fig. 5(b) (1304 nm, highest
+    input power); resolution bandwidth not stated
+  basis: measured
+  locator: p.7 Table I; p.3 Fig. 5(b)
+  why: D851 osnr_db; gf_14 rows.csv row 4073
+- metric_id: cmp_lit_rombouts2025_switch_8x8-m13
+  component_id: cmp_lit_rombouts2025_switch_8x8
+  parameter: osnr_db
+  value: '44'
+  unit: dB
+  statistic: mean
+  wavelength_nm: '1304.7'
+  condition: average at the chip output over the five paths of the 100 Gb/s PAM-4 experiment, 1304.7 nm DFB, 0 dBm into the
+    switch
+  basis: measured
+  locator: p.5 Sec. III-C
+  notes: 34 dB at the receiver (after the external pre-amplifier SOA) is not entered.
+  why: D851 osnr_db; gf_14 rows.csv row 4074
+- metric_id: cmp_lit_ropp2021_uniform_grating_50nm-m6
+  component_id: cmp_lit_ropp2021_uniform_grating_50nm
+  parameter: emission_rate_db_per_cm
+  value: '608'
+  unit: dB/cm
+  qualifier: approx
+  wavelength_nm: '461'
+  condition: solid-line limit Wy = period y (Weff = Wx = 50 nm), 37 nm etch, period 425 nm; FEM, no substrate, infinite oxide
+    cladding
+  basis: simulated
+  locator: p.3 Sec. 2; p.2 Eq. (1)
+  notes: Printed Gamma0 about 0.014 um^-1; Gamma is the coupling strength of Eq. (1) for the beam power profile B with unit
+    total power (power decay), so 10/ln10 x 1e4 x 0.014 = 608.0 dB/cm.
+  why: D851 emission_rate_db_per_cm; gf_14 rows.csv row 1941
+- metric_id: cmp_lit_ros2022_ops_bowtie_6um-m11
+  component_id: cmp_lit_ros2022_ops_bowtie_6um
+  parameter: switching_energy_pj
+  value: '176000'
+  unit: pJ
+  condition: full amorphization of the Sb2Se3 cell with the bowtie microheater (Figs. 1-2 devices)
+  basis: derived
+  locator: p.7
+  notes: Printed 176 nJ; x1000 (nJ -> pJ). How the energy was obtained is not stated.
+  why: D851 switching_energy_pj; gf_14 rows.csv row 5854
+- metric_id: cmp_lit_ros2022_ops_bowtie_6um-m12
+  component_id: cmp_lit_ros2022_ops_bowtie_6um
+  parameter: switching_energy_pj
+  value: '4000000'
+  value_max: '38000000'
+  unit: pJ
+  condition: partial crystallization after full amorphization, bowtie microheater; range over the target intermediate states
+  basis: derived
+  locator: p.7-8
+  notes: Printed 4 uJ - 38 uJ; x1e6 (uJ -> pJ). How the energy was obtained is not stated.
+  why: D851 switching_energy_pj (found during back-fill)
+- metric_id: cmp_lit_ros2022_ops_bowtie_6um-m13
+  component_id: cmp_lit_ros2022_ops_bowtie_6um
+  parameter: switching_energy_pj
+  value: '38400000'
+  unit: pJ
+  condition: full crystallization (cry), E_pi of this work in Table 1 (energy to switch and hold the state; 6.2 V on-device)
+  basis: derived
+  locator: p.11 Table 1
+  notes: Printed 38.4 uJ (cry) / 176 nJ (am); x1e6 (uJ -> pJ).
+  why: D851 switching_energy_pj (found during back-fill)
+- metric_id: cmp_lit_ros2022_ops_bridge_heater-m3
+  component_id: cmp_lit_ros2022_ops_bridge_heater
+  parameter: switching_energy_pj
+  value: '388000'
+  unit: pJ
+  condition: single partial-amorphization pulse with the five-bridge microheater (replaces the amorphization + partial crystallization
+    pair)
+  basis: derived
+  locator: p.8
+  notes: Printed 388 nJ; x1000 (nJ -> pJ). How the energy was obtained is not stated.
+  why: D851 switching_energy_pj; gf_14 rows.csv row 5855
+- metric_id: cmp_lit_rouvie2008_apd_sinx-m13
+  component_id: cmp_lit_rouvie2008_apd_sinx
+  parameter: ionization_coefficient_ratio
+  value: '0.222'
+  unit: '1'
+  condition: McIntyre fit of the measured excess noise factor vs multiplication factor (Fig. 4, M about 4-30), AlInAs multiplication
+    (electron-initiated)
+  basis: derived
+  locator: p.3 Sec. III; p.3 Fig. 4
+  notes: Printed k = alpha/beta = 4.5 with F(M) = M/k + (2 - 1/M)(1 - 1/k); converted 1/x = beta/alpha = 0.222 (smaller over
+    larger coefficient).
+  why: D851 ionization_coefficient_ratio; gf_14 rows.csv row 3165
+- metric_id: cmp_lit_roy2026_mems_switch_cell-m7
+  component_id: cmp_lit_roy2026_mems_switch_cell
+  parameter: pull_in_voltage_v
+  value: '40'
+  unit: V
+  qualifier: approx
+  condition: electrostatic SOI cantilever actuator (Metal 2 electrode); actuation above it destroys the actuator irreversibly
+  basis: measured
+  locator: p.3 Sec. II; p.3 Fig. 4(b)
+  notes: Printed 'close to 40 V'.
+  why: D851 pull_in_voltage_v; gf_14 rows.csv row 4714
+- metric_id: cmp_lit_ruiz2021_trimodal_fmf_coupler-m13
+  component_id: cmp_lit_ruiz2021_trimodal_fmf_coupler
+  parameter: min_feature_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size of the fabricated coupler (e-beam lithography); which feature is not stated
+  basis: design_target
+  locator: p.1 Abstract; p.5 Sec. 3
+  why: D851 min_feature_nm; gf_14 rows.csv row 3604
+- metric_id: cmp_lit_runge2015_inp_pin_pd_chip-m12
+  component_id: cmp_lit_runge2015_inp_pin_pd_chip
+  parameter: pdl_db
+  value: '0.25'
+  unit: dB
+  qualifier: le
+  band: unspecified
+  condition: polarization dependence of the chip responsivity from the O-band to the L-band (Fig. 1 plots 1270-1370 nm and
+    1520-1620 nm); chip level including the SSC
+  basis: derived
+  locator: p.2; p.1 Fig. 1
+  notes: Printed 'in the range of -0.25 dB up to 0.25 dB'; magnitude bound max(|lo|, |hi|) = 0.25 dB.
+  why: D851 pdl_db; gf_14 rows.csv row 4272
+- metric_id: cmp_lit_runge2015_inp_pin_pd_chip-m13
+  component_id: cmp_lit_runge2015_inp_pin_pd_chip
+  parameter: rf_output_power_dbm
+  value: '-2.1'
+  unit: dBm
+  condition: 1-dB compression point at 95 GHz, bias 2 V (printed positive reverse bias), optical input 13 dBm, photocurrent
+    11 mA
+  basis: measured
+  locator: p.2 Tab. 1; p.3 Fig. 5
+  why: D851 rf_output_power_dbm; gf_14 rows.csv row 5151
+- metric_id: cmp_lit_runge2015_inp_pin_pd_chip-m14
+  component_id: cmp_lit_runge2015_inp_pin_pd_chip
+  parameter: rf_output_power_dbm
+  value: '-5.3'
+  unit: dBm
+  condition: 1-dB compression point at 120 GHz, bias 2 V (printed positive reverse bias), optical input 13.6 dBm, photocurrent
+    12 mA
+  basis: measured
+  locator: p.2 Tab. 1; p.3 Fig. 5
+  why: D851 rf_output_power_dbm; gf_14 rows.csv row 5152
+- metric_id: cmp_lit_runge2015_inp_pin_pd_chip-m15
+  component_id: cmp_lit_runge2015_inp_pin_pd_chip
+  parameter: rf_output_power_dbm
+  value: '-8.3'
+  unit: dBm
+  condition: 1-dB compression point at 130 GHz, bias 2 V (printed positive reverse bias), optical input 14.2 dBm, photocurrent
+    13 mA
+  basis: measured
+  locator: p.2 Tab. 1; p.3 Fig. 5
+  why: D851 rf_output_power_dbm; gf_14 rows.csv row 5153
+- metric_id: cmp_lit_sacher2014_prs-m13
+  component_id: cmp_lit_sacher2014_prs
+  parameter: crosstalk_db
+  value: '13'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1530'
+  wavelength_max_nm: '1580'
+  condition: polarization crosstalk at both PRS outputs (wrong-polarization component relative to the input), spectra normalized
+    to the edge-coupler transmission, no other post-processing; error about +/-0.5 dB
+  basis: measured
+  locator: p.5 Sec. 2.2; p.5 Fig. 3(a)-(b)
+  notes: Printed < -13 dB; sign removed.
+  why: D851 crosstalk_db; gf_14 rows.csv row 1400
+- metric_id: cmp_lit_sacher2014_prs-m14
+  component_id: cmp_lit_sacher2014_prs
+  parameter: crosstalk_db
+  value: '10'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1530'
+  condition: polarization crosstalk at both PRS outputs (wrong-polarization component relative to the input), spectra normalized
+    to the edge-coupler transmission, no other post-processing; error about +/-0.5 dB
+  basis: measured
+  locator: p.5 Sec. 2.2; p.5 Fig. 3(a)-(b)
+  notes: Printed 'increased to about -10 dB'; sign removed.
+  why: D851 crosstalk_db; gf_14 rows.csv row 1401
+- metric_id: cmp_lit_sacher2014_prs-m15
+  component_id: cmp_lit_sacher2014_prs
+  parameter: gap_nm
+  value: '200'
+  unit: nm
+  condition: in-plane gap between the narrow and broad waveguides of the adiabatic coupler (constant along the coupler)
+  basis: design_target
+  locator: p.4 Sec. 2.1; p.3 Fig. 1(a)
+  why: D851 gap_nm; gf_14 rows.csv row 2649
+- metric_id: cmp_lit_sacher2014_prs-m16
+  component_id: cmp_lit_sacher2014_prs
+  parameter: coupling_length_um
+  value: '300'
+  unit: um
+  condition: adiabatic coupler (tapered two-waveguide section)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 1(a)
+  notes: Fig. 1(a) green length label 300 um.
+  why: D851 coupling_length_um; gf_14 rows.csv row 1193
+- metric_id: cmp_lit_sacher2014_prs-m17
+  component_id: cmp_lit_sacher2014_prs
+  parameter: min_bend_radius_um
+  value: '450'
+  unit: um
+  condition: arc bending the narrow waveguide away from the broad waveguide at the end of the adiabatic coupler
+  basis: design_target
+  locator: p.4 Sec. 2.1
+  why: D851 min_bend_radius_um; gf_14 rows.csv row 3546
+- metric_id: cmp_lit_sacher2014_prs-m18
+  component_id: cmp_lit_sacher2014_prs
+  parameter: taper_length_um
+  value: '50'
+  unit: um
+  condition: first half of the bi-level taper (Si ridge and partially etched slab widen; TM0-TE1 conversion)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 1(a); p.4 Sec. 2.1
+  notes: Fig. 1(a) green length label 50 um.
+  why: D851 taper_length_um; gf_14 rows.csv row 5943
+- metric_id: cmp_lit_sacher2014_prs-m19
+  component_id: cmp_lit_sacher2014_prs
+  parameter: taper_length_um
+  value: '50'
+  unit: um
+  condition: second half of the bi-level taper (Si ridge keeps widening, slab narrows to a fully etched wide waveguide)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 1(a); p.4 Sec. 2.1
+  notes: Fig. 1(a) green length label 50 um.
+  why: D851 taper_length_um; gf_14 rows.csv row 5943
+- metric_id: cmp_lit_sacher2014_psr_cleanup-m5
+  component_id: cmp_lit_sacher2014_psr_cleanup
+  parameter: crosstalk_db
+  value: '22'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1580'
+  condition: polarization crosstalk at both PSR outputs (wrong-polarization component relative to the input), spectra normalized
+    to the edge-coupler transmission
+  basis: measured
+  locator: p.7 Sec. 3; p.7 Fig. 5(a)-(b)
+  notes: Printed < -22 dB, 9 dB better than the PRS; may be limited by the accuracy of the free-space polarizers (p.7).
+  why: D851 crosstalk_db; gf_14 rows.csv row 1402
+- metric_id: cmp_lit_sacher2014_psr_cleanup-m6
+  component_id: cmp_lit_sacher2014_psr_cleanup
+  parameter: coupling_length_um
+  value: '10'
+  unit: um
+  condition: nominally identical directional couplers of the PSR (splitter and clean-up filters), 440 nm strip waveguides
+  basis: design_target
+  locator: p.6 Sec. 3
+  why: D851 coupling_length_um; gf_14 rows.csv row 1194
+- metric_id: cmp_lit_sacher2014_psr_cleanup-m7
+  component_id: cmp_lit_sacher2014_psr_cleanup
+  parameter: gap_nm
+  value: '400'
+  unit: nm
+  condition: nominally identical directional couplers of the PSR (splitter and clean-up filters), 440 nm strip waveguides
+  basis: design_target
+  locator: p.6 Sec. 3
+  why: D851 gap_nm; gf_14 rows.csv row 2650
+- metric_id: cmp_lit_sacher2014_psr_cleanup-m8
+  component_id: cmp_lit_sacher2014_psr_cleanup
+  parameter: min_bend_radius_um
+  value: '10'
+  unit: um
+  condition: bends leading to and from the coupling regions of the directional couplers
+  basis: design_target
+  locator: p.6 Sec. 3
+  notes: Row 5944 was reported as a taper length; the p.6 text prints '10 um radius bends', so it is a bend radius.
+  why: D851 min_bend_radius_um; gf_14 rows.csv row 5944
+- metric_id: cmp_lit_sacher2014_controller-m10
+  component_id: cmp_lit_sacher2014_controller
+  parameter: coupling_length_um
+  value: '13.5'
+  unit: um
+  condition: 3-dB directional couplers of the controller MZI (500 nm fully etched waveguides)
+  basis: design_target
+  locator: p.8 Sec. 4
+  why: D851 coupling_length_um (found during back-fill)
+- metric_id: cmp_lit_sacher2014_controller-m11
+  component_id: cmp_lit_sacher2014_controller
+  parameter: gap_nm
+  value: '200'
+  unit: nm
+  condition: 3-dB directional couplers of the controller MZI (500 nm fully etched waveguides)
+  basis: design_target
+  locator: p.8 Sec. 4
+  why: D851 gap_nm (found during back-fill)
+- metric_id: cmp_lit_sacher2014_controller-m12
+  component_id: cmp_lit_sacher2014_controller
+  parameter: min_bend_radius_um
+  value: '20'
+  unit: um
+  condition: S-bends leading to and from the coupling regions of the 3-dB directional couplers
+  basis: design_target
+  locator: p.8 Sec. 4
+  why: D851 min_bend_radius_um (found during back-fill)
+- metric_id: cmp_lit_sacher2014a_prs-m14
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: crosstalk_db
+  value: '19'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1580'
+  condition: polarization crosstalk at both PRS outputs (wrong-polarization component relative to the input), spectra normalized
+    to the edge-coupler transmission; error about +/-0.5 dB
+  basis: measured
+  locator: p.6 Sec. 3.2; p.1 Abstract
+  notes: Printed < -19 dB; sign removed.
+  why: D851 crosstalk_db; gf_14 rows.csv row 1403
+- metric_id: cmp_lit_sacher2014a_prs-m15
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: gap_nm
+  value: '200'
+  unit: nm
+  condition: in-plane gap between the narrow and broad Si waveguides of the adiabatic coupler (constant)
+  basis: design_target
+  locator: p.5 Sec. 3.1; p.4 Fig. 2(a)
+  why: D851 gap_nm; gf_14 rows.csv row 2651
+- metric_id: cmp_lit_sacher2014a_prs-m16
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: min_bend_radius_um
+  value: '500'
+  unit: um
+  condition: arc bending the narrow waveguide away at the end of the adiabatic coupler
+  basis: design_target
+  locator: p.5 Sec. 3.1
+  why: D851 min_bend_radius_um; gf_14 rows.csv row 3547
+- metric_id: cmp_lit_sacher2014a_prs-m17
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: taper_length_um
+  value: '200'
+  unit: um
+  condition: 'TM0-TE1 mode converter: Si widened from a 180 nm tip to 930 nm under the 1.4 um wide Si3N4'
+  basis: extracted_from_figure
+  locator: p.4 Fig. 2(a); p.5 Sec. 3.1
+  notes: Fig. 2(a) green length label 200 um (first of the two 200 um labels).
+  why: D851 taper_length_um; gf_14 rows.csv row 5945
+- metric_id: cmp_lit_sacher2014a_prs-m18
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: coupling_length_um
+  value: '200'
+  unit: um
+  condition: 'adiabatic coupler: narrow Si 180 -> 500 nm, broad Si 930 -> 630 nm at a constant 200 nm gap'
+  basis: extracted_from_figure
+  locator: p.4 Fig. 2(a); p.5 Sec. 3.1
+  notes: Fig. 2(a) green length label 200 um (second of the two 200 um labels).
+  why: D851 coupling_length_um; gf_14 rows.csv row 5945
+- metric_id: cmp_lit_sacher2014a_prs-m19
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: taper_length_um
+  value: '20'
+  unit: um
+  condition: Si3N4 input waveguide widened from 900 nm to 1.4 um before the Si tip
+  basis: extracted_from_figure
+  locator: p.4 Fig. 2(a); p.5 Sec. 3.1
+  notes: Fig. 2(a) green length label 20 um.
+  why: D851 taper_length_um (found during back-fill)
+- metric_id: cmp_lit_sacher2014a_prs-m20
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: taper_length_um
+  value: '30'
+  unit: um
+  condition: Si3N4 tapered down to the 200 nm blunt tip over the 930 nm Si after the mode converter
+  basis: extracted_from_figure
+  locator: p.4 Fig. 2(a); p.5 Sec. 3.1
+  notes: Fig. 2(a) green length label 30 um.
+  why: D851 taper_length_um (found during back-fill)
+- metric_id: cmp_lit_sacher2014a_prs-m21
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: taper_length_um
+  value: '15'
+  unit: um
+  condition: output adiabatic transitions from the Si waveguides to the 900 nm Si3N4 output waveguides
+  basis: extracted_from_figure
+  locator: p.4 Fig. 2(a); p.5 Sec. 3.1
+  notes: Fig. 2(a) green length label 15 um.
+  why: D851 taper_length_um (found during back-fill)
+- metric_id: cmp_lit_sacher2014a_prs-m22
+  component_id: cmp_lit_sacher2014a_prs
+  parameter: gap_nm
+  value: '50'
+  unit: nm
+  condition: vertical SiO2 spacing between the Si3N4 and the Si layer of the composite TM0-TE1 converter (nominal, CMP planarization)
+  basis: design_target
+  locator: p.4 Sec. 2
+  notes: XTEM of a fabricated Si3N4-Si waveguide shows about 10 nm (wafer-scale CMP variation, Fig. 1(d), p.4); that XTEM
+    is not tied to this PRS.
+  why: D851 gap_nm (found during back-fill)
+- metric_id: cmp_lit_sacher2014b_uniform_gc_design-m4
+  component_id: cmp_lit_sacher2014b_uniform_gc_design
+  parameter: directionality_pct
+  value: '80'
+  unit: '%'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: uniform starting design (period 1.4 um, wSi3N4 750 nm, wSi 400 nm, L 250 nm); D = fraction of radiated power
+    directed toward the superstrate
+  basis: simulated
+  locator: p.5 Sec. 2.1
+  notes: Wavelength not stated with the value; operating band from the simulated coupling-efficiency peak near 1535 nm (Fig.
+    3(a)).
+  why: D851 directionality_pct; gf_14 rows.csv row 1720
+- metric_id: cmp_lit_sacher2014b_dual_level_gc-m21
+  component_id: cmp_lit_sacher2014b_dual_level_gc
+  parameter: directionality_pct
+  value: '80'
+  unit: '%'
+  qualifier: gt
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: apodized design near dL = 0 (Si teeth at the apodized offsets); 2D-FDTD without the Si substrate, light launched
+    in the Si3N4 waveguide; D = fraction of radiated power toward the superstrate
+  basis: simulated
+  locator: p.6 Sec. 2.1; p.6 Fig. 3(b)
+  notes: Printed 'High directionalities (> 80%) are achieved ... (dL about 0)'; D remains high for dL about +/-50 nm. Wavelength
+    not stated with the value; operating band from the peak near 1535 nm.
+  why: D851 directionality_pct; gf_14 rows.csv row 1721
+- metric_id: cmp_lit_sacher2014b_dual_level_gc-m22
+  component_id: cmp_lit_sacher2014b_dual_level_gc
+  parameter: misalignment_excess_loss_db
+  value: '0.2'
+  unit: dB
+  wavelength_nm: '1535'
+  wavelength_inferred: 'true'
+  scope: per_coupler
+  condition: Si3N4-to-Si grating-teeth offset error dL = +/-50 nm along the propagation (z) axis; reduction of the peak coupling
+    efficiency, 2D-FDTD
+  basis: simulated
+  locator: p.6 Sec. 2.1; p.6 Fig. 4
+  notes: Fig. 4 peaks near 1535 nm.
+  why: D851 misalignment_excess_loss_db (found during back-fill)
+- metric_id: cmp_lit_sacher2014b_dual_level_gc-m23
+  component_id: cmp_lit_sacher2014b_dual_level_gc
+  parameter: misalignment_excess_loss_db
+  value: '0.1'
+  unit: dB
+  qualifier: lt
+  band: c_band
+  wavelength_inferred: 'true'
+  scope: per_coupler
+  condition: Si3N4-to-Si layer misalignment of +/-100 nm along the x axis (perpendicular to propagation) of the focusing grating;
+    reduction of the peak coupling efficiency, 3D-FDTD
+  basis: simulated
+  locator: p.6 Sec. 2.1
+  notes: 1-dB bandwidth changes by < 1 nm (p.6).
+  why: D851 misalignment_excess_loss_db (found during back-fill)
+- metric_id: cmp_lit_sacher2015_trans_scl-m12
+  component_id: cmp_lit_sacher2015_trans_scl
+  parameter: misalignment_excess_loss_db
+  value: '0.03'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1480'
+  wavelength_max_nm: '1600'
+  wavelength_inferred: 'true'
+  polarization: te
+  scope: per_component
+  condition: FEOL stack (tips 180 nm Si / 200 nm Si3N4), +/-50 nm interlayer alignment offset perpendicular to the propagation
+    axis; 3D-FDTD excess loss over the SCL bands
+  basis: simulated
+  locator: p.4 Sec. IV-B
+  notes: Numeric span as the measured / simulated transition rows (Fig. 4(d) trace, 1480-1600 nm).
+  why: D851 misalignment_excess_loss_db; gf_14 rows.csv row 3659
+- metric_id: cmp_lit_sacher2015_trans_scl-m13
+  component_id: cmp_lit_sacher2015_trans_scl
+  parameter: misalignment_excess_loss_db
+  value: '0.001'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1480'
+  wavelength_max_nm: '1600'
+  wavelength_inferred: 'true'
+  polarization: te
+  scope: per_component
+  condition: FEOL stack (tips 180 nm Si / 200 nm Si3N4), +/-50 nm interlayer alignment offset along the propagation axis;
+    3D-FDTD excess loss over the SCL bands
+  basis: simulated
+  locator: p.4 Sec. IV-B
+  notes: Numeric span as the measured / simulated transition rows (Fig. 4(d) trace, 1480-1600 nm).
+  why: D851 misalignment_excess_loss_db; gf_14 rows.csv row 3660
+- metric_id: cmp_lit_sacher2017_trans_si_sin1-m18
+  component_id: cmp_lit_sacher2017_trans_si_sin1
+  parameter: misalignment_excess_loss_db
+  value: '0.010'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  condition: Si-SiN1 transition cutback structures with lithographically defined +/-60 nm interlayer offsets perpendicular
+    to propagation; excess over the aligned transition
+  method: cutback
+  basis: derived
+  locator: p.9 Sec. 3.2; p.10 Fig. 6(a)
+  notes: Printed 'about 10 mdB'; x/1000 (mdB -> dB).
+  why: D851 misalignment_excess_loss_db; gf_14 rows.csv row 3656
+- metric_id: cmp_lit_sacher2017_trans_sin1_sin2-m18
+  component_id: cmp_lit_sacher2017_trans_sin1_sin2
+  parameter: misalignment_excess_loss_db
+  value: '0.014'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  condition: SiN1-SiN2 transition cutback structures with lithographically defined +/-60 nm interlayer offsets perpendicular
+    to propagation; excess over the aligned transition
+  method: cutback
+  basis: derived
+  locator: p.9 Sec. 3.2; p.10 Fig. 6(b)
+  notes: Printed 'about 14 mdB'; x/1000 (mdB -> dB).
+  why: D851 misalignment_excess_loss_db; gf_14 rows.csv row 3657
+- metric_id: cmp_lit_salamin2018_pd_l3_s160-m6
+  component_id: cmp_lit_salamin2018_pd_l3_s160
+  parameter: slot_width_nm
+  value: '160'
+  unit: nm
+  condition: Au-Ge-Au plasmonic slot filled with a-Ge (MSM)
+  basis: design_target
+  locator: p.11; p.16 Methods
+  why: D851 slot_width_nm (found during back-fill)
+- metric_id: cmp_lit_salamin2018_pd_l20_s120-m6
+  component_id: cmp_lit_salamin2018_pd_l20_s120
+  parameter: slot_width_nm
+  value: '120'
+  unit: nm
+  condition: Au-Ge-Au plasmonic slot filled with a-Ge (MSM)
+  basis: design_target
+  locator: p.12; p.16 Methods
+  why: D851 slot_width_nm (found during back-fill)
+- metric_id: cmp_lit_salamin2018_pd_l10_s160-m4
+  component_id: cmp_lit_salamin2018_pd_l10_s160
+  parameter: slot_width_nm
+  value: '160'
+  unit: nm
+  condition: Au-Ge-Au plasmonic slot filled with a-Ge (MSM)
+  basis: design_target
+  locator: p.14; p.17 Methods
+  why: D851 slot_width_nm (found during back-fill)
+- metric_id: cmp_lit_samusenko2016_ring_bs2_water-m9
+  component_id: cmp_lit_samusenko2016_ring_bs2_water
+  parameter: bulk_sensitivity_nm_per_riu
+  value: '80'
+  unit: nm/RIU
+  qualifier: approx
+  n_samples: '3'
+  condition: opened sensor rings of the circuit, glucose-water solutions vs MES buffer reference; resonance shift per bulk
+    index change
+  basis: measured
+  locator: p.7 Sec. V; p.7 Fig. 12
+  notes: 'BS2: three sensors of one circuit within 1 % of each other; BS3 slightly lower (more confined modes).'
+  why: D851 bulk_sensitivity_nm_per_riu; gf_14 rows.csv row 458
+- metric_id: cmp_lit_samusenko2016_ring_bs3_water-m9
+  component_id: cmp_lit_samusenko2016_ring_bs3_water
+  parameter: bulk_sensitivity_nm_per_riu
+  value: '68'
+  unit: nm/RIU
+  qualifier: approx
+  condition: opened sensor rings of the circuit, glucose-water solutions vs MES buffer reference; resonance shift per bulk
+    index change
+  basis: measured
+  locator: p.7 Sec. V; p.7 Fig. 12
+  notes: BS3 rings; lower than BS2 (more confined modes).
+  why: D851 bulk_sensitivity_nm_per_riu; gf_14 rows.csv row 459
+- metric_id: cmp_lit_samusenko2016_ring_bs3_teos-m11
+  component_id: cmp_lit_samusenko2016_ring_bs3_teos
+  parameter: roundtrip_loss_db
+  value: '0.1'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '849.22'
+  excludes: bus coupling
+  condition: TEOS-covered BS3 ring (700 um circumference), from alpha_r = 1.5 dB/cm of Eq. (5) (measured Q_int, FSR, R)
+  basis: derived
+  locator: p.7 Sec. IV.D, Eq. (5)
+  notes: Printed 'of the order of 0.1 dB'.
+  why: D851 roundtrip_loss_db; gf_14 rows.csv row 5301
+- metric_id: cmp_lit_samusenko2016_ring_bs3_teos-m12
+  component_id: cmp_lit_samusenko2016_ring_bs3_teos
+  parameter: roundtrip_loss_db
+  value: '0.4'
+  unit: dB
+  wavelength_nm: '849.22'
+  excludes: bus coupling
+  condition: TEOS-covered BS3 ring, from the Table II bend losses of the R = 100 um test structures (closed 100 um-radius
+    path)
+  basis: derived
+  locator: p.7 Sec. IV.D
+  notes: Printed 'as high as 0.4 dB'; the paper reads the gap to the 0.1 dB estimate as a moderate mode-mismatch effect.
+  why: D851 roundtrip_loss_db; gf_14 rows.csv row 5302
+- metric_id: cmp_lit_sanchis2007_crossing_40deg-m10
+  component_id: cmp_lit_sanchis2007_crossing_40deg
+  parameter: crossing_angle_deg
+  value: '40'
+  unit: deg
+  condition: angle theta between the IN waveguide and the crossing waveguide as defined in Fig. 1 (60 and 120 deg are distinct
+    designs)
+  basis: design_target
+  locator: p.1 Sec. II, Fig. 1; p.2 Sec. III, Figs. 2-3
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1370
+- metric_id: cmp_lit_sanchis2007_crossing_60deg-m8
+  component_id: cmp_lit_sanchis2007_crossing_60deg
+  parameter: crossing_angle_deg
+  value: '60'
+  unit: deg
+  condition: angle theta between the IN waveguide and the crossing waveguide as defined in Fig. 1 (60 and 120 deg are distinct
+    designs)
+  basis: design_target
+  locator: p.1 Sec. II, Fig. 1; p.2 Sec. III, Figs. 2-3
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1371
+- metric_id: cmp_lit_sanchis2007_crossing_90deg-m10
+  component_id: cmp_lit_sanchis2007_crossing_90deg
+  parameter: crossing_angle_deg
+  value: '90'
+  unit: deg
+  condition: angle theta between the IN waveguide and the crossing waveguide as defined in Fig. 1 (60 and 120 deg are distinct
+    designs)
+  basis: design_target
+  locator: p.1 Sec. II, Fig. 1; p.2 Sec. III, Figs. 2-3
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1372
+- metric_id: cmp_lit_sanchis2007_crossing_120deg-m7
+  component_id: cmp_lit_sanchis2007_crossing_120deg
+  parameter: crossing_angle_deg
+  value: '120'
+  unit: deg
+  condition: angle theta between the IN waveguide and the crossing waveguide as defined in Fig. 1 (60 and 120 deg are distinct
+    designs)
+  basis: design_target
+  locator: p.1 Sec. II, Fig. 1; p.2 Sec. III, Figs. 2-3
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1373
+- metric_id: cmp_lit_sanchis2007_crossing_140deg-m10
+  component_id: cmp_lit_sanchis2007_crossing_140deg
+  parameter: crossing_angle_deg
+  value: '140'
+  unit: deg
+  condition: angle theta between the IN waveguide and the crossing waveguide as defined in Fig. 1 (60 and 120 deg are distinct
+    designs)
+  basis: design_target
+  locator: p.1 Sec. II, Fig. 1; p.2 Sec. III, Figs. 2-3
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1374
+- metric_id: cmp_lit_santini2017_utc_pd_5x25-m10
+  component_id: cmp_lit_santini2017_utc_pd_5x25
+  parameter: pdl_db
+  value: '0.7'
+  unit: dB
+  qualifier: lt
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: test diode, lensed fiber (beam diameter 4.2 um), no AR coating; polarization dependence of the responsivity
+  basis: measured
+  locator: p.3 Sec. 3
+  notes: Printed 'low PDL (<0.7 dB)'; measurement wavelength not stated, C-band receiver.
+  why: D851 pdl_db; gf_14 rows.csv row 4265
+- metric_id: cmp_lit_sapra2019_gc_e40_t40-m9
+  component_id: cmp_lit_sapra2019_gc_e40_t40
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e40_t60-m9
+  component_id: cmp_lit_sapra2019_gc_e40_t60
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e40_t80-m9
+  component_id: cmp_lit_sapra2019_gc_e40_t80
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e40_t100-m9
+  component_id: cmp_lit_sapra2019_gc_e40_t100
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e40_t120-m9
+  component_id: cmp_lit_sapra2019_gc_e40_t120
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e60_t40-m9
+  component_id: cmp_lit_sapra2019_gc_e60_t40
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e60_t60-m9
+  component_id: cmp_lit_sapra2019_gc_e60_t60
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e60_t80-m9
+  component_id: cmp_lit_sapra2019_gc_e60_t80
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e60_t100-m9
+  component_id: cmp_lit_sapra2019_gc_e60_t100
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e60_t120-m9
+  component_id: cmp_lit_sapra2019_gc_e60_t120
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e80_t40-m9
+  component_id: cmp_lit_sapra2019_gc_e80_t40
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e80_t60-m9
+  component_id: cmp_lit_sapra2019_gc_e80_t60
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e80_t80-m9
+  component_id: cmp_lit_sapra2019_gc_e80_t80
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e80_t100-m9
+  component_id: cmp_lit_sapra2019_gc_e80_t100
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e80_t120-m9
+  component_id: cmp_lit_sapra2019_gc_e80_t120
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e100_t40-m14
+  component_id: cmp_lit_sapra2019_gc_e100_t40
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e100_t60-m9
+  component_id: cmp_lit_sapra2019_gc_e100_t60
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e100_t80-m9
+  component_id: cmp_lit_sapra2019_gc_e100_t80
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e100_t100-m14
+  component_id: cmp_lit_sapra2019_gc_e100_t100
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_e100_t120-m14
+  component_id: cmp_lit_sapra2019_gc_e100_t120
+  parameter: min_feature_rule_nm
+  value: '100'
+  unit: nm
+  condition: minimum feature size enforced in the inverse-design optimization of the grating-coupler series ('to simplify
+    fabrication')
+  basis: design_target
+  locator: p.2 Sec. II
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3608
+- metric_id: cmp_lit_sapra2019_gc_ref23_a10-m6
+  component_id: cmp_lit_sapra2019_gc_ref23_a10
+  parameter: min_feature_rule_nm
+  value: '40'
+  unit: nm
+  condition: feature-size constraint of the comparison designs on the ref. [23] layer stack (36.725 nm in ref. [23])
+  basis: design_target
+  locator: p.5 Sec. IV; p.6 Fig. 9
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3609
+- metric_id: cmp_lit_sapra2019_gc_ref23_a15-m6
+  component_id: cmp_lit_sapra2019_gc_ref23_a15
+  parameter: min_feature_rule_nm
+  value: '40'
+  unit: nm
+  condition: feature-size constraint of the comparison designs on the ref. [23] layer stack (36.725 nm in ref. [23])
+  basis: design_target
+  locator: p.5 Sec. IV; p.6 Fig. 9
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3609
+- metric_id: cmp_lit_sapra2019_gc_ref23_a20-m6
+  component_id: cmp_lit_sapra2019_gc_ref23_a20
+  parameter: min_feature_rule_nm
+  value: '40'
+  unit: nm
+  condition: feature-size constraint of the comparison designs on the ref. [23] layer stack (36.725 nm in ref. [23])
+  basis: design_target
+  locator: p.5 Sec. IV; p.6 Fig. 9
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3609
+- metric_id: cmp_lit_sapra2019_gc_ref23_a25-m8
+  component_id: cmp_lit_sapra2019_gc_ref23_a25
+  parameter: min_feature_rule_nm
+  value: '40'
+  unit: nm
+  condition: feature-size constraint of the comparison designs on the ref. [23] layer stack (36.725 nm in ref. [23])
+  basis: design_target
+  locator: p.5 Sec. IV; p.6 Fig. 9
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3609
+- metric_id: cmp_lit_sato2007_bh_dfb_2p1um-m11
+  component_id: cmp_lit_sato2007_bh_dfb_2p1um
+  parameter: tuning_efficiency_pm_per_ma
+  value: '5'
+  unit: pm/mA
+  condition: DFB wavelength vs injection current (single-section DFB), CW, heatsink 15-55 C
+  basis: derived
+  locator: p.3 Sec. IV; p.3 Fig. 8
+  notes: Printed 0.005 nm/mA; x1000 (nm/mA -> pm/mA).
+  why: D851 tuning_efficiency_pm_per_ma; gf_14 rows.csv row 1484
+- metric_id: cmp_lit_sato2008_ba_laser_inas3nm-m8
+  component_id: cmp_lit_sato2008_ba_laser_inas3nm
+  parameter: threshold_current_density_a_per_cm2
+  value: '1490'
+  unit: A/cm2
+  condition: CW, 25 C, 40 um x 900 um broad-area stripe (total, not per well)
+  basis: derived
+  locator: p.4 Sec. IV; p.5 Fig. 10
+  notes: Printed 1.49 kA/cm2; x1000 (kA/cm2 -> A/cm2).
+  why: D851 threshold_current_density_a_per_cm2; gf_14 rows.csv row 6123
+- metric_id: cmp_lit_sato2008_ba_laser_inas5nm-m9
+  component_id: cmp_lit_sato2008_ba_laser_inas5nm
+  parameter: threshold_current_density_a_per_cm2
+  value: '1580'
+  unit: A/cm2
+  condition: CW, 25 C, 40 um x 900 um broad-area stripe (total, not per well)
+  basis: derived
+  locator: p.4 Sec. IV; p.5 Fig. 10
+  notes: Printed 1.58 kA/cm2; x1000 (kA/cm2 -> A/cm2).
+  why: D851 threshold_current_density_a_per_cm2; gf_14 rows.csv row 6124
+- metric_id: cmp_lit_sato2008a_bh_dfb_2p33um-m11
+  component_id: cmp_lit_sato2008a_bh_dfb_2p33um
+  parameter: max_operating_temperature_k
+  value: '368.15'
+  unit: K
+  condition: highest heat-sink temperature of CW lasing and of single-mode operation; Figs. 2 and 4 span 15-95 C, whether
+    lasing stops above 95 C is not stated
+  basis: derived
+  locator: p.1 Abstract; p.2 Sec. III; p.2 Fig. 2; p.3 Fig. 4
+  notes: Printed 95 C; +273.15 (C -> K).
+  why: D851 max_operating_temperature_k; gf_14 rows.csv row 3423
+- metric_id: cmp_lit_sato2008a_bh_dfb_2p33um-m12
+  component_id: cmp_lit_sato2008a_bh_dfb_2p33um
+  parameter: tuning_efficiency_pm_per_ma
+  value: '7'
+  unit: pm/mA
+  condition: DFB wavelength vs injection current, CW, heatsink 15-95 C; sign as printed (+)
+  basis: derived
+  locator: p.1 Abstract; p.2 Sec. III; p.3 Fig. 4
+  notes: Printed +0.007 nm/mA; x1000 (nm/mA -> pm/mA).
+  why: D851 tuning_efficiency_pm_per_ma; gf_14 rows.csv row 1485
+- metric_id: cmp_lit_sato2008a_bh_dfb_2p33um-m13
+  component_id: cmp_lit_sato2008a_bh_dfb_2p33um
+  parameter: reflectivity_pct
+  value: '1'
+  unit: '%'
+  qualifier: lt
+  wavelength_nm: '2337'
+  wavelength_inferred: 'true'
+  condition: 'facet coating of the DFB laser bars: antireflection (AR) film on one facet'
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: Coating reflectivity as stated; measurement not described. Wavelength not stated; lasing wavelength about 2337 nm.
+  why: D851 reflectivity_pct; gf_14 rows.csv row 4961
+- metric_id: cmp_lit_sato2008a_bh_dfb_2p33um-m14
+  component_id: cmp_lit_sato2008a_bh_dfb_2p33um
+  parameter: reflectivity_pct
+  value: '80'
+  unit: '%'
+  wavelength_nm: '2337'
+  wavelength_inferred: 'true'
+  condition: 'facet coating of the DFB laser bars: high-reflection (HR) film on the other facet'
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: Coating reflectivity as stated; measurement not described. Wavelength not stated; lasing wavelength about 2337 nm.
+  why: D851 reflectivity_pct; gf_14 rows.csv row 4962
+- metric_id: cmp_lit_schall2016_graphene_heater-m8
+  component_id: cmp_lit_schall2016_graphene_heater
+  parameter: excess_prop_loss_db_per_cm
+  value: '5.8'
+  unit: dB/cm
+  band: o_band
+  wavelength_inferred: 'true'
+  condition: graphene absorption at 240 nm graphene-to-waveguide spacing (Fermi level 0.3 eV, scattering rate 13.5e12 1/s),
+    heater as fabricated (no drive dependence stated)
+  basis: simulated
+  locator: p.7; p.7 Fig. 5(b)
+  notes: Printed 5.8 x 10^-4 dB/um; x1e4 (dB/um -> dB/cm). Corresponds to about a 10 % Q change, within the Q measurement
+    tolerance; no measured graphene absorption could be extracted (p.7). Wavelength not stated; O-band ring resonances near
+    1357 nm.
+  why: D851 excess_prop_loss_db_per_cm; gf_14 rows.csv row 4693
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l25-m7
+  component_id: cmp_lit_schuck2013_nbtin_w60_l25
+  parameter: absorbed_fraction_pct
+  value: '73.4'
+  unit: '%'
+  wavelength_nm: '1542'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 1542 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.23 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l25-m8
+  component_id: cmp_lit_schuck2013_nbtin_w60_l25
+  parameter: nep_w_per_rthz
+  value: '8.8e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '1542'
+  condition: on-chip NEPmin (Table 1), 1542 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l25-m9
+  component_id: cmp_lit_schuck2013_nbtin_w60_l25
+  parameter: absorbed_fraction_pct
+  value: '96.2'
+  unit: '%'
+  wavelength_nm: '768'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 768 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.57 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l25-m10
+  component_id: cmp_lit_schuck2013_nbtin_w60_l25
+  parameter: nep_w_per_rthz
+  value: '1.9e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '768'
+  condition: on-chip NEPmin (Table 1), 768 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l40-m6
+  component_id: cmp_lit_schuck2013_nbtin_w60_l40
+  parameter: absorbed_fraction_pct
+  value: '88.0'
+  unit: '%'
+  wavelength_nm: '1542'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 1542 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.23 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w60_l40-m7
+  component_id: cmp_lit_schuck2013_nbtin_w60_l40
+  parameter: nep_w_per_rthz
+  value: '4.0e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '1542'
+  condition: on-chip NEPmin (Table 1), 1542 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l40-m17
+  component_id: cmp_lit_schuck2013_nbtin_w75_l40
+  parameter: absorbed_fraction_pct
+  value: '99.9'
+  unit: '%'
+  wavelength_nm: '768'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 768 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.71 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l40-m18
+  component_id: cmp_lit_schuck2013_nbtin_w75_l40
+  parameter: nep_w_per_rthz
+  value: '2.1e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '768'
+  temperature_k: '1.6'
+  condition: on-chip (waveguide-coupled) NEPoc minimum at 58 % Ic, minimal stray light ('dark'), 1.6 K; NEP = h nu (2 Rdc)^0.5
+    / DEoc from the measured DEoc and dark-count rate
+  basis: derived
+  locator: p.4; p.4 Table 1; p.4 Fig. 3
+  notes: Computed by the authors from this detector's measured DEoc (Fig. 2(a)) and dark counts (Fig. 1(c)); off-chip use
+    adds the fiber-to-waveguide loss (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3903
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l40-m19
+  component_id: cmp_lit_schuck2013_nbtin_w75_l40
+  parameter: absorbed_fraction_pct
+  value: '95.2'
+  unit: '%'
+  wavelength_nm: '1542'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 1542 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.33 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l40-m20
+  component_id: cmp_lit_schuck2013_nbtin_w75_l40
+  parameter: nep_w_per_rthz
+  value: '7.1e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '1542'
+  temperature_k: '1.6'
+  condition: on-chip (waveguide-coupled) NEPoc minimum at 94 % Ic, minimal stray light ('dark'), 1.6 K; NEP = h nu (2 Rdc)^0.5
+    / DEoc from the measured DEoc and dark-count rate
+  basis: derived
+  locator: p.4; p.4 Table 1; p.4 Fig. 3
+  notes: Computed by the authors from this detector's measured DEoc (Fig. 2(a)) and dark counts (Fig. 1(c)); off-chip use
+    adds the fiber-to-waveguide loss (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3904
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l25-m7
+  component_id: cmp_lit_schuck2013_nbtin_w75_l25
+  parameter: absorbed_fraction_pct
+  value: '98.3'
+  unit: '%'
+  wavelength_nm: '768'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 768 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.71 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l25-m8
+  component_id: cmp_lit_schuck2013_nbtin_w75_l25
+  parameter: nep_w_per_rthz
+  value: '5.2e-20'
+  unit: W/Hz^0.5
+  wavelength_nm: '768'
+  condition: on-chip NEPmin (Table 1), 768 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l25-m9
+  component_id: cmp_lit_schuck2013_nbtin_w75_l25
+  parameter: absorbed_fraction_pct
+  value: '85.0'
+  unit: '%'
+  wavelength_nm: '1542'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 1542 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.33 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w75_l25-m10
+  component_id: cmp_lit_schuck2013_nbtin_w75_l25
+  parameter: nep_w_per_rthz
+  value: '6.7e-19'
+  unit: W/Hz^0.5
+  wavelength_nm: '1542'
+  condition: on-chip NEPmin (Table 1), 1542 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w90_l25-m7
+  component_id: cmp_lit_schuck2013_nbtin_w90_l25
+  parameter: absorbed_fraction_pct
+  value: '99.5'
+  unit: '%'
+  wavelength_nm: '768'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 768 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.91 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w90_l25-m8
+  component_id: cmp_lit_schuck2013_nbtin_w90_l25
+  parameter: nep_w_per_rthz
+  value: '2.6e-19'
+  unit: W/Hz^0.5
+  wavelength_nm: '768'
+  condition: on-chip NEPmin (Table 1), 768 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuck2013_nbtin_w90_l25-m9
+  component_id: cmp_lit_schuck2013_nbtin_w90_l25
+  parameter: absorbed_fraction_pct
+  value: '93.3'
+  unit: '%'
+  wavelength_nm: '1542'
+  condition: absorption efficiency atot of the U-shaped NbTiN nanowire on the waveguide, 1542 nm; Table 1
+  basis: author_estimate
+  locator: p.4 Table 1
+  notes: Consistent with 1 - 10^(-(Da/Dl) x l / 10) for the Table 1 attenuation 0.47 dB/um and the nanowire length; whether
+    the attenuation is simulated or measured is not stated (origin not stated).
+  why: D851 absorbed_fraction_pct; gf_14 rows.csv row 13
+- metric_id: cmp_lit_schuck2013_nbtin_w90_l25-m10
+  component_id: cmp_lit_schuck2013_nbtin_w90_l25
+  parameter: nep_w_per_rthz
+  value: '1.1e-17'
+  unit: W/Hz^0.5
+  wavelength_nm: '1542'
+  condition: on-chip NEPmin (Table 1), 1542 nm; worst-case value from this detector's DEoc and the dark-count data of Fig.
+    1(c)
+  basis: author_estimate
+  locator: p.4 Table 1; p.4
+  notes: The dark counts of Fig. 1(c) were measured on the 75 nm / 40 um detector and applied to the other geometries as worst
+    case (p.4).
+  why: D851 nep_w_per_rthz; gf_14 rows.csv row 3902
+- metric_id: cmp_lit_schuler2016_pd_sample_a-m7
+  component_id: cmp_lit_schuler2016_pd_sample_a
+  parameter: slot_width_nm
+  value: '80'
+  unit: nm
+  condition: slot between the two 250 nm wide Si strips (rails, also the split back gates) of the slot waveguide under the
+    graphene; air slot
+  basis: design_target
+  locator: p.3
+  why: D851 slot_width_nm; gf_14 rows.csv row 2634
+- metric_id: cmp_lit_schuler2016_pd_sample_b-m7
+  component_id: cmp_lit_schuler2016_pd_sample_b
+  parameter: slot_width_nm
+  value: '80'
+  unit: nm
+  condition: slot between the two 250 nm wide Si strips (rails, also the split back gates) of the slot waveguide under the
+    graphene; air slot
+  basis: design_target
+  locator: p.3
+  why: D851 slot_width_nm; gf_14 rows.csv row 2634
+- metric_id: cmp_lit_schuler2016_pd_sample_b-m8
+  component_id: cmp_lit_schuler2016_pd_sample_b
+  parameter: rf_output_power_dbm
+  value: '-31'
+  unit: dBm
+  bias_v: '1.2'
+  condition: maximum measured RF output at 1 GHz, 19.4 dBm optical input, 1.2 V bias (heterodyne setup, 67 GHz probe, RF power
+    meter)
+  basis: measured
+  locator: p.9
+  why: D851 rf_output_power_dbm; gf_14 rows.csv row 5155
+- metric_id: cmp_lit_sciancalepore2014_tpsg_eg-m15
+  component_id: cmp_lit_sciancalepore2014_tpsg_eg
+  parameter: fill_factor
+  value: '0.56'
+  unit: '1'
+  condition: 3rd-order DBR grating facets (period 450 nm), silicon fill factor
+  basis: derived
+  locator: p.3 Sec. III
+  notes: Printed 56 % silicon fill-factor; x/100 (% -> fraction).
+  why: D851 fill_factor; gf_14 rows.csv row 2217
+- metric_id: cmp_lit_sciancalepore2014_pcg_mmi_eg-m11
+  component_id: cmp_lit_sciancalepore2014_pcg_mmi_eg
+  parameter: fill_factor
+  value: '0.56'
+  unit: '1'
+  condition: 3rd-order DBR grating facets (period 450 nm), silicon fill factor
+  basis: derived
+  locator: p.3 Sec. III
+  notes: Printed 56 % silicon fill-factor; x/100 (% -> fraction).
+  why: D851 fill_factor (found during back-fill)
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n6-m7
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n6
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n6-m8
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n6
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n7-m7
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n7
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n7-m8
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n7
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n8-m10
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n8
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n8-m11
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n8
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n9-m10
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n9
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n9-m11
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n9
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n10-m8
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n10
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n10-m9
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n10
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim-m7
+  component_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim
+  parameter: hole_diameter_nm
+  value: '372.3'
+  unit: nm
+  condition: nominal Bragg-mirror holes (design); the five holes next to the slot are tapered linearly to 67 % in radius and
+    spacing
+  basis: derived
+  locator: p.4 Sec. 2; p.5 Fig. 1 caption
+  notes: Printed r = 0.365a with a = 510 nm; 2 x 0.365 x 510 = 372.3 nm.
+  why: D851 hole_diameter_nm; gf_14 rows.csv row 2967
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim-m8
+  component_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: air slot through the centre of the freestanding nanobeam (slot length 484.5 nm, design)
+  basis: design_target
+  locator: p.4 Sec. 2; p.6
+  why: D851 slot_width_nm; gf_14 rows.csv row 5606
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n8-m12
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n8
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  wavelength_nm: '1523.2'
+  condition: silicon; sigma_Si = fraction of the electromagnetic energy (eps |E|^2) in Si, from the measured thermo-optic
+    resonance shift (Fig. 11) with literature dn/dT of Si and air, thermal expansion neglected
+  basis: derived
+  locator: p.16 Eq. (4)-(5); p.15 Fig. 11
+  notes: Printed sigma_Si = 0.72; x100 (fraction -> %). Rests on assumed thermo-optic coefficients.
+  why: D851 confinement_factor_pct; gf_14 rows.csv row 1000
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n8-m13
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n8
+  parameter: confinement_factor_pct
+  value: '78'
+  unit: '%'
+  wavelength_nm: '1523.2'
+  condition: silicon; sigma_Si (energy fraction in Si, Eq. 5) from FDTD, stated for both the eight- and nine-hole devices
+  basis: simulated
+  locator: p.16
+  notes: Printed 0.78; x100 (fraction -> %).
+  why: D851 confinement_factor_pct; gf_14 rows.csv row 1002
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n9-m12
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n9
+  parameter: confinement_factor_pct
+  value: '68'
+  unit: '%'
+  wavelength_nm: '1524.6'
+  condition: silicon; sigma_Si = fraction of the electromagnetic energy (eps |E|^2) in Si, from the measured thermo-optic
+    resonance shift (Fig. 11) with literature dn/dT of Si and air, thermal expansion neglected
+  basis: derived
+  locator: p.16 Eq. (4)-(5); p.15 Fig. 11
+  notes: Printed sigma_Si = 0.68; x100 (fraction -> %). Rests on assumed thermo-optic coefficients.
+  why: D851 confinement_factor_pct; gf_14 rows.csv row 1001
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_n9-m13
+  component_id: cmp_lit_seidler2013_slot_nanobeam_n9
+  parameter: confinement_factor_pct
+  value: '78'
+  unit: '%'
+  wavelength_nm: '1524.6'
+  condition: silicon; sigma_Si (energy fraction in Si, Eq. 5) from FDTD, stated for both the eight- and nine-hole devices
+  basis: simulated
+  locator: p.16
+  notes: Printed 0.78; x100 (fraction -> %).
+  why: D851 confinement_factor_pct; gf_14 rows.csv row 1002
+- metric_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim-m9
+  component_id: cmp_lit_seidler2013_slot_nanobeam_opt_sim
+  parameter: mode_volume_lambda_n3
+  value: '0.0096'
+  unit: (lambda/n)^3
+  wavelength_nm: '1562'
+  condition: 'mode I, 3D FDTD (n_Si 3.48); Eq. (1): integral of eps|E|^2 over the maximum eps|E|^2, in (lambda_vac / n(r_max))^3
+    with n at the field maximum'
+  basis: simulated
+  locator: p.5; p.1 Abstract; p.3 Eq. (1)
+  notes: Printed 0.0096 (lambda_vac/n)^3 (or 35 attoliter).
+  why: D851 mode_volume_lambda_n3; gf_14 rows.csv row 3791
+- metric_id: cmp_lit_selvaraja2014_si_slot-m5
+  component_id: cmp_lit_selvaraja2014_si_slot
+  parameter: slot_width_nm
+  value: '100'
+  unit: nm
+  condition: slot between the two 260 nm Si rails of the slot waveguide; slot medium not stated
+  basis: design_target
+  locator: p.2 Sec. 3
+  why: D851 slot_width_nm; gf_14 rows.csv row 5608
+- metric_id: cmp_lit_seok2016_mems_switch_cell-m11
+  component_id: cmp_lit_seok2016_mems_switch_cell
+  parameter: pull_in_voltage_v
+  value: '42'
+  unit: V
+  condition: gap-closing electrostatic actuator of a representative cell, drop-port transmission vs voltage at 1550 nm; bistable,
+    releases at 24 V
+  basis: measured
+  locator: p.4 Sec. 3; p.4 Fig. 5
+  why: D851 pull_in_voltage_v; gf_14 rows.csv row 4710
+- metric_id: cmp_lit_serries2001_ridge_fp_ternary_barriers-m11
+  component_id: cmp_lit_serries2001_ridge_fp_ternary_barriers
+  parameter: differential_quantum_efficiency_pct
+  value: '25'
+  unit: '%'
+  temperature_k: '300'
+  condition: device A, CW, heat-sink temperature 300 K; facet count not stated
+  basis: measured
+  locator: p.3; p.2 Fig. 5
+  why: D851 differential_quantum_efficiency_pct; gf_14 rows.csv row 1680
+- metric_id: cmp_lit_serries2001_ridge_fp_ternary_barriers-m12
+  component_id: cmp_lit_serries2001_ridge_fp_ternary_barriers
+  parameter: differential_quantum_efficiency_pct
+  value: '5.9'
+  unit: '%'
+  temperature_k: '320'
+  condition: device A, CW, heat-sink temperature 320 K; facet count not stated
+  basis: measured
+  locator: p.3; p.2 Fig. 5
+  why: D851 differential_quantum_efficiency_pct; gf_14 rows.csv row 1680
+- metric_id: cmp_lit_serries2001_ridge_fp_ternary_barriers-m13
+  component_id: cmp_lit_serries2001_ridge_fp_ternary_barriers
+  parameter: internal_quantum_efficiency_pct
+  value: '72'
+  unit: '%'
+  temperature_k: '280'
+  condition: device A, from cavity-length dependent P-I measurements at 280 K heat-sink temperature
+  basis: measured
+  locator: p.3
+  why: D851 internal_quantum_efficiency_pct; gf_14 rows.csv row 3143
+- metric_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers-m12
+  component_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers
+  parameter: differential_quantum_efficiency_pct
+  value: '33'
+  unit: '%'
+  temperature_k: '300'
+  condition: device B, CW, heat-sink temperature 300 K; facet count not stated
+  basis: measured
+  locator: p.3; p.2 Fig. 5
+  why: D851 differential_quantum_efficiency_pct; gf_14 rows.csv row 1681
+- metric_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers-m13
+  component_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers
+  parameter: differential_quantum_efficiency_pct
+  value: '19'
+  unit: '%'
+  temperature_k: '330'
+  condition: device B, CW, heat-sink temperature 330 K; facet count not stated
+  basis: measured
+  locator: p.3; p.2 Fig. 5
+  why: D851 differential_quantum_efficiency_pct; gf_14 rows.csv row 1681
+- metric_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers-m14
+  component_id: cmp_lit_serries2001_ridge_fp_quaternary_barriers
+  parameter: internal_quantum_efficiency_pct
+  value: '71.5'
+  unit: '%'
+  temperature_k: '280'
+  condition: device B, from cavity-length dependent P-I measurements at 280 K heat-sink temperature
+  basis: measured
+  locator: p.3
+  why: D851 internal_quantum_efficiency_pct; gf_14 rows.csv row 3144
+- metric_id: cmp_lit_shahin2025_vsacm_apd-m32
+  component_id: cmp_lit_shahin2025_vsacm_apd
+  parameter: ionization_coefficient_ratio
+  value: '0.1'
+  unit: '1'
+  qualifier: approx
+  condition: effective k from comparing the excess noise factor (from the eye Q factor at 30 Gbps, -15 dBm, -8 to -11.5 V;
+    gains about 2-7) with F = kM + (1 - k)(2 - 1/M)
+  basis: measured
+  locator: p.7 Sec. IV, Eq. (18); p.6 Fig. 8(d)
+  notes: Printed 'keff of around 0.1'.
+  why: D851 ionization_coefficient_ratio; gf_14 rows.csv row 3163
+- metric_id: cmp_lit_shahin2025_vsacm_apd-m33
+  component_id: cmp_lit_shahin2025_vsacm_apd
+  parameter: data_rate_gbps
+  value: '50'
+  unit: Gb/s
+  wavelength_nm: '1310'
+  bias_v: '-10'
+  condition: NRZ-OOK PRBS31, LiNbO3 modulator, -10 V (gain 4); BER below the KP4-FEC threshold 2.4e-4 down to -15 dBm input,
+    below HD-FEC 3.8e-3 at -20 dBm
+  basis: measured
+  locator: p.6 Sec. IV; p.6 Fig. 8(a)-(b)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shahin2025_vsacm_apd-m34
+  component_id: cmp_lit_shahin2025_vsacm_apd
+  parameter: data_rate_gbps
+  value: '70'
+  unit: Gb/s
+  wavelength_nm: '1310'
+  bias_v: '-10'
+  condition: NRZ-OOK PRBS31, LiNbO3 modulator, -10 V (gain 4); BER below the HD-FEC threshold 3.8e-3 at -5 / -10 / -15 dBm
+    input
+  basis: measured
+  locator: p.6 Sec. IV; p.6 Fig. 8(a)-(b)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shamsansari2022_ring_sample_a-m8
+  component_id: cmp_lit_shamsansari2022_ring_sample_a
+  parameter: kappa_absorption_mhz
+  value: '8.4'
+  unit: MHz
+  wavelength_nm: '1550'
+  condition: 'Kerr-calibrated photothermal response (Eq. 1): measured response ratio gamma 11.0, n2 1.51e-19 m2/W from the
+    auxiliary z-cut ring, simulated photothermal shift gradient'
+  basis: measured
+  locator: p.3; p.3 Fig. 3(b)
+  notes: Printed kappa_abs/2pi; pump about 1550 nm.
+  why: D851 kappa_absorption_mhz; gf_14 rows.csv row 3196
+- metric_id: cmp_lit_shamsansari2022_ring_sample_b-m7
+  component_id: cmp_lit_shamsansari2022_ring_sample_b
+  parameter: kappa_absorption_mhz
+  value: '1.8'
+  unit: MHz
+  wavelength_nm: '1550'
+  condition: 'Kerr-calibrated photothermal response (Eq. 1): measured response ratio gamma 2.5, n2 1.51e-19 m2/W from the
+    auxiliary z-cut ring, simulated photothermal shift gradient'
+  basis: measured
+  locator: p.3; p.3 Fig. 3(b)
+  notes: Printed kappa_abs/2pi; pump about 1550 nm.
+  why: D851 kappa_absorption_mhz; gf_14 rows.csv row 3197
+- metric_id: cmp_lit_shamsansari2022_ring_sample_c-m8
+  component_id: cmp_lit_shamsansari2022_ring_sample_c
+  parameter: kappa_absorption_mhz
+  value: '1.1'
+  unit: MHz
+  wavelength_nm: '1550'
+  condition: 'Kerr-calibrated photothermal response (Eq. 1): measured response ratio gamma 1.5, n2 1.51e-19 m2/W from the
+    auxiliary z-cut ring, simulated photothermal shift gradient'
+  basis: measured
+  locator: p.3; p.3 Fig. 3(b)
+  notes: Printed kappa_abs/2pi; pump about 1550 nm.
+  why: D851 kappa_absorption_mhz; gf_14 rows.csv row 3198
+- metric_id: cmp_lit_shamsansari2022_ring_sample_c-m9
+  component_id: cmp_lit_shamsansari2022_ring_sample_c
+  parameter: q_absorption
+  value: '180000000'
+  unit: '1'
+  wavelength_nm: '1550'
+  condition: material (absorption)-limited Q corresponding to kappa_abs/2pi = 1.1 MHz (about 0.2 dB/m)
+  basis: derived
+  locator: p.3
+  notes: Printed '180 Million'.
+  why: D851 q_absorption; gf_14 rows.csv row 4777
+- metric_id: cmp_lit_shang2015_crossing_60deg_gap500-m4
+  component_id: cmp_lit_shang2015_crossing_60deg_gap500
+  parameter: crossing_angle_deg
+  value: '60'
+  unit: deg
+  condition: angle between the crossing waveguides on the two Si3N4 layers
+  basis: design_target
+  locator: p.7 Sec. 5; p.8 Fig. 6
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1367
+- metric_id: cmp_lit_shang2015_crossing_60deg_gap700-m4
+  component_id: cmp_lit_shang2015_crossing_60deg_gap700
+  parameter: crossing_angle_deg
+  value: '60'
+  unit: deg
+  condition: angle between the crossing waveguides on the two Si3N4 layers
+  basis: design_target
+  locator: p.7 Sec. 5; p.8 Fig. 6
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1367
+- metric_id: cmp_lit_shang2015_crossing_60deg_gap900-m4
+  component_id: cmp_lit_shang2015_crossing_60deg_gap900
+  parameter: crossing_angle_deg
+  value: '60'
+  unit: deg
+  condition: angle between the crossing waveguides on the two Si3N4 layers
+  basis: design_target
+  locator: p.7 Sec. 5; p.8 Fig. 6
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1367
+- metric_id: cmp_lit_shang2015_crossing_90deg_gap500-m4
+  component_id: cmp_lit_shang2015_crossing_90deg_gap500
+  parameter: crossing_angle_deg
+  value: '90'
+  unit: deg
+  condition: angle between the crossing waveguides on the two Si3N4 layers
+  basis: design_target
+  locator: p.7 Sec. 5; p.8 Fig. 6
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1368
+- metric_id: cmp_lit_shang2015_crossing_90deg_gap700-m5
+  component_id: cmp_lit_shang2015_crossing_90deg_gap700
+  parameter: crossing_angle_deg
+  value: '90'
+  unit: deg
+  condition: angle between the crossing waveguides on the two Si3N4 layers
+  basis: design_target
+  locator: p.7 Sec. 5; p.8 Fig. 6
+  why: D851 crossing_angle_deg; gf_14 rows.csv row 1368
+- metric_id: cmp_lit_shang2015_waveguide-m6
+  component_id: cmp_lit_shang2015_waveguide
+  parameter: surface_roughness_rms_nm
+  value: '1'
+  unit: nm
+  condition: planarized LTO (SiO2) interlayer surface after CMP, AFM, RMS; scan area not stated
+  basis: measured
+  locator: p.5 Sec. 4; p.5 Fig. 4(n)
+  why: D851 surface_roughness_rms_nm; gf_14 rows.csv row 5242
+- metric_id: cmp_lit_shang2017_nonneighbor_crossing-m4
+  component_id: cmp_lit_shang2017_nonneighbor_crossing
+  parameter: back_reflection_db
+  value: '33.5'
+  unit: dB
+  qualifier: gt
+  band: unspecified
+  condition: reflection into the input port of the 90 deg inter-layer crossing between non-neighbouring 150 nm Si3N4 layers,
+    gap > 1.2 um; Lumerical
+  basis: simulated
+  locator: p.4 Sec. 2; p.4 Fig. 3(c)
+  notes: Printed < -33.5 dB; sign removed. Simulation wavelength not stated.
+  why: D851 back_reflection_db; gf_14 rows.csv row 198
+- metric_id: cmp_lit_shang2017_nonneighbor_crossing-m5
+  component_id: cmp_lit_shang2017_nonneighbor_crossing
+  parameter: crossing_angle_deg
+  value: '90'
+  unit: deg
+  condition: crossing angle of the simulated inter-layer crossing
+  basis: design_target
+  locator: p.4 Fig. 3 caption
+  why: D851 crossing_angle_deg (found during back-fill)
+- metric_id: cmp_lit_shang2023_te0_te1_mode_mux-m12
+  component_id: cmp_lit_shang2023_te0_te1_mode_mux
+  parameter: min_feature_rule_nm
+  value: '200'
+  unit: nm
+  condition: minimum feature size set in the inverse design, at the middle slice of the rib
+  basis: design_target
+  locator: p.4-5
+  notes: Printed 0.2 um; x1000 (um -> nm) is the stated rule value.
+  why: D851 min_feature_rule_nm; gf_14 rows.csv row 3612
+- metric_id: cmp_lit_sharma2022_mems_switch_1x3-m17
+  component_id: cmp_lit_sharma2022_mems_switch_1x3
+  parameter: pull_in_voltage_v
+  value: '170'
+  unit: V
+  condition: electrostatic pull-in of the left and right switching actuators (parallel-plate, serpentine springs)
+  basis: measured
+  locator: p.8 Sec. 4.1
+  why: D851 pull_in_voltage_v; gf_14 rows.csv row 57
+- metric_id: cmp_lit_sharma2022_mems_switch_1x3-m18
+  component_id: cmp_lit_sharma2022_mems_switch_1x3
+  parameter: pull_in_voltage_v
+  value: '80'
+  unit: V
+  condition: electrostatic pull-in of the gap-closing actuator
+  basis: measured
+  locator: p.8 Sec. 4.1
+  why: D851 pull_in_voltage_v; gf_14 rows.csv row 58
+- metric_id: cmp_lit_sharma2022_mems_switch_1x3-m19
+  component_id: cmp_lit_sharma2022_mems_switch_1x3
+  parameter: pull_in_voltage_v
+  value: '130'
+  unit: V
+  condition: electrostatic pull-in of the switching actuator with serpentine springs, 59 um device layer (COMSOL)
+  basis: simulated
+  locator: p.5 Sec. 2.2
+  why: D851 pull_in_voltage_v (found during back-fill)
+- metric_id: cmp_lit_sharma2022_mems_switch_1x3-m20
+  component_id: cmp_lit_sharma2022_mems_switch_1x3
+  parameter: pull_in_voltage_v
+  value: '62'
+  unit: V
+  condition: electrostatic pull-in of the gap-closing actuator (COMSOL)
+  basis: simulated
+  locator: p.5 Sec. 2.2
+  why: D851 pull_in_voltage_v (found during back-fill)
+- metric_id: cmp_lit_shen2016_utc_pd_3x10-m19
+  component_id: cmp_lit_shen2016_utc_pd_3x10
+  parameter: data_rate_gbps
+  value: '40'
+  unit: Gb/s
+  wavelength_nm: '1550'
+  bias_v: '-4'
+  condition: open eye, NRZ PRBS 2^11-1, LiNbO3 modulator, about -1.5 dBm average optical power into the PD (estimated), -4
+    V
+  basis: measured
+  locator: p.11; p.11 Fig. 7(c)-(d)
+  notes: Open eye only; no BER printed.
+  why: D851 data_rate_gbps; gf_14 rows.csv row 1580
+- metric_id: cmp_lit_shen2016_utc_pd_3x10-m20
+  component_id: cmp_lit_shen2016_utc_pd_3x10
+  parameter: data_rate_gbps
+  value: '54'
+  unit: Gb/s
+  wavelength_nm: '1550'
+  bias_v: '-4'
+  condition: open eye, NRZ PRBS 2^11-1, LiNbO3 modulator, about -1.5 dBm average optical power into the PD (estimated), -4
+    V; 54 Gb/s is the practical upper limit of the setup
+  basis: measured
+  locator: p.11; p.11 Fig. 7(c)-(d)
+  notes: Open eye only; no BER printed.
+  why: D851 data_rate_gbps; gf_14 rows.csv row 1581
+- metric_id: cmp_lit_shen2019_gesbs_si_hbc-m10
+  component_id: cmp_lit_shen2019_gesbs_si_hbc
+  parameter: back_reflection_db
+  value: '10.4'
+  unit: dB
+  band: unspecified
+  condition: reflection at the GeSbS-Si butt-coupling facets from Fabry-Perot analysis of the 1.6 dB ripple of the HBC loss
+    spectrum
+  basis: derived
+  locator: p.6 Sec. 3.2; p.1 Abstract
+  notes: Printed 9.2 %; -10 log10(0.092) = 10.36 dB. Wavelength not stated.
+  why: D851 back_reflection_db; gf_14 rows.csv row 266
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m4
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: d_factor_ghz_per_sqrt_ma
+  value: '9.5'
+  unit: GHz/mA^0.5
+  condition: device B, slope of the relaxation-oscillation frequency fR vs (I - Ith)^0.5, room temperature
+  basis: measured
+  locator: p.6 Sec. 3; p.6 Fig. 4(c)
+  notes: Printed as the D-factor (the paper also calls it modulation current efficiency).
+  why: D851 d_factor_ghz_per_sqrt_ma; gf_14 rows.csv row 1540
+- metric_id: cmp_lit_shi2010_control_shallow_zn-m2
+  component_id: cmp_lit_shi2010_control_shallow_zn
+  parameter: d_factor_ghz_per_sqrt_ma
+  value: '6'
+  unit: GHz/mA^0.5
+  condition: non-strained control VCSEL, slope of the relaxation-oscillation frequency fR vs (I - Ith)^0.5, room temperature
+  basis: measured
+  locator: p.6 Sec. 3; p.6 Fig. 4(c)
+  notes: Printed as the D-factor (the paper also calls it modulation current efficiency).
+  why: D851 d_factor_ghz_per_sqrt_ma; gf_14 rows.csv row 1541
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_a-m7
+  component_id: cmp_lit_shi2010_zn_vcsel_device_a
+  parameter: differential_quantum_efficiency_pct
+  value: '90'
+  unit: '%'
+  qualifier: approx
+  condition: maximum external (differential) quantum efficiency, at about 1.2 mA; temperature not stated
+  basis: measured
+  locator: p.4 Sec. 3; p.1 Abstract; p.4 Fig. 2(a)
+  notes: Printed 'DQE (90% at 1.2 mA)' / 'maximum external quantum efficiency (90% at around 1.2 mA)'.
+  why: D851 differential_quantum_efficiency_pct; gf_14 rows.csv row 1677
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m5
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: data_rate_gbps
+  value: '12.5'
+  unit: Gb/s
+  condition: error-free (BER < 1e-12) back-to-back NRZ, PRBS 2^15-1, directly modulated VCSEL; 2 mA bias, 0.25 Vpp, room temperature
+  basis: measured
+  locator: p.7 Sec. 3; p.6 Fig. 5(a)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m6
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: data_rate_gbps
+  value: '12.5'
+  unit: Gb/s
+  condition: error-free (BER < 1e-12) back-to-back NRZ, PRBS 2^15-1, directly modulated VCSEL; 2.5 mA bias, 85 C
+  basis: measured
+  locator: p.7 Sec. 3; p.6 Fig. 5(b)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m7
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: data_rate_gbps
+  value: '25'
+  unit: Gb/s
+  condition: error-free (BER < 1e-12) back-to-back NRZ, PRBS 2^15-1, directly modulated VCSEL; 7 mA bias, 0.5 Vpp, 85 C
+  basis: measured
+  locator: p.7 Sec. 3; p.7 Fig. 6(a)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shi2010_zn_vcsel_device_b-m8
+  component_id: cmp_lit_shi2010_zn_vcsel_device_b
+  parameter: data_rate_gbps
+  value: '32'
+  unit: Gb/s
+  condition: error-free (BER < 1e-12) back-to-back NRZ, PRBS 2^15-1, directly modulated VCSEL; 8 mA bias, room temperature
+    (highest error-free rate)
+  basis: measured
+  locator: p.7 Sec. 3; p.7 Fig. 6(b)
+  why: D851 data_rate_gbps (found during back-fill)
+- metric_id: cmp_lit_shi2013_cdc_uniform-m19
+  component_id: cmp_lit_shi2013_cdc_uniform
+  parameter: sidewall_corrugation_depth_nm
+  value: '50'
+  unit: nm
+  condition: corrugation amplitude on the gap-facing rib sidewall of the input / through waveguide Wa (600 nm); a slab grating
+    between the ribs as well
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 4
+  why: D851 sidewall_corrugation_depth_nm; gf_14 rows.csv row 1133
+- metric_id: cmp_lit_shi2013_cdc_uniform-m20
+  component_id: cmp_lit_shi2013_cdc_uniform
+  parameter: sidewall_corrugation_depth_nm
+  value: '30'
+  unit: nm
+  condition: corrugation amplitude on the gap-facing rib sidewall of the add / drop waveguide Wb (400 nm); a slab grating
+    between the ribs as well
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 4
+  why: D851 sidewall_corrugation_depth_nm; gf_14 rows.csv row 1134
+- metric_id: cmp_lit_shi2013_cdc_phase_shifted-m16
+  component_id: cmp_lit_shi2013_cdc_phase_shifted
+  parameter: sidewall_corrugation_depth_nm
+  value: '50'
+  unit: nm
+  condition: corrugation amplitude on the gap-facing rib sidewall of the input / through waveguide Wa (600 nm); a slab grating
+    between the ribs as well
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 4
+  why: D851 sidewall_corrugation_depth_nm (found during back-fill)
+- metric_id: cmp_lit_shi2013_cdc_phase_shifted-m17
+  component_id: cmp_lit_shi2013_cdc_phase_shifted
+  parameter: sidewall_corrugation_depth_nm
+  value: '30'
+  unit: nm
+  condition: corrugation amplitude on the gap-facing rib sidewall of the add / drop waveguide Wb (400 nm); a slab grating
+    between the ribs as well
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 4
+  why: D851 sidewall_corrugation_depth_nm (found during back-fill)
+- metric_id: cmp_lit_shi2013_cdc_uniform-m21
+  component_id: cmp_lit_shi2013_cdc_uniform
+  parameter: fill_factor
+  value: '0.5'
+  unit: '1'
+  condition: contra-DC grating, pitch 300 nm
+  basis: derived
+  locator: p.8 Sec. 4
+  notes: Printed duty cycle 50 %.
+  why: D851 fill_factor; gf_14 rows.csv row 2211
+- metric_id: cmp_lit_shi2013_cdc_phase_shifted-m18
+  component_id: cmp_lit_shi2013_cdc_phase_shifted
+  parameter: tuning_efficiency_pm_per_ma
+  value: '-730'
+  unit: pm/mA
+  condition: carrier injection (p-i-n) along the whole coupler, forward current up to 1.5 mA below 1.0 V; sign as printed
+    (blue shift)
+  basis: derived
+  locator: p.14 Sec. 6.2; p.15 Fig. 10(b)
+  notes: Printed -0.73 nm/mA; x1000 (nm/mA -> pm/mA).
+  why: D851 tuning_efficiency_pm_per_ma; gf_14 rows.csv row 1489

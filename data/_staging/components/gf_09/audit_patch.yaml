@@ -1,0 +1,97 @@
+# gf_09 audit corrections (2026-11-29, DevLog/audits/2026-11-29-gf_09-audit.md). Apply after patch.yaml
+# (replay order: patch.yaml, then this file). Coordinator questions 1-3 of the audit name the ops to drop if a ruling
+# goes the other way (kudalippalliyalil2020 ammi_ps-m19, kumar2026 concave_substrate_d45-m5, koscica2025 qualifier).
+components:
+  cmp_lit_kumar2026_concave_substrate_d45:
+    notes: 'Representative micro-concave element made on a fused silica substrate for the transmission-mode focusing measurement (p.5 Sec. III-B, Fig. 3); the
+      fiber-facet concave / convex elements stay out (geometry only, D432). Added in the D851 back-fill (gf_09) for its measured focal position. The Table III
+      FIB-processed Sq (test areas on the same substrate type) is entered here as the process-level surface reference; the unprocessed-silica Sq 0.56 +/- 0.11
+      nm (four bare samples, Table III) is not a surface of this element and is not entered. Fab: the authors (both at Brookhaven National Laboratory) state they
+      fabricated the elements (p.4; lit_66 audit missing-org note); facility: the Center for Functional Nanomaterials, FIB and SEM access acknowledged (p.9). The
+      sibling axicon / spiral rows still carry empty fab / facility from before these orgs were registered.'
+    why: 'audit: notes follow the deletion of m5 (unprocessed-substrate Sq); p.10-11 App. B, Table III'
+  cmp_lit_koscica2025_fp_laser_7qd_bcb:
+    notes: 'Sibling of cmp_lit_koscica2025_fp_laser_7qd_air: the same integrated FP design with BCB gap-fill instead of an air gap at the III-V facets (p.6 Sec.
+      V); added in the D851 back-fill (gf_09) for its maximum lasing temperature, the only value printed for it. Ridge size, length, CW / pulsed operation and
+      the stage sweep are not restated for this device. Fab empty: III-V growth and laser processing are described passively with no named fabricator; GaP seed
+      MOCVD at NAsPIII/V GmbH (p.2) is a film step (note only, not in the registry); the AIM Photonics foundry is named for the silicon photonics parts only
+      (per-component fab). Facility UCSB Nanofabrication Facility (''a portion of this work was performed'', p.8) on every row (D604).'
+    why: 'audit: p.6 Sec. V restates neither CW operation nor the sweep for the BCB device; notes no longer imply them'
+metrics:
+  cmp_lit_koscica2025_fp_laser_7qd_air-m4:
+    condition: CW, stage temperature; lasing at 105 C, the highest stage temperature of the CW L-I sweep (20 to 105 C, p.3), no higher temperature tested, so
+      the value is a lower bound of the maximum (qualifier ge); the paper calls 105 C the maximum lasing temperature (p.4); threshold above about 850 mA at 105
+      C in the Fig. 3 render, near the 1000 mA end of the current sweep; one-sided output into an integrating sphere
+    why: 'audit: p.3 / p.4 and Fig. 3 render (p.3) do not say the stage limited the sweep; the bound is the tested range (D851 max_operating_temperature_k
+      ge rule), and the condition now states that instead of ''setup-limited'''
+  cmp_lit_koscica2025_fp_laser_7qd_bcb-m1:
+    condition: stage temperature; highest lasing temperature of the integrated FP design of Fig. 3 (7 QD layers) when BCB gap-fill is introduced at the facets;
+      CW / pulsed and the stage sweep not restated for this device (p.6)
+    notes: Printed 'only reaches 90 C when BCB gap-fill is introduced'; x+273.15 C -> K.
+    why: 'audit: p.6 Sec. V prints only the temperature; CW was inferred from the Fig. 3 comparison device, not stated'
+  cmp_lit_li2015_mrr_apd-m15:
+    locator: p.2 Sec. III
+    why: 'audit: the alpha1 = 0.158 dB/cm sentence ends on p.2 (text.md line before the page-3 marker), Sec. III'
+  cmp_lit_kudalippalliyalil2020_ammi_ps-m18:
+    notes: Printed '<~ -19 dB' (p.9 results); the abstract, introduction and conclusion print < -20 dB for TM over the same 1525-1625 nm measurement (conflict
+      in the paper, D417; not a separate row); stored as positive magnitude.
+    why: 'audit: follows the deletion of m19 (same measured quantity printed twice); p.1 Abstract, p.2, p.9, p.10'
+delete_metrics:
+- id: cmp_lit_kudalippalliyalil2020_ammi_ps-m19
+  why: 'audit: p.1 Abstract / p.2 / p.10 ''< -20 dB'' for TM is the summary of the same Fig. 11(a) measurement as m18 (p.9 ''<~ -19 dB'', 1525-1625 nm, same
+    port and input); one row per operating point, the conflict goes to m18 notes (D417; rows.csv 1425 folds into 1424)'
+- id: cmp_lit_kumar2026_concave_substrate_d45-m5
+  why: 'audit: p.10-11 App. B, Table III unprocessed Sq 0.563 +/- 0.107 nm is measured on four bare Corning 7980 samples, not on the FIB-milled element or
+    its optical surface; no component has this surface (gf_08 ji2024 precedent); value kept in the component notes'
+add_metrics:
+- metric_id: cmp_lit_kudalippalliyalil2020_ammi_ps-m27
+  component_id: cmp_lit_kudalippalliyalil2020_ammi_ps
+  parameter: width_tolerance_nm
+  value: '45'
+  unit: nm
+  qualifier: approx
+  basis: simulated
+  locator: p.5 Sec. 2; p.6 Fig. 6(a)-(b)
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  condition: '+/- window of a uniform width change Delta W = Delta W1 = Delta W2 (W1 900 nm, W2 1.25 um at Delta W = 0) within which CT_TE and CT_TM stay below
+    -15 dB; 3D FDTD, mapped through the |Delta L1| < 500 nm proxy (Fig. 6(b))'
+  notes: Printed '|Delta W| <~ 45 nm'. Wavelength not restated for Fig. 6 (design point simulated at 1550 nm, Fig. 4), inferred.
+  why: 'D851 width_tolerance_nm (found during audit: same p.5 sentence as m23)'
+- metric_id: cmp_lit_li2021a_pb_cdg_design-m11
+  component_id: cmp_lit_li2021a_pb_cdg_design
+  parameter: effective_index
+  value: '1.916'
+  unit: '1'
+  basis: author_estimate
+  locator: p.8 Table 1; p.7 Sec. 4, Fig. 2(b)
+  wavelength_nm: '1550'
+  polarization: te
+  condition: effective index n of the slab for the three-material PB-CDG design, chosen from Eq. (24) as the value of maximum reflection bandwidth for M = m =
+    1 (design input of the 2D FDTD)
+  notes: Table 1 prints n (@1.55 um) 1.916; a design choice, not the computed index of a stated layer stack, so author_estimate (laere2007a precedent).
+  why: 'D851 effective_index class wdm (found during audit: Table 1, same table as the fill-factor rows)'
+- metric_id: cmp_lit_li2021a_ab_cdg1_design-m11
+  component_id: cmp_lit_li2021a_ab_cdg1_design
+  parameter: effective_index
+  value: '2.848'
+  unit: '1'
+  basis: author_estimate
+  locator: p.8 Table 1; p.6 Sec. 3
+  wavelength_nm: '1550'
+  polarization: te
+  condition: effective index n1 of the 220 nm Si slab core (TE) used in the two-material AB-CDG design (design input of the 2D FDTD)
+  notes: Table 1 prints n (@1.55 um) 2.848; p.6 says the effective index 'is considered as' 2.848 (assumed input, method not stated), so author_estimate.
+  why: 'D851 effective_index class wdm (found during audit: Table 1, same table as the fill-factor rows)'
+- metric_id: cmp_lit_li2021a_ab_cdg2_design-m11
+  component_id: cmp_lit_li2021a_ab_cdg2_design
+  parameter: effective_index
+  value: '2.848'
+  unit: '1'
+  basis: author_estimate
+  locator: p.8 Table 1; p.6 Sec. 3
+  wavelength_nm: '1550'
+  polarization: te
+  condition: effective index n1 of the 220 nm Si slab core (TE) used in the two-material AB-CDG design (design input of the 2D FDTD)
+  notes: Table 1 prints n (@1.55 um) 2.848; p.6 says the effective index 'is considered as' 2.848 (assumed input, method not stated), so author_estimate.
+  why: 'D851 effective_index class wdm (found during audit: Table 1, same table as the fill-factor rows)'

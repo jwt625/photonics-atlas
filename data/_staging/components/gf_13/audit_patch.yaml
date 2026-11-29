@@ -1,0 +1,256 @@
+# Audit corrections for back-fill gf_13 (D851), 2026-11-29. Applied after patch.yaml.
+# See DevLog/audits/2026-11-29-gf_13-audit.md.
+components:
+  cmp_lit_park2007a_hybrid_soa:
+    notes: 'Amplifier of the integrated preamplified receiver (cross-notes: cmp_lit_park2007a_iii_v_taper, cmp_lit_park2007a_hybrid_pd,
+      cmp_lit_park2007a_preamp_receiver). Fab empty: fabrication in passive voice (''The silicon waveguide was fabricated
+      ...'', back-end steps, p.3-4 Sec. 2); authors at UCSB and Intel (p.1); the acknowledgment thanks a named person for
+      dicing (no org) and DARPA program staff (funding). Silicon waveguide and bonding process details are in the authors''
+      ref. [8]. Junction reflectivities from the ASE ripple (p.5) are entered as back_reflection_db on cmp_lit_park2007a_iii_v_taper
+      (tapered, < 6e-4) and cmp_lit_park2007a_tilted_junction_7deg (non-tapered 7 deg tilted, ~5e-3). Calculated confinement
+      factors (Si 63 %, QW 4 %, p.4) entered as confinement_factor_pct. Not entered: 13 dB chip gain of ref. [8] (cited,
+      rule 3); TM gain lower than TE (no value). Gain-peak wavelength 1575 nm (p.5) in condition (center_wavelength_nm not
+      allowed for amplifier).'
+    why: 'gf_13 audit: confinement factors of p.4 added (audit_patch add_metrics); stale not-entered sentence rewritten, other
+      sentences unchanged'
+  cmp_lit_ramirez2022_sbg_dfb_laser:
+    notes: 'Fab empty (D80b): ''circuits were fabricated using a backside processing'' (passive); authors at III-V Lab, SAMOVAR
+      (Telecom SudParis) and CEA-LETI. Output from the vertical GC to a lensed fiber; reported powers are waveguide-coupled
+      (GC-loss calibration not described). D factor 1 GHz/mA^0.5 (p.8) and the simulated confinement factors of the fabricated
+      0.825 um design (Si waveguide 60 %, QWs 6 %, p.4) entered. Not entered: 13.4 dBm (same value as 22 mW), carrier / photon
+      lifetimes ~120 ps / ~18 ps (abstract prints 8 ps; photon lifetime inconsistent, not entered as photon_lifetime_ns;
+      carrier lifetime has no parameter), large-signal ER 6 dB (10 Gb/s) to 3 dB (25 Gb/s) and < 1 dB 2 km penalty (link
+      metrics), LSHB onset beyond 110 mA, lasing 7 nm blue of the gain peak, confinement factors of the alternative 0.7 um
+      design (33 % / 10 %, p.4, not fabricated).'
+    why: 'gf_13 audit: D851 d_factor_ghz_per_sqrt_ma and confinement_factor_pct added (audit_patch add_metrics); stale not-entered
+      sentence rewritten, other sentences unchanged'
+  cmp_lit_riedhauser2025_bto_ring_r100:
+    notes: 'Fab: author contributions (p.8) ''D.C. fabricated the sample with help from A.R.'' (all authors at IBM Research
+      Zurich) and acknowledgments (p.8) ''devices were fabricated at the Binnig and Rohrer Nanotechnology Center (BRNC) at
+      IBM Research Europe, Zurich'' -> fab org_ibm_research_zurich (fabricating author''s org, stated place; ''IBM Research
+      Europe, Zurich'' read as org_ibm_research_zurich, D425 alias), facility BRNC (D448); BRNC cleanroom-team thanks not
+      used. Eight nominally identical rings (1 cm x 1 cm chip-level process) measured; 40 resonances per device 1500-1600
+      nm (p.13 Supp. Sec. 2). Absorption rate kappa_abs/2pi (median 55 (+29 / -2) MHz, p.6; Table S5 per device 48-139 MHz),
+      absorption-limited Q_abs 3.8e6 (p.7 Table 1), simulated TE00 confinement in BaTiO3 63 % (p.2) and n_eff 1.67 (p.12)
+      entered. Not entered (no registry parameter): Kerr index n2 of the waveguide mode 1.7 (+/-0.3) e-18 m2/W and of BaTiO3
+      1.8 (+/-0.3) e-18 m2/W (p.6; Table S4), thermo-optic resonance shift -4.92 GHz/K measured on the Peltier stage and -4.42
+      GHz/K after the substrate-expansion correction (p.17 Supp. Sec. 7A, Fig. S6; wavelength of that resonance not stated,
+      so no pm/K conversion), FEM dT/dP_abs 903 K/W (p.17). Fig. S2 coupling rate mu = 998 +/- 2 MHz (backscatter coupling,
+      splitting not printed) not entered. Table S5 per-device kappa_0 of the measured pump resonances (373-1060 MHz) not entered;
+      the main-text statistic of per-device medians is entered. No FSR, loaded Q or gap printed.'
+    why: 'gf_13 audit: D851 confinement_factor_pct and effective_index added (audit_patch add_metrics); stale not-entered sentence
+      rewritten, other sentences unchanged'
+  cmp_lit_qiu2026_mamyshev_mll:
+    notes: 'Fab: author contributions (p.8) name a first author fabricating the device excluding implantation and an HZDR author
+      performing the implantation (Methods: Ion Beam Center of HZDR); EPFL CMi acknowledged for partial fabrication (D83c:
+      CMi -> EPFL). Optically pumped from both ends at 1480 nm through the WBGs; started by an external seed pulse or an extended-cavity
+      Q-switched pulse. On-chip pulse energies and 20 dB optical bandwidths 64 / 47 nm (p.4), repetition-rate beatnote SNR
+      105 dB (p.4), repetition-rate RF Lorentzian linewidth 0.012 mHz and SSB phase noise -134 dBc/Hz at 10 kHz offset (p.5)
+      entered. Linear-cavity FSR 175.5 MHz (p.3) equals the repetition rate and is not repeated. 26 lasers on a 2 cm x 1.1
+      cm chip, over 300 per wafer (p.4). Wafer vendor named in Methods supplied substrates only. Source is arXiv v1 of the
+      Nature paper. Implant totals inconsistent in the paper: p.3 and p.23 print a total of 3.87e15 cm-2, the three Methods
+      doses (8.40e14, 1.41e15, 2.84e15 cm-2, p.8) sum to 5.09e15 cm-2; the printed total is kept. Methods name wafer D20603
+      (p.8), Fig. 1(d) and S4 name D20602 samples (p.2, p.23); contributions say D206 devices (p.8).'
+    why: 'gf_13 audit: D851 comb_span_nm and rf_beat_snr_db added (audit_patch add_metrics); stale no-registry-parameter sentence
+      rewritten, other sentences unchanged'
+  cmp_lit_primiani2019_bragg_11th_4mm:
+    notes: 'Width 2.9 to 3.1 um in the corrugation; tooth length 263 nm on the mask. Chip 9 mm with mode size adapters and a
+      tilted input bend; reflection measured with a high-resolution OSA, circulator and a 4 um MFD lensed fiber (p.2). Abstract
+      rounds the stopband to 0.2 nm. Peak near 1543.93 nm (Fig. 3); Fig. 4 has the Bragg wavelength near 1543.2 nm at 20
+      C and reaches 1543.93 nm only near 75 C, and the heater state of the Fig. 3 spectrum is not stated. Used as the mirror
+      of cmp_lit_primiani2019_dbr_ecl (D396). Bragg wavelengths (Fig. 3, Fig. 4) entered as center_wavelength_nm; the 100
+      nm tooth width increase per side (p.2) entered as sidewall_corrugation_depth_nm. Not allowed for reflector (report):
+      thermal dependence 15 pm/C (p.2), tuning about 1.5 nm over 20-120 C (Fig. 4, p.1), heater power 1.98 W to reach 120
+      C (p.3), heater 10 nm Ti + 100 nm TiN, 6 um wide (p.2), suspended waveguide variant (Fig. 1; whether the measured grating
+      was suspended is not stated). Fitted material values dnSi3N4/dT 2.51e-5 and dnSiO2/dT 1.26e-5 per K (p.3): no parameter.
+      Fab: the acknowledgment states the staff of the LETI silicon platform fabricated the passive devices (p.4).'
+    why: 'gf_13 audit: D851 sidewall_corrugation_depth_nm added (audit_patch add_metrics); sentence extended, other sentences
+      unchanged'
+  cmp_lit_puckett2021_uhq_ring:
+    notes: 'DUT wafer with the redeposition-and-anneal step (p.5). Absorption-limited Q 3.4 billion and 51 kHz absorption-limited
+      linewidth at 1600 nm (photothermal, p.8; Fig. 2(e)) and ring-down times 181 ns at 1570 nm (Fig. 2(b)) / 149 ns at 1550
+      nm (p.17 Supp. Fig. S4(f)) entered. Not entered: splitting rates of 96 resonances near 1550 nm on three devices (Fig.
+      3(c), scatter plot); fitted effective top roughness 0.24 nm; scattering-model estimates (assumed roughness). Fab org_honeywell,
+      borderline (D84b): the acknowledgment thanks Honeywell staff for mask design and sample fabrication, and the Honeywell
+      first author conceived the design and fabrication process (p.10). arXiv text (page-1 title adds ''3.4 Billion Absorption
+      Limited Q''); same work as the source row by arXiv id; journal version not read. Coupling regime: the Lorentzian fit
+      does not separate intrinsic from coupling rate; the split comes from a COMSOL coupling simulation fitted to the extracted
+      rates, checked against a direct measurement on a coupling test structure (p.16 Supp. Fig. S3). At 1570 nm the resonance
+      is critically coupled (Q_in = 2 Q_L, dip to about zero, Fig. 2(a)), so the 1570 nm intrinsic values do not depend on
+      that assignment (measured / derived, D418 ye2019 precedent); at 1550 nm the DUT is under-coupled (Q_in / Q_L = 1.33,
+      Supp. Fig. S4(c)) and those q_intrinsic rows stay author_estimate (D403). Over-etch about 100 nm into the lower cladding
+      seen in SEM (p.5). Simulated critical bend radius about 6.8 mm (p.15) not entered.'
+    why: 'gf_13 audit: the 51 kHz / 3.4 billion sentence is on p.8 (text.md page 8; Fig. 2 caption p.6), patch.yaml rewrote
+      the locator to p.7; only that locator changed'
+metrics:
+  cmp_lit_puckett2021_uhq_ring-m22:
+    basis: author_estimate
+    locator: p.8; p.6 Fig. 2(e) caption
+    notes: printed 51 kHz; x/1000 (kHz -> MHz). Photothermal extraction rests on the COMSOL-simulated redshift per absorbed
+      power (6.11 MHz/mW, p.19 Supp.), so author_estimate (rule 4; as pfeiffer2018 / riedhauser2025 in this batch; D256a).
+    why: 'gf_13 audit: value on p.8 (not p.7); the absorption rate depends on a simulated thermal response (Supp. p.19), basis
+      author_estimate as the other photothermal rows of gf_13'
+  cmp_lit_puckett2021_uhq_ring-m23:
+    basis: author_estimate
+    locator: p.8; p.6 Fig. 2(e) caption; p.1 Abstract
+    notes: printed '3.4 Billion'; same photothermal extraction as m22 (COMSOL-simulated thermal response, Supp. p.19), author_estimate.
+    why: 'gf_13 audit: rows.csv locator p.8 was right (text.md page 8); basis author_estimate as m22'
+  cmp_lit_poulton2022_opa_8192-m14:
+    basis: derived
+    why: 'gf_13 audit: printed only as 300 mW (p.4); mW -> W conversion makes it derived (D256)'
+  cmp_lit_qiu2026_wbg_pair-m4:
+    basis: design_target
+    why: 'gf_13 audit: p.4 ''reflection bands are designed near 1557 nm'' is a design value (rule 4 design_target), not an estimate'
+  cmp_lit_pfeiffer2018_ring_w1p5um_wafer3_reflow-m2:
+    qualifier: le
+    condition: absorption loss rate kappa_abs / 2 pi at the border of the 1460-1570 nm measurement range (which edge not stated),
+      upper end of the possible range ('up to' applies to both printed values), +/- 2 MHz; thermal-bistability method as the
+      1500-1540 nm value
+    why: 'gf_13 audit: p.7 prints one sentence ''possible range ... of up to ~20 MHz ... and ~9 MHz at the border''; the upper-limit
+      reading applies to both values (qualifier le, as m1)'
+  cmp_lit_piggott2020_dc_2x2-m6:
+    notes: the foundry DRC minimum-width rule was waived for this design; the minimum-separation rule was waived only for the
+      mode multiplexer and the demultiplexer (p.12).
+    why: 'gf_13 audit: p.12 waives the minimum-separation rule only for the spatial mode multiplexer and the wavelength demultiplexer,
+      not for the 50-50 directional coupler'
+  cmp_lit_riedhauser2025_bto_ring_r100-m8:
+    notes: n_eff 1.67 from the same simulation entered as effective_index (m19).
+    why: 'gf_13 audit: stale ''no parameter'' metric note; n_eff now entered (audit_patch add_metrics)'
+add_metrics:
+- metric_id: cmp_lit_park2007a_hybrid_soa-m10
+  component_id: cmp_lit_park2007a_hybrid_soa
+  parameter: confinement_factor_pct
+  value: '4'
+  unit: '%'
+  band: unspecified
+  condition: calculated quantum-well confinement factor of the hybrid III-V/Si waveguide (total, all QWs)
+  basis: simulated
+  locator: p.4 Sec. 2
+  notes: printed 'the quantum well confinement is calculated to be 4 %'; the sentence follows the amplifier / detector description
+    and does not name the section (entered on the amplifier, the gain waveguide); wavelength of the mode calculation not stated.
+  why: 'gf_13 audit: D851 confinement_factor_pct, same parameter as park2007b r966, missed on p.4 (stale ''calculated confinement
+    factors'' notes sentence)'
+- metric_id: cmp_lit_park2007a_hybrid_soa-m11
+  component_id: cmp_lit_park2007a_hybrid_soa
+  parameter: confinement_factor_pct
+  value: '63'
+  unit: '%'
+  band: unspecified
+  condition: calculated confinement factor of the optical mode in the Si waveguide of the hybrid III-V/Si section
+  basis: simulated
+  locator: p.4 Sec. 2
+  notes: printed 'The silicon confinement factor is calculated to be 63 %'; wavelength of the mode calculation not stated.
+  why: 'gf_13 audit: D851 confinement_factor_pct missed on p.4 (as park2007b-m14 Si overlap)'
+- metric_id: cmp_lit_ramirez2022_sbg_dfb_laser-m25
+  component_id: cmp_lit_ramirez2022_sbg_dfb_laser
+  parameter: confinement_factor_pct
+  value: '60'
+  unit: '%'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: simulated confinement factor Gamma_Si_wg of the optical mode in the Si rib waveguide, fabricated design W_Si-rib
+    = 0.825 um
+  basis: simulated
+  locator: p.4 Sec. 2; p.4 Fig. 2(b)
+  notes: printed '60% over 33%' (0.825 um vs 0.7 um design); the 0.7 um design was not fabricated (p.4, not entered). Wavelength
+    of the mode simulation not stated (C-band laser), band inferred.
+  why: 'gf_13 audit: D851 confinement_factor_pct, simulated confinement on p.4 flagged by the filler as not entered'
+- metric_id: cmp_lit_ramirez2022_sbg_dfb_laser-m26
+  component_id: cmp_lit_ramirez2022_sbg_dfb_laser
+  parameter: confinement_factor_pct
+  value: '6'
+  unit: '%'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: simulated confinement factor Gamma_QW in the quantum wells (total, 6 AlGaInAs QWs), fabricated design W_Si-rib
+    = 0.825 um
+  basis: simulated
+  locator: p.4 Sec. 2; p.4 Fig. 2(c)
+  notes: printed 'a Gamma_QW of 6% (10% for the design with W_Si-rib = 0.7 um)'; per-QW split not stated. Wavelength of the mode
+    simulation not stated (C-band laser), band inferred.
+  why: 'gf_13 audit: D851 confinement_factor_pct, simulated confinement on p.4 flagged by the filler as not entered'
+- metric_id: cmp_lit_ramirez2022_sbg_dfb_laser-m27
+  component_id: cmp_lit_ramirez2022_sbg_dfb_laser
+  parameter: d_factor_ghz_per_sqrt_ma
+  value: '1'
+  unit: GHz/mA^0.5
+  condition: slope of the relaxation-oscillation frequency fr (from fits of the intrinsic small-signal response) vs sqrt(I -
+    Ith), bias 40-110 mA; stage temperature of the small-signal measurement not restated
+  method: direct
+  basis: measured
+  locator: p.8 Sec. 4; p.8 Fig. 6(b)
+  notes: printed 'The D factor of the SBG-DFB laser is 1 GHz/mA1/2'; consistent with fr = 9 GHz at 110 mA (Ith 35 mA).
+  why: 'gf_13 audit: D851 d_factor_ghz_per_sqrt_ma missed (listed as not entered in the component notes)'
+- metric_id: cmp_lit_riedhauser2025_bto_ring_r100-m18
+  component_id: cmp_lit_riedhauser2025_bto_ring_r100
+  parameter: confinement_factor_pct
+  value: '63'
+  unit: '%'
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE00
+  condition: fraction of the TE00 mode power (Poynting-vector flux |S| integrated over the BaTiO3 area / whole cross-section)
+    in the BaTiO3 film of the ridge waveguide; FEM
+  basis: simulated
+  locator: p.2 Sec. 2
+  notes: printed Gamma = 63 % with the |S| flux-ratio definition (a power fraction, cannot exceed 100 %); simulation wavelength
+    not stated with the value (n_eff / n_g simulation at 1550 nm, p.12), inferred.
+  why: 'gf_13 audit: D851 confinement_factor_pct flagged by the filler (riedhauser2025 63 %), entered'
+- metric_id: cmp_lit_riedhauser2025_bto_ring_r100-m19
+  component_id: cmp_lit_riedhauser2025_bto_ring_r100
+  parameter: effective_index
+  value: '1.67'
+  unit: '1'
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE00
+  condition: effective index of the ridge-waveguide mode, COMSOL FEM (same simulation as the group index m8)
+  basis: simulated
+  locator: p.12 Supp. Sec. 1
+  why: 'gf_13 audit: D851 effective_index flagged by the filler (riedhauser2025 n_eff 1.67), entered'
+- metric_id: cmp_lit_qiu2026_mamyshev_mll-m22
+  component_id: cmp_lit_qiu2026_mamyshev_mll
+  parameter: comb_span_nm
+  value: '64'
+  unit: nm
+  condition: 20 dB bandwidth of the optical spectrum (level -20 dB from peak) at the first of the two waveguide outputs as printed
+    (order '64 nm and 47 nm', 'respectively' not printed); bidirectional pumping; centred near 1.56 um
+  method: direct
+  basis: measured
+  locator: p.4 Sec. III; p.4 Fig. 2(f)
+  why: 'gf_13 audit: D851 comb_span_nm (mode-locked laser, stated -20 dB level) missed on p.4; the notes still called it a registry
+    gap'
+- metric_id: cmp_lit_qiu2026_mamyshev_mll-m23
+  component_id: cmp_lit_qiu2026_mamyshev_mll
+  parameter: comb_span_nm
+  value: '47'
+  unit: nm
+  condition: 20 dB bandwidth of the optical spectrum (level -20 dB from peak) at the second of the two waveguide outputs as
+    printed (order '64 nm and 47 nm', 'respectively' not printed); bidirectional pumping; centred near 1.56 um
+  method: direct
+  basis: measured
+  locator: p.4 Sec. III; p.4 Fig. 2(f)
+  why: 'gf_13 audit: D851 comb_span_nm missed on p.4'
+- metric_id: cmp_lit_qiu2026_mamyshev_mll-m24
+  component_id: cmp_lit_qiu2026_mamyshev_mll
+  parameter: rf_beat_snr_db
+  value: '105'
+  unit: dB
+  condition: signal-to-noise ratio of the fundamental repetition-rate beatnote (175.5 MHz) by direct photodetection with low-noise
+    amplifier and filtering, RBW 10 Hz; 'approaching the limit of the instrument'
+  method: direct
+  basis: measured
+  locator: p.4 Sec. IV; p.5 Fig. 3(c)
+  why: 'gf_13 audit: D851 rf_beat_snr_db missed (same Sec. IV as the back-filled phase noise and RF linewidth rows)'
+- metric_id: cmp_lit_primiani2019_bragg_11th_4mm-m14
+  component_id: cmp_lit_primiani2019_bragg_11th_4mm
+  parameter: sidewall_corrugation_depth_nm
+  value: '100'
+  unit: nm
+  condition: width increase at the tooth on each side of the grating (both sidewalls, symmetric), mask design
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 3 inset
+  notes: printed 'The increase of width associated to the tooth is of 100 nm on each side'; the same value is also stored as
+    width_nm m7 (pre-D851 stopgap).
+  why: 'gf_13 audit: D851 sidewall_corrugation_depth_nm missed on p.2 (same page as the back-filled Bragg wavelengths)'
