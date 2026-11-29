@@ -87,5 +87,5 @@ describe('org hub logic', () => {
 	it('hub publication list equals the publication lens count of /orgs for every org (D199t)', () => {
 		const bad = rv.orgs.filter((o) => orgPublications(o.id, rv, cv.components, sv, pv).length !== (o.lens?.pub ?? 0));
 		expect(bad.map((o) => [o.id, o.lens?.pub ?? 0, orgPublications(o.id, rv, cv.components, sv, pv).length])).toEqual([]);
-	});
+	}, 30000); // exhaustive over every org: about 2100 orgs after org round 7 (D849) took 5.7 s on CI
 });
