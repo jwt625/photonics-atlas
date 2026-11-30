@@ -1,0 +1,164 @@
+# Audit patch lit_345 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_345-audit.md).
+# 64 metrics: 59 ok / 4 imprecise / 1 wrong; 12 components: 9 ok / 3 imprecise / 0 wrong. 6 misses added (D153, wu2015
+# loopback_half precedent). After the patch: 12 components, 69 metrics.
+# Fixes: arrazola2021 interferometer footprint 0.4 cm2 deleted (it is the whole 10 mm x 4 mm die, p.2 / Fig. 9, not the
+# interferometer), power condition says so; edge-coupler 70 % scope per_coupler -> per_facet (one fiber-array facet; the
+# p.9-10 loss budget only closes with one coupling interface); wu2021a Fig. 2(d) readings corrected (cGST TE1 -6.3 to
+# -7.0 dB, so p.5 ~-6.5 and p.9 ~7 dB do not conflict; aGST TE1 -8.3 to -9.5 dB); dong2009 etch depth is labelled
+# 0.2 um in Fig. 1(b) and the fab note names the first-person cladding / passivation sentence. Misses: dong2010b facet
+# taper per-facet half of the 14.5 dB intercept and its stack (250 nm core, 200 nm slab, 3 um BOX, 1.2 um oxide, 2 um
+# waveguide end).
+components:
+  cmp_lit_arrazola2021_interferometer_4x4:
+    notes: >-
+      arXiv preprint of the Nature paper (D433). Fab org_ligentec: 'fabricated using a photolithographic process on a
+      dedicated wafer run through a commercial service offered by Ligentec SA' (p.2-3); no PDK / process name printed
+      (process_name empty). No facility statement. Implements an SU(4) transformation on both signal and idler
+      subspaces (12 user parameters). Footprint not entered: the printed 'chip area of 0.4 cm2' (p.13) equals the whole
+      10 mm x 4 mm die (p.2, Fig. 9 caption), which also holds the pump tree, squeezers and AMZI filters; the
+      interferometer region (Fig. 9(d)) is only part of it and its area is not printed. Not entered: projected 0.068 dB
+      per layer, 3.4 dB for 50 modes and < 3 dB with 0.17 dB/cm (design projections, p.13).
+    why: 'p.2 "10 mm x 4 mm photonic chip" and p.10 Fig. 9 caption (about 10 mm x 4 mm) = 0.4 cm2: the p.13 area is the
+      die, not the interferometer (Fig. 9(d) box spans roughly two thirds of the die width)'
+  cmp_lit_wu2021a_pmmc:
+    notes: >-
+      arXiv preprint of the Nature Communications paper (D433). Fab empty: fabrication sentences are passive (p.4: GST
+      'is deposited by sputtering ... patterned', Si3N4 circuits 'patterned with standard processes [17]'), no org
+      named; authors at the University of Washington and the University of Maryland (D80b). Acknowledgment: funding only
+      (ONR MURI). Optically programmed (50 ns pulses). Its multilevel programming (n_levels) is on the actuator row
+      cmp_lit_wu2021a_gst_metasurface (D396). Not entered: GST indices n ~4.7 / ~7.5 (representative literature values,
+      ref. 40; rule 3); simulated design (dPhi 2.5 deg per dx 400 nm, Fig. 1); mode purity beta_TE0 > 80 % (aGST) and
+      beta_TE1 > 85 % (cGST) over the band (Fig. 2(e); no mode_converter parameter, registry gap); TE1 generated in aGST
+      '<-10 dB' (p.4) and '~-10 dB' (p.5) are contradicted by the Fig. 2(d) aGST TE1 trace (about -8.3 dB at 1540 nm
+      to -9.5 dB at 1580 nm, page render, +/-0.2 dB), not entered; total GST area 1.3 um2 (no actuator-area parameter);
+      OCNN results (91 / 100 MNIST test images, edge detection), ~1 kHz computation speed and the 25 TOPS/mm2
+      projection (system level). Mode selector, on-chip Y-junctions and grating couplers have no stand-alone values (no
+      rows).
+    why: 'p.12 Fig. 2(d) page render: blue aGST TE1 circles run from about -8.3 to -9.5 dB (the staged note said about
+      -8 to -9); the p.5 "~-10 dB" restatement added'
+  cmp_lit_dong2009_ring_r15_pn:
+    notes: >-
+      Device of the 2 V carrier-depletion ring modulator (p.3-4). Only the passive ring values and the resonance shift
+      per volt are entered. Not entered (modulator metrics, rule 2; EO-atlas candidate, no dong2009 / 10.1364/oe.17.022484
+      row in the EO atlas devices.csv or papers.csv): Vpp 2 V; 3-dB EO bandwidth 11 GHz measured at -1 V (Fig. 3) and
+      ~13 GHz calculated from Q (Eq. 2); modulation depth 6.5 dB with 2 dB IL at 1551.84 nm (about 12 dB at about 3 dB
+      IL, Fig. 2(b)); V*Lpi about 1.5 V cm; 50 fJ/bit from 1/4 C Vpp^2 with the measured junction capacitance about
+      50 fF; contact resistance 55 ohm (measured), RC about 3 ps; DC current < 1 nA; 5 / 10 Gb/s NRZ eyes with about
+      8 dB extinction; working spectrum width about 0.1 nm (Table 1). Other Table 1 columns are cited works (rule 3).
+      Fab org_kotura, borderline (D84b): the acknowledgment thanks two Kotura Inc. staff 'for their work in fabricating
+      of the device' (p.7); the p.4 fabrication paragraph is passive except the first-person cladding / passivation
+      sentence ('We deposited oxide as a top cladding layer ... and nitride as a passivation layer'), and the authors
+      are split between Kotura and Sun Microsystems, so the first-person sentence alone would not fix the org (D80b).
+      No process name printed. Polarization not stated.
+    why: 'p.4: "We deposited oxide as a top cladding layer ... and nitride as a passivation layer" is first-person; the
+      staged note called the whole fabrication paragraph passive. Fab value unchanged (D84b)'
+metrics:
+  cmp_lit_arrazola2021_interferometer_4x4-m2:
+    condition: 'interferometer total, typical unitary setting; printed together with a chip area of 0.4 cm2, which is
+      the whole 10 mm x 4 mm die'
+    why: 'p.13 Scalability + p.2 / p.10 Fig. 9 caption: 0.4 cm2 = 10 mm x 4 mm die, not an interferometer area'
+  cmp_lit_arrazola2021_edge_coupler_uhna7-m1:
+    scope: per_facet
+    notes: >-
+      printed 'resulting in an average coupling efficiency of approximately 70%' for the UHNA7 V-groove arrays glued to
+      each edge facet; isolation method not stated (alignment used on-chip loop-back waveguides). Scope per_facet: the
+      value describes one fiber-array-to-facet interface; consistent with the p.9-10 loss budget, where 1.2 dB (escape)
+      + about 3 dB (interferometer) + about 2 dB (filter stack) + 1.55 dB (70 %) leave about 0.25 dB of the about 8 dB
+      system loss, i.e. one output coupling interface (consistency check only, not used to derive the value).
+      Wavelength not stated with the value; the chip carries the 1554.9 nm pump and signal / idler about 600 GHz on
+      either side (p.9): C band inferred.
+    why: 'p.10 "aligned to each edge facet ... resulting in an average coupling efficiency of approximately 70%": a
+      per-facet value (edge_taper template primary scope per_facet); per_coupler is the grating-coupler form'
+  cmp_lit_wu2021a_pmmc-m2:
+    notes: >-
+      printed 'insertion loss of the PMMC (~7 dB for TE1 mode, Fig. 2d)' (p.9); p.5 prints the cGST TE1 transmission
+      as ~-6.5 dB. Fig. 2(d) cGST TE1 trace (green) runs from about -6.3 dB at 1540 nm to -7.0 dB at 1580 nm (page
+      render, +/-0.2 dB), so both printed values lie on the curve (no conflict). Range 1540-1580 nm from the figure
+      axis.
+    why: 'p.12 Fig. 2(d) page render: green cGST TE1 triangles at about -6.3 to -7.0 dB (staged note read -7 to -7.5 dB
+      and called p.5 vs p.9 a D417 inconsistency)'
+  cmp_lit_dong2009_ring_r15_pn-m10:
+    locator: p.3; p.4 Fig. 1(b)
+    notes: 'Fig. 1(b) labels the rib step 0.2 um above the 0.05 um slab; text prints 0.25 um height and 50 nm slab
+      (p.3), 250 - 50 = 200 nm; um -> nm (D157)'
+    why: 'p.4 Fig. 1(b) cross-section label "0.2um" is the etch step; the staged note said the etch depth is not printed'
+  cmp_lit_dong2010b_facet_taper_lensed_fiber-m1:
+    notes: >-
+      Fig. 3(b) fit label 'y = -0.281*x - 14.5' (intercept 14.5 dB); the text states the insertion losses include the
+      lensed-fiber coupling loss and the propagation loss (p.4) but prints no coupling-loss number; the intercept also
+      holds any length-independent loss of the spirals (spiral centre / bends; the paper does not separate it).
+      Two-facet total (wu2015 precedent); source sign negative.
+    why: 'p.4 Sec. 3 / Fig. 3(b): records that the value is a fit intercept only, with what it can contain (note-only
+      cross-check on an ok row)'
+delete_metrics:
+  - id: cmp_lit_arrazola2021_interferometer_4x4-m6
+    why: 'p.13 "in a chip area of 0.4 cm2" = the whole 10 mm x 4 mm die (p.2; p.10 Fig. 9 caption), which also holds the
+      pump tree, squeezers and AMZI filters; Fig. 9(d) shows the interferometer as part of the die. The interferometer
+      footprint is not printed (value moved to the component notes)'
+add_metrics:
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m4
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: insertion_loss_db
+    value: '7.25'
+    unit: dB
+    wavelength_nm: '1550'
+    polarization: te
+    scope: loopback_half
+    excludes: waveguide propagation loss (cutback intercept at L = 0)
+    condition: 'half of the two-facet cutback intercept; single-mode lensed fibers with about 3.0 um beam diameter;
+      insertion loss normalized to direct fiber-to-fiber coupling'
+    method: cutback
+    basis: derived
+    locator: p.4 Sec. 3; p.4 Fig. 3(b)
+    notes: '14.5 dB / 2, assumes identical input and output facets; the intercept may also hold length-independent spiral
+      loss (see m1)'
+    why: 'wu2015 precedent (inverse_taper-m2): the edge_taper template primary is per-facet; the paper prints only the
+      two-facet intercept'
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m5
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    basis: derived
+    locator: p.2; p.3
+    notes: 'printed 0.25 um (waveguide height and Soitec Si layer); um -> nm (D157)'
+    why: 'D153: edge_taper cross-section requires core_thickness_nm; same Si layer as the shallow-ridge row (-m11)'
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m6
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: slab_thickness_nm
+    value: '200'
+    unit: nm
+    basis: derived
+    locator: p.2; p.5
+    notes: 'printed 0.05 um etch (p.2) and 0.20 um slab (p.5); um -> nm (D157); the taper is part of the shallow-ridge
+      waveguide (p.4)'
+    why: 'D153: edge_taper optional cross-section dimension, stated for the waveguide the taper terminates'
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m7
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3
+    notes: 'Soitec SOI wafer stack (D402)'
+    why: 'D153 / D402: 3 um BOX stated on p.3, entered on the waveguide row only'
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m8
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: cladding_thickness_um
+    value: '1.2'
+    unit: um
+    basis: design_target
+    locator: p.3
+    notes: 'deposited oxide cladding over all waveguides'
+    why: 'D153: 1.2 um oxide stated on p.3, entered on the waveguide row only'
+  - metric_id: cmp_lit_dong2010b_facet_taper_lensed_fiber-m9
+    component_id: cmp_lit_dong2010b_facet_taper_lensed_fiber
+    parameter: width_nm
+    value: '2000'
+    unit: nm
+    condition: 'waveguide end of the taper (the 2 um shallow-ridge waveguide); the taper widens to the 3.0 um facet tip'
+    basis: derived
+    locator: p.2; p.4
+    notes: 'printed 2 um waveguide width (p.2) and horizontal tapers at the input and output facets (p.4); um -> nm
+      (D157)'
+    why: 'D153: edge_taper top-view width_nm; without it the 3.0 um tip_width reads as an inverse-taper tip'

@@ -1,0 +1,204 @@
+# Audit patch lit_348 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_348-audit.md).
+# 95 metrics: 88 ok / 7 imprecise / 0 wrong; 18 components: 14 ok / 4 imprecise / 0 wrong. 7 misses added.
+# After the patch: 18 components, 102 metrics.
+# Fixes: orcutt2012 body-Si waveguides and loss rings soi -> soi_strip (p.6 "oxide-clad rectangular waveguide", Fig. 3
+# strip core, D824 precedent); orcutt2012 modulator-ring notes record the Fig. 7(a) conflicts (1550 nm design dips to
+# about -19 dB vs printed 10 dB; resonances at about 1284.0 / 1534.7 nm vs "near 1260 / 1550 nm"; D417); chang2018d
+# measured link IL rows device_total -> de_embedded with the couplers in excludes (normalized traces, chang2018c
+# precedent); li2012a bend / taper aggregate gets wavelength_inferred like its sibling rows. Note-only cross-checks on
+# orcutt2012 body-Si thickness rows (Fig. 3 label 80-120 nm vs p.6 "< 100 nm"). Misses: orcutt2012 1550 nm modulator
+# ring R = 10 um (Fig. 7(b) label), poly-Si core 65-100 nm (Fig. 3 label), BOX < 200 nm on the two body-Si waveguide
+# rows (p.5); chang2018d simulated MUX + DeMUX crosstalk (Fig. 3(d)), three-mode output waveguide 1.2 um (Fig. 5(a)
+# label); wang2015b EO tuning 3.0 GHz/V as 24.0 pm/V at the stated 1550 nm (registry key exists; lit precedents
+# guarino2007, chen2014a, herrmann2022).
+components:
+  cmp_lit_orcutt2012_bodysi_wg_470nm:
+    platform: soi_strip
+    why: 'p.6 Sec. 4: the body-Si layer "may be patterned to form an oxide-clad rectangular waveguide as shown in Fig. 3";
+      p.5 Fig. 3 draws the body-Si core as an isolated rectangle with no slab (strip). D824 (dai2011a) / lit_337
+      dahlem2010 precedent: soi -> soi_strip when the source states the strip cross-section'
+  cmp_lit_orcutt2012_bodysi_wg_700nm:
+    platform: soi_strip
+    why: 'as the 470 nm row (p.6 Sec. 4, p.5 Fig. 3; D824)'
+  cmp_lit_orcutt2012_ring_r20_weak_1280:
+    platform: soi_strip
+    why: 'body-Si ring of the same strip waveguide (p.7 Sec. 4: the ring measurement confirms the loss of the curved body-Si
+      waveguide mode; p.6 Fig. 3 strip core; D824)'
+  cmp_lit_orcutt2012_ring_r20_weak_1550:
+    platform: soi_strip
+    why: 'as the 1280 nm ring (p.7 Sec. 4; p.5 Fig. 3; D824)'
+  cmp_lit_wang2015b_ln_microdisk_r39p6:
+    notes: >-
+      garbled_text_layer flags page 5 (Fig. 3 labels): Fig. 3 values read from figures/page_05.png; body text of p.5-6 is
+      clean. Fab empty: fabrication sentences are passive ('were fabricated', p.3-4) and the authors are at Nankai
+      University and the Institute of Physics, CAS (D154). LN-silica-LN wafer prepared by NANOLN (supplier, D428).
+      Coupling by tapered fiber (setup). Electro-optic tuning 3.0 GHz/V (linear fit of the shift versus a calculated
+      effective voltage across the disk, p.7, Fig. 4(b)) entered as tuning_efficiency_pm_per_v at the stated 1550 nm
+      (m12); the 0.79 GHz shift for 8 kV across the 1.1 mm ITO parallel-plate capacitor is in that row's condition.
+      EO-atlas candidate (paper not in the EO atlas). Fig. 3(a) / 3(b) spectra are not tied to a named resonator in
+      the text; the abstract ties Q = 1.19e6 to the 39.6 um radius disk, the p.5 paragraph speaks of one resonator
+      ('the fabricated LN WGM resonator'), and Fig. 3(d) FSRs were matched to simulations of the 39.6 um disk.
+    why: 'p.3 / p.7 / Fig. 4(b): the EO tuning row is added by this patch (tuning_efficiency_pm_per_v exists for resonator
+      with a Pockels bias, and p.3 states "Electro-optic modulation at 1550 nm"); the old "not entered" note is replaced'
+  cmp_lit_wang2015b_ln_microdisk_batch16:
+    notes: >-
+      Population row (D165): radii of the 16 resonators are not stated, so the statistics are not put on the 39.6 um row
+      (D159). garbled_text_layer flags page 5 (Fig. 3 labels): Fig. 3 values read from figures/page_05.png; body text of
+      p.5-6 is clean. Fab empty: fabrication sentences are passive ('were fabricated', p.3-4) and the authors are at
+      Nankai University and the Institute of Physics, CAS (D154). LN-silica-LN wafer prepared by NANOLN (supplier,
+      D428). Coupling by tapered fiber (setup). Electro-optic tuning (3.0 GHz/V) belongs to the 39.6 um disk (p.6
+      Fig. 4(b) caption) and is entered there.
+    why: 'keeps the population-row note consistent with the EO tuning row added on cmp_lit_wang2015b_ln_microdisk_r39p6'
+metrics:
+  cmp_lit_orcutt2012_mod_ring_1550-m3:
+    notes: >-
+      'near 1550 nm' as printed. Conflict (D417): in Fig. 7(a) (embedded image) the 1550 nm design (blue curve, bottom
+      axis) dips to about -19 dB at about 1534.7 nm, the 1280 nm design to about -9 dB; the printed 10 dB is entered.
+    why: 'p.9 Fig. 7(a): the plotted off-state dip of the 1550 nm device is about twice the printed extinction in dB'
+  cmp_lit_orcutt2012_mod_ring_1280-m2:
+    notes: >-
+      Printed FWHM optical bandwidth 60 GHz 'near 1260 nm'. Fig. 7(a) (embedded image) shows the 1280 nm-band
+      resonance at about 1284.0 nm (top axis); Q 3970 at 1284 nm gives about 59 GHz, consistent with the printed 60 GHz;
+      the printed 'near 1260 nm' is kept (D417 note).
+    why: 'p.9 Fig. 7(a) top axis vs p.9 text: record the wavelength conflict'
+  cmp_lit_orcutt2012_mod_ring_1280-m3:
+    notes: >-
+      'near 1260 nm' as printed; Fig. 7(a) red curve dips to about -9 dB at about 1284.0 nm (depth consistent, wavelength
+      differs; D417 note).
+    why: 'p.9 Fig. 7(a) vs p.9 text'
+  cmp_lit_orcutt2012_bodysi_wg_470nm-m3:
+    notes: >-
+      'silicon layer thickness of less than 100 nm' (p.6; foundry stack, D402); exact value under NDA (p.4). The p.5
+      Fig. 3 cartoon labels the body-Si core '80 - 120 nm' and p.6 also says 'this available ~100 nm thickness'; the
+      text bound is entered (D417 note).
+    why: 'p.5 Fig. 3 label vs p.6 text: cross-check recorded'
+  cmp_lit_orcutt2012_bodysi_wg_700nm-m4:
+    notes: >-
+      'silicon layer thickness of less than 100 nm' (p.6; foundry stack, D402); exact value under NDA (p.4). The p.5
+      Fig. 3 cartoon labels the body-Si core '80 - 120 nm' and p.6 also says 'this available ~100 nm thickness'; the
+      text bound is entered (D417 note).
+    why: 'p.5 Fig. 3 label vs p.6 text: cross-check recorded'
+  cmp_lit_chang2018d_two_mode_mux-m1:
+    scope: de_embedded
+    excludes: input / output grating couplers (normalized trace; Fig. 4(a) shows the reference grating coupler, the
+      normalization itself is not stated)
+    notes: >-
+      Both TE0 and TE1. Link-level value (MUX + 5 um bus + DeMUX) with the couplers removed: Fig. 4(d) traces sit near
+      0 dB and Fig. 4(a) shows the 'referenced grating coupler'; method unspecified because the normalization is not
+      described. Abstract and conclusion quote it as the device IL.
+    why: 'p.6 Fig. 4(a)/(d): normalized link trace, i.e. a device-level value with the couplers removed (de_embedded);
+      same-group precedent cmp_lit_chang2018c_ref_mdm_system-m1 (MUX + DEMUX pair, de_embedded)'
+  cmp_lit_chang2018d_three_mode_mux-m1:
+    scope: de_embedded
+    excludes: input / output couplers (normalized traces; reference not stated)
+    why: 'p.7 Fig. 6(c)-(e): traces normalized to about 0 dB; chang2018c precedent (de_embedded for the MUX + DEMUX pair)'
+  cmp_lit_chang2018d_three_mode_mux-m3:
+    scope: de_embedded
+    excludes: input / output couplers (normalized traces; reference not stated)
+    why: 'as m1 (p.7 Fig. 6(c)-(e))'
+  cmp_lit_li2012a_lbend_380nm_with_tapers-m2:
+    wavelength_inferred: 'true'
+    notes: >-
+      Aggregate as printed; how the bend / taper share was separated from the waveguide loss is not stated. Not divided
+      per bend (bends and tapers not separated). Printed 'over the tested spectrum': range 1500-1580 nm from the
+      Fig. 3(a) axis (inferred, as on the waveguide rows).
+    why: 'p.4 Sec. 3 prints no wavelength with the value; the range comes from the p.5 Fig. 3(a) axis, which the sibling
+      rows already flag as inferred (rule 8)'
+add_metrics:
+  - metric_id: cmp_lit_orcutt2012_mod_ring_1550-m5
+    component_id: cmp_lit_orcutt2012_mod_ring_1550
+    parameter: radius_um
+    value: '10'
+    unit: um
+    basis: extracted_from_figure
+    locator: p.9 Fig. 7(b)
+    notes: >-
+      Fig. 7(b) cross-section cartoon of the 1550 nm device labels 'R = 10um' (arrow from the A end of the A-A' cut to
+      the waveguide); label read, no scale-bar measurement; radius of the 1280 nm design not labelled.
+    why: 'D153 / Contract v5 figure-labelled dimension: the ring radius is printed only as a Fig. 7(b) label'
+  - metric_id: cmp_lit_orcutt2012_polysi_wg-m2
+    component_id: cmp_lit_orcutt2012_polysi_wg
+    parameter: core_thickness_nm
+    value: '65'
+    value_max: '100'
+    unit: nm
+    basis: extracted_from_figure
+    locator: p.5 Fig. 3
+    notes: >-
+      Fig. 3 cross-section cartoon labels the poly-Si waveguide core '65 - 100 nm' (range printed in the label; exact
+      thickness under NDA, p.4).
+    why: 'D153: the only thickness printed for the poly-Si layer is the Fig. 3 label'
+  - metric_id: cmp_lit_orcutt2012_bodysi_wg_470nm-m4
+    component_id: cmp_lit_orcutt2012_bodysi_wg_470nm
+    parameter: box_thickness_um
+    value: '0.2'
+    unit: um
+    qualifier: lt
+    basis: derived
+    locator: p.5 Sec. 3; p.5 Fig. 3
+    notes: >-
+      Printed 'thinner than 200 nm' (p.5), nm -> um (D157); Fig. 3 label '100 - 200 nm' between the waveguide layer and
+      the handle. The Si handle is replaced by 6H-SiC bonded with NOA 71 after substrate transfer (p.5); the BOX stays.
+    why: 'D153 stated geometry: the thin BOX is the reason for the substrate transfer (p.5 Sec. 3)'
+  - metric_id: cmp_lit_orcutt2012_bodysi_wg_700nm-m5
+    component_id: cmp_lit_orcutt2012_bodysi_wg_700nm
+    parameter: box_thickness_um
+    value: '0.2'
+    unit: um
+    qualifier: lt
+    basis: derived
+    locator: p.5 Sec. 3; p.5 Fig. 3
+    notes: >-
+      Printed 'thinner than 200 nm' (p.5), nm -> um (D157); Fig. 3 label '100 - 200 nm'. Si handle replaced by 6H-SiC
+      after substrate transfer (p.5); the BOX stays.
+    why: 'as the 470 nm row (p.5 Sec. 3)'
+  - metric_id: cmp_lit_chang2018d_two_mode_mux-m13
+    component_id: cmp_lit_chang2018d_two_mode_mux
+    parameter: crosstalk_db
+    value: '24'
+    unit: dB
+    qualifier: gt
+    wavelength_nm: '1530'
+    wavelength_max_nm: '1590'
+    polarization: te
+    mode: TE0; TE1
+    condition: 3D FDTD; MDM system of a MUX and a DeMUX
+    basis: simulated
+    locator: p.5 Sec. 2; p.5 Fig. 3(d)
+    notes: >-
+      Printed 'CTs are lower than -24 dB over an operating bandwidth of 60 nm centered at 1560 nm' for the simulated
+      MUX + DeMUX system (the single-MUX value is m4).
+    why: 'p.5: stated simulated system crosstalk next to the 0.91 dB system IL (m5), not entered'
+  - metric_id: cmp_lit_chang2018d_three_mode_mux-m9
+    component_id: cmp_lit_chang2018d_three_mode_mux
+    parameter: width_nm
+    value: '1200'
+    unit: nm
+    condition: multimode (three-mode) output waveguide
+    basis: derived
+    locator: p.7 Fig. 5(a)
+    notes: >-
+      Fig. 5(a) label '1.2 um' across the output waveguide of the three-mode design, um -> nm (D157); single-mode input
+      widths not labelled for this device.
+    why: 'D153 / Contract v5: figure-labelled dimension of the mdm_mux template (output waveguide width)'
+  - metric_id: cmp_lit_wang2015b_ln_microdisk_r39p6-m12
+    component_id: cmp_lit_wang2015b_ln_microdisk_r39p6
+    parameter: tuning_efficiency_pm_per_v
+    value: '24.0'
+    unit: pm/V
+    wavelength_nm: '1550'
+    condition: >-
+      resonance-frequency shift per calculated effective voltage across the 0.5 um LN disk; Veff from a 1.1 mm layered
+      parallel-plate capacitor model (0.5 mm LN, 2 um air, 0.5 um LN, 0.6 mm air) with permittivities set to 4.57 (LN)
+      and 1 (air); +/-4 kV applied across the ITO electrodes gives Veff +/-0.116 V and a 0.79 GHz shift for 8 kV
+    basis: author_estimate
+    locator: p.7 Sec. 4; p.6 Fig. 4(b); p.3 Sec. 1
+    notes: >-
+      Printed 3.0 GHz/V (linear fit of the measured shift versus Veff, Fig. 4(b)); converted d_lambda = lambda^2 d_f / c
+      at the stated 1550 nm (p.3 'Electro-optic modulation at 1550 nm'), 8.01 pm/GHz (7.9-8.0 pm/GHz over the
+      1540-1549 nm Fig. 3(d) span). author_estimate: the voltage axis rests on the assumed LN permittivity 4.57 (p.7; equal
+      to n_e^2 with the p.6 n_e = 2.1377), D256a keeps that basis after the conversion. Per applied capacitor voltage the
+      shift is about 0.1 MHz/V (0.79 GHz / 8 kV). EO-atlas candidate (tuning per volt; paper not in the EO atlas).
+    why: 'p.1 abstract, p.7, Fig. 4(b): stated performance; tuning_efficiency_pm_per_v covers a resonator Pockels bias and
+      the wavelength is stated (p.3), so the report''s registry gap does not hold; lit precedents guarino2007 (0.14 GHz/V
+      LN ring), chen2014a (Si-LN ring, EO-atlas candidate), herrmann2022 (MHz/V converted at a stated wavelength)'

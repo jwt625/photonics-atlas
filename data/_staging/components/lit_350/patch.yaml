@@ -1,0 +1,212 @@
+# Audit patch lit_350 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_350-audit.md).
+# 71 metrics: 69 ok / 2 imprecise / 0 wrong; 9 components: 8 ok / 1 imprecise / 0 wrong. 15 misses added (D153).
+# After the patch: 9 components, 86 metrics.
+# Fixes: yuan2012 Au TE polarizer ER extinction_db -> per_db (D762) and author_estimate -> simulated (computed from the
+# p.5 / Fig. 4 mode calculation); yuan2012 width-taper 900 um design_target (printed Fig. 5 label, D256); khilo2010
+# invtaper_mfd4_si105 note corrected (Si tip / output fixed paper-wide, p.7). Misses: paper-wide fixed khilo2010 geometry
+# (Si tip 50 nm, Si output 600 x 105 nm, 3.0 um undercladding, p.7 Sec. 3) on the four kept comparison / example rows,
+# invtaper_mfd4_si105 input cross-section 5.05 x 4.56 um (p.14 "same input cross-section"); yuan2012 pre-converter
+# second etch level 270 nm (p.5).
+components:
+  cmp_lit_khilo2010_invtaper_mfd4_si105:
+    notes: 'Design-only (no fabrication; eigenmode expansion FIMMWAVE / FIMMPROP for optimization, 3D FDTD check). Fixed
+      in all simulations (p.7 Sec. 3): Si index 3.48, SiO2 undercladding index 1.45 and 3.0 um thick, 1550 nm (except FDTD).
+      Losses at the Si tip, the rib tip and the coupler exit are assumed negligible and not included (p.7). Fiber-to-input
+      mode mismatch about 0.2-0.3 dB for an optimal input cross-section, no air gap (p.7, p.17), and the resulting total
+      of about 0.5 dB for a 5 % (0.22 dB) mode-conversion design are stated for the design family, not entered (D254). Platform
+      left empty: the low-index waveguide material is not named, only its index (D422 / D423; facet layer per D82f). Comparison
+      design of Fig. 10(b): ''about 10 times larger loss'' than the two-stage coupler (p.14). Si tip 50 nm and Si output
+      600 x 105 nm are the values fixed for all simulations of the paper (p.7 Sec. 3), entered as design_target; the low-index
+      input cross-section is stated as the same as the two-stage design (p.14 Sec. 4), whose W 5.05 / H 4.56 um are printed
+      on p.14.'
+    why: p.7 Sec. 3 fixes the Si tip (50 nm) and output (600 x 105 nm) for all simulations and p.14 states the same input
+      cross-section, so 'Si end width and tip of this taper not printed' is inaccurate; values added as m6-m10
+metrics:
+  cmp_lit_yuan2012_au_te_polarizer-m1:
+    parameter: per_db
+    basis: simulated
+    notes: 'printed ''a TE polarizer with an extinction ratio of ~18 dB can be realized within device length of 30 um''
+      (p.5), stated as the result (''As a result'') of the authors'' mode calculation of the Au-loaded section (Fig. 4:
+      TM0 becomes a plasmonic mode with more than 100 times the TE0 absorption, plus the TM transition mismatch); no transmission
+      curve for the polarizer alone. Design-paper computed value: simulated (D82a, D454 style), not author_estimate. Polarizer
+      ER as per_db (D762). Wavelength not stated; device designed for C + L band (1528-1612 nm), Figs. 2-3 at 1570 nm'
+    why: 'D762: polarizer extinction ratio is per_db (merged precedent 77 per_db vs 10 extinction_db on polarization.other
+      polarizers); D82a / Contract v4: a design-stated performance computed by the authors (p.5 ''As a result'' of the Fig.
+      4 mode calculation) is simulated'
+  cmp_lit_yuan2012_psr_inp-m9:
+    basis: design_target
+    locator: p.6 Fig. 5 label; p.6 Sec. 3
+    notes: Fig. 5 prints 'L=900 um' for the width taper; equals the sum of the printed section lengths 5 + 707 + 188 um
+      (p.6)
+    why: 'D256: the stored value is printed as a figure label (p.6 Fig. 5 ''L=900 um''), so it keeps the design basis instead
+      of derived'
+add_metrics:
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si105-m6
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si105
+  parameter: overlay_width_um
+  value: '5.05'
+  unit: um
+  condition: low-index waveguide width at the fiber-facing input (no rib taper)
+  basis: design_target
+  locator: p.14 Sec. 4
+  notes: 'p.14: ''pure inverse taper-based coupler of the same length and input cross-section'' as the two-stage design,
+    whose W = 5.05 um is printed on p.14'
+  why: 'D153: the input cross-section is stated by reference to the printed two-stage values (p.14 Sec. 4)'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si105-m7
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si105
+  parameter: overlay_thickness_um
+  value: '4.56'
+  unit: um
+  condition: low-index waveguide height at the fiber-facing input (no rib taper)
+  basis: design_target
+  locator: p.14 Sec. 4
+  notes: same input cross-section as the two-stage design (p.14), H = 4.56 um printed there
+  why: 'D153: as m6'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si105-m8
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si105
+  parameter: tip_width_nm
+  value: '50'
+  unit: nm
+  condition: Si inverse taper tip width
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: 'Si tip width 50 nm assumed for all designs of the paper (p.7 Sec. 3: ''we assumed that the Si tip width is 50nm'')'
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si105-m9
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si105
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  condition: Si waveguide width at the end of the inverse taper (output)
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: Si output waveguide 600 nm wide fixed in all simulations of the paper except the Sec. 6 220 nm design (p.7 Sec.
+    3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si105-m10
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si105
+  parameter: box_thickness_um
+  value: '3.0'
+  unit: um
+  condition: SiO2 undercladding
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: SiO2 undercladding 3.0 um fixed in all simulations of the paper (p.7 Sec. 3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si220-m7
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si220
+  parameter: tip_width_nm
+  value: '50'
+  unit: nm
+  condition: Si inverse taper tip width
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: 'Si tip width 50 nm assumed for all designs of the paper (p.7 Sec. 3: ''we assumed that the Si tip width is 50nm'');
+    the Sec. 6 220 nm two-stage design also states 50 nm (p.16)'
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_mfd4_si220-m8
+  component_id: cmp_lit_khilo2010_invtaper_mfd4_si220
+  parameter: box_thickness_um
+  value: '3.0'
+  unit: um
+  condition: SiO2 undercladding
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: SiO2 undercladding 3.0 um fixed in all simulations of the paper (p.7 Sec. 3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_twostage_w10-m7
+  component_id: cmp_lit_khilo2010_twostage_w10
+  parameter: tip_width_nm
+  value: '50'
+  unit: nm
+  condition: Si inverse taper tip width
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: 'Si tip width 50 nm assumed for all designs of the paper (p.7 Sec. 3: ''we assumed that the Si tip width is 50nm'')'
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_twostage_w10-m8
+  component_id: cmp_lit_khilo2010_twostage_w10
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  condition: Si waveguide width at the end of the inverse taper (output)
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: Si output waveguide 600 nm wide fixed in all simulations of the paper except the Sec. 6 220 nm design (p.7 Sec.
+    3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_twostage_w10-m9
+  component_id: cmp_lit_khilo2010_twostage_w10
+  parameter: box_thickness_um
+  value: '3.0'
+  unit: um
+  condition: SiO2 undercladding
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: SiO2 undercladding 3.0 um fixed in all simulations of the paper (p.7 Sec. 3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_w10-m6
+  component_id: cmp_lit_khilo2010_invtaper_w10
+  parameter: core_thickness_nm
+  value: '105'
+  unit: nm
+  condition: Si waveguide thickness (fixed in all simulations)
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: 600 x 105 nm Si output fixed for all simulations except Sec. 6 (p.7 Sec. 3); present on the sibling two-stage example
+    row (twostage_w10-m6)
+  why: 'D153: core_thickness_nm is required by the edge_taper cross-section and is on the sibling row but missing here'
+- metric_id: cmp_lit_khilo2010_invtaper_w10-m7
+  component_id: cmp_lit_khilo2010_invtaper_w10
+  parameter: tip_width_nm
+  value: '50'
+  unit: nm
+  condition: Si inverse taper tip width
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: 'Si tip width 50 nm assumed for all designs of the paper (p.7 Sec. 3: ''we assumed that the Si tip width is 50nm'')'
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_w10-m8
+  component_id: cmp_lit_khilo2010_invtaper_w10
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  condition: Si waveguide width at the end of the inverse taper (output)
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: Si output waveguide 600 nm wide fixed in all simulations of the paper except the Sec. 6 220 nm design (p.7 Sec.
+    3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_khilo2010_invtaper_w10-m9
+  component_id: cmp_lit_khilo2010_invtaper_w10
+  parameter: box_thickness_um
+  value: '3.0'
+  unit: um
+  condition: SiO2 undercladding
+  basis: design_target
+  locator: p.7 Sec. 3
+  notes: SiO2 undercladding 3.0 um fixed in all simulations of the paper (p.7 Sec. 3)
+  why: 'D153: paper-wide fixed design value (p.7 Sec. 3) entered on the two-stage MFD 4.0 um rows but missing on this kept
+    comparison / example row; edge_taper template'
+- metric_id: cmp_lit_yuan2012_psr_inp-m13
+  component_id: cmp_lit_yuan2012_psr_inp
+  parameter: etch_depth_nm
+  value: '270'
+  unit: nm
+  condition: 'input pure-TM0 waveguide and higher-level rib of the bi-level pre-converter: etched through the 170 nm InP
+    upper cladding plus a further 0.1 um into the InGaAsP core'
+  basis: derived
+  locator: p.5 Sec. 2; p.3 Sec. 2; p.3 Fig. 1(b)
+  notes: 170 nm cladding (p.3) + 'further etching ... into the InGaAsP core layer by 0.1 um' (p.5); sum 270 nm (D82d arithmetic);
+    the width taper and Y-coupler level is m12 (170 nm)
+  why: 'D153 stated geometry: second etch level of the bi-level pre-converter (p.5, Fig. 1(b)/(c)) not entered'

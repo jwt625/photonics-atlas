@@ -1,0 +1,87 @@
+# Audit patch lit_341 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_341-audit.md).
+# 65 metrics: 63 ok / 2 imprecise / 0 wrong; 13 components: 13 ok. 5 misses added (D153 / D402 geometry, D83f
+# per-facet design value). After the patch: 13 components, 70 metrics.
+# Fixes: zhang2018 grating-coupler -8 dB loses `statistic: best` (spectral peak at 1550 nm, not a best-of-devices value;
+# merged "maximum coupling efficiency" GC rows carry no statistic); komljenovic2017 180 deg steering-range note says the
+# computed steering points stop at 81 deg (Fig. 11 / 13) and the +/-90 deg is the conclusion's wording.
+# Misses: zhang2018 400 nm Si device layer on the laser (liu2025b precedent) and 400 nm / 2 um stack on the grating
+# coupler (liu2025 si_gc precedent); liu2018c simulated per-facet T1 of the 50 nm design taper (TE / TM).
+metrics:
+  cmp_lit_zhang2018_si_gc-m1:
+    statistic: ''
+    why: 'p.9 Sec. 4 "maximum coupling efficiency of -8 dB at 1550 nm" is the peak of the coupler spectrum at the stated
+      wavelength, not the best of several devices; merged GC rows with "maximum / peak coupling efficiency" have no
+      statistic (e.g. cmp_lit_fahrenkopf2019_te_grating_coupler-m1)'
+  cmp_lit_komljenovic2017_opa192_pso_opt65-m5:
+    notes: 'Wavelength inferred: analysis wavelength 1.55 um. Full span +/- 90 deg as printed in the conclusion (p.17
+      "whole visible space (+/- 90 deg)"); the computed steering points of this array stop at 81 deg (p.13 Sec. 3.2,
+      p.15 Fig. 13), so the end of the span is the paper''s statement, not a plotted point.'
+    why: 'p.13 "steered between broadside and 81 deg"; p.15 Fig. 13 x axis data end at about 81 deg: the row must not
+      read as if SMSR > 13.5 dB were computed at +/- 90 deg'
+add_metrics:
+  - metric_id: cmp_lit_zhang2018_tp_dfb_laser-m17
+    component_id: cmp_lit_zhang2018_tp_dfb_laser
+    parameter: core_thickness_nm
+    value: '400'
+    unit: nm
+    condition: Si device layer of the SOI target circuit (DFB grating and waveguide layer)
+    basis: design_target
+    locator: p.4 Sec. 1; p.6 Sec. 3.1
+    notes: 'wafer device-layer thickness (D161 / D402); same field as merged cmp_lit_liu2025b_double_ridge_tl-m17 (400 nm
+      c-Si device layer on a transfer-printed laser row)'
+    why: 'D153 geometry: "400 nm thick silicon device layer" (p.4) and "400 nm silicon device layer on a 2 um buried
+      oxide" (p.6); etch depth 180 nm and BOX 2 um are on the row, the layer thickness is not'
+  - metric_id: cmp_lit_zhang2018_si_gc-m2
+    component_id: cmp_lit_zhang2018_si_gc
+    parameter: core_thickness_nm
+    value: '400'
+    unit: nm
+    condition: Si device layer of the SOI target circuit
+    basis: design_target
+    locator: p.4 Sec. 1; p.6 Sec. 3.1
+    notes: 'wafer device-layer thickness (D161 / D402); grating etch depth and period not stated (cmp_lit_liu2025_si_gc
+      precedent: core and BOX thickness on the GC row)'
+    why: 'D153 / D402: the coupler sits in the 400 nm Si layer of the target circuit (p.4, p.6); component core_material
+      states it but no metric row carries it'
+  - metric_id: cmp_lit_zhang2018_si_gc-m3
+    component_id: cmp_lit_zhang2018_si_gc
+    parameter: box_thickness_um
+    value: '2'
+    unit: um
+    condition: buried oxide of the SOI target circuit
+    basis: design_target
+    locator: p.6 Sec. 3.1
+    notes: wafer BOX thickness (D161 / D402)
+    why: 'D153 / D402: "on a 2 um buried oxide layer" (p.6); entered on the laser row, missing on the coupler row'
+  - metric_id: cmp_lit_liu2018c_taper_1d_w50_sim-m6
+    component_id: cmp_lit_liu2018c_taper_1d_w50_sim
+    parameter: coupling_efficiency_pct
+    value: '89'
+    unit: '%'
+    qualifier: approx
+    wavelength_nm: '1550'
+    polarization: te
+    scope: per_facet
+    condition: 3D FDTD; incident free-space Gaussian 2.5 um (lensed-fiber specification); single chip facet T1
+    basis: simulated
+    locator: p.2; p.2 Fig. 1(b), 1(d)
+    notes: 'T1 = sqrt(T2) = sqrt(0.80) = 0.894: the paper computes the per-facet transmission T1 in the simulation and
+      defines T2 = T1^2 (p.2), so the per-facet value is exact for the design, not an equal-facet assumption on a
+      measurement; arithmetic on a simulated value stays simulated (D83f). Printed T2 ~80 % in m1.'
+    why: 'p.2 "coupling efficiency per chip facet T1, can be calculated in the simulation ... T2 = T1^2": the design''s
+      per-facet coupling is defined by the paper; only the measured rows lack a per-facet value'
+  - metric_id: cmp_lit_liu2018c_taper_1d_w50_sim-m7
+    component_id: cmp_lit_liu2018c_taper_1d_w50_sim
+    parameter: coupling_efficiency_pct
+    value: '85'
+    unit: '%'
+    qualifier: approx
+    wavelength_nm: '1550'
+    polarization: tm
+    scope: per_facet
+    condition: 3D FDTD; incident free-space Gaussian 2.5 um (lensed-fiber specification); single chip facet T1
+    basis: simulated
+    locator: p.2; p.2 Fig. 1(b)
+    notes: 'T1 = sqrt(T2) = sqrt(0.73) = 0.854 from the TM-simu. point at 0.05 um read 0.73 +/- 0.02 (m2; T1 range about
+      0.84-0.87); T2 = T1^2 by the paper''s definition (p.2); D83f / D454.'
+    why: 'as m6 (p.2 T1 / T2 definition), TM curve of Fig. 1(b)'

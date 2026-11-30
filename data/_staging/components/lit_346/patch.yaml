@@ -1,0 +1,95 @@
+# Audit patch lit_346 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_346-audit.md).
+# 15 metrics: 13 ok / 2 imprecise / 0 wrong; 4 components: 3 ok / 1 imprecise / 0 wrong. 6 geometry misses added (D153 / D402).
+# After the patch: 4 components, 21 metrics.
+# estevez2011 (accepted version of the Laser & Photonics Reviews review): 0 rows confirmed.
+# silverstone2013: spot-size converter platform soi -> polymer (fiber-facing layer is the 4 x 4 um2 polyimide waveguide,
+# D82f; mcnab2003 precedent, D423); si_wire width / thickness locators name the p.1 page of Fig. 1(c). Kept: combined
+# 7.3 dB MMI + facet loss on the SSC row (scope unspecified, includes MMI; not a D159 case, Q1), phase_shift_pi >= 2 from
+# the Fig. 2(b) axis (render read: data span pi/2 to 5pi/2, a full bright-light fringe period), fab org_toshiba (author
+# contributions). Misses: the Fig. 1(c) cross-section under the heater (220 nm, 470 nm, 3 um BOX), 220 nm Si and the
+# 3 um BOX on the MMI, the 3 um BOX on the SSC.
+components:
+  cmp_lit_silverstone2013_ssc:
+    platform: polymer
+    notes: >-
+      Cached text is arXiv 1304.1490v3 (2014-11-20) of the Nature Photonics work (same title); journal version unread,
+      values as this text reports them (D433). Fab org_toshiba: author contributions (p.5) name K.O., N.S., H.Y., N.I.
+      and M.E. as the fabricators, all at the Corporate Research & Development Center, Toshiba Corporation (D395).
+      Process as printed: 220 nm SOI wafer, 248 nm deep-UV photolithography and dry etching (p.4); no named PDK or
+      process, process_name empty. On-chip I/O coupler of the device (p.4 Methods, Device fabrication); edge-coupled
+      with 2.5 um beam-waist lensed fibres (p.4 Methods, Optical apparatus). Platform polymer: the fiber-facing layer
+      is the 4 x 4 um2 polyimide waveguide over the Si inverse taper (D82f; mcnab2003 precedent, D423); the Si taper
+      stack is in core_material. The only loss printed is the combined MMI and facet loss (7.3 dB); the paper says the
+      MMI and facet losses could not be separated (p.4).
+    why: 'D82f: SSC platform = the layer at the fiber-facing facet; p.4 Methods (Device fabrication) "200-nm-wide tip
+      beneath a 4 x 4 um2 polyimide waveguide"; merged polymer-overlay SSC cmp_lit_mcnab2003_fs_ssc is polymer (D423)'
+metrics:
+  cmp_lit_silverstone2013_si_wire-m2:
+    locator: p.4 Methods (Device fabrication); p.1 Fig. 1(c)
+    why: 'Fig. 1(c) (label 470) is on page 1 of text.md (render page_01), not on p.4'
+  cmp_lit_silverstone2013_si_wire-m3:
+    locator: p.4 Methods (Device fabrication); p.1 Fig. 1(c)
+    why: 'Fig. 1(c) (label 220 nm) is on page 1 of text.md (render page_01), not on p.4'
+delete_components: []
+delete_metrics: []
+add_metrics:
+  - metric_id: cmp_lit_silverstone2013_to_heater-m3
+    component_id: cmp_lit_silverstone2013_to_heater
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si strip under the heater (Fig. 1(c) cross-section with the thermal phase shifter on top)
+    basis: design_target
+    locator: p.4 Methods (Device fabrication); p.1 Fig. 1(c)
+    notes: 'SOI wafer with a 220 nm slab thickness (wafer value, D402); Fig. 1(c) label 220 nm'
+    why: 'D153: heater_ps cross-section requires core_thickness_nm; Fig. 1(c) caption "SOI waveguide cross-section, with
+      thermal phase shifter on top"'
+  - metric_id: cmp_lit_silverstone2013_to_heater-m4
+    component_id: cmp_lit_silverstone2013_to_heater
+    parameter: width_nm
+    value: '470'
+    unit: nm
+    condition: Si strip under the heater (Fig. 1(c) cross-section with the thermal phase shifter on top)
+    basis: design_target
+    locator: p.4 Methods (Device fabrication); p.1 Fig. 1(c)
+    notes: '''designed to be single-moded, having a width of 470 nm'' (p.4); Fig. 1(c) label 470 (unit not printed)'
+    why: 'D153: heater_ps cross-section requires width_nm; same strip as the si_wire row (Fig. 1(c))'
+  - metric_id: cmp_lit_silverstone2013_to_heater-m5
+    component_id: cmp_lit_silverstone2013_to_heater
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.1 Fig. 1(c)
+    notes: 'Fig. 1(c) label ''3000'' between the Si core and the Si substrate (unit not printed; nm by the adjacent
+      220 nm label), stored as 3 um (D157); as cmp_lit_silverstone2013_si_wire-m4'
+    why: 'D153: optional heater_ps cross-section dimension printed in the same Fig. 1(c) cross-section'
+  - metric_id: cmp_lit_silverstone2013_mmi_2x2-m4
+    component_id: cmp_lit_silverstone2013_mmi_2x2
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    basis: design_target
+    locator: p.4 Methods (Device fabrication)
+    notes: 'SOI wafer with a 220 nm slab thickness (wafer value, D402); MMI dimensions not stated'
+    why: 'D153 / D402: mmi cross-section requires core_thickness_nm; the 220 nm wafer is stated for all structures (p.4)'
+  - metric_id: cmp_lit_silverstone2013_mmi_2x2-m5
+    component_id: cmp_lit_silverstone2013_mmi_2x2
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.1 Fig. 1(c)
+    notes: 'Fig. 1(c) label ''3000'' (unit not printed; nm by the adjacent 220 nm label), stored as 3 um (D157); wafer
+      buried oxide, as cmp_lit_silverstone2013_si_wire-m4'
+    why: 'D153: wafer BOX printed in Fig. 1(c); same wafer as the waveguide row'
+  - metric_id: cmp_lit_silverstone2013_ssc-m7
+    component_id: cmp_lit_silverstone2013_ssc
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.1 Fig. 1(c)
+    notes: 'Fig. 1(c) label ''3000'' (unit not printed; nm by the adjacent 220 nm label), stored as 3 um (D157); wafer
+      buried oxide under the Si inverse taper, as cmp_lit_silverstone2013_si_wire-m4'
+    why: 'D153: optional edge_taper cross-section dimension (wafer BOX, Fig. 1(c)); mcnab2003 SSC precedent carries the BOX'

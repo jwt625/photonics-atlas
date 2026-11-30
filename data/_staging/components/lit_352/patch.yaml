@@ -1,0 +1,165 @@
+# Audit patch lit_352 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_352-audit.md).
+# 90 metrics: 79 ok / 11 imprecise / 0 wrong; 8 components: 7 ok / 1 imprecise / 0 wrong. 5 misses added.
+# After the patch: 8 components, 95 metrics.
+# Fixes: band `other` -> empty on the seven gatkine2017 range rows (merged convention: a wavelength range carries an
+# empty band; the cited dai2010 / desiatov2019 precedent rows have band empty, and no merged row uses `other`);
+# AWG #2 peak-throughput wavelength (the Fig. 9 peak lies near 1658 nm, outside the staged 1450-1650 nm range);
+# AWG #2 19.4 % row "at ~1650 nm" is a stated wavelength (D393); propagation-loss rows placed at the wavelength the
+# paper ties them to (1550 nm coupling input; ~1650 nm comparison) instead of a band-wide range the figures contradict;
+# notes: coupling-and-taper 0.4 dB origin, Fig. 6 panel 4 -14.2 dB crosstalk label, Fig. 1(a) 15 um stack label,
+# fang2010a Fig. 6 / Fig. 7 responsivity cross-check; method named in the Table 2 effective-index conditions.
+# Misses (AWG #2): FSR 9.3 nm (Fig. 9 label), diffraction order 165, array-FPR taper width 6 um, 10 / 6 um stack.
+components:
+  cmp_lit_gatkine2017_awg1:
+    notes: >-
+      Five output waveguides with fiber-coupling tapers; TE only (all results TE, p.9). Overall response =
+      fiber-AWG-fiber normalized to the fiber-fiber source spectrum; on-chip response = overall normalized to a curved
+      reference waveguide (p.9). Annealed state = same chip after 800 / 1000 / 1200 C anneal in air (p.11). Not entered:
+      resolving power about 1300 (Fig. 6 panel 2; 1000-1600 range; no parameter); waveguide-FPR interface loss about
+      0.7 dB per interface and 0.3 dB excess curved-waveguide loss (loss-budget terms of the AWG, no parameter); index
+      contrast 23.7 %; order-centre shift 4-5 nm and ~0.3 % SiO2 index rise after annealing (calculated); earlier-device
+      values (resolving power 1250, 13 % throughput, ref. [11]). Fig. 6 panel 4 labels FWHM 1.0 / 1.1 nm and crosstalk
+      -14.2 dB (3.8 %) / -15.6 dB (2.7 %) for two channels near 1560 / 1563 nm: not entered as rows; the -14.2 dB label
+      lies outside the text range of -15 to -16 dB above 1540 nm (note on -m7). Fig. 1(a) schematic labels the total
+      stack height 15 um, while the text gives 10 um thermal SiO2 + 0.1 um Si3N4 + 6 um PECVD SiO2 (p.6-7). Fab
+      org_university_of_maryland_college_park, borderline (D84b, D616): abstract 'our effort to fabricate ... entirely
+      in-house' (p.1) plus acknowledgment of the staff of the 'University of Maryland Nanocenter fabrication laboratory'
+      for help with fabrication techniques (p.18); authors at UMD and the University of Sydney. Staff thanks do not set
+      a facility; the Nanocenter is not in the registry (report).
+    why: 'p.10 Fig. 6 panel 4: the -14.2 dB (3.8 %) label is not covered by the p.11 range -15 to -16 dB; p.6 Fig. 1(a)
+      labels 15 um total height vs 10 + 6 um in Sec. 3.2 (conflict recorded, values kept)'
+metrics:
+  cmp_lit_gatkine2017_awg1-m7:
+    band: ''
+    notes: >-
+      printed -15 to -16 dB; upper wavelength end is the H-band edge of the measurement (1650 nm). Fig. 6 panel 4
+      labels -14.2 dB (3.8 %) and -15.6 dB (2.7 %) for two channels of one order near 1560 / 1563 nm; the -14.2 dB
+      label is outside the printed range (conflict noted, text range kept)
+    why: 'merged convention: wavelength range rows carry an empty band (no merged row uses band other); p.10 Fig. 6
+      panel 4 label conflicts with the p.11 text range'
+  cmp_lit_gatkine2017_awg1-m9:
+    band: ''
+    why: 'wavelength range row: band empty (merged dai2010 / desiatov2019 1450-1650 nm rows)'
+  cmp_lit_gatkine2017_awg1-m10:
+    band: ''
+    why: 'wavelength range row: band empty (merged dai2010 / desiatov2019 1450-1650 nm rows)'
+  cmp_lit_gatkine2017_awg2_cleaved-m1:
+    wavelength_nm: '1658'
+    wavelength_max_nm: ''
+    band: u_band
+    notes: >-
+      printed 26 % (-5.9 dB); wavelength of the peak not printed: the dashed peak line of Fig. 9 bottom-left meets the
+      last blue (central-point) peak at about 1658 nm (reading +/- 3 nm, axis 1450-1660 nm), so wavelength inferred from
+      the figure
+    why: 'p.14 Fig. 9 bottom-left: the -5.9 dB peak lies beyond 1650 nm, outside the staged 1450-1650 nm range; placed at
+      the figure reading as AWG #1 -m1 (Fig. 6 panel 1)'
+  cmp_lit_gatkine2017_awg2_cleaved-m2:
+    wavelength_inferred: ''
+    why: 'p.14 Sec. 4.3 prints the value "for the same spectral orders at ~1650 nm": a stated wavelength (D393)'
+  cmp_lit_gatkine2017_coupling_taper-m1:
+    band: ''
+    why: 'wavelength range row: band empty (merged dai2010 / desiatov2019 1450-1650 nm rows)'
+  cmp_lit_gatkine2017_coupling_taper-m2:
+    notes: >-
+      origin not stated; p.11 quotes a ~0.22 dB (~95 %) per-facet fiber-taper coupling at 1550 nm from ref. [34]
+      (authors' earlier work) and Fig. 5 a simulated ~97 % taper conversion, but the paper does not say how the ~0.4 dB
+      was obtained; stated in the ~1650 nm comparison of AWG #1 and #2 (p.14)
+    why: 'p.14 Sec. 4.3 gives no derivation of the ~0.4 dB; the staged note stated a dependence on the cited 0.22 dB as
+      fact'
+  cmp_lit_gatkine2017_sin_wg_2000x100-m1:
+    wavelength_nm: '1550'
+    wavelength_max_nm: ''
+    band: c_band
+    notes: >-
+      rests on the cited ~95 % (~0.22 dB) per-facet coupling efficiency at 1550 nm (ref. [34], authors' earlier work;
+      D429 analogue); wavelength not printed with the value: the only wavelength of the computation is the 1550 nm of the
+      coupling input, so 1550 nm inferred. The curved reference waveguide transmission varies by about 9 dB across
+      1450-1650 nm (Fig. 6 panel 1, Si-H absorption near 1505 nm), so the value is not band-wide
+    why: 'p.11 Sec. 4.1 ties the estimate to the 1550 nm coupling efficiency; a 1450-1650 nm range row would claim a
+      band-wide loss that Fig. 6 panel 1 contradicts'
+  cmp_lit_gatkine2017_sin_wg_2000x100-m2:
+    wavelength_nm: '1650'
+    wavelength_max_nm: ''
+    band: u_band
+    notes: >-
+      printed 'estimated to be ~2.6 dB/cm'; wavelength not printed with the value: the paper applies it in the ~1650 nm
+      comparison of Sec. 4.3 (p.14), so 1650 nm inferred. Below about 1525 nm the annealed reference waveguide transmits
+      more than the original (Fig. 7), so the value is not band-wide. An absolute loss from a before / after comparison
+      needs a baseline the paper does not state (presumably the 1.5 dB/cm estimate with its cited coupling input)
+    why: 'p.12 Fig. 7 and p.14 Sec. 4.3: a 1450-1650 nm range row would claim a band-wide loss that Fig. 7 contradicts;
+      "builds on the 1.5 dB/cm estimate" was stated as fact'
+  cmp_lit_gatkine2017_sin_wg_1900x100_polins-m1:
+    condition: >-
+      TE mode; Table 2 search for TE order 165 at 1600 nm; calculation method not stated for Table 2 (FIMMWAVE
+      full-vectorial FDM named for Fig. 1 and Fig. 10)
+    why: 'effective_index def (D851): method in condition; p.16 Table 2 names none'
+  cmp_lit_gatkine2017_sin_wg_1900x100_polins-m2:
+    condition: >-
+      TM mode; Table 2 search, p = 2.00; calculation method not stated for Table 2 (FIMMWAVE full-vectorial FDM named
+      for Fig. 1 and Fig. 10)
+    why: 'effective_index def (D851): method in condition; p.16 Table 2 names none'
+  cmp_lit_fang2010a_ge_wgpd-m1:
+    notes: >-
+      receiver values from the photocurrent with the input coupling loss decoupled (p.6); whether the AWG loss is removed
+      is not stated. Cross-check: Fig. 6 peak photocurrents (about 23-67 uA at about -7.5 dBm, i.e. about 0.13-0.38 A/W
+      referred to the input waveguide) are below the Fig. 7 values (0.33-0.78 A/W), so the Fig. 7 receiver
+      responsivities are not referred to the input waveguide; the normalization is not stated
+    why: 'p.6 Figs. 6 / 7: records why ref_plane on_chip means the PD input, not the receiver input (note only, value
+      ok)'
+add_metrics:
+  - metric_id: cmp_lit_gatkine2017_awg2_cleaved-m12
+    component_id: cmp_lit_gatkine2017_awg2_cleaved
+    parameter: fsr_nm
+    value: '9.3'
+    unit: nm
+    wavelength_nm: '1625'
+    wavelength_max_nm: '1640'
+    polarization: te
+    condition: >-
+      FSR labelled in the zoomed 6 um integrated response (central and 6 um off-centre points), annealed, cleaved with
+      ~20 um offset
+    basis: measured
+    locator: p.14 Fig. 9 bottom-right panel
+    notes: 'figure label "FSR = 9.3 nm"; wavelength window = panel axis; Fig. 9 top panel labels FSR 9.0 / 9.1 / 9.3 nm
+      for single 2 um scan steps around 1590 / 1605 / 1635 nm (not entered)'
+    why: 'miss: printed FSR label of AWG #2, entered for AWG #1 from the Fig. 6 panel 4 label (-m12) but not for AWG #2'
+  - metric_id: cmp_lit_gatkine2017_awg2_cleaved-m13
+    component_id: cmp_lit_gatkine2017_awg2_cleaved
+    parameter: diffraction_order
+    value: '165'
+    unit: count
+    condition: at 1600 nm; design shared with AWG #1
+    basis: design_target
+    locator: p.6 Sec. 3.1; p.12 Sec. 4.3
+    notes: "p.12: 'The design of this AWG is the same as the first AWG, except that the output waveguides are not present'"
+    why: 'D153 geometry miss: the AWG template order is stated for the shared design'
+  - metric_id: cmp_lit_gatkine2017_awg2_cleaved-m14
+    component_id: cmp_lit_gatkine2017_awg2_cleaved
+    parameter: port_width_um
+    value: '6'
+    unit: um
+    condition: linear array-FPR tapers, touching; width at the FPR = waveguide separation at the array-FPR interface
+    basis: design_target
+    locator: p.5 Table 1; p.6 Sec. 3.1
+    notes: 'Table 1 lists 6 um separation at the array-FPR interface for AWG #2; same mapping as AWG #1 -m21'
+    why: 'D153 geometry miss: Table 1 states the AWG #2 value directly'
+  - metric_id: cmp_lit_gatkine2017_awg2_cleaved-m15
+    component_id: cmp_lit_gatkine2017_awg2_cleaved
+    parameter: box_thickness_um
+    value: '10'
+    unit: um
+    condition: thermal SiO2 pre-deposited on the Si wafer
+    basis: design_target
+    locator: p.6 Sec. 3.2; p.4 Sec. 3
+    notes: "fabrication described for AWG #1; p.4: 'Most of this discussion also applies to AWG #2. The differences are discussed in detail in the next section' (Sec. 4.3 names no stack change); Fig. 1(a) waveguides 'used in AWG #1 and #2'"
+    why: 'D153 geometry miss: stack stated for both AWGs'
+  - metric_id: cmp_lit_gatkine2017_awg2_cleaved-m16
+    component_id: cmp_lit_gatkine2017_awg2_cleaved
+    parameter: cladding_thickness_um
+    value: '6'
+    unit: um
+    condition: PECVD SiO2 upper cladding
+    basis: design_target
+    locator: p.7 Sec. 3.2; p.4 Sec. 3
+    notes: "fabrication described for AWG #1; p.4: 'Most of this discussion also applies to AWG #2' (Sec. 4.3 names no stack change)"
+    why: 'D153 geometry miss: stack stated for both AWGs'

@@ -1,0 +1,111 @@
+# gf_21 audit corrections (2026-11-29, DevLog/audits/2026-11-29-gf_21-audit.md). Replay after patch.yaml.
+# components: 2 notes (zhao2019 after the two deletions; zheng2023 reason), metrics: 13 field edits (zhao2016a basis,
+# zhou2022c medium, zhao2025a ref_plane, zhou2020 hole-depth wording x5, zheng2017 stale metric notes x5), delete_metrics: 2.
+components:
+  cmp_lit_zhao2019_pbs_tapered_bent_dc:
+    notes: 'Design (p.3-4 Sec. 2, Fig. 1(b)): upper waveguide tapered 720 -> 500 nm, bottom 380 -> 620 nm, gap 100 nm, outer
+      radius R1 20 um, R2 = R1 + Wg = 20.1 um (as printed), theta_max 30 deg, coupling length 13.22 um, bottom-waveguide bend
+      R4 7 um, TM-filtering bend R3 3 um at the through port; gap and the smallest bend R3 entered as gap_nm / min_bend_radius_um
+      (D851); not entered: the printed coupling length 13.22 um (''R1 sin theta_max'', a projected length, not the arc length
+      coupling_length_um asks for; the printed R1 and theta_max give 10 um) and R4 7 um (not the smallest bend); the waveguide
+      widths are not entered (width_nm would not say which width). Fig. 5(a): four identical PBSs, one per grating-coupler
+      type (rows gc_*). Measured bands limited by the lasers; Table 2 / p.8 ''about 80 nm'' per band and 160 nm total are
+      measured spans, not a criterion bandwidth: not entered. Fabrication-tolerance simulation (Fig. 4: IL <= 1.5 dB, ER >
+      10 dB for width variation -10 to +20 nm) entered as width_tolerance_nm (D851); the R1 +/- 1 um window is not entered
+      (no parameter). Fab empty: passive ''were fabricated'' with no org named (p.6 Sec. 3, D80b). Etch depth of the PBS not
+      stated.'
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): D851 sentence follows the deletion of -m18 (coupling length)
+      and -m20 (R4); org / fab sentences unchanged; p.4 Sec. 2'
+  cmp_lit_zheng2023_pbs:
+    notes: 'DC gap 400 nm and coupling length 25 um (design, p.4) and the 3 um arc radius (p.6) entered as gap_nm / coupling_length_um
+      / min_bend_radius_um (D851); bent-waveguide width 500 nm (width_nm holds the 220 nm DC width) and the adiabatic taper
+      220 -> 500 nm (length not printed) (p.5) not entered. SEM fabrication errors about -12 nm (width) and -5 nm (gap) (p.7).
+      Table 1 lists this work at 590-645 nm while the text gives 624-657 nm (TM0) and 580-630 nm (TE0); text bands entered.
+      Fabricated with a self-aligned single-lithography process (PECVD SiN, EBL in SU-8, dry etch; p.7); no org named and
+      the authors span Shenzhen Technology University, Shenzhen University, H-chip Technology Group and Shandong University:
+      fab empty; no facility acknowledged.'
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): rewritten reason covered only the taper; the 500 nm width
+      is not entered because width_nm already holds the DC width; p.5 Sec. 2'
+metrics:
+  cmp_lit_zhao2016a_mrr_fcw_fano-m19:
+    basis: measured
+    notes: 'Sentence (p.9) begins ''numerical simulation shows'' for the carrier concentration (ref. [35]) and continues ''and
+      the average slope ... is 226.5dB/nm, which means the ER and the corresponding spectral slope are improved'': the slope
+      corresponds to the measured 30.8 dB ER (black label, Fig. 5(h)); the conclusion lists 226.5 dB/nm with the measured
+      ER as a property of the demonstrated device. Measured and simulated traces coincide in Fig. 5(h). Band from the Fig.
+      5 axis (1553-1558 nm).'
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): basis simulated -> measured; the slope is paired with the
+      measured ER (p.9 Sec. 3, p.9 Sec. 4 conclusion; Fig. 5(h))'
+  cmp_lit_zhou2022c_metasurface_fourier_lens_steerer-m8:
+    condition: design focal length F of the quadratic-phase metasurface Fourier lens (24.6 x 24.6 um aperture, F/D about 0.41);
+      focus in the SiO2 substrate (n_sub in the phase profile, Eq. (1))
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): focal_length_um needs the medium in condition (p.4 Eq. (1),
+      p.5 SiO2 substrate)'
+  cmp_lit_zhao2025a_ppln_shg_7mm-m13:
+    ref_plane: on_chip
+    notes: 'Printed ''3.4 mW SHG output'' at the 21.6 mW pump level (15.8 % absolute efficiency, m5). SH wavelength = pump
+      / 2 (pump 1556.56 nm as on m4). On-chip: the fiber-to-chip losses (~11 dB/facet pump, ~24 dB/facet SH) were calibrated
+      and extracted (p.3).'
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): ref_plane on_chip from the calibrated facet losses (p.3),
+      as on m4'
+  cmp_lit_zhou2020_pt_r500-m3:
+    condition: photon-trapping holes (square array, 2 um period), assumed to penetrate p+ Ge and the GeSn/Ge MQW (p.4); design
+      hole radius 500 nm
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): the paper states the hole depth as an assumption (''assumed
+      to penetrate'', p.4)'
+  cmp_lit_zhou2020_pt_r600_d250-m5:
+    condition: photon-trapping holes (square array, 2 um period), assumed to penetrate p+ Ge and the GeSn/Ge MQW (p.4); design
+      hole radius 600 nm
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): the paper states the hole depth as an assumption (''assumed
+      to penetrate'', p.4)'
+  cmp_lit_zhou2020_pt_r700_d250-m6:
+    condition: photon-trapping holes (square array, 2 um period), assumed to penetrate p+ Ge and the GeSn/Ge MQW (p.4); design
+      hole radius 700 nm
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): the paper states the hole depth as an assumption (''assumed
+      to penetrate'', p.4)'
+  cmp_lit_zhou2020_pt_r700_d60-m8:
+    condition: photon-trapping holes (square array, 2 um period), assumed to penetrate p+ Ge and the GeSn/Ge MQW (p.4); design
+      hole radius 700 nm
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): the paper states the hole depth as an assumption (''assumed
+      to penetrate'', p.4)'
+  cmp_lit_zhou2020_pt_r800-m3:
+    condition: photon-trapping holes (square array, 2 um period), assumed to penetrate p+ Ge and the GeSn/Ge MQW (p.4); design
+      hole radius 800 nm
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): the paper states the hole depth as an assumption (''assumed
+      to penetrate'', p.4)'
+  cmp_lit_zheng2017_fano_mrr_slm_fp-m1:
+    notes: '''maximum ER of 23.22 dB''; wavelength read at the Fig. 4(d) dip (about 1530.2 nm; the MRR Q is quoted at 1530.21
+      nm); corresponding slope rate 179.4 dB/nm (entered as fano_slope_rate_db_per_nm, m8)'
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): stale (no parameter) clause; the value is now m8 (p.7 Sec.
+      4)'
+  cmp_lit_zheng2017_fano_mrr_slm_fp-m2:
+    notes: printed ERs 11.20, 13.05, 14.50, 17.65 dB listed in the order of the heater powers 0 / 0.3 / 0.6 / 0.9 mW and MRR
+      resonance wavelengths 1529.829 / 1529.891 / 1529.952 / 1530.016 nm (p.7); the pairing matches Fig. 4(b), where the dip
+      deepens from the 0 mW (red) to the 0.9 mW (black) trace as the MRR line approaches the FP peak; wavelength = printed
+      MRR resonance wavelength; slope rates almost unchanged, about 252 dB/nm (entered as fano_slope_rate_db_per_nm, m7);
+      siblings -m4 to -m6
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): stale (no parameter) clause; the value is now m7 (p.7 Sec.
+      4)'
+  cmp_lit_zheng2017_fano_mrr_slm_fp-m4:
+    notes: second of the printed ERs 11.20 / 13.05 / 14.50 / 17.65 dB (0 / 0.3 / 0.6 / 0.9 mW); pairing as in -m2 (Fig. 4(b)
+      blue trace); slope rate about 252 dB/nm (entered as fano_slope_rate_db_per_nm, m7)
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): stale (no parameter) clause; the value is now m7 (p.7 Sec.
+      4)'
+  cmp_lit_zheng2017_fano_mrr_slm_fp-m5:
+    notes: third of the printed ERs 11.20 / 13.05 / 14.50 / 17.65 dB (0 / 0.3 / 0.6 / 0.9 mW); pairing as in -m2 (Fig. 4(b)
+      green trace); slope rate about 252 dB/nm (entered as fano_slope_rate_db_per_nm, m7)
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): stale (no parameter) clause; the value is now m7 (p.7 Sec.
+      4)'
+  cmp_lit_zheng2017_fano_mrr_slm_fp-m6:
+    notes: fourth of the printed ERs 11.20 / 13.05 / 14.50 / 17.65 dB (0 / 0.3 / 0.6 / 0.9 mW); pairing as in -m2 (Fig. 4(b)
+      black trace, deepest dip); slope rate about 252 dB/nm (entered as fano_slope_rate_db_per_nm, m7)
+    why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): stale (no parameter) clause; the value is now m7 (p.7 Sec.
+      4)'
+delete_metrics:
+- id: cmp_lit_zhao2019_pbs_tapered_bent_dc-m18
+  why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): printed 13.22 um is ''R1 sin theta_max'' (projected length),
+    not the arc length coupling_length_um defines for bent couplers, and it does not follow from the printed R1 20 um / theta_max
+    30 deg (10 um); p.4 Sec. 2'
+- id: cmp_lit_zhao2019_pbs_tapered_bent_dc-m20
+  why: 'audit gf_21 (DevLog/audits/2026-11-29-gf_21-audit.md): min_bend_radius_um is the smallest bend radius; R4 7 um is
+    not (R3 3 um is -m19); p.4 Sec. 2'

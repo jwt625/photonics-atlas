@@ -1,0 +1,422 @@
+# Audit patch lit_351 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_351-audit.md).
+# 106 metrics: 98 ok / 8 imprecise / 0 wrong; 15 components: 12 ok / 3 imprecise / 0 wrong. 34 misses added (D153 / D402
+# geometry, D851 sidewall_corrugation_depth_nm, two drop-peak wavelengths). After the patch: 15 components, 140 metrics.
+# Fixes: yang2022a coupler Fig. 4(b) values re-read from the PDF vector paths (6.7 -> 6.6, 6.6 -> 6.7, 7.4 -> 7.3 dB);
+# yang2022a GF-set crosstalk gets the 1540-1560 nm window of its histogram; yang2022a > 120 nm note (Fig. 2(b) spans only
+# 60 nm, the value rests on the uncached Fig. S1c); lu2017a d30 range rows no longer say "normal fit"; yang2022a facility
+# SNF + SNSF on the three rows not tied to GlobalFoundries (borderline, D604 / D80c; coordinator Q2).
+components:
+  cmp_lit_yang2022a_mdm_mux_4ch_broadband:
+    facility_org_ids: org_stanford_nanofabrication_facility;org_stanford_nano_shared_facilities
+    notes: >-
+      Fab empty: the acknowledgment lists all chip-scale devices as 'fabricated in the Stanford Nanofabrication
+      Facility, the Stanford Nano Shared Facilities, GlobalFoundries, Advanced Micro Foundry Pte Ltd, AIM photonics,
+      LIGENTEC, and Octave Photonics' (p.8) without saying which device came from which, and the author contributions
+      name fabricators at several orgs (p.8; D80b / D395 need one unambiguous org). Facility SNF + SNSF borderline: the
+      same sentence acknowledges fabrication of the paper's devices in these two shared facilities (D604 'part of this
+      work' applied to every row, D80c; yang2020a precedent); not set on the Fig. 2(c) set, which the paper ties to
+      GlobalFoundries (p.2). Measured as back-to-back multiplexer pair (Fig. 2(a)-(b)); used in the WDM-MDM data
+      transmission (1.12 Tb/s). Not entered: 'spectral bandwidth of over 70 nm' (p.5, no criterion stated); Fig. S1 /
+      S2 / S3 values (supplement not cached).
+    why: 'p.8 Acknowledgements: SNF and SNSF named as places where the chip-scale devices were fabricated; facility
+      acknowledgement applied to rows not tied to another fab (D604, D80c; lit:yang2020a SNF / SNSF precedent)'
+  cmp_lit_yang2022a_mm_splitter_bend_crossing:
+    facility_org_ids: org_stanford_nanofabrication_facility;org_stanford_nano_shared_facilities
+    notes: >-
+      Fab empty: the acknowledgment lists all chip-scale devices as 'fabricated in the Stanford Nanofabrication
+      Facility, the Stanford Nano Shared Facilities, GlobalFoundries, Advanced Micro Foundry Pte Ltd, AIM photonics,
+      LIGENTEC, and Octave Photonics' (p.8) without saying which device came from which, and the author contributions
+      name fabricators at several orgs (p.8; D80b / D395). Facility SNF + SNSF borderline (same sentence; D604 / D80c;
+      yang2020a precedent). Measured only inside the MDM multiplexer - multimode splitter - MDM demultiplexer circuit at
+      1540 nm (Fig. 2(d)-(e)); class mode_converter.other (mode-selective router combining a multimode bend and
+      crossing). Fig. 2(e) channel 1 marker at about 0 dB (not entered).
+    why: 'p.8 Acknowledgements (D604, D80c), as on the broadband multiplexer'
+  cmp_lit_yang2022a_mm_surface_normal_gc:
+    facility_org_ids: org_stanford_nanofabrication_facility;org_stanford_nano_shared_facilities
+    notes: >-
+      Fab empty: the acknowledgment lists all chip-scale devices as 'fabricated in the Stanford Nanofabrication
+      Facility, the Stanford Nano Shared Facilities, GlobalFoundries, Advanced Micro Foundry Pte Ltd, AIM photonics,
+      LIGENTEC, and Octave Photonics' (p.8) without saying which device came from which, and the author contributions
+      name fabricators at several orgs (p.8; D80b / D395). Facility SNF + SNSF borderline (same sentence; D604 / D80c;
+      yang2020a precedent). Fibre: 5 m rectangular-core multimode fibre (32 x 8 um core, Ge-doped) provided by Corning
+      Incorporated (p.7; a fibre supply, note only). Not entered: mode-dependent loss difference < 2.5 dB over 35 nm
+      (mdl_db not allowed for fiber_chip_coupler, registry gap); chip-to-chip link crosstalk 10.5-17.1 dB (Fig. 4(c);
+      link incl. fibre and two couplers, not a component value).
+    why: 'p.8 Acknowledgements (D604, D80c), as on the broadband multiplexer'
+metrics:
+  cmp_lit_yang2022a_mm_surface_normal_gc-m1:
+    value: '6.6'
+    notes: 'PDF vector-path read at 1550 nm (curve centre -6.55 dB), +/-0.1 dB; source plots coupling loss as negative dB'
+    why: 'p.6 Fig. 4(b): black (CH1) curve at 1550 nm reads -6.55 dB from the vector rendering (axis 0 / -15 dB at
+      253.9 / 362.1 pt); 6.7 was outside half the stated uncertainty'
+  cmp_lit_yang2022a_mm_surface_normal_gc-m2:
+    notes: 'PDF vector-path read at 1550 nm (curve centre -5.86 dB), +/-0.1 dB; source plots coupling loss as negative dB'
+    why: 'p.6 Fig. 4(b): red (CH2) curve at 1550 nm reads -5.86 dB; value 5.9 confirmed, uncertainty tightened'
+  cmp_lit_yang2022a_mm_surface_normal_gc-m3:
+    value: '6.7'
+    notes: 'PDF vector-path read at 1550 nm (curve centre -6.69 dB), +/-0.1 dB; source plots coupling loss as negative dB'
+    why: 'p.6 Fig. 4(b): blue (CH3) curve at 1550 nm reads -6.69 dB'
+  cmp_lit_yang2022a_mm_surface_normal_gc-m4:
+    value: '7.3'
+    notes: 'PDF vector-path read at 1550 nm (curve centre -7.29 dB), +/-0.1 dB; source plots coupling loss as negative dB'
+    why: 'p.6 Fig. 4(b): green (CH4) curve at 1550 nm reads -7.29 dB'
+  cmp_lit_yang2022a_mdm_mux_4ch_gf_set-m2:
+    wavelength_nm: '1540'
+    wavelength_max_nm: '1560'
+    why: 'p.2-3: the Fig. 2(c) histograms (insertion loss and crosstalk) are from measurements at multiple wavelengths
+      between 1540 and 1560 nm; the IL row carries the window, the crosstalk row did not'
+  cmp_lit_yang2022a_mdm_mux_4ch_broadband-m2:
+    notes: >-
+      paper points to Fig. S1c (supplement not cached). The Fig. 2(b) measurement spans only 1530-1590 nm (60 nm), so the
+      > 120 nm width cannot be read from the main-text data; whether Fig. S1c is a wider measurement or a simulation is
+      not verifiable here (p.5 also states 'over 70 nm' with no criterion). Kept measured as the paper presents it with
+      the measured back-to-back transmission.
+    why: 'p.2 / p.3 Fig. 2(b) axis 1530-1590 nm vs the printed > 120 nm: record that the value rests on the uncached
+      supplement'
+  cmp_lit_lu2017a_ring_filter_2ch_d30-m12:
+    condition: 'channel 1 resonance range over the 1600 dies; enhanced Monte Carlo circuit simulation on 1600 virtual dies
+      (200 x 200 mm wafer, 5 x 5 mm dies), sigma_w 3.855 nm and sigma_h 1.316 nm (from the measured wafer), correlation
+      length 4.5 mm; spread of the histogram data as stated in the text (not a fit)'
+    why: 'p.19-20 Sec. 4.2: "Channel 1 shifts in between 1533 nm to 1552 nm" read from the Fig. 21(b) data, not from the
+      normal fit (Table 6 holds the fits)'
+  cmp_lit_lu2017a_ring_filter_2ch_d30-m13:
+    condition: 'channel 2 resonance range over the 1600 dies; enhanced Monte Carlo circuit simulation on 1600 virtual dies
+      (200 x 200 mm wafer, 5 x 5 mm dies), sigma_w 3.855 nm and sigma_h 1.316 nm (from the measured wafer), correlation
+      length 4.5 mm; spread of the histogram data as stated in the text (not a fit)'
+    why: 'p.20 Sec. 4.2 range from the Fig. 21(b) data, not the fit'
+  cmp_lit_lu2017a_ring_filter_2ch_d30-m14:
+    condition: 'channel spacing range over the 1600 dies; enhanced Monte Carlo circuit simulation on 1600 virtual dies
+      (200 x 200 mm wafer, 5 x 5 mm dies), sigma_w 3.855 nm and sigma_h 1.316 nm (from the measured wafer), correlation
+      length 4.5 mm; spread of the histogram data as stated in the text (not a fit)'
+    why: 'p.20 Sec. 4.2 "only varies in a small range from 8.8 nm to 9.15 nm" from the Fig. 21(c) data, not the fit'
+add_metrics:
+  # --- tan2011: sidewall corrugation (D851 parameter; Fig. 1(a) draws Delta W on one sidewall) and per-row stack
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60-m10
+    component_id: cmp_lit_tan2011_cvg_adf_g60
+    parameter: sidewall_corrugation_depth_nm
+    value: '50'
+    unit: nm
+    condition: 'WG1 sidewall modulation amplitude Delta W1, as drawn on one sidewall (Fig. 1(a) crest-to-trough arrows);
+      both WG1 sidewalls sinusoidally corrugated, arrangement not stated; raised-cosine apodization of the coupling
+      coefficient (how it acts on Delta W not stated)'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851 sidewall_corrugation_depth_nm ("as drawn or stated per side"): Fig. 1(a) brackets Delta W1 on the outer
+      sidewall of WG1; p.3 "Delta W1 = 50nm" for the bandwidth series (baghban2017 precedent)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60-m11
+    component_id: cmp_lit_tan2011_cvg_adf_g60
+    parameter: sidewall_corrugation_depth_nm
+    value: '30'
+    unit: nm
+    condition: 'WG2 sidewall modulation amplitude Delta W2, as drawn on one sidewall (Fig. 1(a) crest-to-trough arrows);
+      both WG2 sidewalls sinusoidally corrugated, arrangement not stated; raised-cosine apodization of the coupling
+      coefficient (how it acts on Delta W not stated)'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851: p.3 "Delta W2 = 30nm", Fig. 1(a) brackets Delta W2 on the outer sidewall of WG2'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m4
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: center_wavelength_nm
+    value: '1560'
+    unit: nm
+    polarization: te
+    condition: 'drop-port center wavelength; design lambda_B 1550 nm'
+    basis: measured
+    locator: p.4 Sec. 2; p.5 Fig. 3(b)
+    notes: 'printed "the drop port wavelength is slightly red shifted to 1560nm" in the paragraph on all three Fig. 3(a)-(c)
+      spectra; the Fig. 3(b) drop peak sits at about 1560 nm'
+    why: 'p.4: the 1560 nm sentence describes the three-device series (after "in each of the three plots"); Fig. 3(b) render
+      confirms'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m5
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: width_nm
+    value: '500'
+    unit: nm
+    condition: WG1 average width W1
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: p.3 "we utilize the following parameters. W1 = 500nm and W2 = 400nm" for the whole bandwidth series'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m6
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: width_nm
+    value: '400'
+    unit: nm
+    condition: WG2 average width W2
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: p.3 W2 = 400nm for the bandwidth series'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m7
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: period_nm
+    value: '318'
+    unit: nm
+    condition: 'grating period Lambda_B (both gratings), from Eq. (1) for lambda_B = 1.55 um'
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: one period for the series (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m8
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: Si top layer
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402: 250 nm Si top layer stated for the add/drop filter platform (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m9
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402: 3 um buried oxide (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m10
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: sidewall_corrugation_depth_nm
+    value: '50'
+    unit: nm
+    condition: 'WG1 sidewall modulation amplitude Delta W1, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g104-m11
+    component_id: cmp_lit_tan2011_cvg_adf_g104
+    parameter: sidewall_corrugation_depth_nm
+    value: '30'
+    unit: nm
+    condition: 'WG2 sidewall modulation amplitude Delta W2, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m4
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: center_wavelength_nm
+    value: '1560'
+    unit: nm
+    polarization: te
+    condition: 'drop-port center wavelength; design lambda_B 1550 nm'
+    basis: measured
+    locator: p.4 Sec. 2; p.5 Fig. 3(c)
+    notes: 'printed "the drop port wavelength is slightly red shifted to 1560nm" in the paragraph on all three Fig. 3(a)-(c)
+      spectra; the Fig. 3(c) drop peak sits at about 1560 nm'
+    why: 'p.4 series sentence; Fig. 3(c) render confirms'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m5
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: width_nm
+    value: '500'
+    unit: nm
+    condition: WG1 average width W1
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: p.3 W1 = 500nm for the bandwidth series'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m6
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: width_nm
+    value: '400'
+    unit: nm
+    condition: WG2 average width W2
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: p.3 W2 = 400nm for the bandwidth series'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m7
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: period_nm
+    value: '318'
+    unit: nm
+    condition: 'grating period Lambda_B (both gratings), from Eq. (1) for lambda_B = 1.55 um'
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: one period for the series (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m8
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: Si top layer
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402 (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m9
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402 (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m10
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: sidewall_corrugation_depth_nm
+    value: '50'
+    unit: nm
+    condition: 'WG1 sidewall modulation amplitude Delta W1, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g160-m11
+    component_id: cmp_lit_tan2011_cvg_adf_g160
+    parameter: sidewall_corrugation_depth_nm
+    value: '30'
+    unit: nm
+    condition: 'WG2 sidewall modulation amplitude Delta W2, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m4
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: width_nm
+    value: '500'
+    unit: nm
+    condition: WG1 average width W1 (only W2 changed from the Fig. 3(a) device)
+    basis: design_target
+    locator: p.5 Sec. 2; p.3 Sec. 2
+    why: 'D153: p.5 "an additional device with a slightly different value of W2" (L 400 um, G 60 nm), other parameters as
+      the p.3 series'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m5
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: width_nm
+    value: '380'
+    unit: nm
+    condition: WG2 average width W2 (design)
+    basis: derived
+    locator: p.5 Sec. 2; p.3 Sec. 2
+    notes: 'printed "W2 20nm smaller than that of the device shown in Fig. 3(a)"; 400 - 20 = 380 nm (design value; p.4 says
+      the fabricated W2 of the Fig. 3(a) device was slightly larger than the design)'
+    why: 'D153 / D82d: W2 of this device follows by arithmetic from the printed 400 nm design and the 20 nm reduction'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m6
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: period_nm
+    value: '318'
+    unit: nm
+    condition: 'grating period Lambda_B (both gratings; only W2 changed)'
+    basis: design_target
+    locator: p.5 Sec. 2; p.3 Sec. 2
+    why: 'D153: same period; p.5 changes only W2 to move lambda_B via n_eff2 (Eq. (1))'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m7
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: Si top layer
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402 (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m8
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402 (p.3)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m9
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: sidewall_corrugation_depth_nm
+    value: '50'
+    unit: nm
+    condition: 'WG1 sidewall modulation amplitude Delta W1, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row (only W2 changed)'
+  - metric_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20-m10
+    component_id: cmp_lit_tan2011_cvg_adf_g60_w2_minus20
+    parameter: sidewall_corrugation_depth_nm
+    value: '30'
+    unit: nm
+    condition: 'WG2 sidewall modulation amplitude Delta W2, as drawn on one sidewall (Fig. 1(a)); both sidewalls corrugated,
+      arrangement not stated; raised-cosine apodization'
+    basis: design_target
+    locator: p.3 Sec. 2; p.3 Fig. 1(a)
+    why: 'D851, as on the G 60 nm row (only W2 changed)'
+  - metric_id: cmp_lit_tan2011_wdm_1x4-m11
+    component_id: cmp_lit_tan2011_wdm_1x4
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: Si top layer
+    basis: design_target
+    locator: p.3 Sec. 2; p.6 Sec. 3
+    why: 'D153 / D402: the WDM is built from the p.3 add/drop filters on the 250 nm Si / 3 um BOX SOI'
+  - metric_id: cmp_lit_tan2011_wdm_1x4-m12
+    component_id: cmp_lit_tan2011_wdm_1x4
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3 Sec. 2; p.6 Sec. 3
+    why: 'D153 / D402 (p.3)'
+  - metric_id: cmp_lit_tan2011_wdm_1x4-m13
+    component_id: cmp_lit_tan2011_wdm_1x4
+    parameter: sidewall_corrugation_depth_nm
+    value: '50'
+    unit: nm
+    condition: 'central grating WG1 sidewall modulation amplitude Delta W1, as drawn on one sidewall (Fig. 1(a) / Fig. 5);
+      raised-cosine apodization'
+    basis: design_target
+    locator: p.6 Sec. 3; p.7 Fig. 5
+    why: 'D851: p.6 "As before, Delta W1 is 50nm"'
+  - metric_id: cmp_lit_tan2011_wdm_1x4-m14
+    component_id: cmp_lit_tan2011_wdm_1x4
+    parameter: sidewall_corrugation_depth_nm
+    value: '30'
+    unit: nm
+    condition: 'sidewall modulation amplitude Delta W2,3,4,5 of each of the four drop gratings, as drawn on one sidewall
+      (Fig. 1(a) / Fig. 5); raised-cosine apodization'
+    basis: design_target
+    locator: p.6 Sec. 3; p.7 Fig. 5
+    why: 'D851: p.6 "Delta W2,3,4,5 ... is 30nm"'
+  - metric_id: cmp_lit_tan2011_si_wg_cutback-m2
+    component_id: cmp_lit_tan2011_si_wg_cutback
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: Si top layer
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402: the cutback waveguides are on the same 250 nm Si / 3 um BOX SOI (p.3, p.4)'
+  - metric_id: cmp_lit_tan2011_si_wg_cutback-m3
+    component_id: cmp_lit_tan2011_si_wg_cutback
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153 / D402 (p.3)'
+  # --- lu2017a: labelled bus widths, single-channel filter stack
+  - metric_id: cmp_lit_lu2017a_racetrack_test_r12-m15
+    component_id: cmp_lit_lu2017a_racetrack_test_r12
+    parameter: bus_width_nm
+    value: '500'
+    unit: nm
+    condition: bus waveguide width (label at the bus in the test-device layout)
+    basis: extracted_from_figure
+    locator: p.5 Fig. 3(a)
+    notes: 'printed label "500 nm" at the bus waveguide (the second "500 nm" label marks the racetrack waveguide); no reading
+      uncertainty (printed label)'
+    why: 'Contract v5 / D153: ring_bus layout needs bus_width_nm; Fig. 3(a) labels it'
+  - metric_id: cmp_lit_lu2017a_ring_filter_1ch_r5-m10
+    component_id: cmp_lit_lu2017a_ring_filter_1ch_r5
+    parameter: bus_width_nm
+    value: '500'
+    unit: nm
+    condition: bus / connecting waveguide width
+    basis: design_target
+    locator: p.18 Sec. 4.1; p.18 Fig. 18(a)
+    notes: 'p.18 "All of the connecting waveguides are 500 nm wide"; the Fig. 18(a) inset labels 500 nm on the bus next to
+      the 100 nm gap'
+    why: 'Contract v5 / D153: text-stated bus width, confirmed by the Fig. 18(a) inset label'
+  - metric_id: cmp_lit_lu2017a_ring_filter_1ch_r5-m11
+    component_id: cmp_lit_lu2017a_ring_filter_1ch_r5
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si layer of the SOI platform (circuit model)
+    basis: design_target
+    locator: p.17 Sec. 4.1
+    why: 'D153: "on the SOI platform with a 220 nm thick silicon layer" (p.17) for this design'

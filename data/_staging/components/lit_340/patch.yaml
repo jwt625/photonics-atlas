@@ -1,0 +1,105 @@
+# Audit patch lit_340 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_340-audit.md).
+# 55 metrics: 55 ok / 0 imprecise / 0 wrong; 9 components: 9 ok. 8 geometry misses added (D153).
+# After the patch: 9 components, 63 metrics.
+# Note-only change on an ok row: bradley2014 980 nm TM1 resonance is a split doublet in Fig. 4. Misses: bradley2014
+# Al2O3 film thickness (2 um) as core_thickness_nm on the 2 test rings and 3 lasers (purnawirman2017 / notaros2019 /
+# shtyrkova2019 same-group precedent: gain-film thickness = core_thickness_nm) and the 6 um bottom cladding on the 3
+# laser rows (already entered on the 2 rings).
+metrics:
+  cmp_lit_bradley2014_undoped_ring_w400_g700-m2:
+    notes: 'Printed Qi = 2.7 x 10^5. Lorentzian fit of the under-coupled resonance (p.7); under-coupling is supported by
+      the gap series of Fig. 3 (critical coupling near 0.5 um at w = 0.4 um, this ring has 0.7 um), so the regime is
+      determined from the data: derived (D403). Resonance wavelength read off the Fig. 4 bottom axis (about +/- 0.01
+      nm); the Fig. 4 TM1 resonance is a split doublet (two minima near 977.078 and 977.082 nm, about -4.9 dB), as are
+      the 1550 nm resonances of Fig. 5.'
+    why: 'p.8 Fig. 4 bottom right: the TM1 dip and its fit show two minima; the 1550 nm ring note records the doublets,
+      this row did not'
+add_metrics:
+  - metric_id: cmp_lit_bradley2014_undoped_ring_w400_g700-m11
+    component_id: cmp_lit_bradley2014_undoped_ring_w400_g700
+    parameter: core_thickness_nm
+    value: '2000'
+    unit: nm
+    condition: 'undoped Al2O3 film deposited over the dies by reactive co-sputtering; 2 um on the bottom of the 4 um deep
+      trench above the segmented SiNx rings (TE1 / TM1 modes designed for high overlap with this layer)'
+    basis: derived
+    locator: p.5 Sec. 2; p.6 Fig. 2(c)
+    notes: 'printed "2-um-thick undoped, erbium-doped and ytterbium-doped aluminum oxide films" (p.5) and the
+      "2-um-thick Al2O3:RE3+ layer on the bottom of the trench" (Fig. 2(c) description, p.5); um -> nm (D157); the two
+      240 nm SiNx layers stay in core_material'
+    why: 'D153 miss: gain / guiding film thickness entered as core_thickness_nm in the merged rows of the same group and
+      structure (purnawirman2017 1100 nm, notaros2019 1170 nm, shtyrkova2019 1100 nm)'
+  - metric_id: cmp_lit_bradley2014_undoped_ring_w900_g1000-m9
+    component_id: cmp_lit_bradley2014_undoped_ring_w900_g1000
+    parameter: core_thickness_nm
+    value: '2000'
+    unit: nm
+    condition: 'undoped Al2O3 film deposited over the dies by reactive co-sputtering; 2 um on the bottom of the 4 um deep
+      trench above the segmented SiNx rings (TE1 / TM1 modes designed for high overlap with this layer)'
+    basis: derived
+    locator: p.5 Sec. 2; p.6 Fig. 2(c)
+    notes: 'printed 2-um-thick Al2O3 films (p.5); um -> nm (D157)'
+    why: 'D153 miss, as the w 0.4 um ring'
+  - metric_id: cmp_lit_bradley2014_er_ring_laser_n3e20_g300-m5
+    component_id: cmp_lit_bradley2014_er_ring_laser_n3e20_g300
+    parameter: core_thickness_nm
+    value: '2000'
+    unit: nm
+    condition: 'Al2O3:Er3+ gain film (graded vertical Er profile) on the bottom of the 4 um deep trench above the
+      segmented SiNx rings'
+    basis: derived
+    locator: p.5 Sec. 2; p.6 Fig. 2(c)
+    notes: 'printed 2-um-thick erbium-doped aluminum oxide film (p.5); um -> nm (D157)'
+    why: 'D153 miss: gain-film thickness (purnawirman2017 / notaros2019 precedent)'
+  - metric_id: cmp_lit_bradley2014_er_ring_laser_n3e20_g300-m6
+    component_id: cmp_lit_bradley2014_er_ring_laser_n3e20_g300
+    parameter: box_thickness_um
+    value: '6'
+    unit: um
+    condition: PECVD SiO2 bottom cladding on the Si wafer
+    basis: design_target
+    locator: p.4 Sec. 2
+    notes: 'printed "6-um-thick SiO2 bottom cladding layer" (deposited thickness); entered on the test rings as well'
+    why: 'D153 miss: stated lower cladding, entered on the ring rows but not on the laser rows'
+  - metric_id: cmp_lit_bradley2014_er_ring_laser_n2e20_g500-m5
+    component_id: cmp_lit_bradley2014_er_ring_laser_n2e20_g500
+    parameter: core_thickness_nm
+    value: '2000'
+    unit: nm
+    condition: 'Al2O3:Er3+ gain film (graded vertical Er profile) on the bottom of the 4 um deep trench above the
+      segmented SiNx rings'
+    basis: derived
+    locator: p.5 Sec. 2; p.6 Fig. 2(c)
+    notes: 'printed 2-um-thick erbium-doped aluminum oxide film (p.5); um -> nm (D157)'
+    why: 'D153 miss: gain-film thickness (purnawirman2017 / notaros2019 precedent)'
+  - metric_id: cmp_lit_bradley2014_er_ring_laser_n2e20_g500-m6
+    component_id: cmp_lit_bradley2014_er_ring_laser_n2e20_g500
+    parameter: box_thickness_um
+    value: '6'
+    unit: um
+    condition: PECVD SiO2 bottom cladding on the Si wafer
+    basis: design_target
+    locator: p.4 Sec. 2
+    notes: 'printed "6-um-thick SiO2 bottom cladding layer" (deposited thickness)'
+    why: 'D153 miss: stated lower cladding'
+  - metric_id: cmp_lit_bradley2014_yb_ring_laser_g400-m7
+    component_id: cmp_lit_bradley2014_yb_ring_laser_g400
+    parameter: core_thickness_nm
+    value: '2000'
+    unit: nm
+    condition: 'Al2O3:Yb3+ gain film (uniform 7e20 cm-3) on the bottom of the 4 um deep trench above the segmented SiNx
+      rings'
+    basis: derived
+    locator: p.5 Sec. 2; p.6 Fig. 2(c)
+    notes: 'printed 2-um-thick ytterbium-doped aluminum oxide film (p.5); um -> nm (D157)'
+    why: 'D153 miss: gain-film thickness (purnawirman2017 / notaros2019 precedent)'
+  - metric_id: cmp_lit_bradley2014_yb_ring_laser_g400-m8
+    component_id: cmp_lit_bradley2014_yb_ring_laser_g400
+    parameter: box_thickness_um
+    value: '6'
+    unit: um
+    condition: PECVD SiO2 bottom cladding on the Si wafer
+    basis: design_target
+    locator: p.4 Sec. 2
+    notes: 'printed "6-um-thick SiO2 bottom cladding layer" (deposited thickness)'
+    why: 'D153 miss: stated lower cladding'

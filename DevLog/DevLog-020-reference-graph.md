@@ -147,3 +147,4 @@ works ranked; about 50 open-access papers per night at most.
 - 2026-11-28 01:30 PST night 2 (day 214) closed: 46 papers cached and ingested (DevLog-007 D811-D827).
 - 2026-11-28 22:03 PST night 3 (day 215) started from the session's scheduled prompt (D1239).
 - 2026-11-29 01:45 PST night 3 (day 215) closed: 45 papers cached and ingested (DevLog-007 D828-D844); no further night scheduled.
+- 2026-11-29 owner back: day-215 owner list answered item by item (DevLog-007 D845-D853) and bench day 216 run in the same session (D854-D866).

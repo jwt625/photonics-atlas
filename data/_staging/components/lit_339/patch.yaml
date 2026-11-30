@@ -1,0 +1,86 @@
+# Audit patch lit_339 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_339-audit.md).
+# 43 metrics: 42 ok / 1 imprecise / 0 wrong; 9 components: 8 ok / 1 imprecise / 0 wrong. 2 misses added (1 new
+# component). After the patch: 10 components, 45 metrics.
+# Fixes: papp2011 comb threshold condition names the power reference read from Fig. 2(a); kittlaus2017 w = 2.77 um note
+# no longer calls the 150 mW statement a registry gap. Misses: kittlaus2017 net-gain pump threshold (Fig. 3(f) marker)
+# and the 150 mW power-handling statement on a waveguide row of the w = 2.77 um device (power_handling_dbm is allowed on
+# waveguide_platform).
+components:
+  cmp_lit_kittlaus2017_sims_amp_w2p77:
+    notes: >-
+      Large-signal energy-transfer experiment with EDFA2 boosting the probe (Fig. 3(a), Fig. 4). Sibling of
+      cmp_lit_kittlaus2017_sims_amp_w2p85 (different membrane width). Waveguide row of this device:
+      cmp_lit_kittlaus2017_suspended_ridge_wg_w2p77 (150 mW power handling, D396). Fab org_yale_university: author
+      contributions (p.9) 'E.A.K. and N.T.O. fabricated the waveguide devices', both at Yale University (D72 / D80b).
+      Thanks to two named individuals for assistance with process development (p.9 Acknowledgements) name no facility
+      (D72). Not entered: GB = 420 +/- 20 W^-1 m^-1 (p.7, no parameter); the tapered probe arm of the mode multiplexer
+      is damaged above 100 mW probe power (p.7; no mode-converter power parameter); >90 % transfer predicted for ~7 cm
+      length (p.7, projection).
+    why: 'p.7: the 150 mW statement is about the unclad membrane waveguide; power_handling_dbm is allowed on
+      waveguide_platform, so it is entered on a waveguide row of this device instead of being a registry gap'
+metrics:
+  cmp_lit_papp2011_kerr_comb_36ghz-m1:
+    condition: 'observed parametric oscillation threshold (power level L1), K = 0.2, pump laser 62 mW; power reference
+      not named in the text: in Fig. 2(a) L1 lies about 3.7-4 mW below the ~62 mW off-resonance transmitted power, so
+      the value reads as the power dropped into the disk'
+    why: 'p.2 Fig. 2(a): y axis "Transmitted power (mW)" from ~62.5 mW off resonance, L1 line near 58.5-59 mW; the
+      staged condition did not say which power the 3.7 mW refers to (the pump laser delivers 62 mW)'
+add_components:
+  - component_id: cmp_lit_kittlaus2017_suspended_ridge_wg_w2p77
+    source_id: lit:kittlaus2017
+    class: waveguide_platform.straight
+    label: Suspended Si ridge membrane waveguide of the w 2.77 um energy-transfer device, 1550 nm
+    row_kind: fabricated
+    platform: soi_rib
+    core_material: 'suspended crystalline Si membrane waveguide on SOI with a 3 um oxide (oxide undercladding removed
+      by 49 % HF wet release); HSQ e-beam lithography and Cl2 RIE for the ridge, ZEP520A e-beam slots; membrane width
+      w = 2.77 um (p.7); ridge dimensions and length not restated for this device (p.4 gives 80 nm x 1.5 um ridge on a
+      135 nm membrane for the w = 2.85 um device)'
+    cladding: air (unclad, suspended)
+    fab_org_ids: org_yale_university
+    tags: suspended;ridge;multimode;soi;brillouin;power_handling
+    verified_on: '2026-11-29'
+    notes: >-
+      Waveguide of the w = 2.77 um SIMS energy-transfer device cmp_lit_kittlaus2017_sims_amp_w2p77 (D396); sibling of
+      cmp_lit_kittlaus2017_suspended_ridge_wg (w = 2.85 um). Fab org_yale_university: author contributions (p.9)
+      'E.A.K. and N.T.O. fabricated the waveguide devices', both at Yale University (D72 / D80b). Thanks to two named
+      individuals for assistance with process development (p.9 Acknowledgements) name no facility (D72).
+    why: 'miss: p.7 "the high-power handling of the unclad silicon membrane waveguide: up to 150 mW powers are guided
+      without adverse effects" belongs to the w = 2.77 um device (Fig. 4); a separate row keeps rule 9 (sibling design)'
+add_metrics:
+  - metric_id: cmp_lit_kittlaus2017_sims_amp_w2p85-m5
+    component_id: cmp_lit_kittlaus2017_sims_amp_w2p85
+    parameter: pump_threshold_mw
+    value: '17.6'
+    unit: mW
+    qualifier: approx
+    wavelength_nm: '1550'
+    ref_plane: on_chip
+    condition: 'incident on-chip symmetric-mode pump power at which the net on-chip amplification of the probe crosses
+      0 dB (net-gain onset); Brillouin mode B6 at 6.03 GHz'
+    method: direct
+    basis: extracted_from_figure
+    locator: p.5 Fig. 3(f)
+    notes: 'read off Fig. 3(f): the dashed vertical marker drawn by the authors at the 0 dB crossing of the theory line
+      sits at about 17.6 mW (+/- 1 mW; axis 0-90 mW); the measured points cross 0 dB between the ~16 mW (-0.1 dB) and
+      ~22 mW (+0.15 dB) points; value not printed in the text; amplifier pump threshold for net gain as in
+      ronn2019 / nykolak1993; pump laser around 1,550 nm (D393)'
+    why: 'miss: author-marked net-gain onset in Fig. 3(f); pump_threshold_mw on amplifier is the merged form for the
+      pump power at 0 dB net gain'
+  - metric_id: cmp_lit_kittlaus2017_suspended_ridge_wg_w2p77-m1
+    component_id: cmp_lit_kittlaus2017_suspended_ridge_wg_w2p77
+    parameter: power_handling_dbm
+    value: '21.76'
+    unit: dBm
+    qualifier: gt
+    wavelength_nm: '1550'
+    condition: 'combined incident pump + probe power (75 mW each, on the Brillouin resonance) guided without adverse
+      effects; total input limited by damage of the mode-multiplexer tapered probe arm above 100 mW probe power, not by
+      the waveguide'
+    method: direct
+    basis: derived
+    locator: p.7; p.7 Fig. 4(b)
+    notes: 'printed "up to 150 mW powers are guided without adverse effects"; 10 log10(150) = 21.76 dBm (D256);
+      "stable up to X" -> gt per the registry definition; pump laser around 1,550 nm (D393)'
+    why: 'miss: stated power handling of the unclad membrane waveguide (p.7); power_handling_dbm is allowed on
+      waveguide_platform'

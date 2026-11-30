@@ -1,0 +1,175 @@
+# Audit patch lit_344 (fresh-context audit 2026-11-29, DevLog/audits/2026-11-29-lit_344-audit.md).
+# 89 metrics: 74 ok / 7 imprecise / 8 wrong; 22 components: 19 ok / 1 imprecise / 2 wrong. 4 misses added.
+# After the patch: 20 components, 85 metrics.
+# Q1 (recommended, D259a section-level reading of quack2023): the comb-drive phase shifter section (ref. 60) and the
+# sealed phase shifter of the sealing section (ref. 64) are removed like the switch (ref. 59) and add-drop filter
+# (ref. 61) sections the distiller already left out. If the coordinator keeps D408 literal instead, drop the two
+# delete_components ops below and add the add-drop filter and the in-plane switch insertion-loss rows (audit Q1).
+# Other fixes: quack2023 tunable-coupler gap 150 nm withheld (its sentence cites the ref. 55 design; lit_337 bogaerts2004
+# precedent), extinction rows get the inferred band and the Fig. 3(c) dip positions, TBU tuning-range bound derived,
+# GC-array row fab + EPFL / CMi (ALD alumina over the whole sample, lit:quack2019 GC precedent) and the p.19
+# broadband-source sentence; chen2009 demux rows get the inferred band; misses: chen2009 channel bandwidths as
+# bw_3db "level not stated" (D675, lit_337 dahlem2010 precedent).
+components:
+  cmp_lit_quack2023_gc_array_72ch_fiber_array:
+    fab_org_ids: org_imec;org_epfl;org_tyndall_national_institute
+    facility_org_ids: org_center_of_micronanotechnology
+    notes: >-
+      Fiber array actively aligned on a shunt waveguide between GC 1 and GC 72 and fixed with UV epoxy (Dymax
+      OP-4-20632) (p.19). Fab: GCs from the iSiPP50G foundry process at IMEC (p.15, p.21) -> org_imec; the MEMS chip
+      is post-processed at EPFL CMi with a 50 nm ALD alumina layer 'on the entire sample', opened only over the metal
+      contacts / sealing rings and inside the MEMS cavities (p.16-17), so the alumina stays over the GCs -> org_epfl +
+      facility CMi (lit:quack2019 GC row precedent, D440); 'performed and characterized the electronic-photonic assembly
+      process at Tyndall National Institute' (p.21) -> org_tyndall_national_institute for the attach (D399). The
+      packaged chip also carries sealing caps (KTH, p.21; not on the GCs, D515). Shunt-waveguide length not stated (its
+      loss is included).
+    why: 'p.16-17: ALD alumina deposited on the entire sample and opened only at contacts / sealing rings and MEMS
+      cavities, so the EPFL CMi post-process covers the GCs (quack2019 GC row: org_imec;org_epfl + CMi)'
+  cmp_lit_quack2023_vertical_tunable_coupler:
+    notes: >-
+      Unactuated: light couples across both DCs to the drop port; ~300 nm downward displacement at 27 V sends it to the
+      through port (p.4-6). The DC design is the authors' ref. 55; the sentence that prints the 30 um coupling length
+      and the 150 nm initial lateral gap cites it (p.4), so both stay out of the metric rows (D408 strict; lit_337
+      bogaerts2004 geometry precedent). The coupler results carry no citation and the section presents the device
+      without an earlier-paper attribution ('Here, we show', p.4), so they are entered. Fab: 'Fabrication of the
+      samples is carried out at IMEC's 200 mm wafer-scale facility' (p.15) and 'P.V. supervised and performed the
+      silicon photonics fabrication at IMEC' (p.21) -> org_imec; MEMS release postprocessing 'in the equipment in the
+      EPFL's Center of MicroNanoTechnology (CMi)' (p.15), 'we have developed a dedicated postprocessing procedure'
+      (p.4), release performed by A.Y.T. and H.S. (p.21), CMi acknowledged (p.21) -> org_epfl (D83c, D440) + facility
+      CMi. Not entered: 3 dB spectral bandwidth > 30 nm (Fig. 3c, Table 1 30 nm) and broadband > 35 nm (no bandwidth
+      parameter for switch_fabric; registry gap); DC footprint 20 x 30 um; actuation 27 V; 3.75 V device of ref. 56
+      (rule 3).
+    why: 'p.4: the gap / coupling-length sentence cites the ref. 55 DC design; gap_nm row removed (see delete_metrics)'
+  cmp_lit_quack2023_tbu_allpass_ring:
+    notes: >-
+      TBU built from the previously published phase shifter (ref. 60, p.7); the TBU results carry no citation and the
+      TBU paragraph is not attributed to an earlier paper, so they are entered. The phase-shifter geometry (50 um, 375 nm
+      core, 220 nm tuning beam, 100 x 45 um2) and the 1.03 MHz bandwidth belong to the ref. 60 device section (Fig. 4(b)
+      caption cites ref. 60) and are not entered (D259a, audit Q1). Tunable programmable ring, not a WDM channel filter
+      (D400). Phase shifters 0-20 V each (Fig. 4(g)-(i)). Fab: 'Fabrication of the samples is carried out at IMEC's 200
+      mm wafer-scale facility' (p.15) and 'P.V. supervised and performed the silicon photonics fabrication at IMEC'
+      (p.21) -> org_imec; MEMS release postprocessing 'in the equipment in the EPFL's Center of MicroNanoTechnology
+      (CMi)' (p.15), 'we have developed a dedicated postprocessing procedure' (p.4), CMi acknowledged (p.21) -> org_epfl
+      (D83c, post-processed foundry chip) + facility CMi.
+    why: 'records why the phase-shifter values of the ref. 60 section are not on this row (audit Q1)'
+metrics:
+  cmp_lit_quack2023_vertical_tunable_coupler-m3:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: >-
+      caption 'maximum extinction ratio of 25 dB'; wavelength not printed with the value ('at the operation wavelength',
+      design centre 1550 nm, p.4): C band inferred; Fig. 3(c) through-port dip at 0 V near 1554 nm (reading +/-2 nm)
+    why: 'skill rule 8: operating band stated (p.4), value wavelength not printed; p.6 Fig. 3(c)'
+  cmp_lit_quack2023_vertical_tunable_coupler-m4:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: >-
+      text 'extinction ratio of 30 dB with respect to the drop port'; caption 'maximum extinction ratio of 30 dB';
+      wavelength not printed: C band inferred (design centre 1550 nm, p.4); Fig. 3(c) drop-port minimum at 27 V near
+      1558-1562 nm (reading +/-2 nm)
+    why: 'skill rule 8; p.6 Fig. 3(c)'
+  cmp_lit_quack2023_tbu_allpass_ring-m3:
+    basis: derived
+    notes: >-
+      printed 'its frequency can be tuned beyond the free spectral range (FSR) of the ring' (p.8); no tuning range is
+      printed: the bound is the printed FSR 0.93 nm (Fig. 4(g) caption) combined with that statement (Contract v4:
+      value differs from any printed tuning number -> derived); Fig. 4(i) colour scale spans -0.50 to 0.50 nm
+    why: 'p.8 text and Fig. 4(g) caption: the number is the FSR, not a printed tuning range'
+  cmp_lit_quack2023_gc_array_72ch_fiber_array-m1:
+    notes: >-
+      printed 'a minimum of 10.4 dB fibre-to-fibre coupling loss after assembly, including epoxy' (p.13); Methods p.19
+      prints 'We measured 10.4 dB loss from grating coupler 1 to 72 using a broadband light source' in the alignment
+      step before the UV epoxy is applied; Fig. 9(d) peaks near -10 dB both in air and with epoxy, about 1540-1550 nm
+      (wavelength of the minimum not printed)
+    why: 'p.19 Methods sentence (broadband source, alignment step) recorded next to the p.13 statement'
+  cmp_lit_chen2009_mrr_demux_4ch-m11:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: >-
+      printed 'roughly 1 nm'; channels about 1535-1538.5 nm (Fig. 3(c) axis 1534.5-1539 nm; channel 4 at 1538.5 nm,
+      p.5): C band inferred
+    why: 'skill rule 8: channel wavelengths shown in Fig. 3(c), channel 4 printed at 1538.5 nm (p.5)'
+  cmp_lit_chen2009_mrr_demux_4ch-m12:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: >-
+      printed 'crosstalk between adjacent channels as low as -25 dB' (sign as printed; stored as suppression
+      magnitude); channels about 1535-1538.5 nm (Fig. 3(c); channel 4 at 1538.5 nm, p.5): C band inferred
+    why: 'skill rule 8; p.6 Fig. 3(c)'
+  cmp_lit_chen2009_mrr_demux_4ch-m13:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: >-
+      printed '-1 to -2 dB' (sign as printed); channels about 1535-1538.5 nm (Fig. 3(c); channel 4 at 1538.5 nm, p.5):
+      C band inferred
+    why: 'skill rule 8; p.6 Fig. 3(c)'
+  cmp_lit_baehrjones2012a_mzm_y_junctions-m1:
+    notes: >-
+      origin not stated; the sentence is one term of the MZM loss budget (8.7 dB IL = implant excess + 'Losses from the
+      y-junctions' + waveguide, p.4) and uses the plural, which reads as the combined loss of the splitter and combiner
+      in one pass; per junction is not printed and is not derived (scope stays unspecified, skill rule 6); wavelength
+      not stated with the value, C band inferred from the ~1555 nm operation (p.6)
+    why: 'note-only: records the budget / plural reading behind scope unspecified (audit Q4)'
+delete_metrics:
+  - id: cmp_lit_quack2023_vertical_tunable_coupler-m5
+    why: 'p.4: "The directional couplers are based on our previously published design55; they have a coupling length of
+      30 um, the initial lateral gap ... is 150 nm": the value sentence cites the authors'' ref. 55 (D408 strict, lit_337
+      bogaerts2004 geometry precedent); value kept in the component notes'
+delete_components:
+  - id: cmp_lit_quack2023_mems_ps_comb_drive
+    why: 'Q1, D259a: the phase-shifter section presents the device as the authors'' ref. 60 demonstration ("We have
+      demonstrated such phase shifters ... 60", p.7; Fig. 4(b) caption cites ref. 60 for this device incl. the 220 nm beam);
+      1.03 MHz and the geometry are values of that attributed section, like the 2.9pi / 0.33 dB and Fig. 4(d)-(e) values
+      the distiller left out; without the bandwidth the row is geometry-only (skill rule 9)'
+  - id: cmp_lit_quack2023_sealed_mems_ps_curved
+    why: 'Q1, D259a: the sealing section presents the platform as the authors'' ref. 64 work ("we have developed a platform
+      for wafer-level hermetic sealing ... 64", p.10; Fig. 8(d) caption cites ref. 64; "Additional details on the
+      wafer-level hermetic sealing process can be found in ref. 64", p.17); mechanical Q 8 -> 36 (p.12) is a result of
+      that section, as the Fig. 8(d) transmission the distiller left out'
+add_metrics:
+  - metric_id: cmp_lit_chen2009_mrr_demux_4ch-m14
+    component_id: cmp_lit_chen2009_mrr_demux_4ch
+    parameter: bw_3db_nm
+    value: '0.15'
+    unit: nm
+    qualifier: approx
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: per-channel optical bandwidth, measured with the integrated detectors; width level not stated (unqualified bandwidth)
+    basis: measured
+    locator: p.5; p.6 Fig. 3(c)
+    notes: printed 'Each channel has an optical bandwidth of approximately 0.15 nm (19 GHz)'; level not stated, entered as bw_3db under the unqualified-bandwidth convention (D675 xu2008, lit_337 dahlem2010); channels about 1535-1538.5 nm
+    why: 'miss: D675 / lit_337 Q1 precedent enters an unqualified channel bandwidth as bw_3db with "level not stated" (the distiller left it out as level unknown)'
+  - metric_id: cmp_lit_chen2009_mrr_demux_4ch-m15
+    component_id: cmp_lit_chen2009_mrr_demux_4ch
+    parameter: bw_3db_ghz
+    value: '19'
+    unit: GHz
+    qualifier: approx
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: per-channel optical bandwidth, measured with the integrated detectors; width level not stated (unqualified bandwidth)
+    basis: measured
+    locator: p.5; p.6 Fig. 3(c)
+    notes: printed '(19 GHz)' with the 0.15 nm channel bandwidth and '4 x 19 GHz integrated detection system' (p.5); level not stated (D675)
+    why: 'miss: frequency form printed by the source next to m14 (D675)'
+  - metric_id: cmp_lit_chen2009_mrr_demux_4ch-m16
+    component_id: cmp_lit_chen2009_mrr_demux_4ch
+    parameter: bw_3db_nm
+    value: '0.16'
+    unit: nm
+    condition: design; width level not stated (unqualified bandwidth)
+    basis: author_estimate
+    locator: p.5
+    notes: printed 'the channels are designed for a bandwidth of 0.16 nm (20 GHz)' (design-stated performance, D82a, as the design spacing rows m9 / m10); level not stated (D675)
+    why: 'miss: design channel bandwidth printed with the design spacing that is entered (m9 / m10)'
+  - metric_id: cmp_lit_chen2009_mrr_demux_4ch-m17
+    component_id: cmp_lit_chen2009_mrr_demux_4ch
+    parameter: bw_3db_ghz
+    value: '20'
+    unit: GHz
+    condition: design; width level not stated (unqualified bandwidth)
+    basis: author_estimate
+    locator: p.5
+    notes: printed '(20 GHz)' with the 0.16 nm design bandwidth (D82a, D675)
+    why: 'miss: frequency form of m16 printed by the source'
