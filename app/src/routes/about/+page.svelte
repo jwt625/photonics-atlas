@@ -10,12 +10,15 @@
 	<h2>Photonics Atlas</h2>
 	<p>
 		An atlas of integrated photonics built from published work: PIC components and their reported performance and
-		geometry, the supply chain behind them (wafers, foundries, instruments, materials, packaging, reliability
-		standards), and the people and organizations that publish them.
+		geometry, a foundry PDK benchmark, the supply chain behind them (wafers, foundries, instruments, materials,
+		packaging, reliability standards), the people and organizations that publish them, and the history of guided-wave
+		and integrated photonics from 1842 on.
 		{#if ov}It currently holds {ov.components.n} components with {ov.values.n} values ({ov.values.measured} measured) from {ov.components.publications} publications, {ov.orgs.n} organizations and {ov.people.persons} people.{/if}
-		Sources are journal and conference papers (a curated literature corpus of about a thousand papers, OFC 2026, and
-		the papers of the EO modulator and advanced packaging atlases); each paper is distilled into component and value
-		rows and checked by an independent audit before it is merged.
+		Sources are journal and conference papers (a curated literature corpus of about two thousand papers, including
+		historical papers back to the 1840s, OFC 2026, and the papers of the EO modulator and advanced packaging atlases);
+		each paper is distilled into component and value rows and checked by an independent audit before it is merged.
+		The corpus grows from the works that cached papers cite in their comparison tables, trend plots and reference
+		lists.
 	</p>
 	<h3>Pages</h3>
 	<ul>
@@ -27,6 +30,7 @@
 		<li><a href={link('/supply')}>Supply</a>: vendors, foundries, products and standards named in the papers.</li>
 		<li><a href={link('/people')}>People</a>: authors and their published affiliations.</li>
 		<li><a href={link('/orgs')}>Organizations</a>: each organization with its components, supply facts, people and publications.</li>
+		<li><a href={link('/history')}>History</a>: milestones from 1842 on, by era, colored by topic, institution, material or era; scroll-driven stories that assemble a landmark device, process or plot in 3D from the original publication (expanded view), or a serpentine timeline of all milestones (compact view).</li>
 	</ul>
 	<h3>How to read the data</h3>
 	<ul>
@@ -35,6 +39,7 @@
 		<li>An empty field means the publication does not state it. A layout the source does not fix is not drawn, with the reason on the page; assumed parts inside a drawn layout are dashed. Dimensions read off a source figure are marked as figure readings and never enter the value tables.</li>
 		<li>Benchmark cells are literature results on devices made in a foundry's process, not PDK specifications. Ranges are ranked at their midpoint. Italic: the publication names no fab and the foundry follows from the authors' affiliation. Marked values come from a foundry customer's public product specification or from private communication; each is labelled in its tooltip.</li>
 		<li>An author affiliation is what the publication prints (or, for some conference papers, what the conference program lists), dated by the publication; it is not an employment period. Only public professional sources are used.</li>
+		<li>A history milestone is a publication, dated by the publication. Stories are built from the publication's text and figures; where a public-domain drawing of the work exists (a US patent or a pre-1929 figure), it is shown beside the model, traced and as the original scan, with its citation.</li>
 		<li>Acquisitions, renames, spin-offs and mergers link separate organizations; names as printed in publications are matched to organizations by normalized name, a curated alias or the exact ROR name (no fuzzy matching).</li>
 		<li>Dates are ISO (YYYY, YYYY-MM or YYYY-MM-DD).</li>
 	</ul>

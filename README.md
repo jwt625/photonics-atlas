@@ -1,10 +1,15 @@
 # Photonics Atlas
 
 A traceable atlas of integrated photonics built from published work: PIC components with their reported performance
-and geometry, a foundry PDK benchmark, the supply chain behind them, and the people and organizations that publish
-them. Live at https://outside5sigma.com/photonics-atlas/.
+and geometry, a foundry PDK benchmark, the supply chain behind them, the people and organizations that publish them,
+and the history of guided-wave and integrated photonics from 1842 on. Live at
+https://outside5sigma.com/photonics-atlas/.
 
 ![Foundry PDK benchmark: best published value per foundry and platform, row best and second best emphasised](docs/screenshots/benchmark.png)
+
+![History story: the 1960 ruby laser assembled in 3D, with the traced patent drawing and the part list](docs/screenshots/history-story.png)
+
+![History timeline: milestones by era colored by topic, story cards for the showcase milestones](docs/screenshots/history-timeline.png)
 
 ![Component layouts: true-scale top views and cross-sections from reported dimensions and source figures](docs/screenshots/layouts.png)
 
@@ -17,28 +22,42 @@ them. Live at https://outside5sigma.com/photonics-atlas/.
 - **supply chain / vendors** (wafers, foundries, lasers, fiber and connectors, packaging materials and tools, test
   instruments, reliability standards);
 - **people / affiliations** (absorbs the photonics lineage graph) on a shared registry of organizations, org events and
-  source documents.
+  source documents;
+- **history**: milestones from 1842 on in seven eras, with scroll-driven 3D stories that assemble landmark devices,
+  processes and plots from the original publications.
 
 All of it is one SvelteKit static app (GitHub Pages, built by `.github/workflows/deploy.yml` on every push to `main`).
 The [EO modulator atlas](https://github.com/jwt625/eo-modulator-atlas) and the
 [advanced packaging atlas](https://github.com/jwt625/advanced-packaging-atlas) stay canonical for their own tables;
 this repo reads them through read-only adapters and maps their organizations into the shared registry.
 
-## Current state (2026-11-07)
+## Current state (2026-11-29)
 
-- Counts (computed by `scripts/build_views.py` from the tables): 3982 components (101 classes in 20 families, 31
-  platforms) with 23730 values (7165 measured) from 1009 publications, years 2000-2026; 1080 organizations; 8845
-  public people with 16115 published affiliations in 1975 publications; supply: 1997 stated uses, 242 vendors, 852
-  products, 39 foundry processes, 24 standards, 407 reliability tests; 2060 publications cited in all.
+- Counts (computed by `scripts/build_views.py` from the tables): 8267 components (101 classes in 20 families, 32
+  platforms) with 54153 values (15165 measured) from 2006 publications, years 1962-2026; 2113 organizations; 10737
+  public people with 21793 published affiliations in 2788 publications; supply: 5254 stated uses, 783 vendors, 2138
+  products, 39 foundry processes, 24 standards, 407 reliability tests; 3103 publications cited in all. Since
+  2026-11-07 (3982 components / 23730 values / 1080 organizations): daily literature rounds, an organization round
+  (+999 organizations, +562 aliases), a supply scanner re-run over the grown corpus (+722 products, +1449 uses), and
+  parameter registry additions (+76 parameters) with a back-fill over the merged batches.
 - Foundations: shared registry of organizations, org events and source documents
   ([DevLog-001](DevLog/DevLog-001-p0-foundation.md)); component atlas with a per-class parameter registry
   ([DevLog-002](DevLog/DevLog-002-p1-component-atlas.md)); supply chain ([DevLog-003](DevLog/DevLog-003-p2-supply-chain.md));
   people and dated affiliation observations ([DevLog-004](DevLog/DevLog-004-p3-people.md); review queue and derived
   transitions stay local and git-ignored).
-- Literature corpus: a scored, curated list of about a thousand papers (OpenAlex / Crossref / arXiv harvest, owner
-  adds), fetched politely, extracted to page-marked text and figure renders, registered as `lit:` sources
-  ([DevLog-006](DevLog/DevLog-006-literature-scouting.md)); OFC 2026 papers and author headers
+- Literature corpus: 2043 registered `lit:` papers, started from a scored, curated list (OpenAlex / Crossref / arXiv
+  harvest, owner adds), fetched politely, extracted to page-marked text and figure renders (OCR for scans)
+  ([DevLog-006](DevLog/DevLog-006-literature-scouting.md)); a daily retrieval and ingestion run (`scripts/lit_daily.sh`,
+  runbook in [.claude/skills/pic-component-distill/daily-run.md](.claude/skills/pic-component-distill/daily-run.md));
+  OFC 2026 papers and author headers
   ([DevLog-008](DevLog/DevLog-008-ofc-header-extraction.md), [DevLog-011](DevLog/DevLog-011-lit-author-affiliations.md)).
+- Next caching rounds come from the corpus itself: works cited in the comparison tables and trend plots of cached papers
+  (benchmark-citation snowball, 1249 new works; [DevLog-019](DevLog/DevLog-019-benchmark-citation-snowball.md)) and
+  from their parsed reference sections, matched offline against the corpus and ranked by citing count (reference
+  graph, 2640 new works cited by 3+ corpus papers; [DevLog-020](DevLog/DevLog-020-reference-graph.md)).
+- Historical layer ([DevLog-016](DevLog/DevLog-016-historical-literature.md)): a 523-paper list (295 core, with DOIs
+  and directly responsible individuals) over seven eras, 1842-2020; 188 pre-2000 papers registered (archive.org volume
+  cuts and OCR for scans); 79 milestones with key figures, plus component rows for the historical devices.
 - Distillation: every paper goes through a distill agent and an independent fresh-context audit before merge; audit
   corrections are replayable `patch.yaml` files per staging batch ([DevLog-007](DevLog/DevLog-007-lit-distill.md)).
 - App ([DevLog-010](DevLog/DevLog-010-views-and-org-hub.md), [DevLog-012](DevLog/DevLog-012-load-performance.md),
@@ -46,10 +65,18 @@ this repo reads them through read-only adapters and maps their organizations int
   component tables with column filters, explore plots, curated true-scale layouts (a layout the source does not fix
   is not drawn), supply, people. Viewer-facing: sources are shown as publications; no pipeline fields are served.
 - Foundry PDK benchmark ([DevLog-014](DevLog/DevLog-014-pdk-benchmark-table.md),
-  [DevLog-015](DevLog/DevLog-015-foundry-coverage-tsmc-tower.md)): 25 foundry x platform columns (SiPh, SiN, TFLN,
-  InP), 18 rows; rules and choices in `config/benchmark.yaml` (basis filter, telecom window, ranges ranked at their
+  [DevLog-015](DevLog/DevLog-015-foundry-coverage-tsmc-tower.md)): 29 foundry x platform columns (SiPh 16, SiN 11,
+  TFLN 1, InP 1; SiN columns for AMF / IME, IHP, imec and LioniX added since 2026-11-07), 18 rows, 104 publications;
+  rules and choices in `config/benchmark.yaml` (basis filter, telecom window, ranges ranked at their
   midpoint, pinned columns, foundry by author affiliation when a paper names no fab, marked customer-spec and
   private-communication values).
+- History tab ([DevLog-017](DevLog/DevLog-017-history-showcases.md), [DevLog-018](DevLog/DevLog-018-history-stories-video.md)):
+  expanded view (default: eras with milestone cards and 16 scroll-driven stories, from Colladon's 1842 water jet to
+  2018 TFLN modulators, each with Play, part hover and the traced public-domain drawing where one exists) and compact
+  view (serpentine timeline); color by topic, institution, material or era; search; detail panel with the event, the
+  people and the key figure. Story specs live in `data/history/showcases/`, scene modules in
+  `app/src/lib/history/showcases/`, the runtime contract in `app/src/lib/history/showcase/README.txt`; authoring and
+  audit workflow in [.claude/skills/history-showcase/SKILL.md](.claude/skills/history-showcase/SKILL.md).
 
 ## Data conventions
 
@@ -106,9 +133,22 @@ Literature and benchmark:
 | script | writes |
 |---|---|
 | `lit_curator_adds.py`, `lit_select.py --delta`, `lit_build_queue.py --delta` | curated cache list and retrieval queue in `data/_staging/literature/` (previous rows kept verbatim) |
-| `lit_fetch_oa.py`, `lit_fetch_browser.py`, `lit_ingest_inbox.py`, `lit_extract.py` | `references/<paper_id>/` (PDF, `text.md`, figures; only `source.json` is committed) |
+| `lit_fetch_oa.py`, `lit_fetch_browser.py`, `lit_ingest_inbox.py`, `lit_extract.py`, `lit_ocr.py` | `references/<paper_id>/` (PDF, `text.md`, figures; only `source.json` is committed); `lit_ocr.py` rewrites `text.md` of scans (macOS Vision) |
 | `lit_register_sources.py` | `lit:` rows of `data/registry/sources.csv` |
+| `lit_daily.sh <day>` | one day of the retrieval queue end to end (fetchers, extraction, inbox ingest, registration, validation); timestamped log in `logs/` |
+| `bench_prefilter.py`, `bench_resolve.py`, `bench_curate.py`, `bench_prepare.py` | benchmark-citation snowball: comparison-table / trend-plot citations -> `data/_staging/literature/bench_cache_list.csv` -> cache list and retrieval queue |
+| `lit_refgraph.py`, `refgraph_prepare.py`, `refgraph_queue.py` | reference graph: parsed reference sections matched offline to the corpus -> `data/_staging/literature/refgraph_cache_list.csv` -> cache list and retrieval queue |
 | `build_benchmark.py` | `app/static/data/benchmark.json` from `config/benchmark.yaml`; then `cd app && node scripts/build-benchmark-html.mjs` for the standalone page |
+
+History:
+
+| script | writes |
+|---|---|
+| `hist_prepare.py`, `hist_ia_extract.py` | historical selection queued into the lit pipeline; papers cut from archive.org volume scans into `references/_inbox/` |
+| `hist_make_batches.py`, `hist_apply_patch.py`, `hist_merge_milestones.py` | `data/_staging/history/hist_NN/` batches, audit patches, merged `data/history/milestones.csv` |
+| `build_history_view.py` | `app/static/data/history.json` (eras, milestones, tags, linked components) |
+| `app/scripts/showcase-thumbs.mjs` | story thumbnails for the compact view (`app/static/data/showcases/thumbs/`, dark and light) |
+| `app/scripts/showcase-video.mjs`, `showcase_video_downsample.py`, `showcase_video_grid.py` | stories video: frame-exact capture, supersampling, grid compositor (output in git-ignored `cache/showcase_video/`) |
 
 `validate_db.py` (reader) checks everything against the schema.
 
