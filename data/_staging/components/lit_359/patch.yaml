@@ -1,0 +1,212 @@
+# Audit patch lit_359 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_359-audit.md).
+# 49 metrics: 42 ok / 7 imprecise / 0 wrong; 9 components: 2 ok / 7 imprecise / 0 wrong. 2 misses added (crossing
+# gap_nm, ring bottom oxide). After the patch: 9 components, 51 metrics.
+# Fixes: li2012b fab Freescale only on all six rows (one jointly attributed 130 nm process; Luxtera stays in
+# process_name; mekis2010 / li2012a precedent; Q1); li2012b dark-current rows derived (printed only in uA, D256);
+# sherwooddroz2011 intrinsic Q > 1e5 measured (TCMT fit of own through + drop data fixes the regime, D403 / D455),
+# drop-loss row gets the inferred 1572 nm; crossing note now enters the 800 nm vertical gap. Note-only: bandwidth row
+# cross-checked against Q_L.
+components:
+  cmp_lit_li2012b_ge_pd_10um:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. Device with all three improvements
+      (DBR, fingered M1 electrodes, contact spacing cs2 near the simulated optimum; p.4-5, Fig. 3(a), Fig. 5). Responsivity
+      reference plane not stated (ref_plane unspecified). Not entered (D159): ''actual PD bandwidth of 14-19 GHz measured
+      for multiple samples at 0.5V bias'' and the transit-time limit ''estimated to be <21 GHz'' (p.5): the samples are
+      not tied to the 10 um or the 15 um devices; RC limit ''around 40 GHz'' (p.5) is a calculation from the fitted R and
+      C stated for both lengths. Simulated (BPM, TE, 1550 nm, no metal, no DBR): about 75 % of the power absorbed in a single
+      pass for 10 um Ge, DBR improvement up to 25 % (p.4, Fig. 3(b); no registry parameter for absorbed fraction). Baseline
+      28 um device values 0.85 A/W / 3 uA (p.3) are cited from refs. [3, 4] (rule 3). Same-wafer sibling of the four 15
+      um rows; DBR: cmp_lit_li2012b_si_dbr.'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_li2012b_ge_pd_15um_nodbr:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. One of four 15 um design variants
+      on the same wafer (p.4 Sec. 3, Fig. 4: green curve, Fig. 4 legend No / cs1 / continu); Ge width not stated for the
+      15 um devices. Responsivity reference plane not stated (ref_plane unspecified). Not entered (D159): ''actual PD bandwidth
+      of 14-19 GHz measured for multiple samples at 0.5V bias'' and the transit-time limit ''estimated to be <21 GHz'' (p.5):
+      the samples are not tied to the 10 um or the 15 um devices; RC limit ''around 40 GHz'' (p.5) is a calculation from
+      the fitted R and C stated for both lengths. Capacitance ~9 fF and series resistance ~350 ohm are printed for ''the
+      15 um PDs'' as a group (p.5) and entered on each of the four variants. Simulated single-pass absorption about 90 %
+      for 15 um Ge, DBR gain at most 10 % (p.4, Fig. 3(b)); the measured DBR gain was ''only a few percent at 1550 nm''
+      (p.4, no number).'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_li2012b_ge_pd_15um_dbr:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. One of four 15 um design variants
+      on the same wafer (p.4 Sec. 3, Fig. 4: pink curve, Fig. 4 legend Yes / cs1 / continu); Ge width not stated for the
+      15 um devices. Responsivity reference plane not stated (ref_plane unspecified). Not entered (D159): ''actual PD bandwidth
+      of 14-19 GHz measured for multiple samples at 0.5V bias'' and the transit-time limit ''estimated to be <21 GHz'' (p.5):
+      the samples are not tied to the 10 um or the 15 um devices; RC limit ''around 40 GHz'' (p.5) is a calculation from
+      the fitted R and C stated for both lengths. Capacitance ~9 fF and series resistance ~350 ohm are printed for ''the
+      15 um PDs'' as a group (p.5) and entered on each of the four variants. Simulated single-pass absorption about 90 %
+      for 15 um Ge, DBR gain at most 10 % (p.4, Fig. 3(b)); the measured DBR gain was ''only a few percent at 1550 nm''
+      (p.4, no number).'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_li2012b_ge_pd_15um_dbr_finger:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. One of four 15 um design variants
+      on the same wafer (p.4 Sec. 3, Fig. 4: blue curve, Fig. 4 legend Yes / cs1 / fingered); Ge width not stated for the
+      15 um devices. Responsivity reference plane not stated (ref_plane unspecified). Not entered (D159): ''actual PD bandwidth
+      of 14-19 GHz measured for multiple samples at 0.5V bias'' and the transit-time limit ''estimated to be <21 GHz'' (p.5):
+      the samples are not tied to the 10 um or the 15 um devices; RC limit ''around 40 GHz'' (p.5) is a calculation from
+      the fitted R and C stated for both lengths. Capacitance ~9 fF and series resistance ~350 ohm are printed for ''the
+      15 um PDs'' as a group (p.5) and entered on each of the four variants. Simulated single-pass absorption about 90 %
+      for 15 um Ge, DBR gain at most 10 % (p.4, Fig. 3(b)); the measured DBR gain was ''only a few percent at 1550 nm''
+      (p.4, no number).'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_li2012b_ge_pd_15um_dbr_finger_cs2:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. One of four 15 um design variants
+      on the same wafer (p.4 Sec. 3, Fig. 4: red curve, Fig. 4 legend Yes / cs2 / fingered); Ge width not stated for the
+      15 um devices. Responsivity reference plane not stated (ref_plane unspecified). Not entered (D159): ''actual PD bandwidth
+      of 14-19 GHz measured for multiple samples at 0.5V bias'' and the transit-time limit ''estimated to be <21 GHz'' (p.5):
+      the samples are not tied to the 10 um or the 15 um devices; RC limit ''around 40 GHz'' (p.5) is a calculation from
+      the fitted R and C stated for both lengths. Capacitance ~9 fF and series resistance ~350 ohm are printed for ''the
+      15 um PDs'' as a group (p.5) and entered on each of the four variants. Simulated single-pass absorption about 90 %
+      for 15 um Ge, DBR gain at most 10 % (p.4, Fig. 3(b)); the measured DBR gain was ''only a few percent at 1550 nm''
+      (p.4, no number).'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_li2012b_si_dbr:
+    fab_org_ids: org_freescale_semiconductor
+    notes: 'Fab org_freescale_semiconductor: ''Our Ge PD was manufactured with Luxtera/Freescale''s 130nm CMOS Photonics
+      technology'' (p.2 Sec. 2; ''manufactured in a commercial CMOS process'', p.1). The sentence attributes one 130 nm
+      CMOS photonics technology to both companies; fab carries the 130 nm CMOS foundry only and Luxtera stays in process_name,
+      as on the merged Luxtera-on-Freescale rows (mekis2010, li2012a; D866) and on krishnamoorthy2011 (''Freescale-Luxtera
+      CMOS process'', lit_361); audit 2026-11-30 Q1. Authors at Oracle Labs and Luxtera. Reflector placed after the Ge absorber
+      to send unabsorbed light back (p.3, Fig. 3(a)); used in the 15 um DBR variants and the 10 um PD (cmp_lit_li2012b_ge_pd_10um,
+      cmp_lit_li2012b_ge_pd_15um_dbr*). How the DBR was tested and its spectrum are not shown. Duty cycle 50 % entered as
+      fill_factor 0.5 (the value is the same whether the paper means tooth or trench fraction). Number of periods not stated.'
+    why: 'p.2 Sec. 2 "manufactured with Luxtera/Freescale''s 130nm CMOS Photonics technology": one jointly attributed process;
+      fab = the 130 nm CMOS foundry, Luxtera kept in process_name (mekis2010 / li2012a precedent, D866; config/benchmark.yaml
+      files the Luxtera platform under its foundry column); consistent with lit_361 krishnamoorthy2011. Coordinator question
+      Q1'
+  cmp_lit_sherwooddroz2011_vertical_crossing:
+    notes: 'Fab org_cornell_university: first-person fabrication (''We fabricated a multi-layer optical link'', p.5; process
+      steps ''we deposit / pattern'', p.4), both authors at Cornell (D72 / D80b). Facility org_cornell_nanoscale_facility:
+      ''performed in part at the Cornell NanoScale Facility'' (p.8) and the CNF PECVD recipes of Table 1 (p.4). The Center
+      for Nanoscale Systems is a funding acknowledgment (not a facility). Test structure: incremented numbers of overlapping
+      L2 waveguides crossing 25 independent L1 waveguides (p.6). ''Separated vertically by 800 nm'' (p.6; Fig. 4(b) caption
+      ''800 nm separation'') is called ''this gap'' in the same paragraph (p.6), and the process makes the inter-layer gap
+      the PECVD SiO2 spacer deposited on L1 after CMP planarization ''to the waveguide level'' (''creates the vertical gap
+      between optical layers'', p.4, Fig. 2(e)-(f)): entered as gap_nm 800 (registry: vertical gap of multilevel crossings).
+      Crossing angle not stated. Waveguide cross-section as cmp_lit_sherwooddroz2011_pecvd_sin_wg.'
+    why: 'p.6 "estimating the ideal value ... for this gap" + p.4 spacer process: the 800 nm is the vertical gap (gap_nm
+      def. covers multilevel crossings); gap_nm row added'
+metrics:
+  cmp_lit_li2012b_ge_pd_10um-m6:
+    basis: derived
+    notes: 'Printed ''dark current is measured 0.3-0.5 uA at 0.5 V reverse bias for all these devices'' (p.5; the four 15
+      um PDs of Fig. 4 and the 10 um PD of Fig. 5); per-device values not printed. uA -> nA unit conversion of the printed
+      range (D256: printed only in uA, so derived).'
+    why: p.5 prints 0.3-0.5 uA only; a prefix conversion with no nA form printed is derived (D256; 74 of 91 merged uA-origin
+      dark_current_na rows are derived)
+  cmp_lit_li2012b_ge_pd_15um_nodbr-m4:
+    basis: derived
+    notes: 'Printed ''dark current is measured 0.3-0.5 uA at 0.5 V reverse bias for all these devices'' (p.5; the four 15
+      um PDs of Fig. 4 and the 10 um PD of Fig. 5); per-device values not printed. uA -> nA unit conversion of the printed
+      range (D256: printed only in uA, so derived).'
+    why: p.5 prints 0.3-0.5 uA only; a prefix conversion with no nA form printed is derived (D256; 74 of 91 merged uA-origin
+      dark_current_na rows are derived)
+  cmp_lit_li2012b_ge_pd_15um_dbr-m4:
+    basis: derived
+    notes: 'Printed ''dark current is measured 0.3-0.5 uA at 0.5 V reverse bias for all these devices'' (p.5; the four 15
+      um PDs of Fig. 4 and the 10 um PD of Fig. 5); per-device values not printed. uA -> nA unit conversion of the printed
+      range (D256: printed only in uA, so derived).'
+    why: p.5 prints 0.3-0.5 uA only; a prefix conversion with no nA form printed is derived (D256; 74 of 91 merged uA-origin
+      dark_current_na rows are derived)
+  cmp_lit_li2012b_ge_pd_15um_dbr_finger-m4:
+    basis: derived
+    notes: 'Printed ''dark current is measured 0.3-0.5 uA at 0.5 V reverse bias for all these devices'' (p.5; the four 15
+      um PDs of Fig. 4 and the 10 um PD of Fig. 5); per-device values not printed. uA -> nA unit conversion of the printed
+      range (D256: printed only in uA, so derived).'
+    why: p.5 prints 0.3-0.5 uA only; a prefix conversion with no nA form printed is derived (D256; 74 of 91 merged uA-origin
+      dark_current_na rows are derived)
+  cmp_lit_li2012b_ge_pd_15um_dbr_finger_cs2-m4:
+    basis: derived
+    notes: 'Printed ''dark current is measured 0.3-0.5 uA at 0.5 V reverse bias for all these devices'' (p.5; the four 15
+      um PDs of Fig. 4 and the 10 um PD of Fig. 5); per-device values not printed. uA -> nA unit conversion of the printed
+      range (D256: printed only in uA, so derived).'
+    why: p.5 prints 0.3-0.5 uA only; a prefix conversion with no nA form printed is derived (D256; 74 of 91 merged uA-origin
+      dark_current_na rows are derived)
+  cmp_lit_sherwooddroz2011_vertical_ring_filter-m5:
+    basis: measured
+    notes: 'Printed ''intrinsic quality factor greater than 10^5'' from a TCMT fit (ref. [27] theory) of the measured responses
+      (p.7). Through and drop ports are both normalized to the input power (Fig. 4(c)), so the through-dip depth (about
+      24 dB) and the drop peak (-0.6 dB) fix the input, drop and intrinsic decay rates: the coupling regime is determined
+      by the data (D403), and a fit of own data is measured (Contract v4; stanfield2019 doublet-fit precedent, D455).'
+    why: 'p.7 TCMT fit of the own through + drop data: regime fixed by the data (D403) and no arithmetic by the distiller,
+      so measured (Contract v4 fit rule, D455 stanfield2019), not derived'
+  cmp_lit_sherwooddroz2011_vertical_ring_filter-m3:
+    wavelength_nm: 1572
+    wavelength_inferred: 'true'
+    notes: 'Printed ''insertion loss of -0.6 dB from the drop port response'' (p.7). Wavelength: the drop peak at about
+      1572.1 nm read off Fig. 4(c) (m7), inferred like the other ring rows.'
+    why: 'p.7 Fig. 4(c): the drop peak sits at the same ~1572 nm resonance as m1 / m2 / m4-m6; the wavelength was only in
+      the notes'
+  cmp_lit_sherwooddroz2011_vertical_ring_filter-m1:
+    notes: 'Printed ''channel bandwidth of 25 GHz'' (p.7; abstract ''25 GHz channels''). Resonance wavelength from Fig.
+      4(c) (about 1572.1 nm). Consistency: 25 GHz at 1572.1 nm is 0.206 nm, i.e. Q about 7.6e3, matching the printed Q_L
+      7.5e3 ''from the linewidth'' (m4), so the channel bandwidth is the FWHM (3-dB) linewidth.'
+    why: 'p.7: 25 GHz and Q_L 7.5e3 at ~1572 nm describe the same linewidth (note-only cross-check supporting bw_3db_ghz,
+      D675)'
+add_metrics:
+- metric_id: cmp_lit_sherwooddroz2011_vertical_crossing-m3
+  component_id: cmp_lit_sherwooddroz2011_vertical_crossing
+  parameter: gap_nm
+  value: 800
+  unit: nm
+  condition: vertical gap between the L1 and L2 PECVD Si3N4 layers (SiO2 spacer)
+  basis: design_target
+  locator: p.6 Sec. 4; p.7 Fig. 4(b) caption
+  notes: Printed 'separated vertically by 800 nm' and 'for this gap' (p.6); '800 nm separation' (Fig. 4(b) caption). The
+    spacer is deposited on L1 after CMP to the waveguide level and 'creates the vertical gap between optical layers' (p.4),
+    so the value is the spacer (edge-to-edge) gap. Deposited thickness as stated, not SEM-measured.
+  why: 'miss: p.6 calls the 800 nm "this gap"; gap_nm is defined as the vertical gap of multilevel crossings (D258)'
+- metric_id: cmp_lit_sherwooddroz2011_vertical_ring_filter-m9
+  component_id: cmp_lit_sherwooddroz2011_vertical_ring_filter
+  parameter: box_thickness_um
+  value: 3
+  unit: um
+  condition: PECVD SiO2 bottom cladding under L1 (ring and through bus), bulk Si substrate
+  basis: design_target
+  locator: p.4 Sec. 3; p.5 Sec. 4
+  notes: Printed '3 um of PECVD SiO2 is deposited to provide the bottom optical insulation' under L1 (p.4, Fig. 2(a)); the
+    ring and the input / through bus are patterned in L1 (p.5, Fig. 3(a)). Deposited thickness as stated (D402 analogue).
+  why: 'miss (D153 geometry): the ring sits in L1, whose 3 um bottom oxide is stated (p.4); the waveguide row withheld it
+    only because its layer is not stated'

@@ -1,0 +1,101 @@
+# Audit patch lit_358 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_358-audit.md).
+# 119 metrics: 116 ok / 3 imprecise / 0 wrong; 20 components: 19 ok / 1 imprecise / 0 wrong. 2 misses added.
+# After the patch: 20 components, 121 metrics.
+# Fixes: siddharth2022 diode-PIC-fiber 7.5 dB basis derived -> measured (printed as the paper's own measurement, no
+# arithmetic shown; D82d / D167); siddharth2022 ~1 mm cavity length design_target -> derived (mm -> um, D157); chu2009
+# 38 nm condition re-read (L-band points about 1567.5-1604.5 nm); kim2018a component note: the 2.5 dB mode-mismatch
+# term subtracts the measured fiber-to-beam totals, not the assumed edge-coupling term; Stage 2 design waist note.
+# Misses: kim2018a measured fiber-to-Gaussian-beam loss about 7.5 dB per device (device_total); chu2009 C-band tuning
+# span about 35 nm read off Fig. 5(a).
+components:
+  cmp_lit_kim2018a_emc_g:
+    notes: >-
+      Cached text is the arXiv v1 (1803.08124) of the Light Sci. Appl. paper (same work; journal version unread). Fab:
+      'we have fabricated and tested the devices' (p.5 Sec. III); every author carries the NIST Center for Nanoscale
+      Science and Technology affiliation (some also Maryland NanoCenter / Texas Tech) -> CNST (D72, D83c). No facility
+      named. Grating-rotation siblings rot0 / rot2 / rot3 / rot4 (theta_inc 0-4 deg, same expander and grating) are kept
+      in this row with the device named per metric (D165 family precedent). Not entered: grating-mirror-grating
+      mode-mismatch loss PM = 2.5 +/- 1.0 dB (rot4 pair, mirror ~2 mm, p.10): the paper obtains it by subtracting the two
+      independently measured fiber-to-Gaussian-beam losses (about 7.5 dB each, entered as m17) from the total
+      fiber-to-fiber loss, so it does not rest on the assumed edge-coupling term; it is a property of the two-converter
+      plus mirror link, not of one converter, and the fiber-to-fiber total itself is not printed. Also not entered:
+      modal overlap > 90 % (rot4, p.10, intensity-only upper bound), measured polar / azimuthal angles (Fig. 7(c) points
+      only), simulated upward coupling 67 % vs 35 % with +/-150 nm oxide (p.5), substrate fraction 26 % (p.5), simulated
+      beam FWHM ~103 um (p.5), wavefront error < 2 pi/20 (p.5), duty-cycle floor 0.05 (~20 nm) fabrication rule (p.4;
+      min_feature_rule_nm not allowed for free_space_emitter), period range 425-450 nm (Fig. 3(b) axis only).
+    why: 'p.10 Sec. IV: "By subtracting the independently-measured fiber-to-Gaussian-beam losses for each of the two
+      mode converters from the total fiber-to-fiber loss" - PM rests on the measured 7.5 dB totals, not on the assumed
+      3 dB edge-coupling value as the staged note said'
+metrics:
+  cmp_lit_siddharth2022_ld_chip_coupling-m1:
+    basis: measured
+    notes: >-
+      Printed 'overall insertion loss of ~7.5 dB (diode-PIC-lensed fiber), which we measure by comparing the free-space
+      output power of the laser with the fiber-coupled power' (p.2); the paper prints only the result (no powers, no
+      arithmetic shown), so the value keeps basis measured (D82d, D167). Wavelength not stated; visible inferred (the
+      paper's diodes emit 410-518 nm); which diode was used for this number is not stated.
+    why: 'p.2 Sec. Results: one printed own-measurement result without shown arithmetic is measured (D82d: a value
+      entered as printed keeps its basis; D167 analogue), not derived'
+  cmp_lit_siddharth2022_ld_410_parc-m4:
+    basis: derived
+    notes: "Printed 'about 1 mm' (mm -> um, D157)."
+    why: 'D157: a pure unit rescaling of a printed dimension is derived (the batch uses derived for the same case on
+      cmp_lit_roelkens2022_tx_wtl-m8)'
+  cmp_lit_chu2009_tunable_laser-m1:
+    condition: 'maximum mode-hop-free tuning span within one FSR period by heating one ring; the 38 nm / 26 mW span is
+      the L-band line of Fig. 5(a) (first and last points at about 1604.5 and 1567.5 nm)'
+    why: 'p.6 Fig. 5(a) page render (enlarged): L-band points run from about 1604.5 nm (17.5 mW) to 1567.5 nm (44 mW);
+      the staged condition said about 1565-1603 nm'
+  cmp_lit_chu2009_tunable_laser-m3:
+    notes: "C-band span read off the same figure line on m8 (about 1528-1563.5 nm); the 23 mW label spans about 31 to 54.5 mW heater power."
+    why: 'p.6 Fig. 5(a): C-band span now entered as a figure read (m8)'
+  cmp_lit_kim2018a_emc_g-m1:
+    notes: >-
+      Printed PC = -4.5 dB +/- 0.5 dB (sign as printed); obtained from the measured fiber-to-beam loss (m17) by
+      subtracting the assumed typical edge-coupling loss (cmp_lit_kim2018a_edge_coupler), so author_estimate.
+    why: 'p.10 Sec. IV: the overall per-device loss now has its own row (m17)'
+  cmp_lit_kim2018a_emc_g-m4:
+    notes: >-
+      Design-stated performance (D82a). The paper compares both measured projections with this target (p.6); the
+      Stage 2 grating optimization itself constrained the y waist to w0 = 100 um field waist (FWHM 117 um, p.4), so
+      141.4 um is the Stage 1 (x) design value.
+    why: 'p.4 Sec. II-B ("The Gaussian width was forced to w0 = 100 um") vs p.6 ("design target values (w0 = 100 sqrt 2
+      = 141.4 um)"): note records which stage the target belongs to'
+add_metrics:
+  - metric_id: cmp_lit_kim2018a_emc_g-m17
+    component_id: cmp_lit_kim2018a_emc_g
+    parameter: insertion_loss_db
+    value: '7.5'
+    unit: dB
+    qualifier: approx
+    wavelength_nm: '780'
+    polarization: te
+    mode: TE0
+    scope: device_total
+    includes: 'glued fiber-array-to-chip edge coupler (inverse taper), access waveguide, Stage 1 expander and Stage 2
+      grating, to the free-space Gaussian beam'
+    condition: 'rot4 devices of the grating-to-grating experiment ("for each device"); outgoing Gaussian beam power
+      measured against the fiber input; +/- 0.5 dB one standard deviation'
+    method: direct
+    basis: measured
+    locator: p.10 Sec. IV, Fig. 8(b)
+    notes: 'Printed "overall loss of about PF + PC = -7.5 dB +/- 0.5 dB for each device" (sign as printed); this is the
+      measured fiber-to-beam loss from which PC (m1) is split off with the assumed 3 dB edge coupling, and the term the
+      paper subtracts to obtain the 2.5 dB mode-mismatch loss'
+    why: 'miss: the only directly measured loss of the converter path (p.10); the staged rows held only the split-off
+      author_estimate PC'
+  - metric_id: cmp_lit_chu2009_tunable_laser-m8
+    component_id: cmp_lit_chu2009_tunable_laser
+    parameter: tuning_range_nm
+    value: '35'
+    unit: nm
+    qualifier: approx
+    band: c_band
+    condition: 'C-band SOA, heating one ring over the 23 mW span (m3); first and last points of the Fig. 5(a) C-band
+      line at about 1528 and 1563.5 nm'
+    basis: extracted_from_figure
+    locator: p.6 Fig. 5(a)
+    notes: 'Read off the page render (enlarged), each end point +/- 1 nm (span 35.5 +/- 1.5 nm); the text prints only
+      the 38 nm maximum (L band)'
+    why: 'miss: Fig. 5(a) labels the C-band heater span (23 mW, m3) but its wavelength span was not entered; figure-read
+      performance value (Contract v6)'

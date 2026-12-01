@@ -1,0 +1,77 @@
+# Audit patch lit_354 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_354-audit.md).
+# 46 metrics: 43 ok / 3 imprecise / 0 wrong; 11 components: 11 ok / 0 imprecise / 0 wrong. 3 misses added (D153
+# cross-section). After the patch: 11 components, 49 metrics.
+# Fixes: kittlaus2016 grating-coupler 6.5 dB scope unspecified -> per_coupler (the paper's own Fig. S1(b) cutback fit
+# has a 13.0 dB intercept at L = 0 = 2 x 6.5 dB); the ~60 mW coupler limit is an on-chip (injected) power, ref_plane
+# and condition say so; net-gain threshold gets the 1550 nm pump wavelength (kittlaus2017 precedent); note-only
+# cross-check of the 62 % energy transfer against Fig. 3(c). Misses: suspended ridge core 240 nm (80 nm ridge on the
+# 160 nm membrane), shoji2016 Si wire and facet 220 nm core.
+metrics:
+  cmp_lit_kittlaus2016_grating_coupler-m1:
+    scope: per_coupler
+    notes: >-
+      printed 'grating couplers with measured coupling losses of 6.5 dB' (p.4 Methods); per coupler or per pair is not
+      worded. Scope per_coupler from the paper's own cutback: the Fig. S1(b) fit (9 test waveguides, 1550 nm) runs from
+      about 13.20 dB at 1.0 cm to 13.73 dB at 4.0 cm, i.e. 0.18 dB/cm and an intercept of about 13.0 dB at L = 0 =
+      two couplers of 6.5 dB (page render, +/-0.02 dB reading). Isolation method of the printed 6.5 dB not stated
+      (method unspecified). Pump laser around 1550 nm (D393).
+    why: 'p.7 Fig. S1(b) page render: fit intercept about 13.0 dB at L = 0 (13.20 dB at 1.0 cm minus 0.18 dB/cm) =
+      2 x 6.5 dB, so the printed value is per coupler; rule 6 unspecified only when the paper gives no basis'
+  cmp_lit_kittlaus2016_grating_coupler-m2:
+    ref_plane: on_chip
+    condition: >-
+      injected (on-chip, guided) optical power limit set by the input coupling method; the paper attributes the limit
+      to the power handling of the tapered input couplers but states no damage or degradation criterion; the power on
+      the fiber side of the coupler is not stated; highest tested pump 62 mW
+    why: 'p.3 "injected optical powers have been limited to ~60 mW by the input coupling method": 60 mW is the guided
+      power after the coupler, not the coupler input power the registry definition names'
+  cmp_lit_kittlaus2016_fsbs_amp_2p9cm-m3:
+    wavelength_nm: 1550
+    notes: >-
+      Fig. 2 caption and abstract print 5 mW; the text prints '< 5 mW' (p.1, p.3); entered as the printed 5 without a
+      qualifier; the Fig. 2(d) dashed threshold line sits at about 5 mW (page render). Pump laser 'around 1550 nm'
+      (p.4 Methods, D393)
+    why: 'pump wavelength stated (p.4 Methods "around 1550 nm"); kittlaus2017 sims_amp_w2p85-m5 threshold row carries
+      1550 nm'
+  cmp_lit_kittlaus2016_fsbs_amp_2p9cm-m5:
+    notes: >-
+      printed 'These data reveal 62% power transfer from l=1 to l={-2,-1,0,+2,+3} orders' (p.3); the power is not
+      printed beside the value. Fig. 3(c) (page render): the l = 1 drive field falls from 0.5 to about 0.17-0.19 of
+      the normalized power at the highest tested point (about 65 mW total, panel iii), i.e. about 62-66 % transferred,
+      consistent with the printed 62 %; kittlaus2017 precedent for energy-transfer fraction
+    why: 'note-only cross-check on an ok row: p.3 Fig. 3(c) reading ties the 62 % to the 65 mW total (32 mW per field)
+      point'
+add_metrics:
+  - metric_id: cmp_lit_kittlaus2016_suspended_ridge_wg-m6
+    component_id: cmp_lit_kittlaus2016_suspended_ridge_wg
+    parameter: core_thickness_nm
+    value: '240'
+    unit: nm
+    condition: Si thickness at the optical ridge (80 nm ridge on the 160 nm membrane)
+    basis: derived
+    locator: p.2; p.1 Fig. 1(c)
+    notes: '80 nm ridge + 160 nm membrane (p.2 "80 nm x 1 um wide ridge that sits atop a 3 um wide, 160 nm thick
+      silicon membrane"); sum not printed'
+    why: 'D153: waveguide_xsec requires core_thickness_nm; etch_depth (m4) and slab (m5) alone do not fix it (dong2010b
+      slab-by-difference precedent, lit_345 audit). The merged kittlaus2017 rows (80 nm on 135 nm) lack the same row'
+  - metric_id: cmp_lit_shoji2016_si_wire_wg-m3
+    component_id: cmp_lit_shoji2016_si_wire_wg
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si device layer of the 220 nm SOI wafer
+    basis: design_target
+    locator: p.2; p.5
+    notes: 'printed 220-nm-thick SOI wafer (p.5) and Si core thickness 220 nm (p.2); wafer thickness design_target
+      (D402). Cutback waveguide width not stated'
+    why: 'D153: waveguide_xsec requires core_thickness_nm; same SOI layer as isolator_te-m8 and tetm_converter_l6um-m11'
+  - metric_id: cmp_lit_shoji2016_facet-m3
+    component_id: cmp_lit_shoji2016_facet
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si wire waveguide at the facet (220 nm SOI device layer)
+    basis: design_target
+    locator: p.2; p.5
+    notes: 'printed 220-nm-thick SOI wafer (p.5); no spot-size converter (p.6); wafer thickness design_target (D402)'
+    why: 'D153: edge_taper cross-section requires core_thickness_nm'

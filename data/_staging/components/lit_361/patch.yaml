@@ -1,0 +1,36 @@
+# Audit patch lit_361 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_361-audit.md).
+# 50 metrics: 50 ok / 0 imprecise / 0 wrong; 6 components: 6 ok / 0 imprecise / 0 wrong; 0 misses. After the patch:
+# 6 components, 50 metrics. Note-only changes: gan2007 Fig. 3 reading of the plotted tuning (about 19.1 nm / 2.35 THz
+# vs the printed 20 nm, D417) on the tuning-range and 17 uW/GHz rows; krishnamoorthy2011 1x8 FSR 12.8 nm stated as the
+# N x spacing design value; first-generation fab note records the Q1 ruling path (Freescale only, as li2012b in lit_359).
+components:
+  cmp_lit_krishnamoorthy2011_mux4_r30_gen1:
+    notes: 'Four identically designed add/drop rings on a common bus with grating-coupler I/O to input, through and each
+      drop port; no electrical or thermal tuning applied (p.5). Eight 1x4 arrays across one wafer of the first lot (Fig.
+      3). Fab org_freescale_semiconductor: ''fabricated in an 8-inch 130-nm Freescale-Luxtera CMOS process [25]'' (p.4 Sec.
+      2) names the org with the process (Contract v7; mekis2010 precedent puts Freescale as the place); Luxtera is named
+      in the process name and is an author affiliation but no Luxtera fabrication statement is made (not entered; the process
+      name keeps it; audit 2026-11-30 Q1, same handling as li2012b in lit_359). Platform soi_rib: rib geometry stated (p.5);
+      SOI from the paper''s discussion (Sec. 1 SOI thickness variation, Fig. 4 ring cross-section with BOX) rather than
+      a sentence on this chip. FSR of the 30 um rings not stated (center-wavelength variation ''as large as the FSR'').'
+    why: 'p.4 Sec. 2 "Freescale-Luxtera CMOS process": fab value confirmed (Freescale only); note records the ruling path
+      instead of "auditor call"'
+metrics:
+  cmp_lit_gan2007_ring_r7_ti_heater-m6:
+    notes: 'Fig. 3 arrow label ''20nm (2.3THz) thermo-optic tuning''. Page render (300 dpi, top-axis ticks 1545-1565 nm):
+      the 0 mW peak sits at about 1546.6 nm and the 44 mW peak at about 1565.7 nm, a shift of about 19.1 nm (+/-0.1 nm),
+      i.e. about 2.35 THz, which matches the 2.3 THz label; 20 nm at 1556 nm would be about 2.5 THz. Printed 20 nm kept
+      (D417: printed value with the figure reading in notes).'
+    why: 'p.2 Fig. 3 page render: the plotted 0 -> 44 mW shift is about 19.1 nm (2.35 THz, as the 2.3 THz label); the staged
+      note did not record the reading'
+  cmp_lit_gan2007_ring_r7_ti_heater-m9:
+    notes: 'printed ''~17 uW/GHz'' (average; Fig. 3 ''~17 uW/GHz''); converted as lambda^2/c / 0.017 mW per GHz at lambda
+      = 1556.6 nm (midpoint of the 20 nm shift; 8.082 pm/GHz). Cross-check: the printed 20 nm / 44 mW gives 455 pm/mW; the
+      plotted shift of about 19.1 nm / 44 mW (Fig. 3 render, m6) gives about 434 pm/mW, i.e. about 18.6 uW/GHz. The paper
+      notes the slope grows with power (Si thermo-optic coefficient rises with temperature)'
+    why: 'p.2 Fig. 3 page render: cross-check with the plotted shift added (value unchanged)'
+  cmp_lit_krishnamoorthy2011_mux8_comb-m1:
+    notes: 'printed ''Based on this design, we demonstrated ... an FSR of 12.8 nm'' (p.11); 12.8 nm is exactly N x channel
+      spacing (8 x 1.6 nm), the p.10-11 design rule, and the same FSR is the Monte Carlo input (p.11); no measured FSR is
+      read out of Fig. 13: design statement (D82a), author_estimate'
+    why: 'p.11: 12.8 = 8 x 1.6 nm design rule and Monte Carlo input; note states why the row is a design value'

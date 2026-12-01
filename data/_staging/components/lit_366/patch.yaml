@@ -1,0 +1,66 @@
+# Audit patch lit_366 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_366-audit.md).
+# 47 metrics: 39 ok / 8 imprecise / 0 wrong; 6 components: 6 ok (1 note-only cross-check). No misses.
+# After the patch: 6 components, 47 metrics.
+# Fixes: halir2012a imbalance row holds over the printed 96 nm (1500-1596 nm), not the whole 1500-1600 nm plot axis
+# (Fig. 5(a): about 0.85 dB at 1.6 um); halir2012a component notes record that Fig. 6 (3D FDTD) shows about 0.7 dB at
+# 1.52-1.54 um and about 0.9 dB at 1.6 um, so the abstract's "<= 0.6 dB over 100 nm" is not borne out by the 3D curve.
+# Basis: seven pure um -> nm rescales of printed dimensions are derived (D157 / D256), not design_target.
+components:
+  cmp_lit_halir2012a_swg_dc_broadband:
+    notes: >-
+      Simulation-only paper (2D Fourier-expansion Floquet-mode tool on an effective-index model, verified with 3D
+      FDTD); no fabrication, fab / facility empty. Row = the 2D-optimized design: SWG pitch 271 nm, duty cycle (pitch -
+      gap) / pitch 22.5 %, P = 71 periods, coupling length 19.2 um, waveguide separation s_SWG 0.5 um, access
+      separation a = 1 um, adiabatic s-bends 5 um long, SWG lateral extent t >= 400 nm (p.5, p.7). The 3D FDTD check
+      re-optimized the pitch to 273 nm and P to 84 (coupling length + 3.5 um, p.8, Fig. 6); no separate number printed
+      for it, so it is not a separate row. Abstract (p.1): 'covers a 100 nm bandwidth with an imbalance of <= 0.6 dB
+      ... as supported by full 3D FDTD'; not entered: the Fig. 6 3D bar / cross curves differ by about 0.7 dB at
+      1.52-1.54 um and about 0.9 dB at 1.6 um (page render, +/-0.1 dB), so the 3D curve does not hold 0.6 dB over
+      100 nm; the body value (96 nm, 2D) is entered. Not entered (no registry key): back-reflections below -15 dB over
+      the operating band (Fig. 5(c); back_reflection_db not allowed for splitter), duty cycle 22.5 % (fill_factor not
+      allowed for splitter), 0.6 dB-imbalance bandwidth 96 nm vs < 20 nm for a conventional coupler of the same
+      19.2 um length (no imbalance-bandwidth key), L_pi/2 variation 4 % over 100 nm vs about 20 % for the conventional
+      coupler. Width 450 nm: the design uses 'the silicon wire waveguide cross-section shown in Fig. 1(b)' (p.4), whose
+      width is stated as W = 0.45 um in Sec. 2.1 (p.3). TE (in-plane) polarization.
+    why: 'p.8 Fig. 6 page render: the 3D bar / cross curves are about 2.9 / 3.6 dB at 1.52 um and 3.7 / 2.8 dB at
+      1.6 um, so the abstract claim is recorded as not borne out by the 3D figure (note-only cross-check; row kept)'
+metrics:
+  cmp_lit_halir2012a_swg_dc_broadband-m1:
+    wavelength_max_nm: '1596'
+    condition: '2D simulation (effective-index model, Floquet / Fourier-expansion tool); P = 71, pitch 271 nm; holds
+      over the printed 96 nm bandwidth, taken from the 1500 nm design / plot edge'
+    notes: >-
+      printed 'maintains an imbalance of 0.6 dB between its outputs over a 96 nm bandwidth'; window endpoints not
+      printed: 1500 nm = lambda_min of the design (p.5) and the Fig. 5(a) axis start, end = 1500 + 96 nm, consistent
+      with Fig. 5(a), where the bar / cross difference passes 0.6 dB near 1.595 um (about 0.85 dB at 1.6 um; ripple
+      touches about 0.6 dB near 1.515 and 1.53 um; page render, +/-0.05 dB), hence inferred; abstract prints <= 0.6 dB
+      over 100 nm (3D-supported), not borne out by Fig. 6 (component notes)
+    why: 'p.7 Fig. 5(a) page render: the imbalance is about 0.85 dB at 1.6 um, so the row cannot claim 1500-1600 nm;
+      printed width 96 nm'
+  cmp_lit_halir2012a_swg_dc_broadband-m3:
+    basis: derived
+    notes: 'W = 0.45 um stated for the Fig. 1(b) silicon wire; Sec. 3 uses that cross-section for the SWG coupler; um ->
+      nm (D157)'
+    why: 'D157 / D256: pure unit rescale of the printed 0.45 um; 450 nm is not printed'
+  cmp_lit_halir2012a_swg_dc_broadband-m5:
+    basis: derived
+    notes: 'printed s_SWG = 0.5 um (Fig. 2(a) arrow between the waveguide edges); chosen so the access s-bends stay
+      decoupled; um -> nm (D157)'
+    why: 'D157 / D256: pure unit rescale of the printed 0.5 um (p.5)'
+  cmp_lit_ohana2014_emt_tm0_tm3-m5:
+    basis: derived
+    notes: 'printed 2 um width (p.6, p.10); um -> nm (D157)'
+    why: 'D157 / D256: pure unit rescale of the printed 2 um'
+  cmp_lit_ohana2014_emt_tm0_tm3-m8:
+    basis: derived
+    why: 'D157 / D256: pure unit rescale of the printed 3.64 um (the row notes already say um -> nm)'
+  cmp_lit_ohana2014_emt_tm0_tm1-m4:
+    basis: derived
+    notes: 'printed 1 um width (p.13); um -> nm (D157)'
+    why: 'D157 / D256: pure unit rescale of the printed 1 um'
+  cmp_lit_ohana2014_emt_tm0_tm1-m6:
+    basis: derived
+    why: 'D157 / D256: pure unit rescale of the printed 5.3 um (Fig. 10(a) caption)'
+  cmp_lit_ohana2014_emt_tm0_tm2-m5:
+    basis: derived
+    why: 'D157 / D256: pure unit rescale of the printed 7 um (Fig. 10(b) caption)'

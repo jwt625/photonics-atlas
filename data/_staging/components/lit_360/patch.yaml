@@ -1,0 +1,235 @@
+# Audit patch lit_360 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_360-audit.md).
+# 153 metrics: 151 ok / 2 imprecise / 0 wrong; 27 components: 27 ok (roadm_4ch notes follow the m14 change).
+# 18 misses added (D153 geometry: ring_bus cross-section on the 8 geng2009 test rings, edge_taper width / BOX on the SSC).
+# After the patch: 27 components, 171 metrics.
+# Fixes: geng2009 input-to-output minimum IL 16.2 dB (Table 1) -> about 21 dB (text p.11; Fig. 10 vector data: best
+# passband about -20.5 dB), Table value in notes; design coupling coefficient note quotes the printed '0.9 to 0.11'.
+# Note-only cross-checks on ok rows: geng2009 heater rise / fall (Fig. 13 axis unit), Si wire 3 dB/cm (equals the
+# design assumption), belt2013 0.4 um kappa (axis-ratio check of the 13 cm-1 / 87 GHz text pair).
+components:
+  cmp_lit_geng2009_roadm_4ch:
+    notes: >-
+      Four reconfigurable add-drop MRRs R1-R4 on one bus (input, output, add A1-A4, drop D1-D4), Ti multi-ring heaters,
+      direct waveguide crossings, inverse-taper SSCs (separate rows). Table 1 (p.13) per-port values entered as
+      conditions (rule 9: one device). Measured with a broadband source, lensed SMFs, quasi-TE excitation (residual TM
+      peaks, p.9). Conflict: Table 1 prints 16.2 dB as the 'input to output' minimum IL, while the text gives 'about
+      21 dB' (p.11) and the Fig. 10 passband peaks at about -20.5 dB (vector data); the text value is entered (m14),
+      the Table 1 value is in the m14 notes. Not entered: design coupling coefficient 0.09-0.11 (printed '0.9 to 0.11',
+      amplitude per optical cycle, p.6; no registry parameter); per-ring gaps (only the 380-420 nm range is stated);
+      'tuning speed about 24.4 kHz' (= 1 / (21.5 + 19.5 us), not a 3-dB bandwidth); thermo-optic polarization rotation
+      (Fig. 14, TE peak ~11 dB above TM at 1.2 V: no component parameter). Values of other works in the introduction
+      (4.18 nm, 26.6 mW/nm, ref. [8]) and the heater design of ref. [47] not entered. Fab: 'We designed and fabricated
+      a four-channel ROADM' (p.1 abstract), all authors at the Institute of Semiconductors, CAS (p.1): first-person
+      statement, one org (rule 12). Process: 8-inch SOI, 248-nm DUV photolithography, ICP etch (p.7 Sec. 2.2); no
+      named process, process_name empty. Acknowledgments name only grants (no facility).
+    why: 'follows the m14 change (text value about 21 dB entered, Table 1 16.2 dB moved to notes)'
+metrics:
+  cmp_lit_geng2009_roadm_4ch-m14:
+    value: '21'
+    qualifier: approx
+    condition: "input to output (through port); quasi-TE, broadband source and OSA; text 'minimum insertion loss is
+      about 21 dB'"
+    locator: p.11 Sec. 3.2; p.10 Fig. 10; p.13 Table 1
+    notes: >-
+      Text 'The minimum insertion loss is about 21 dB, most of which is caused by the transmission loss in the four
+      direct crossings' (p.11). Fig. 10 (vector data): best passband of the five curves at about -20.5 to -20.6 dB
+      (curve maxima), consistent with the text. Table 1 prints 16.2 dB for this cell (p.13), which neither the text
+      nor Fig. 10 supports (the other Table 1 IL cells agree with the Fig. 9 / Fig. 11 peaks); not entered (D417
+      conflict). C band inferred: spectra 1540-1565 nm (Figs. 9-12); device stated for 'half C-band' (p.14).
+    why: 'p.11 text "about 21 dB" and p.10 Fig. 10 (curve maxima about -20.5 dB from the PDF vector paths) agree; the
+      Table 1 16.2 dB is the outlier (judgment call d)'
+  cmp_lit_geng2009_roadm_4ch-m5:
+    notes: "printed 'the coupling coefficient ranging from 0.9 to 0.11 is chosen, which corresponds to the gap ranging
+      from 380 nm to 420 nm' (p.6); 0.9 read as 0.09 (the paper's own 0.13 upper bound and Fig. 3 axis 0-0.3)"
+    why: 'p.6: the staged note silently corrected the printed "0.9 to 0.11"'
+  cmp_lit_geng2009_ti_heater-m1:
+    notes: "text value 21.5 us (p.12). Fig. 13 time axis is labelled 'ms', but with the 10 kHz drive the period is
+      0.1 ms and the trace period spans 100 axis units, so the axis reads as us; the text values are entered"
+    why: 'p.13 Fig. 13 render: axis label "Time (ms)" vs 10 kHz square wave (note-only cross-check on an ok row)'
+  cmp_lit_geng2009_ti_heater-m2:
+    notes: "text value 19.5 us (p.12). Fig. 13 time axis is labelled 'ms', but with the 10 kHz drive the period is
+      0.1 ms and the trace period spans 100 axis units, so the axis reads as us; the text values are entered"
+    why: 'p.13 Fig. 13 render: axis label "Time (ms)" vs 10 kHz square wave (note-only cross-check on an ok row)'
+  cmp_lit_geng2009_si_wire_300-m1:
+    notes: >-
+      printed 'about 1.2-dB transmission loss in the 4-mm-long waveguide' (budget term, origin not stated);
+      1.2 dB / 0.4 cm = 3.0 dB/cm (arithmetic on an author estimate stays author_estimate). The result equals the
+      3 dB/cm ring loss assumed in the scattering-matrix design (p.5), so the budget term may rest on that assumption.
+      C band inferred: values at the resonance / transmission peaks of the 1540-1565 nm spectra (Figs. 9-12); device
+      stated for 'half C-band' (p.14).
+    why: 'p.5 "with 3-dB/cm propagation loss in the MRR assumed" vs p.9 1.2 dB / 4 mm (note-only cross-check on an ok
+      row; basis author_estimate confirmed)'
+  cmp_lit_belt2013_sg_l1000_dw0p4-m1:
+    notes: >-
+      Fig. 5 'Measured Data' marker read at 16 cm-1 (marker centroid on a 5x render, +/- 2 cm-1; audit pixel read of the
+      embedded raster 16.2). The paper approximates kappa as half the measured reflection bandwidth (p.5); the right
+      axis (grating bandwidth, THz) is the same marker. Conflict: the text range 'from 13 to 310 cm-1' and '87 GHz'
+      (p.5, p.8) implies about 13 cm-1 for the smallest width difference; the two text numbers are one value (axis
+      ratio 2.275 THz / 350 cm-1: 87 GHz = 13.4 cm-1), while the marker sits at about 0.105 THz (D417: figure read kept,
+      flagged).
+    why: 'p.6 Fig. 5 pixel read (axes 0-350 cm-1 / 0-2.275 THz): 0.4 um marker 16.2 cm-1; the text pair 13 cm-1 /
+      87 GHz is internally consistent, so the conflict is figure vs text (note-only cross-check on an ok row)'
+add_metrics:
+  - metric_id: cmp_lit_geng2009_mrr_test_gap280-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap280
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap280-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap280
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap300-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap300
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap300-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap300
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap320-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap320
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap320-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap320
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap340-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap340
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap340-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap340
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap360-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap360
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap360-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap360
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap380-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap380
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap380-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap380
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap400-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap400
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap400-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap400
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap420-m7
+    component_id: cmp_lit_geng2009_mrr_test_gap420
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.8 Sec. 3.1
+    notes: '300 x 300 nm2 Si core of the R = 5 um MRR structure (p.4); the test MRRs are ''fabricated using the same process as the ROADM'' (p.8)'
+    why: 'D153: ring_bus cross-section requires width_nm; stated on the ROADM row (m6) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_mrr_test_gap420-m8
+    component_id: cmp_lit_geng2009_mrr_test_gap420
+    parameter: core_thickness_nm
+    value: '300'
+    unit: nm
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2; p.8 Sec. 3.1
+    notes: '300 nm top Si of the 8-inch SOI wafer (p.7; D402); same process as the ROADM (p.8)'
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; stated on the ROADM row (m7) but missing on the test rings'
+  - metric_id: cmp_lit_geng2009_ssc_inverse_taper-m5
+    component_id: cmp_lit_geng2009_ssc_inverse_taper
+    parameter: width_nm
+    value: '300'
+    unit: nm
+    condition: 'waveguide end of the taper (the 300 x 300 nm Si wire it feeds); the taper narrows to the 180 nm tip'
+    basis: design_target
+    locator: p.4 Sec. 2.1; p.7 Sec. 2.2
+    notes: '300 nm wire width (p.4); the SSC is a ''linearly inversed taper with 180-nm-wide tip'' integrated on the waveguide terminals (p.7); the wide-end width is the wire width, not printed separately'
+    why: 'D153: edge_taper top-view optional width_nm (dong2010b precedent, lit_345 audit)'
+  - metric_id: cmp_lit_geng2009_ssc_inverse_taper-m6
+    component_id: cmp_lit_geng2009_ssc_inverse_taper
+    parameter: box_thickness_um
+    value: '2'
+    unit: um
+    basis: design_target
+    locator: p.7 Sec. 2.2
+    notes: '2 um buried oxide of the 8-inch SOI wafer (D402)'
+    why: 'D153: edge_taper cross-section optional box_thickness_um, stated on p.7 (entered on the ROADM and Si wire rows only)'

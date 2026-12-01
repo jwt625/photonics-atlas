@@ -1,0 +1,101 @@
+# Audit patch lit_357 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_357-audit.md).
+# 58 metrics: 53 ok / 1 imprecise / 4 wrong; 11 components: 11 ok / 0 imprecise / 0 wrong. 1 miss added. After the
+# patch: 11 components, 57 metrics.
+# Fixes: zhang2019i VCSEL pre-linearization nonlinearity used the 49 GHz excursion of the linearized sweep, but the
+# 1st-iteration sweep spans about 55 GHz in the ROI (Fig. 3(e)/(f)); recomputed from the printed 1 - r2 with the
+# paper's own relation 1 - r2 = 12 (v_nl,rms / dv)^2 (p.4), which reproduces the printed 0.0043 / 0.0049 %:
+# 1.11 -> 0.96 % (up), 1.90 -> 1.66 % (down). DFB fm_efficiency 0.26 GHz/mA deleted: the 36 GHz excursion is the ROI
+# excursion (Fig. 6, 100 us of the 125 us ramp) while +/-70 mA is the full drive swing, so the ratio is not this
+# laser's FM efficiency. liu2022h 0.02 deg beam width deleted (idealized uniform-aperture calculation, not this
+# device); pitch 0.775 um is printed in um (D256: design_target). Note-only: isichenko2023a beam-width axes are
+# labelled in Fig. 2(d). Miss: isichenko2023a PIC footprint from the Fig. 2(b) labels (5.2 cm x 4.8 cm).
+components:
+  cmp_lit_zhang2019i_dfb_optilab:
+    notes: >-
+      Purchased device under test (p.7): vendor as fab (rule 12). Wavelength not printed; model name DFB-1550 and the
+      1550 nm setup (wavelength_inferred). Used for the 3D imaging demo (15 mW at the transmit aperture, system value,
+      not entered). 36 GHz excursion printed as 'approximately'. FM efficiency not entered: the approximately 36 GHz
+      excursion is the excursion inside the 100 us ROI (Fig. 6 sweeps run from about 36 GHz to 0 over 100 us) while the
+      +/-70 mA (140 mA pp) swing spans the whole 125 us ramp of a pre-distorted (non-triangular) drive, so 36 GHz /
+      140 mA = 0.26 GHz/mA is not a Delta f / Delta I of this laser (the ratio is not printed; D83g).
+    why: 'p.7 + p.7 Fig. 6 page render: the 36 GHz is the ROI excursion; fm_efficiency_ghz_per_ma-m3 deleted, value
+      and reason recorded here'
+  cmp_lit_liu2022h_opa_64ch:
+    notes: >-
+      Fab: 'fabricated on a silicon on insulator wafer using the silicon photonic process' (p.2) with no org named: fab
+      empty (D80b); no facility acknowledged (funding only). Si device-layer thickness, BOX and cladding are not stated
+      in the main text (Supplement 1 not cached). Chip wire-bonded to a PCB (p.3 Fig. 2(b)); TE input through an
+      apodized grating coupler of a cited design (ref. [22], no values). Not entered: GAD centre-to-edge ratio
+      measured ~7 dB / design 7.5 dB and theoretical -30 dB SLL (no parameter), near-field 13 deg in-slab steering at
+      40 deg, Fig. 3(c) per-angle SLL / spot-size points (text values used), 49.6 um horizontal aperture
+      (64 x 0.775 um, arithmetic); calculated 0.02 deg beam width of an ideal uniform 4 mm aperture (p.4; an
+      idealization, not this device, whose emission decays along the grating); vertical emission angles 1.4 deg and
+      14.9 deg at the ends of the 1480-1580 nm tuning range (p.4, Fig. 4(a); which angle belongs to which wavelength
+      is not stated).
+    why: 'opa_64ch-m10 deleted (idealized calculation); Fig. 4(a) angles recorded as not entered (wavelength pairing not
+      stated, D159 style)'
+metrics:
+  cmp_lit_zhang2019i_vcsel_raycan-m3:
+    value: '0.96'
+    condition: >-
+      up ramp, before linearization (1st iteration, triangle drive); rms residual 544 MHz; 4 kHz triangular drive
+      (Tramp 125 us), 150 mV pp on 3 V DC bias; 1st-iteration sweep excursion in the 100 us ROI about 55 GHz
+      (Fig. 3(f)), not the 49 GHz of the linearized sweep
+    locator: p.6 Fig. 3(f); p.4 Sec. 3; p.5 Sec. 4
+    notes: >-
+      sqrt((1 - r2) / 12) with the printed 1 - r2 = 1.1 x 10^-3 of Fig. 3(f) and the paper's relation
+      1 - r2 = 12 (v_nl,rms / dv)^2 (p.4) = 0.96 %; the same relation reproduces the printed 0.0043 / 0.0049 % from
+      the 256th-iteration 1 - r2 (2.2 / 2.8 x 10^-8). Cross-check: 544 MHz / about 55 GHz (Fig. 3(f) red sweep, page
+      render) = 0.99 %. The printed 259x reduction is the ratio of the rms values (544 / 2.1 MHz), not of the relative
+      nonlinearities
+    why: 'p.6 Fig. 3(f) page render: the 1st-iteration sweep spans 0 to about 55 GHz in the ROI; 544 MHz / 49 GHz
+      (1.11 %) used the linearized sweep excursion'
+  cmp_lit_zhang2019i_vcsel_raycan-m4:
+    value: '1.66'
+    condition: >-
+      down ramp, before linearization (1st iteration, triangle drive); rms residual 931 MHz; 4 kHz triangular drive
+      (Tramp 125 us), 150 mV pp on 3 V DC bias; 1st-iteration sweep excursion in the 100 us ROI about 55 GHz
+      (Fig. 3(e)), not the 49 GHz of the linearized sweep
+    locator: p.6 Fig. 3(e); p.4 Sec. 3; p.5 Sec. 4
+    notes: >-
+      sqrt((1 - r2) / 12) with the printed 1 - r2 = 3.3 x 10^-3 of Fig. 3(e) and the paper's relation
+      1 - r2 = 12 (v_nl,rms / dv)^2 (p.4) = 1.66 %. Cross-check: 931 MHz / about 55 GHz (Fig. 3(e) red sweep, page
+      render) = 1.69 %. The printed 388x reduction is the ratio of the rms values (931 / 2.4 MHz)
+    why: 'p.6 Fig. 3(e) page render: the 1st-iteration sweep spans about 55 GHz to 0 in the ROI; 931 MHz / 49 GHz
+      (1.90 %) used the linearized sweep excursion'
+  cmp_lit_liu2022h_opa_64ch-m2:
+    basis: design_target
+    locator: p.2 Sec. 2; p.4 Sec. 2
+    notes: 'printed 775 nm (p.2) and 0.775 um (p.4 "64 x 0.775 um"); design value'
+    why: 'D256: the stored-unit form 0.775 um is printed (p.4), so the unit conversion does not make the row derived'
+  cmp_lit_isichenko2023a_grating_emitter_4x5mm-m1:
+    notes: >-
+      printed 3.5 mm; mm -> um. Axis assignment: Fig. 2(d) labels the x-axis (red) intensity profile '3.5 mm' and the
+      y-axis (blue) profile '2.5 mm' (page render); p.9 Methods ties x to the slab expander and y to the grating
+    why: 'note-only on an ok row: p.20 Fig. 2(d) page render labels the widths per axis (staged note cited only the
+      profile markers)'
+  cmp_lit_isichenko2023a_grating_emitter_4x5mm-m2:
+    notes: >-
+      printed 2.5 mm; mm -> um. Axis assignment: Fig. 2(d) labels the y-axis (blue) intensity profile '2.5 mm'
+      (page render); p.9 Methods ties y to the grating emitter
+    why: 'note-only on an ok row: p.20 Fig. 2(d) page render labels the widths per axis'
+delete_metrics:
+  - id: cmp_lit_zhang2019i_dfb_optilab-m3
+    why: 'p.7 + Fig. 6: the approximately 36 GHz is the excursion inside the 100 us ROI, the +/-70 mA swing spans the
+      full 125 us ramp of a pre-distorted drive; 36 GHz / 140 mA is not the laser''s Delta f / Delta I (value and reason
+      in the component notes)'
+  - id: cmp_lit_liu2022h_opa_64ch-m10
+    why: 'p.4: 0.02 deg is the calculated beam width of an ideal uniform 4 mm aperture, an idealization rather than this
+      device (its emission decays along the grating); consistent with leaving out the theoretical -30 dB SLL'
+add_metrics:
+  - metric_id: cmp_lit_isichenko2023a_beam_delivery_pic-m4
+    component_id: cmp_lit_isichenko2023a_beam_delivery_pic
+    parameter: footprint_um2
+    value: '2496000000'
+    unit: um2
+    condition: whole beam-delivery PIC, 5.2 cm x 4.8 cm as labelled on the Fig. 2(b) photograph
+    basis: derived
+    locator: p.20 Fig. 2(b)
+    notes: '52000 um x 48000 um from the Fig. 2(b) dimension labels (5.2 cm, 4.8 cm; 1 cm scale bar agrees); product
+      not printed'
+    why: 'D153 / Contract v5: figure-labelled dimensions of the component itself (the whole PIC is this row)'

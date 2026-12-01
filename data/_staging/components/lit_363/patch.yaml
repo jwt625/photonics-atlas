@@ -1,0 +1,446 @@
+# Audit patch lit_363 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_363-audit.md).
+# 198 metrics: 160 ok / 36 imprecise / 2 wrong; 49 components: 46 ok / 2 imprecise / 1 wrong. 18 misses added (D153
+# geometry, fiber MFD). After the patch: 48 components, 214 metrics.
+# Fixes: chen2014b 20 bandwidth rows gain band c_band inferred (rule 8) and 3 eye-diagram rows wavelength 1550 nm;
+# fukuda2005 SSC 'dB/point' losses per_facet, SSC fab org_ntt ('we made spot-size converters', single-org author list,
+# D72), FWM conditions no longer tie Fig. 5 to the +7 dBm setup (Fig. 4 fit gives -38 dB there); mckenna2020 Table 1
+# intrinsic / extrinsic rates author_estimate (D403); soraceagaskar2019 R 100 um ring 300 MHz linewidth deleted
+# (contradicts Q_L 450,000 and Fig. 2), 1092 nm edge coupler deleted (bound direction of '< -1.7 dB/facet' ambiguous),
+# MZM 0.4 dB/device scope per_component, MZM extinction rows get 1550 nm / TE.
+components:
+  cmp_lit_fukuda2005_ssc:
+    fab_org_ids: org_ntt
+    notes: 'Fab org_ntt: ''For efficient coupling between the Si wires and external fiber, we made spot-size converters
+      (SSCs) at the ends of the Si wires'' (p.3 Sec. 2.1) is a first-person fabrication statement and all authors are at
+      NTT Microsystem Integration Laboratories (p.1; D72, fukuda2006 SSC precedent, pre-2025 NTT -> org_ntt). The Si wire
+      rows stay fab-empty (passive ''were fabricated on SOI wafer'', details cited to ref. [7]; per-component fab, D515).
+      SSC design cited to ref. [4] (authors'' own earlier work); the coupling losses are stated for these samples without
+      a citation (p.3) and entered as measured (D167). Platform sion = fiber-facing SiOxNy core (D82f).'
+    why: 'p.3 Sec. 2.1 ''we made spot-size converters (SSCs)'': first-person fabrication with a single-org author list (D72);
+      the staged note called the sample sentence passive only'
+  cmp_lit_soraceagaskar2019_lpcvd200_ring_r100:
+    notes: 'Fab MIT Lincoln Laboratory: ''All devices reported in this paper were fabricated using a production-class 200-mm-diameter-wafer
+      silicon toolset housed in MIT-LL''s Microelectronics Laboratory'' (p.2 Sec. II). Loss extracted with the linear-regression
+      method of ref. [14]; the ring is stated ''slightly over-coupled'' from the linewidth, so q_intrinsic, q_external and
+      the 0.2 dB/cm loss rest on that regime (D403: author_estimate). Printed linewidth 300 MHz (p.3) not entered: it contradicts
+      the paper''s own loaded Q of 450,000 (f / Q_L = about 429 MHz at 1552.96 nm; 1 / Q_L = 1 / Q_i + 1 / Q_c with the
+      printed 1.5e6 and 6.6e5 gives 4.6e5, consistent) and the Fig. 2 resonance (half-depth full width about 3.5-4.5 pm,
+      i.e. about 430-560 MHz, page render read); 300 MHz is close to f / Q_c = 292 MHz. Table VI ''< 300 MHz linewidth available''
+      names no ring. Group index 1.76 is on cmp_lit_soraceagaskar2019_lpcvd200_ring_to (ring identity not stated).'
+    why: 'p.3 Fig. 2 page render + printed Q values: the 300 MHz linewidth row is deleted (see delete_metrics); note records
+      the value and the check'
+  cmp_lit_soraceagaskar2019_lpcvd100_edge_coupler_633:
+    notes: 'Fab MIT Lincoln Laboratory: ''All devices reported in this paper were fabricated using a production-class 200-mm-diameter-wafer
+      silicon toolset housed in MIT-LL''s Microelectronics Laboratory'' (p.2 Sec. II). Deep-etched facet (p.2); coupler
+      geometry and test fiber not stated. The 1092 nm library coupler (Table VIII, p.11) prints ''< -1.7 dB/facet'': with
+      the paper''s transmission sign convention (- 2.1 / - 1.2 dB/facet, ''< - 30 dB crosstalk'' = better than 30 dB) the
+      bound literally reads as a loss above 1.7 dB, while a library summary suggests a loss below 1.7 dB; bound direction
+      ambiguous, not entered (D156 / D159 spirit) and that coupler has no row.'
+    why: 'p.11 Table VIII page render: records the deleted 1092 nm coupler bound and the reason on the sibling coupler row'
+metrics:
+  cmp_lit_chen2014b_si_lpin_w0p5-m9:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'opto-electrical 3-dB bandwidth from small-signal S21, single device; (C band inferred: wavelength not stated
+      for this measurement; abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m10:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'opto-electrical 3-dB bandwidth from small-signal S21, single device; (C band inferred: wavelength not stated
+      for this measurement; abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m11:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'opto-electrical 3-dB bandwidth from small-signal S21, single device; (C band inferred: wavelength not stated
+      for this measurement; abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m12:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m13:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m14:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m4:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'single device, small-signal S21; (C band inferred: wavelength not stated for this measurement; abstract
+      states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m5:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'single device, small-signal S21; 50 GHz is the upper limit of the equipment range; (C band inferred: wavelength
+      not stated for this measurement; abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m6:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale; (C band inferred: wavelength not stated for this measurement; abstract states responsivity
+      across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m7:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale; (C band inferred: wavelength not stated for this measurement; abstract states responsivity
+      across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m8:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale; (C band inferred: wavelength not stated for this measurement; abstract states responsivity
+      across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p4-m1:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p4-m2:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p4-m3:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p6-m1:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p6-m2:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p6-m3:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p7-m1:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p7-m2:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p7-m3:
+    band: c_band
+    wavelength_inferred: 'true'
+    condition: 'wafer-scale opto-electrical 3-dB bandwidth; (C band inferred: wavelength not stated for this measurement;
+      abstract states responsivity across the C-band, eye test at 1.55 um)'
+    why: 'skill rule 8: no wavelength printed for the S21 data, operating band stated (abstract p.1 ''across the C-band'';
+      p.3 Sec. III.C 1.55 um laser)'
+  cmp_lit_chen2014b_si_lpin_w0p5-m15:
+    wavelength_nm: '1550'
+    why: 'p.3 Sec. III.C ''Light from a 1.55 um laser'': stated wavelength was only in the condition text'
+  cmp_lit_chen2014b_si_lpin_w0p5-m16:
+    wavelength_nm: '1550'
+    why: 'p.3 Sec. III.C ''Light from a 1.55 um laser'': stated wavelength was only in the condition text'
+  cmp_lit_chen2014b_bl_vpin_w0p8-m9:
+    wavelength_nm: '1550'
+    why: 'p.3 Sec. III.C ''Light from a 1.55 um laser'': stated wavelength was only in the condition text'
+  cmp_lit_fukuda2005_ssc-m1:
+    scope: per_facet
+    notes: printed '0.5 dB/point' (one fiber-to-SSC interface); wavelength not printed (C-band experiments)
+    why: p.3 Sec. 2.1 'dB/point' = one facet interface; edge_taper primary scope per_facet (component_layouts.yaml; fukuda2006
+      SSC and lit_345 audit precedents)
+  cmp_lit_fukuda2005_ssc-m2:
+    scope: per_facet
+    notes: printed '3.0 dB/point' (one fiber-to-SSC interface); wavelength not printed (C-band experiments)
+    why: p.3 Sec. 2.1 'dB/point' = one facet interface; edge_taper primary scope per_facet (component_layouts.yaml; fukuda2006
+      SSC and lit_345 audit precedents)
+  cmp_lit_fukuda2005_fwm_l1p58cm-m1:
+    condition: degenerate FWM; CE = peak level ratio of the conjugate 2v1-v2 to the idler v2 at the output (Sec. 2.2); TE;
+      flat-region maximum of the Fig. 5 detuning sweep; pump power of Fig. 5 not stated (the Sec. 2.2 +7 dBm setup gives
+      about -38 dB on the Fig. 4 fit y = 1.8891x - 51.245 for 1.58 cm, so Fig. 5 was not taken at +7 dBm)
+    why: 'p.4 Fig. 4 page render: fit at +7 dBm = -38.0 dB, 4 dB below the Fig. 5 / p.4 -34 dB, so the +7 dBm setup power
+      cannot be read as the Fig. 5 pump power'
+  cmp_lit_fukuda2005_fwm_l0p74cm-m1:
+    condition: degenerate FWM; CE = peak level ratio of the conjugate 2v1-v2 to the idler v2 at the output (Sec. 2.2); TE;
+      flat-region maximum of the Fig. 5 detuning sweep; pump power of Fig. 5 not stated (the Sec. 2.2 +7 dBm setup gives
+      about -38 dB on the Fig. 4 fit y = 1.8891x - 51.245 for 1.58 cm, so Fig. 5 was not taken at +7 dBm)
+    why: 'p.4 Fig. 4 page render: fit at +7 dBm = -38.0 dB, 4 dB below the Fig. 5 / p.4 -34 dB, so the +7 dBm setup power
+      cannot be read as the Fig. 5 pump power'
+  cmp_lit_fukuda2005_fwm_l0p45cm-m1:
+    condition: degenerate FWM; CE = peak level ratio of the conjugate 2v1-v2 to the idler v2 at the output (Sec. 2.2); TE;
+      flat-region maximum of the Fig. 5 detuning sweep; pump power of Fig. 5 not stated (the Sec. 2.2 +7 dBm setup gives
+      about -38 dB on the Fig. 4 fit y = 1.8891x - 51.245 for 1.58 cm, so Fig. 5 was not taken at +7 dBm)
+    why: 'p.4 Fig. 4 page render: fit at +7 dBm = -38.0 dB, 4 dB below the Fig. 5 / p.4 -34 dB, so the +7 dBm setup power
+      cannot be read as the Fig. 5 pump power'
+  cmp_lit_fukuda2005_fwm_l0p35cm-m1:
+    condition: degenerate FWM; CE = peak level ratio of the conjugate 2v1-v2 to the idler v2 at the output (Sec. 2.2); TE;
+      flat-region maximum of the Fig. 5 detuning sweep; pump power of Fig. 5 not stated (the Sec. 2.2 +7 dBm setup gives
+      about -38 dB on the Fig. 4 fit y = 1.8891x - 51.245 for 1.58 cm, so Fig. 5 was not taken at +7 dBm)
+    why: 'p.4 Fig. 4 page render: fit at +7 dBm = -38.0 dB, 4 dB below the Fig. 5 / p.4 -34 dB, so the +7 dBm setup power
+      cannot be read as the Fig. 5 pump power'
+  cmp_lit_mckenna2020_coupled_racetracks-m1:
+    basis: author_estimate
+    notes: '(kappa_a,i, kappa_b,i)/2pi = (591, 466) MHz; the intrinsic / extrinsic split rests on the stated coupling regime
+      (''undercoupled'', p.4) and the extraction is not described; Table 1 calls the values measured but the regime is not
+      shown to be determined from the data (D403, D418); the printed totals (923 / 600 MHz) stay measured. Mode a: 591 +
+      206 = 797 MHz, not the printed 923 MHz.'
+    why: 'p.4 Sec. 3 + p.7 Table 1: intrinsic / extrinsic rates from an unexplained fit with a stated regime -> author_estimate
+      (D403 strict, as on the soraceagaskar2019 R 100 um ring in this batch)'
+  cmp_lit_mckenna2020_coupled_racetracks-m2:
+    basis: author_estimate
+    notes: 'Table 1 intrinsic rate of mode b; the intrinsic / extrinsic split rests on the stated coupling regime (''undercoupled'',
+      p.4) and the extraction is not described; Table 1 calls the values measured but the regime is not shown to be determined
+      from the data (D403, D418); the printed totals (923 / 600 MHz) stay measured. Mode a: 591 + 206 = 797 MHz, not the
+      printed 923 MHz.'
+    why: 'p.4 Sec. 3 + p.7 Table 1: intrinsic / extrinsic rates from an unexplained fit with a stated regime -> author_estimate
+      (D403 strict, as on the soraceagaskar2019 R 100 um ring in this batch)'
+  cmp_lit_mckenna2020_coupled_racetracks-m3:
+    basis: author_estimate
+    notes: '(kappa_a,e, kappa_b,e)/2pi = (206, 134) MHz; the intrinsic / extrinsic split rests on the stated coupling regime
+      (''undercoupled'', p.4) and the extraction is not described; Table 1 calls the values measured but the regime is not
+      shown to be determined from the data (D403, D418); the printed totals (923 / 600 MHz) stay measured. Mode a: 591 +
+      206 = 797 MHz, not the printed 923 MHz.'
+    why: 'p.4 Sec. 3 + p.7 Table 1: intrinsic / extrinsic rates from an unexplained fit with a stated regime -> author_estimate
+      (D403 strict, as on the soraceagaskar2019 R 100 um ring in this batch)'
+  cmp_lit_mckenna2020_coupled_racetracks-m4:
+    basis: author_estimate
+    notes: 'Table 1 extrinsic rate of mode b; the intrinsic / extrinsic split rests on the stated coupling regime (''undercoupled'',
+      p.4) and the extraction is not described; Table 1 calls the values measured but the regime is not shown to be determined
+      from the data (D403, D418); the printed totals (923 / 600 MHz) stay measured. Mode a: 591 + 206 = 797 MHz, not the
+      printed 923 MHz.'
+    why: 'p.4 Sec. 3 + p.7 Table 1: intrinsic / extrinsic rates from an unexplained fit with a stated regime -> author_estimate
+      (D403 strict, as on the soraceagaskar2019 R 100 um ring in this batch)'
+  cmp_lit_soraceagaskar2019_lpcvd200_to_mzi-m1:
+    wavelength_nm: '1550'
+    polarization: te
+    why: 'p.11 Sec. IV.A ''at 1550 nm'' and p.12 Table IX ''1550 nm TE active component library'': stated conditions were
+      only in the condition text'
+  cmp_lit_soraceagaskar2019_lpcvd200_to_mzi-m2:
+    wavelength_nm: '1550'
+    polarization: te
+    why: 'p.11 Sec. IV.A ''at 1550 nm'' and p.12 Table IX ''1550 nm TE active component library'': stated conditions were
+      only in the condition text'
+  cmp_lit_soraceagaskar2019_lpcvd200_to_mzi-m4:
+    scope: per_component
+    notes: 'printed ''Insertion loss ~0.4 dB/device'' (Table IX); method not stated. Scope per_component: the value is per
+      device and cannot include the facet couplers (2.1 dB/facet, Table VI); it equals two 0.2 dB adiabatic couplers (Table
+      VI) and p.11 puts most of the MZM loss in one coupler s-bend (consistency check only).'
+    why: 'p.12 Table IX ''/device'' + p.10 Table VI 2.1 dB/facet: an on-chip per-device value, not an unspecified scope
+      (judgment call 7)'
+delete_metrics:
+- id: cmp_lit_soraceagaskar2019_lpcvd200_ring_r100-m1
+  why: 'p.3 printed 300 MHz contradicts the paper''s own loaded Q 450,000 (429 MHz), its Q_i / Q_c (Q_L 4.6e5) and the Fig.
+    2 resonance width (about 3.5-4.5 pm); value and check in the component notes (lit_345 audit Q2 precedent: a claim contradicted
+    by the paper''s own data is not entered)'
+delete_components:
+- id: cmp_lit_soraceagaskar2019_lpcvd100_edge_coupler_1092
+  why: 'p.11 Table VIII ''< -1.7 dB/facet'': bound direction ambiguous under the paper''s transmission sign convention (literal
+    reading loss > 1.7 dB, the entered row said < 1.7 dB); D156 / D159 spirit; no other metric on the row; value and reason
+    on cmp_lit_soraceagaskar2019_lpcvd100_edge_coupler_633'
+add_metrics:
+- metric_id: cmp_lit_fukuda2005_ssc-m7
+  component_id: cmp_lit_fukuda2005_ssc
+  parameter: mfd_fiber_um
+  value: '4.3'
+  unit: um
+  condition: small-core test fiber of the 0.5 dB/point value
+  basis: specification
+  locator: p.3 Sec. 2.1
+  notes: printed 'small-core fiber with a mode-field diameter of 4.3 um' (the fiber of the 0.5 dB/point value)
+  why: 'miss: fiber MFD of the 0.5 dB/point coupling (rule 4 specification), fukuda2006 precedent'
+- metric_id: cmp_lit_fukuda2005_ssc-m8
+  component_id: cmp_lit_fukuda2005_ssc
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. 2.1; Fig. 1
+  notes: Si layer of the reverse taper (Si wire 200 nm thick)
+  why: 'miss: edge_taper xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_fukuda2005_ssc-m9
+  component_id: cmp_lit_fukuda2005_ssc
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  basis: design_target
+  locator: p.3 Sec. 2.1
+  notes: printed '3-um SiO2 layer' of the SOI wafer
+  why: 'miss: stated stack (D153), fukuda2006 SSC precedent'
+- metric_id: cmp_lit_fukuda2005_ssc-m10
+  component_id: cmp_lit_fukuda2005_ssc
+  parameter: width_nm
+  value: '400'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. 2.1; Fig. 1
+  notes: Si wire width at the taper input (the taper narrows to the 80 nm tip)
+  why: 'miss: stated geometry (D153; edge_taper top optional width_nm)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_edge_coupler-m2
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_edge_coupler
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.9 Sec. III.B
+  notes: 200 nm LPCVD SiN layer of the SWIR module (p.2 'This layer is 200 nm thick for our SWIR waveguides')
+  why: 'miss: edge_taper xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd100_edge_coupler_633-m2
+  component_id: cmp_lit_soraceagaskar2019_lpcvd100_edge_coupler_633
+  parameter: core_thickness_nm
+  value: '100'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.10 Sec. III.C
+  notes: 100 nm LPCVD SiN layer of the visible / NIR module (p.2 Sec. II.A.1; p.10 Sec. III.C)
+  why: 'miss: edge_taper xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_al2o3_edge_coupler-m2
+  component_id: cmp_lit_soraceagaskar2019_al2o3_edge_coupler
+  parameter: core_thickness_nm
+  value: '100'
+  unit: nm
+  basis: design_target
+  locator: p.6 Sec. II.C.1; p.11 Sec. III.D
+  notes: ALD alumina target thickness 100 nm of the 100 nm alumina module
+  why: 'miss: edge_taper xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_bend-m4
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_bend
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.9 Sec. III.B
+  notes: 200 nm LPCVD SiN layer of the SWIR module (p.2 'This layer is 200 nm thick for our SWIR waveguides')
+  why: 'miss: waveguide_xsec core thickness (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd100_bend_633-m3
+  component_id: cmp_lit_soraceagaskar2019_lpcvd100_bend_633
+  parameter: core_thickness_nm
+  value: '100'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.10 Sec. III.C
+  notes: 100 nm LPCVD SiN layer of the visible / NIR module (p.2 Sec. II.A.1; p.10 Sec. III.C)
+  why: 'miss: waveguide_xsec core thickness (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd100_bend_1092-m3
+  component_id: cmp_lit_soraceagaskar2019_lpcvd100_bend_1092
+  parameter: core_thickness_nm
+  value: '100'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.10 Sec. III.C
+  notes: 100 nm LPCVD SiN layer of the visible / NIR module (p.2 Sec. II.A.1; p.10 Sec. III.C)
+  why: 'miss: waveguide_xsec core thickness (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_al2o3_bend_r80-m3
+  component_id: cmp_lit_soraceagaskar2019_al2o3_bend_r80
+  parameter: core_thickness_nm
+  value: '100'
+  unit: nm
+  basis: design_target
+  locator: p.6 Sec. II.C.1; p.11 Sec. III.D
+  notes: ALD alumina target thickness 100 nm
+  why: 'miss: waveguide_xsec core thickness (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_adiabatic_coupler-m3
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_adiabatic_coupler
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II.A.1; p.9 Sec. III.B
+  notes: 200 nm LPCVD SiN layer of the SWIR module (p.2 'This layer is 200 nm thick for our SWIR waveguides')
+  why: 'miss: coupler xsec core thickness (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box3-m4
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box3
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.7 Sec. II.D; p.2 Sec. II.A.1
+  notes: heater module integrated only with the 200 nm LPCVD SiN platform (p.7)
+  why: 'miss: heater_ps xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box3-m5
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box3
+  parameter: heater_gap_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.7 Sec. II.D.1
+  notes: TiN heater 'separated from the waveguide layer by an annealed 2-um-thick SiO2 layer'
+  why: 'miss: heater_ps xsec optional heater_gap_um, stated (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box5-m6
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box5
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.7 Sec. II.D; p.2 Sec. II.A.1
+  notes: heater module integrated only with the 200 nm LPCVD SiN platform (p.7)
+  why: 'miss: heater_ps xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box5-m7
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box5
+  parameter: heater_gap_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.7 Sec. II.D.1
+  notes: TiN heater 'separated from the waveguide layer by an annealed 2-um-thick SiO2 layer'
+  why: 'miss: heater_ps xsec optional heater_gap_um, stated (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box10-m4
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box10
+  parameter: core_thickness_nm
+  value: '200'
+  unit: nm
+  basis: design_target
+  locator: p.7 Sec. II.D; p.2 Sec. II.A.1
+  notes: heater module integrated only with the 200 nm LPCVD SiN platform (p.7)
+  why: 'miss: heater_ps xsec required core_thickness_nm (D153)'
+- metric_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box10-m5
+  component_id: cmp_lit_soraceagaskar2019_lpcvd200_tops_box10
+  parameter: heater_gap_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.7 Sec. II.D.1
+  notes: TiN heater 'separated from the waveguide layer by an annealed 2-um-thick SiO2 layer'
+  why: 'miss: heater_ps xsec optional heater_gap_um, stated (D153)'

@@ -1,0 +1,104 @@
+# Audit patch lit_353 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_353-audit.md).
+# 35 metrics: 31 ok / 4 imprecise / 0 wrong; 5 components: 3 ok / 2 imprecise / 0 wrong. 1 miss added. After the patch:
+# 5 components, 36 metrics.
+# Fixes: fortier2011 RF-power row gets the stated 980 nm illumination wavelength; the 12-GHz rating row loses bias_v
+# (+9 V is the operating bias, the rating's bias is not printed); photodiode diameter 60 um added as absorber_width_um
+# (circular-mesa precedent chen2019 / sun2018), component notes updated. jankowski2021 simulated GVD rows marked
+# wavelength_inferred (the text prints no wavelength with the values); OPA component notes get the cross-note that the
+# paper says these waveguides were characterized by SHG in its ref. [15] (lit:jankowski2020); note-only cross-check on
+# the 88 dB row (detection band of the signal photoreceiver).
+components:
+  cmp_lit_fortier2011_ingaas_pin_pd:
+    notes: >-
+      Optical-to-microwave converter of the photonic 10 GHz oscillator (one per comb system); larger area and a thinner
+      InP cap chosen to improve power handling and reduce AM-to-PM conversion (p.9, ref. [29]). Fab
+      org_discovery_semiconductors: the acknowledgment thanks Discovery Semiconductor for providing the photodiodes
+      (p.11; vendor of the supplied device, rule 12; printed singular 'Discovery Semiconductor', alias missing,
+      reported). Subtype other: illumination geometry not stated. Platform empty (no guiding stack; D422). Text layer
+      garbled on pages 12-13 (references) and in symbols only (mu, ohm) on p.9; the values used are from clean
+      passages. Rule-13 judgment: entered as a component of the demonstrated oscillator (its output is the 10 GHz
+      signal under test), not a setup instrument; the measuring chain is the mixer, phase-noise system and counter.
+      Diameter 60 um entered as absorber_width_um (circular-mesa precedent, specification of the supplied part). Not
+      entered: oscillator-level phase noise -104 dBc/Hz at 1 Hz and -157 dBc/Hz shot-noise floor, 760 as jitter, 8e-16
+      instability (system of bulk Ti:sapphire combs and ULE-cavity lasers, D411); calculated shot-noise floor; 1 GHz
+      pulse train harmonics up to ~15 GHz; InP cap 0.3 um (no parameter); scaling estimates in Supp. Sec. 3 (1.2 W /
+      400 mA, cited photodiodes).
+    why: 'p.9 Methods "The photodiodes are 60 um in diameter": entered as absorber_width_um (added -m5, chen2019 /
+      sun2018 mesa-diameter precedent); the staged note said no parameter exists'
+  cmp_lit_jankowski2021_ppln_opa_6mm:
+    notes: >-
+      Cached text is the arXiv v2 full paper 'Quasi-static Optical Parametric Amplification' (Optica-style article,
+      compiled 2022-04-05); the source row's DOI is the NLO 2021 conference paper of the same authors (coordinator:
+      keep, distill the cached text). Fab org_stanford_university + org_harvard_university: 'Electrode patterning and
+      poling was performed at' SNF, SNSF and the Cell Sciences Imaging Facility; 'Patterning and dry etching was
+      performed at' the Harvard Center for Nanoscale Systems (p.7 Acknowledgments), stated places (D448; hamrouni2024
+      and desiatov2019 pattern). Facilities SNF, SNSF, org_cell_sciences_imaging_facility,
+      org_center_for_nanoscale_systems. Film supplier NANOLN (note only, D428). Facet preparation was done by Disco
+      Hi-Tec America, Inc. (p.7; not in the registry, reported). The paper states that these waveguides were
+      characterized earlier by SHG ('previous characterization of these waveguides using SHG', p.4 Sec. 3B, ref. [15] =
+      lit:jankowski2020, cmp_lit_jankowski2020_nanoppln_shg_6mm: same 700 nm NANOLN film, 1850 nm top width, 340 nm
+      etch, 6 mm); cross-note only, no values taken from ref. [15] (rule 3). Pump: 80 fs pulses at 1045 nm, 100 MHz,
+      free-space reflective-objective coupling (input facet: cmp_lit_jankowski2021_facet_objective). All pulse
+      energies and efficiencies are referred to inside the waveguide (p.3). Not entered: poling period 5.12 um
+      (poling_period_um not allowed for amplifier, registry gap; TE20 SHG nearly phase-matched at 4.99 um, simulated);
+      simulated GVM ~5 fs/mm (no parameter); fitted gain coefficient 35.5 dB/sqrt(pJ) vs 55 dB/sqrt(pJ) predicted (no
+      parameter); OPG onset at 60 fJ (detection-limited); pump depletion > 10 % above 4 pJ and > 60 % at high energy
+      (no parameter); supercontinuum 900-2900 nm in saturation (supercontinuum spans excluded from comb_span_nm);
+      simulated 41 % pump coupling into TE00, 16 % clamp and 55 % depletion (model fits); saturated OPG at about 10 pJ
+      (conservative estimate) or 5 pJ (TE00-only estimate). A narrower waveguide and an identical waveguide with
+      larger phase mismatch produced no measurable 2 um signal (no values).
+    why: 'p.4 Sec. 3B "previous characterization of these waveguides using SHG ... [15]": same waveguides as the merged
+      jankowski2020 SHG row (D396-style cross-note between papers; geometry matches)'
+metrics:
+  cmp_lit_fortier2011_ingaas_pin_pd-m3:
+    wavelength_nm: '980'
+    notes: >-
+      printed 'approximately -8 dBm' with ~12 mW incident (p.10) and -8 dBm from 4 mA (p.5); bias printed '+ 9 V'.
+      Wavelength: 'Light near 980 nm (with ~50 nm bandwidth)' is coupled to the photodiodes (p.9 Methods), a stated
+      wavelength (D393); the comb is a pulse train, not a single line
+    why: 'p.9 Methods "Light near 980 nm (with ~50 nm bandwidth) is coupled to the photodiodes": stated illumination
+      wavelength of the operating point was missing from the row'
+  cmp_lit_fortier2011_ingaas_pin_pd-m4:
+    bias_v: ''
+    condition: 'rating of the supplied photodiodes; they are operated at +9 V bias (p.9), the bias of the rating is not
+      stated'
+    why: 'p.9 Methods: "+ 9 V bias" is the operating bias of the photodiodes in the system; the "12-GHz" rating is a part
+      designation printed without a bias, so bias_v 9 on a specification row overstates what is printed'
+  cmp_lit_jankowski2021_ppln_opa_6mm-m9:
+    wavelength_inferred: 'true'
+    notes: >-
+      printed k''_omega ~6 fs2/mm; fs2/mm = ps2/km (same number; hamrouni2024 precedent). No wavelength printed with
+      the value; 2090 nm = design signal centre and the wavelength of the simulated signal mode (Fig. 1(a) label), and
+      Fig. 1(d) shows the orange curve near zero there (inferred)
+    why: 'p.3 Sec. 2 prints the value without a wavelength; Fig. 1(d) is a curve versus signal wavelength (rule 8:
+      wavelength_inferred true)'
+  cmp_lit_jankowski2021_ppln_opa_6mm-m10:
+    wavelength_inferred: 'true'
+    notes: >-
+      printed k''_2omega ~80 fs2/mm; fs2/mm = ps2/km (same number). No wavelength printed with the value; 1045 nm =
+      pump centre and the wavelength of the simulated pump mode (Fig. 1(b) label), inferred
+    why: 'p.3 Sec. 2 prints the value without a wavelength; Fig. 1(d) blue curve is plotted versus wavelength (rule 8:
+      wavelength_inferred true)'
+  cmp_lit_jankowski2021_ppln_opa_6mm-m3:
+    notes: >-
+      printed 88 dB; arithmetic shown in the text (D80a). In saturation most added photons fall outside the OPA
+      bandwidth and the spectrum broadens (p.4-5). The signal powers in the ratio were measured with an extended
+      InGaAs photoreceiver (800-2200 nm sensitivity) behind a 1350 nm longpass filter (p.3-4), so the 200 uW and
+      3.7 uW cover the detected band only. Wavelength inferred: degenerate signal centred at 2090 nm by design (p.3);
+      no wavelength stated with this value.
+    why: 'p.3-4 Sec. 3A (NewFocus 2034, 800-2200 nm; FELH1350 longpass): detection band of the powers behind the
+      effective-gain arithmetic (note-only cross-check on an ok row)'
+add_metrics:
+  - metric_id: cmp_lit_fortier2011_ingaas_pin_pd-m5
+    component_id: cmp_lit_fortier2011_ingaas_pin_pd
+    parameter: absorber_width_um
+    value: '60'
+    unit: um
+    condition: 'photodiode diameter (circular device, as printed); absorber_width_um holds a mesa / active-area diameter
+      (chen2019, sun2018 precedent)'
+    basis: specification
+    locator: p.9 Methods
+    notes: 'printed "The photodiodes are 60 um in diameter" (mu garbled in the text layer, p.9); property of the supplied
+      part, measured or nominal not stated'
+    why: 'D153 geometry miss: the stated diameter has a registry home (absorber_width_um, used for circular mesa
+      diameters in cmp_lit_chen2019_utc_pd_d20-m7 and cmp_lit_sun2018_dev_a_mutc_si_d30-m6)'

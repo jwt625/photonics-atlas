@@ -1,0 +1,128 @@
+# Audit patch lit_364 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_364-audit.md).
+# 119 metrics: 113 ok / 5 imprecise / 1 wrong; 15 components: 14 ok / 0 imprecise / 1 wrong. 5 misses added.
+# After the patch: 14 components, 123 metrics.
+# Fixes: kues2017 ring row deleted (the only value, FSR 200 GHz, is the device value the Methods credits to the
+# authors' ref. 17, Reimer et al. Science 2016; the ring is introduced with ref. 17 on p.3 and never measured here:
+# D259 / D789 refinement); tsuchizawa2010 Fig. 17 per-connection halves 0.73 / 7.5 dB scope per_facet -> loopback_half
+# (schema rule c6; same group's tsuchizawa2005 SSC rows, D789); lensed-facet 3 um facet width width_nm -> tip_width_nm
+# (dong2010b facet-taper precedent, edge_taper template); BOX locators point to the kept Sec. III-A sentence first.
+# Misses: tsuchizawa2010 printed Fig. 17 fit intercepts 1.47 / 15.07 dB as fiber_to_fiber (dong2010b m1 precedent);
+# lensed-facet rib core 200 nm / slab 100 nm (D153; edge_taper xsec); baba2013 0 V notch depth about 25 dB (Fig. 2).
+metrics:
+  cmp_lit_tsuchizawa2010_rib_ssc-m1:
+    scope: loopback_half
+    notes: >-
+      Fig. 17 prints '0.73 dB' at the intercept arrow of line (a), while its fit label y = -1.47 - 3.96x gives a 1.47 dB
+      intercept, which the text defines as the coupling loss 'for two connections of input and output' (p.7); 0.73 =
+      1.47 / 2 is the per-connection half (identical input and output converters assumed; derived). The text also calls
+      0.73 dB the loss 'for two connections' (D417 conflict, the printed fit decides). Two-connection total in m9.
+      Wavelength not stated for Fig. 17 (other measurements of the paper at 1545-1560 nm).
+    why: 'p.7 Fig. 17 + Sec. III-B: half of a two-connection cutback intercept is loopback_half (schema rule c6; the same
+      group''s per-connection SSC values in lit:tsuchizawa2005 are loopback_half, D789); per_facet is for a facet isolated
+      on its own'
+  cmp_lit_tsuchizawa2010_rib_lensed_facet-m1:
+    scope: loopback_half
+    notes: >-
+      Fig. 17 prints '7.5 dB' at the intercept arrow of line (b), while its fit label y = -15.07 - 2.63x gives a 15.07 dB
+      intercept for the two connections (p.7 definition of the intercept); 7.5 = 15.07 / 2 per connection (identical
+      facets assumed; derived). The text calls 7.5 dB the loss 'for two connections' (D417 conflict, as the SSC row).
+      Two-connection total in m3. Wavelength not stated.
+    why: 'p.7 Fig. 17 + Sec. III-B: half of a two-connection cutback intercept is loopback_half (schema rule c6;
+      tsuchizawa2005 precedent, D789)'
+  cmp_lit_tsuchizawa2010_rib_lensed_facet-m2:
+    parameter: tip_width_nm
+    condition: Si rib core width at the chip facet ('core expanded to 3 um width at the end'); no taper length printed
+    why: 'p.7 Sec. III-B: the widened facet end is the edge_taper tip (dong2010b facet_taper_lensed_fiber-m2 stores its
+      3.0 um facet end as tip_width_nm); width_nm would read as the waveguide width'
+  cmp_lit_tsuchizawa2010_rib_ssc-m8:
+    locator: p.6 Sec. III-A; p.7 Sec. III-C
+    why: 'p.6 Sec. III-A states the SOI wafer with 3-um buried SiO2 in a kept section; p.2 Sec. II-A is a general
+      platform statement in a section not entered (D789)'
+  cmp_lit_tsuchizawa2010_rib_si_wire-m5:
+    locator: p.6 Sec. III-A; p.7 Sec. III-C
+    why: 'p.6 Sec. III-A states the SOI wafer with 3-um buried SiO2 in a kept section (as rib_ssc-m8)'
+delete_components:
+  - id: cmp_lit_kues2017_glass_microring
+    why: 'D259 / D789 refinement: the ring is introduced with ref. 17 (p.3 "integrated nonlinear microring resonator17")
+      and the Methods device sentence gives FSR 200 GHz, Q 235,000 and < 1.6 dB per facet with ref. 17 (p.15), Reimer
+      et al., Science 2016, the authors'' earlier paper on this device; the uncited "~200 GHz" (p.3) and "FSR = 200 GHz"
+      (p.18) restate the same number as an operating parameter, and the paper shows no ring measurement. Not the xu2021e
+      case (D829), where the row stood on a measured FSR of its own. lit:kues2017 then has 0 rows'
+add_metrics:
+  - metric_id: cmp_lit_tsuchizawa2010_rib_ssc-m9
+    component_id: cmp_lit_tsuchizawa2010_rib_ssc
+    parameter: insertion_loss_db
+    value: '1.47'
+    unit: dB
+    band: unspecified
+    polarization: te
+    scope: fiber_to_fiber
+    includes: input and output SMF-to-SiOx-waveguide connections (two converters)
+    excludes: Si rib waveguide propagation (cutback intercept at L = 0)
+    condition: single-mode fibers butt-coupled to the SiOx waveguides of the converters (Fig. 17 label '4.3 um fiber');
+      y-intercept of the fiber-to-fiber loss vs rib-waveguide length, line (a)
+    method: cutback
+    basis: measured
+    locator: p.7 Fig. 17; p.7 Sec. III-B
+    notes: 'printed fit label y = -1.47 - 3.96x (x in cm); the text defines the intercept as the coupling loss for two
+      connections; per-connection half in m1. Wavelength not stated'
+    why: 'p.7 Fig. 17 fit label is the paper''s own two-connection total (dong2010b facet_taper_lensed_fiber-m1
+      precedent: printed cutback intercept as fiber_to_fiber with propagation excluded)'
+  - metric_id: cmp_lit_tsuchizawa2010_rib_lensed_facet-m3
+    component_id: cmp_lit_tsuchizawa2010_rib_lensed_facet
+    parameter: insertion_loss_db
+    value: '15.07'
+    unit: dB
+    band: unspecified
+    polarization: te
+    scope: fiber_to_fiber
+    includes: input and output lensed-fiber-to-rib-facet connections
+    excludes: Si rib waveguide propagation (cutback intercept at L = 0)
+    condition: lensed fibers to the Si rib waveguide expanded to 3 um width at the end; y-intercept of the
+      fiber-to-fiber loss vs waveguide length, line (b)
+    method: cutback
+    basis: measured
+    locator: p.7 Fig. 17; p.7 Sec. III-B
+    notes: 'printed fit label y = -15.07 - 2.63x (x in cm); the text defines the intercept as the coupling loss for two
+      connections; per-connection half in m1. Wavelength not stated'
+    why: 'p.7 Fig. 17 fit label (as rib_ssc-m9)'
+  - metric_id: cmp_lit_tsuchizawa2010_rib_lensed_facet-m4
+    component_id: cmp_lit_tsuchizawa2010_rib_lensed_facet
+    parameter: core_thickness_nm
+    value: '200'
+    unit: nm
+    condition: Si rib wire thickness
+    basis: extracted_from_figure
+    locator: p.7 Fig. 16
+    notes: 'Fig. 16 label 200nm on the Si of the rib-type Si wire structure; Fig. 17 lines (a) and (b) are both the
+      rib-type Si wire waveguides (p.6-7), as on cmp_lit_tsuchizawa2010_rib_si_wire-m3'
+    why: 'D153: edge_taper cross-section requires core_thickness_nm; same rib waveguide as the rib_si_wire row, which
+      already carries 200 / 100 nm for both waveguide sets'
+  - metric_id: cmp_lit_tsuchizawa2010_rib_lensed_facet-m5
+    component_id: cmp_lit_tsuchizawa2010_rib_lensed_facet
+    parameter: slab_thickness_nm
+    value: '100'
+    unit: nm
+    condition: slab of the rib Si wire
+    basis: extracted_from_figure
+    locator: p.7 Fig. 16
+    notes: Fig. 16 label 100nm at the rib slab; same rib-type Si wire as cmp_lit_tsuchizawa2010_rib_si_wire-m4
+    why: 'D153: edge_taper optional cross-section dimension of the rib facet'
+  - metric_id: cmp_lit_baba2013_ring_sidewall_grating-m12
+    component_id: cmp_lit_baba2013_ring_sidewall_grating
+    parameter: extinction_db
+    value: '25'
+    unit: dB
+    qualifier: approx
+    wavelength_nm: '1548'
+    bias_v: '0'
+    condition: resonance notch depth at DC bias 0 V (critically coupled ring); off-resonance level minus dip minimum of
+      the fiber-to-fiber-normalized transmission
+    method: direct
+    basis: extracted_from_figure
+    locator: p.5 Fig. 2; p.4 Sec. 3
+    notes: 'read off the Fig. 2 0 V trace (embedded image, axis-calibrated): dip minimum about -33.0 dB at about
+      1547.99 nm, off-resonance about -7.7 dB (1548.4 nm) to -8.6 dB (1547.7 nm), so 24.4-25.3 dB, +/- 1 dB; the text
+      only says the response is sharp and deep (critical coupling)'
+    why: 'p.5 Fig. 2: the notch depth is the measured passive ring performance the paper shows; extinction_db is allowed
+      on resonator (figure-read notch depth, wu2018b precedent D835)'

@@ -1,0 +1,73 @@
+# Audit patch lit_355 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_355-audit.md).
+# 75 metrics: 74 ok / 1 imprecise / 0 wrong; 16 components: 15 ok / 1 imprecise / 0 wrong. 3 misses added.
+# After the patch: 16 components, 78 metrics.
+# Fixes: asobe2012 de-amplification -11.5 dB is this work's value (ref. [12] = lit:umeki2011 prints +11 / -10 dB), added
+# as gain_db -11.5 next to the +12.6 dB internal gain; component note corrected and cross-noted to umeki2011 (same 5.0 dB
+# module IL printed there). ma2020a eta_SHG note: an equal facet split reproduces about 123,000 %/W (not 124,000).
+# Misses (D153): pernice2012b 330 nm AlN film on the two Q-series ring rows.
+components:
+  cmp_lit_asobe2012_ppln_psa_module:
+    notes: >-
+      OPA module of the PSA (p.3-4, Fig. 1): four-port PM-fiber-pigtailed module that feeds the 1.54 um signal and the
+      0.77 um SH pump into the waveguide through a dichroic mirror (ref. [15]); SH pump made by a second PPLN module
+      (SHG) from the EDFA-amplified 1537.6 nm laser; signal-pump phase held by a PLL (phase modulator + PZT fiber
+      stretcher). One polarization amplified. Internal gain +12.6 dB (m1) and de-amplification -11.5 dB (m7) are printed
+      together as obtained 'in this work [12]' (p.5); the +12.6 dB is also this experiment's gain-breakdown term (p.5,
+      p.6), and ref. [12] (Umeki et al. 2011, lit:umeki2011) prints different values (+11 / -10 dB), so both are this
+      work's. The 5.0 dB module insertion loss equals the value printed in lit:umeki2011 for its OPA module; whether it is
+      the same module is not stated, and the asobe2012 value sentence carries no citation (kept, D408). Not entered: SHG
+      phase-matching bandwidth about 0.2 nm (p.4; no acceptance-bandwidth parameter); ASE power 10 dB below an EDFA at
+      the same external gain (p.5); signal-ASE beat term 1.2 dB (component of the 1.8 dB NF); expected NF 2.5 dB and
+      0.5 dB NF degradation from waveguide loss (estimates resting on an assumed 1.5 dB waveguide loss, p.6); waveguide
+      loss about 1.5 dB (assumed / suggested, no length); cascaded PSA + EDFA NF 2.9 dB and 1.5 dB lower noise floor
+      (include the setup EDFA, rule 13); receiver sensitivities -34.3 / -32.9 dBm at BER 1e-9 for 40 Gbit/s DPSK (system
+      result). Temperature not stated. The SHG pump module has no reported performance value and is not a row. Platform
+      empty (the guiding stack is not stated here; D422 / D423; abe2025 precedent). Fab empty: 'two PPLN waveguides
+      fabricated using a direct bonding and dry etching technique [14]' (p.3) is passive with no org named (D80b); all
+      authors at NTT Photonics Laboratories (one now at NTT Electronics). No facility acknowledged.
+    why: 'p.5 "an internal gain of +12.6 and a de-amplification of -11.5 dB in this work [12]": the staged note called the
+      -11.5 dB attributed to ref. [12]; lit:umeki2011 (= ref. [12], DOI 10.1364/oe.19.006326) prints +11 / -10 dB (p.3),
+      so the pair belongs to this work'
+metrics:
+  cmp_lit_ma2020a_ppln_ring_shg-m1:
+    notes: >-
+      printed 'estimated to be 122,000%/W'; the per-facet split of the fiber-chip-fiber losses is not stated (an equal
+      split, 5.75 dB at 1554 nm and 8.75 dB at 777 nm per facet, gives 22.1 uW on-chip pump and 0.60 uW on-chip SH,
+      about 123,000 %/W), so author_estimate (logan2018 / wang2014d precedent)
+    why: 'p.2: 83 uW x 10^(-0.575) = 22.08 uW, 80 nW x 10^(0.875) = 0.600 uW, 0.600e-6 / (22.08e-6)^2 = 1230 /W = 123,000
+      %/W (staged note said about 124,000)'
+add_metrics:
+  - metric_id: cmp_lit_asobe2012_ppln_psa_module-m7
+    component_id: cmp_lit_asobe2012_ppln_psa_module
+    parameter: gain_db
+    value: '-11.5'
+    unit: dB
+    wavelength_nm: '1537.6'
+    condition: 'internal de-amplification (quadrature-phase signal) of the PPLN waveguide; CW SH pump in the 0.77 um band
+      from the 1537.6 nm laser; printed together with the +12.6 dB internal gain'
+    method: direct
+    basis: measured
+    locator: p.5
+    notes: 'printed "a de-amplification of -11.5 dB in this work [12]"; stored as a negative gain (umeki2011 precedent,
+      cmp_lit_umeki2011_ppln_dpa_module-m2); ref. [12] = lit:umeki2011 prints -10 dB, so this value is not the cited
+      one; measurement method not described'
+    why: 'p.5: value of this work, wrongly excluded as cited (rule 3 / D408 do not apply: ref. [12] prints +11 / -10 dB)'
+  - metric_id: cmp_lit_pernice2012b_ring_r130_g650-m5
+    component_id: cmp_lit_pernice2012b_ring_r130_g650
+    parameter: core_thickness_nm
+    value: '330'
+    unit: nm
+    condition: AlN film
+    basis: design_target
+    locator: p.3; p.4
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; the 330 nm AlN-on-insulator film is stated for all
+      devices (p.3 "Here we chose a layer thickness of 330nm", p.4)'
+  - metric_id: cmp_lit_pernice2012b_ring_r130_weak-m3
+    component_id: cmp_lit_pernice2012b_ring_r130_weak
+    parameter: core_thickness_nm
+    value: '330'
+    unit: nm
+    condition: AlN film
+    basis: design_target
+    locator: p.3; p.4
+    why: 'D153: ring_bus cross-section requires core_thickness_nm; same 330 nm AlN film as every other row of the paper'

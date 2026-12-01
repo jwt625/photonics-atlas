@@ -1,0 +1,156 @@
+# Audit patch lit_367 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_367-audit.md).
+# 133 metrics: 130 ok / 3 imprecise / 0 wrong; 26 components: 25 ok / 1 imprecise / 0 wrong. 8 misses added (D153
+# geometry). After the patch: 26 components, 141 metrics.
+# Fixes: dory2019 coupler footprint basis design_target -> derived (product of the printed 1.0 x 1.0 um, D716); fang2011a
+# a-Si propagation-loss ranges keep the printed spread but note that the Fig. 5 vector traces span wider (TE 2.7-4.3,
+# TM 3.2-6.7 dB/cm over 1530-1640 nm, D417); note-only Fig. 5 cross-checks on the TM coupling range, PDL, WDL and
+# 1-dB bandwidth rows; dory2019 coupler class precedent named correctly (logan2018 / zhu2017a, not tahara2024); 24.2 %
+# mean row notes the measured peaks near 757 nm. Misses: kiyat2004 0.6 um design slab height (3 rows); kim2015a 250 nm
+# core and 3 um BOX on both grating couplers (xsec required) and BOX on the strip waveguide.
+components:
+  cmp_lit_dory2019_inverse_vertical_coupler:
+    notes: >-
+      Vertically symmetric coupler (theoretical maximum 50 %), no taper, two support bars (p.2). Coupled with a
+      free-space beam (0.9 NA objective, cryostat) and characterized on two couplers joined by a waveguide (Fig. 2(a));
+      single-coupler extraction not described. Measured bandwidths '> 70 nm (PMF)' and '> 90 nm (MMF)' not entered
+      (criterion not stated). Undercut at 85 deg (Fig. 2(b)) not entered (not a sidewall angle definition). Classed as
+      grating coupler (free-space objective interface; logan2018 GaP and zhu2017a suspended SiN objective-coupled
+      gratings are fiber_chip_coupler.grating). Cached text is the arXiv v4 version of the Nature Communications 2019
+      paper (same work); supplementary notes are not in the cached text. Fab: 'C.D. developed the fabrication,
+      fabricated the sample' (p.7 author contributions; Stanford). Facilities: 'performed at the Stanford
+      Nanofabrication Facility (SNF) and the Stanford Nano Shared Facilities (SNSF)' (p.7; pre-merger names, D80d); RIE
+      staff thanks not a facility basis.
+    why: 'class precedent misnamed: tahara2024 rows are SOI gratings for a vertical fiber, not objective coupling; the
+      objective-coupled precedents are logan2018 (GaP) and zhu2017a (suspended SiN, NA 0.65)'
+metrics:
+  cmp_lit_dory2019_inverse_vertical_coupler-m6:
+    basis: derived
+    notes: 'printed design region 1.0 x 1.0 um2 (p.2); area = 1.0 x 1.0 um (derived, D716 footprint-from-L x W precedent)'
+    why: 'p.2 prints the two side lengths, not an area value; footprint from printed L x W is derived (D716, D561)'
+  cmp_lit_dory2019_inverse_vertical_coupler-m3:
+    notes: >-
+      printed 'average efficiency of 30 devices fabricated with various doses is 24.2 %'; wavelength not stated, 737 nm
+      = the coupler's design wavelength (SiV ZPL, p.3, rule 8); the measured single-device spectra of Fig. 2(e) peak
+      near 757 nm, so the averaged quantity (likely the peak efficiency) may refer to a different wavelength
+    why: 'p.3 Fig. 2(e) render: PMF and MMF peaks at about 757 nm; note-only, value and inferred wavelength kept'
+  cmp_lit_fang2011a_asi_wire_wg-m1:
+    notes: >-
+      printed 4.0 +/- 1.0 dB/cm in 1530-1640 nm; entered as 3.0-5.0 (derived). Fig. 5 (left, TE) vector trace in the PDF
+      reads about 4.3 dB/cm at 1530 nm, 3.2 at 1550 nm, 2.8 at 1600 nm and 2.7 at 1640 nm (same with and without oil):
+      the plotted data span about 2.7-4.3 dB/cm, so the printed spread does not bound the low end; printed form kept
+      (D417)
+    why: 'p.6 Fig. 5 vector curves (TE propagation panel) vs p.5 printed 4.0 +/- 1.0: the range form asserts bounds the
+      paper''s own trace does not follow'
+  cmp_lit_fang2011a_asi_wire_wg-m2:
+    notes: >-
+      printed 5.0 +/- 1.0 dB/cm in 1530-1640 nm; entered as 4.0-6.0 (derived). Fig. 5 (left, TM) vector trace in the PDF
+      reads about 6.5-6.7 dB/cm at 1530 nm, 4.4 at 1550 nm, 3.3 at 1600 nm and 3.2 at 1640 nm (same with and without
+      oil): the plotted data span about 3.2-6.7 dB/cm, wider than the printed spread at both ends; printed form kept
+      (D417)
+    why: 'p.6 Fig. 5 vector curves (TM propagation panel) vs p.5 printed 5.0 +/- 1.0: about 1 dB outside the range at
+      1530 nm and 0.8 dB below it from 1590 nm'
+  cmp_lit_fang2011a_cantilever_ssc-m6:
+    notes: >-
+      printed 2.0 +/- 0.5 dB/facet over 1520-1640 nm; entered as 1.5-2.5 (derived). Fig. 5 (right, TM, with oil) vector
+      trace about 2.6 dB at 1520 nm to 1.4 dB at 1640 nm (1.5 at 1600 nm, as Table 2): within about 0.15 dB of the
+      printed span
+    why: 'p.6 Fig. 5 cross-check of the range conversion (note-only; the other three coupling ranges agree with their
+      traces within 0.1 dB)'
+  cmp_lit_fang2011a_cantilever_ssc-m11:
+    notes: >-
+      printed 'The polarization of the coupling loss with the matching oil is less than 1dB in the above wavelengths'
+      (1520-1640 nm); also abstract. Fig. 5 traces with oil: TM minus TE about 1.2 dB at 1520 nm, 0.96 dB at 1530 nm and
+      0.5 dB at 1600 nm, so the bound holds from about 1530 nm; printed bound kept (D417)
+    why: 'p.6 Fig. 5 vector curves: note-only cross-check'
+  cmp_lit_fang2011a_cantilever_ssc-m12:
+    notes: >-
+      printed 'coupling loss variation of this converter are less than 1.0 dB at the wavelength range of 1520 ~1640 nm'
+      (abstract p.1, conclusion p.7). Fig. 5 TM with-oil trace varies about 1.3 dB over 1520-1640 nm (2.6 to 1.3-1.4 dB)
+      and about 1.0 dB over 1530-1640 nm; the other three traces vary 0.4-0.9 dB; printed bound kept (D417)
+    why: 'p.6 Fig. 5 vector curves: note-only cross-check'
+  cmp_lit_fang2011a_cantilever_ssc-m13:
+    notes: >-
+      printed '1-dB bandwidth is more than 120 nm for both TE and TM modes' (also abstract). Fig. 5 TM with-oil trace
+      stays within 1 dB of its minimum (about 1.34 dB near 1640 nm) only from about 1528 nm, i.e. about 112 nm of the
+      120 nm measured window; printed bound kept (D417)
+    why: 'p.6 Fig. 5 vector curves: note-only cross-check'
+add_metrics:
+  - metric_id: cmp_lit_kiyat2004_pbs_dc_g0p7_l120-m7
+    component_id: cmp_lit_kiyat2004_pbs_dc_g0p7_l120
+    parameter: slab_thickness_nm
+    value: '600'
+    unit: nm
+    condition: 'design slab height h of the single-mode rib (h/H = 0.6 with H = 1 um, Fig. 1); not restated for the
+      fabricated devices'
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'printed 0.6 um; unit conversion um -> nm (D157)'
+    why: 'D153: rib cross-section; p.1-2 "width (W) and height (H) ... 1 um, while slab height (h) is 0.6 um"'
+  - metric_id: cmp_lit_kiyat2004_pbs_dc_g1p4_l2450-m7
+    component_id: cmp_lit_kiyat2004_pbs_dc_g1p4_l2450
+    parameter: slab_thickness_nm
+    value: '600'
+    unit: nm
+    condition: 'design slab height h of the single-mode rib (h/H = 0.6 with H = 1 um, Fig. 1); not restated for the
+      fabricated devices'
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'printed 0.6 um; unit conversion um -> nm (D157)'
+    why: 'D153: rib cross-section; p.1-2 "width (W) and height (H) ... 1 um, while slab height (h) is 0.6 um"'
+  - metric_id: cmp_lit_kiyat2004_rib_wg_1um-m4
+    component_id: cmp_lit_kiyat2004_rib_wg_1um
+    parameter: slab_thickness_nm
+    value: '600'
+    unit: nm
+    condition: 'design slab height h of the single-mode rib (h/H = 0.6 with H = 1 um, Fig. 1); not restated for the
+      fabricated waveguides'
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'printed 0.6 um; unit conversion um -> nm (D157); straight waveguides have the same dimensions as the PBS
+      waveguides (p.3)'
+    why: 'D153: waveguide_xsec optional slab_thickness_nm, stated for the rib design'
+  - metric_id: cmp_lit_kim2015a_gc_te-m7
+    component_id: cmp_lit_kim2015a_gc_te
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: 'top Si layer of the SOI wafer (D402); grating etched 70 nm into it'
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: grating_coupler xsec requires core_thickness_nm; same wafer as the PBS (p.3, p.4 Sec. 3)'
+  - metric_id: cmp_lit_kim2015a_gc_te-m8
+    component_id: cmp_lit_kim2015a_gc_te
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.3 Sec. 2
+    notes: 'printed 3,000 nm-thick BOX; unit conversion nm -> um (D157)'
+    why: 'D153: grating_coupler xsec optional box_thickness_um'
+  - metric_id: cmp_lit_kim2015a_gc_tm-m7
+    component_id: cmp_lit_kim2015a_gc_tm
+    parameter: core_thickness_nm
+    value: '250'
+    unit: nm
+    condition: 'top Si layer of the SOI wafer (D402); grating etched 70 nm into it'
+    basis: design_target
+    locator: p.3 Sec. 2
+    why: 'D153: grating_coupler xsec requires core_thickness_nm; same wafer as the PBS (p.3, p.4 Sec. 3)'
+  - metric_id: cmp_lit_kim2015a_gc_tm-m8
+    component_id: cmp_lit_kim2015a_gc_tm
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.3 Sec. 2
+    notes: 'printed 3,000 nm-thick BOX; unit conversion nm -> um (D157)'
+    why: 'D153: grating_coupler xsec optional box_thickness_um'
+  - metric_id: cmp_lit_kim2015a_strip_wg-m4
+    component_id: cmp_lit_kim2015a_strip_wg
+    parameter: box_thickness_um
+    value: '3'
+    unit: um
+    basis: derived
+    locator: p.3 Sec. 2
+    notes: 'printed 3,000 nm-thick BOX; unit conversion nm -> um (D157); strip waveguides on the same wafer (p.5)'
+    why: 'D153: waveguide_xsec optional box_thickness_um'

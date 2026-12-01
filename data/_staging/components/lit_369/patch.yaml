@@ -1,0 +1,78 @@
+# Audit patch lit_369 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_369-audit.md).
+# 27 metrics: 27 ok / 0 imprecise / 0 wrong; 4 components: 4 ok. 7 misses added (D153 cross-section of the two
+# barbarin2004 straight-waveguide rows: waveguide_xsec template requires core_thickness_nm; cladding, etch depth and
+# shallow-ridge slab from the same Sec. II stack). After the patch: 4 components, 34 metrics.
+add_metrics:
+  - metric_id: cmp_lit_barbarin2004_wg_shallow_2um-m3
+    component_id: cmp_lit_barbarin2004_wg_shallow_2um
+    parameter: core_thickness_nm
+    value: '500'
+    unit: nm
+    condition: InGaAsP waveguide (film) layer of the realized stack (bandgap wavelength 1.35 um)
+    basis: design_target
+    locator: p.2 Sec. II
+    notes: 'Grown layer thickness as stated (design called for 720 nm); same stack as the AWG row (-m13)'
+    why: 'D153: waveguide_xsec template requires core_thickness_nm; p.2 "realized this AWG in a layer stack with a
+      500-nm-thick InGaAsP waveguide layer"; the straight waveguides are the same double-etch process (Sec. IV)'
+  - metric_id: cmp_lit_barbarin2004_wg_shallow_2um-m4
+    component_id: cmp_lit_barbarin2004_wg_shallow_2um
+    parameter: cladding_thickness_um
+    value: '0.3'
+    unit: um
+    condition: InP upper cladding of the realized stack
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'Printed 300 nm (design called for 1200 nm); nm -> um (D157)'
+    why: 'D153: xsec optional dimension stated for the realized stack (p.2)'
+  - metric_id: cmp_lit_barbarin2004_wg_shallow_2um-m5
+    component_id: cmp_lit_barbarin2004_wg_shallow_2um
+    parameter: etch_depth_nm
+    value: '400'
+    unit: nm
+    condition: shallow etch, from the top of the InP upper cladding to 100 nm into the film layer
+    basis: derived
+    locator: p.1 Sec. II; p.2 Sec. II
+    notes: 'printed shallow etch "100-nm depth in the filmlayer" (p.1) on the realized 300 nm InP cladding (p.2):
+      300 + 100 = 400 nm'
+    why: 'D153: xsec optional dimension; p.1 Sec. II shallow-etch depth and p.2 realized stack'
+  - metric_id: cmp_lit_barbarin2004_wg_shallow_2um-m6
+    component_id: cmp_lit_barbarin2004_wg_shallow_2um
+    parameter: slab_thickness_nm
+    value: '400'
+    unit: nm
+    condition: film layer remaining beside the shallow ridge
+    basis: derived
+    locator: p.1 Sec. II; p.2 Sec. II
+    notes: '500 nm film (p.2) minus the printed 100 nm shallow etch into the film layer (p.1)'
+    why: 'D153: xsec optional dimension; without it the shallow ridge draws as fully etched'
+  - metric_id: cmp_lit_barbarin2004_wg_deep_1p7um-m3
+    component_id: cmp_lit_barbarin2004_wg_deep_1p7um
+    parameter: core_thickness_nm
+    value: '500'
+    unit: nm
+    condition: InGaAsP waveguide (film) layer of the realized stack (bandgap wavelength 1.35 um)
+    basis: design_target
+    locator: p.2 Sec. II
+    notes: 'Grown layer thickness as stated (design called for 720 nm); same stack as the AWG row (-m13)'
+    why: 'D153: waveguide_xsec template requires core_thickness_nm; p.2 realized 500 nm InGaAsP layer'
+  - metric_id: cmp_lit_barbarin2004_wg_deep_1p7um-m4
+    component_id: cmp_lit_barbarin2004_wg_deep_1p7um
+    parameter: cladding_thickness_um
+    value: '0.3'
+    unit: um
+    condition: InP upper cladding of the realized stack
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'Printed 300 nm (design called for 1200 nm); nm -> um (D157)'
+    why: 'D153: xsec optional dimension stated for the realized stack (p.2)'
+  - metric_id: cmp_lit_barbarin2004_wg_deep_1p7um-m5
+    component_id: cmp_lit_barbarin2004_wg_deep_1p7um
+    parameter: etch_depth_nm
+    value: '950'
+    unit: nm
+    condition: deep etch, from the top of the InP upper cladding through the film layer and 150 nm beyond it
+    basis: derived
+    locator: p.2 Sec. II
+    notes: 'printed "deeply etched (150 nm through the filmlayer)" with the realized 300 nm InP cladding and 500 nm film:
+      300 + 500 + 150 = 950 nm'
+    why: 'D153: xsec optional dimension; p.2 Sec. II deep-etch depth and realized stack'

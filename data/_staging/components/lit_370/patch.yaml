@@ -1,0 +1,65 @@
+# Audit patch lit_370 (fresh-context audit 2026-11-30, DevLog/audits/2026-11-30-lit_370-audit.md).
+# 84 metrics: 76 ok / 8 imprecise / 0 wrong; 14 components: 14 ok / 0 imprecise / 0 wrong. No misses.
+# After the patch: 14 components, 84 metrics.
+# Fixes: eight dimensions printed in um and entered in nm carried basis design_target; D157 makes a pure unit rescaling
+# `derived` (sugita2000 3.5 um taper width x2 and 6 um waveguide height; akca2012 1 um gap, 1.8 um width x2, 1 um
+# height x2). Note-only cross-checks on two ok rows: akca2012 1.548 core-index arithmetic, yu2013 edge-coupler
+# loss-budget conflict (D417).
+metrics:
+  cmp_lit_sugita2000_awg_d075_webfoot_ssc-m11:
+    basis: derived
+    notes: printed 'The fabricated vertical taper was 3.5 um wide at the junction' (p.2); measurement method not stated
+      (dimension as design, rule 4); um -> nm (D157)
+    why: 'p.2 Sec. III prints 3.5 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_sugita2000_awg_d075_webfoot_ssc-m12:
+    basis: derived
+    notes: printed 'the other waveguides (in our case, 6 um)' (p.1); converters also 6 um high (p.2); um -> nm (D157)
+    why: 'p.1 Sec. II prints 6 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_sugita2000_awg_d045_webfoot-m4:
+    basis: derived
+    notes: printed 'The fabricated vertical taper was 3.5 um wide' (p.3); measurement method not stated; um -> nm (D157)
+    why: 'p.3 Sec. III prints 3.5 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_balanced_coupler-m7:
+    basis: derived
+    notes: printed 'The gap in the directional couplers was chosen as 1 um'; um -> nm (D157)
+    why: 'p.4 Sec. 2 prints 1 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_balanced_coupler-m8:
+    basis: derived
+    notes: printed 1.8 um width (design); um -> nm (D157)
+    why: 'p.4 Sec. 2 prints 1.8 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_balanced_coupler-m9:
+    basis: derived
+    notes: printed 1 um height (design); um -> nm (D157)
+    why: 'p.4 Sec. 2 prints 1 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_sion_waveguide-m7:
+    basis: derived
+    notes: printed 1.8 um width (design); um -> nm (D157)
+    why: 'p.4 Sec. 2 prints 1.8 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_sion_waveguide-m8:
+    basis: derived
+    notes: printed 1 um height (design); um -> nm (D157)
+    why: 'p.4 Sec. 2 prints 1 um, entered in nm: D157: a pure unit rescaling of a printed dimension is derived (printed
+      value in notes)'
+  cmp_lit_akca2012_sion_waveguide-m3:
+    notes: 'printed ''The new core effective refractive index for TE was calculated as 1.548 from the measured central wavelength
+      shift''; the paper calls the core index ''slightly higher than intended'' (design 1.54), so the value is read as the
+      core index, not the mode index (design neff 1.4822). Wavelength not printed with it; band from the 1200-1300 nm operating
+      range Audit arithmetic check: a 7 nm shift at about 1255 nm is 0.56 %; 1.54 x 1.0056 = 1.549 matches 1.548 as the
+      core index, while the mode index would move only from 1.4822 to about 1.490 (1.548 as a mode index would mean a shift
+      of about 55 nm).'
+    why: 'p.4-5: arithmetic supporting the core-index reading (note-only cross-check on an ok row)'
+  cmp_lit_yu2013_edge_coupler_nanotaper-m1:
+    notes: 'printed ''The coupling loss from the lens fiber to the chip is approx 4.0 dB when measured using the straight
+      waveguide test structures'' (also ''approx 4 dB per facet'', p.9); how the facet value was split from the test-structure
+      transmission is not stated. Band inferred from the 1520-1570 nm measurements Conflict (D417): the Fig. 6(a) AWGR passband
+      peaks sit at about 14.5-15.7 dB fiber to fiber (PDF vector data), below 2 x 4 dB facets + about 9 dB AWGR before propagation
+      loss; the paper states ''approx 4 dB per facet'' (p.9) and uses ~4 dB for the single input facet (p.12), so the printed
+      per-facet value is kept.'
+    why: 'p.9 / p.10 Fig. 6(a) / p.12: the loss-budget conflict noted on the AWGR row also bears on this value'
