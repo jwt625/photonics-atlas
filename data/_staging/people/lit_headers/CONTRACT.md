@@ -72,6 +72,15 @@ Restricted corpus (D357): copy only names and the org / unit / city / country of
 - A statement or block truncated in both the text and the PDF layer (no continuation anywhere on the searched pages):
   record only what is printed (e.g. org without a city) and say so in the note; never complete it from elsewhere.
 - No per-author metadata org exists, so `compare.csv` outcomes are `recorded` / `no_header` (D356).
+- Present-address cues also include "Current address", "Current affiliation" and "Present affiliation" (optionally
+  followed by "is" / "is with") between the marker and the first field (D442, checker 2026-12-01): record such blocks
+  with `role: present_address`, never under `dropped_markers`. "Also at" / "Also with" in the same place marks an
+  additional affiliation (`role: affiliation`), never a present address.
+- A structured `more_orgs` country must be printed in that member's own segment (up to the next org with its own
+  place), not elsewhere in the block.
+- Footnotes naming a role (guest editor, editor) are not affiliations: their markers go to `dropped_markers`.
+- The last author's printed markers are checked like every other author's: every printed digit or letter needs a
+  recorded block or a `dropped_markers` entry. A bullet at a line start ends a footnote statement's subject.
 
 ## Check (until 0 errors)
 

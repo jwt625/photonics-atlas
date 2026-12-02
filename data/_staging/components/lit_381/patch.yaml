@@ -1,0 +1,377 @@
+# Audit patch lit_381 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_381-audit.md).
+# 46 metrics: 45 ok / 1 imprecise / 0 wrong; 10 components: 10 ok / 0 imprecise / 0 wrong. Misses: 4 components /
+# 16 metrics (kitoh1995 R = 10 mm S-bend and directional-coupler rows, zero and optimum offset, Fig. 11 page-render
+# reads). After the patch: 14 components, 62 metrics (all kitoh1995; miller2000 and silverstone2016 keep 0 rows).
+components: {}
+metrics:
+  cmp_lit_kitoh1995_sbend_r15_opt-m3:
+    notes: 'printed ''estimated to be 1.67 dB'' (pi/2 bend, R = 15 mm, from the fitted C1 and C2; p.7) and ''1.67 dB/90
+      deg'' (p.5); which wavelength / polarization pair of Table II was used is not stated (1550 nm inferred from the Fig.
+      10 / 11 discussion on p.5). Not reproducible from Table II: with the Fig. 14 curve form (falling from about C1 at
+      R = 0, i.e. C1 exp(-C2 R) although Eq. (10) prints C2/R) and a 23.6 mm arc, the measured 1.55 um pairs give about
+      1.33 dB (TM) and 0.72 dB (TE), the calculated pairs about 1.8 dB; 1.67 dB corresponds to alpha about 0.016 /mm. The
+      paper notes the Eq. (10) fit departs from the data at small radii (mode conversion). The derived 0.123 dB for ''two
+      arcs of 3.31 deg'' (p.5) is not entered; 3.31 deg is the arc of a 50 um S offset at R = 15 mm (the BPM design, p.2),
+      the fabricated 100 um S offset gives 4.68 deg per arc'
+    why: 'p.5 / p.7 and Table II (render p.7): the value cannot be recomputed from any printed C1, C2 pair, which supports
+      author_estimate (J6); the 0.123 dB S-bend figure the note cites uses the 50 um BPM geometry, not the fabricated 100
+      um S-bend (Eq. (12): acos(1 - 0.05/30) = 3.31 deg, acos(1 - 0.1/30) = 4.68 deg)'
+delete_metrics: []
+delete_components: []
+add_components:
+- component_id: cmp_lit_kitoh1995_sbend_r10_opt
+  source_id: lit:kitoh1995
+  class: waveguide_platform.bend
+  label: Silica S-bend, R = 10 mm, optimum lateral junction offsets, 100 um S offset
+  row_kind: fabricated
+  platform: ge_silica
+  core_material: SiO2-GeO2 core 8 x 8 um, relative index difference 0.30 % (flame hydrolysis deposition, consolidation,
+    photolithography and RIE) on a Si substrate
+  cladding: FHD silica buffer 20 um and over-cladding 30 um, same index, 0.30 % below the core
+  test_structure: 'true'
+  tags: plc
+  verified_on: '2026-12-02'
+  notes: 'S-shaped waveguide with parallel input / output waveguides laterally displaced by 100 um; radius 10 mm (smallest
+    radius of the 10-80 mm series); the row holds the measured optimum-offset member (Fig. 11 ''with optimum offset''; the
+    offset sweep at this radius is not plotted, Fig. 13 gives the measured optimum offsets vs R) (p.4-5 Sec. III-A, p.6
+    Fig. 11(a)). Test circuit: twelve units connected in series (circuit length 72 mm), straight reference waveguides on
+    either side on the mask, waveguides at least 150 um apart (p.4 Sec. III-A); excess loss per unit circuit as plotted.
+    Only Fig. 11 carries this radius; the other Fig. 11 radii (20, 30, 60, 80 mm) are not entered (losses at or below about
+    0.27 dB, converging to the reading floor). Fab empty: passive ''Silica-based waveguides were fabricated by ... FHD and
+    RIE'' (p.3 Sec. III-A) names no org; the acknowledgment thanks three people for help in waveguide fabrication without
+    naming an org (D80b, D84b / D543); all authors at NTT Opto-Electronics Laboratories (p.1).'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- component_id: cmp_lit_kitoh1995_sbend_r10_zero
+  source_id: lit:kitoh1995
+  class: waveguide_platform.bend
+  label: Silica S-bend, R = 10 mm, no junction offset (reference design), 100 um S offset
+  row_kind: fabricated
+  platform: ge_silica
+  core_material: SiO2-GeO2 core 8 x 8 um, relative index difference 0.30 % (flame hydrolysis deposition, consolidation,
+    photolithography and RIE) on a Si substrate
+  cladding: FHD silica buffer 20 um and over-cladding 30 um, same index, 0.30 % below the core
+  test_structure: 'true'
+  tags: plc
+  verified_on: '2026-12-02'
+  notes: 'S-shaped waveguide with parallel input / output waveguides laterally displaced by 100 um; radius 10 mm (smallest
+    radius of the 10-80 mm series); zero-offset member of the 0-1.0 um offset series (Fig. 11 ''without offset'') (p.4-5
+    Sec. III-A, p.6 Fig. 11(a)). Test circuit: twelve units connected in series (circuit length 72 mm), straight reference
+    waveguides on either side on the mask, waveguides at least 150 um apart (p.4 Sec. III-A); excess loss per unit circuit
+    as plotted. Only Fig. 11 carries this radius; the other Fig. 11 radii (20, 30, 60, 80 mm) are not entered (losses at
+    or below about 0.27 dB, converging to the reading floor). Fab empty: passive ''Silica-based waveguides were fabricated
+    by ... FHD and RIE'' (p.3 Sec. III-A) names no org; the acknowledgment thanks three people for help in waveguide fabrication
+    without naming an org (D80b, D84b / D543); all authors at NTT Opto-Electronics Laboratories (p.1).'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- component_id: cmp_lit_kitoh1995_dc_r10_opt
+  source_id: lit:kitoh1995
+  class: splitter.directional_coupler
+  label: Silica directional coupler, R = 10 mm bends, optimum lateral junction offsets, 250 um coupling length, 2 um gap
+  row_kind: fabricated
+  platform: ge_silica
+  core_material: SiO2-GeO2 core 8 x 8 um, relative index difference 0.30 % (flame hydrolysis deposition, consolidation,
+    photolithography and RIE) on a Si substrate
+  cladding: FHD silica buffer 20 um and over-cladding 30 um, same index, 0.30 % below the core
+  test_structure: 'true'
+  tags: plc
+  verified_on: '2026-12-02'
+  notes: 'Directional coupler with input / output ends separated by 50 um, bends of radius 10 mm (smallest radius of the
+    10-80 mm series); the row holds the measured optimum-offset member (Fig. 11 ''with optimum offset''; the offset sweep
+    at this radius is not plotted, Fig. 13 gives the measured optimum offsets vs R) (p.4-5 Sec. III-A, p.6 Fig. 11(b)).
+    Coupling ratio not reported; which output port(s) the excess loss counts is not stated. Test circuit: twelve units connected
+    in series (circuit length 72 mm), straight reference waveguides on either side on the mask, waveguides at least 150
+    um apart (p.4 Sec. III-A); excess loss per unit circuit as plotted. Only Fig. 11 carries this radius; the other Fig.
+    11 radii (20, 30, 60, 80 mm) are not entered (losses at or below about 0.27 dB, converging to the reading floor). Fab
+    empty: passive ''Silica-based waveguides were fabricated by ... FHD and RIE'' (p.3 Sec. III-A) names no org; the acknowledgment
+    thanks three people for help in waveguide fabrication without naming an org (D80b, D84b / D543); all authors at NTT
+    Opto-Electronics Laboratories (p.1).'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- component_id: cmp_lit_kitoh1995_dc_r10_zero
+  source_id: lit:kitoh1995
+  class: splitter.directional_coupler
+  label: Silica directional coupler, R = 10 mm bends, no junction offset (reference design), 250 um coupling length, 2 um
+    gap
+  row_kind: fabricated
+  platform: ge_silica
+  core_material: SiO2-GeO2 core 8 x 8 um, relative index difference 0.30 % (flame hydrolysis deposition, consolidation,
+    photolithography and RIE) on a Si substrate
+  cladding: FHD silica buffer 20 um and over-cladding 30 um, same index, 0.30 % below the core
+  test_structure: 'true'
+  tags: plc
+  verified_on: '2026-12-02'
+  notes: 'Directional coupler with input / output ends separated by 50 um, bends of radius 10 mm (smallest radius of the
+    10-80 mm series); zero-offset member of the 0-1.0 um offset series (Fig. 11 ''without offset'') (p.4-5 Sec. III-A, p.6
+    Fig. 11(b)). Coupling ratio not reported; which output port(s) the excess loss counts is not stated. Test circuit: twelve
+    units connected in series (circuit length 72 mm), straight reference waveguides on either side on the mask, waveguides
+    at least 150 um apart (p.4 Sec. III-A); excess loss per unit circuit as plotted. Only Fig. 11 carries this radius; the
+    other Fig. 11 radii (20, 30, 60, 80 mm) are not entered (losses at or below about 0.27 dB, converging to the reading
+    floor). Fab empty: passive ''Silica-based waveguides were fabricated by ... FHD and RIE'' (p.3 Sec. III-A) names no
+    org; the acknowledgment thanks three people for help in waveguide fabrication without naming an org (D80b, D84b / D543);
+    all authors at NTT Opto-Electronics Laboratories (p.1).'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+add_metrics:
+- metric_id: cmp_lit_kitoh1995_sbend_r10_opt-m1
+  component_id: cmp_lit_kitoh1995_sbend_r10_opt
+  verified_on: '2026-12-02'
+  parameter: insertion_loss_db
+  value: '0.39'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  includes: transition (junction) losses and pure bending (radiation) loss of one S-bend
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, optimum lateral junction offsets; per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(a)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(a) (p.6, wavelength = 1.55 um label) at R = 10 mm, filled markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.03 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_sbend_r10_opt-m2
+  component_id: cmp_lit_kitoh1995_sbend_r10_opt
+  verified_on: '2026-12-02'
+  parameter: insertion_loss_db
+  value: '0.65'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: per_component
+  includes: transition (junction) losses and pure bending (radiation) loss of one S-bend
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, optimum lateral junction offsets; per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(a)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(a) (p.6, wavelength = 1.55 um label) at R = 10 mm, filled markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.03 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_sbend_r10_opt-m3
+  component_id: cmp_lit_kitoh1995_sbend_r10_opt
+  verified_on: '2026-12-02'
+  parameter: min_bend_radius_um
+  value: '10000'
+  unit: um
+  basis: derived
+  locator: p.6 Fig. 11(a)
+  notes: radius of curvature 10 mm (Fig. 11 axis point; range 'varied between 10 and 80 mm', p.5; D157 unit rescale)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_sbend_r10_zero-m1
+  component_id: cmp_lit_kitoh1995_sbend_r10_zero
+  verified_on: '2026-12-02'
+  parameter: insertion_loss_db
+  value: '0.95'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  includes: transition (junction) losses and pure bending (radiation) loss of one S-bend
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, no junction offset (reference design); per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(a)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(a) (p.6, wavelength = 1.55 um label) at R = 10 mm, open markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.03 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_sbend_r10_zero-m2
+  component_id: cmp_lit_kitoh1995_sbend_r10_zero
+  verified_on: '2026-12-02'
+  parameter: insertion_loss_db
+  value: '1.33'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: per_component
+  includes: transition (junction) losses and pure bending (radiation) loss of one S-bend
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, no junction offset (reference design); per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(a)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(a) (p.6, wavelength = 1.55 um label) at R = 10 mm, open markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.03 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_sbend_r10_zero-m3
+  component_id: cmp_lit_kitoh1995_sbend_r10_zero
+  verified_on: '2026-12-02'
+  parameter: min_bend_radius_um
+  value: '10000'
+  unit: um
+  basis: derived
+  locator: p.6 Fig. 11(a)
+  notes: radius of curvature 10 mm (Fig. 11 axis point; range 'varied between 10 and 80 mm', p.5; D157 unit rescale)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_opt-m1
+  component_id: cmp_lit_kitoh1995_dc_r10_opt
+  verified_on: '2026-12-02'
+  parameter: excess_loss_db
+  value: '0.49'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  includes: junction transition and bending losses of the coupler's input / output bends and coupling section
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, optimum lateral junction offsets; per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(b)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(b) (p.6, wavelength = 1.55 um label) at R = 10 mm, filled markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.05 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_opt-m2
+  component_id: cmp_lit_kitoh1995_dc_r10_opt
+  verified_on: '2026-12-02'
+  parameter: excess_loss_db
+  value: '0.62'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: per_component
+  includes: junction transition and bending losses of the coupler's input / output bends and coupling section
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, optimum lateral junction offsets; per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(b)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(b) (p.6, wavelength = 1.55 um label) at R = 10 mm, filled markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.05 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_opt-m3
+  component_id: cmp_lit_kitoh1995_dc_r10_opt
+  verified_on: '2026-12-02'
+  parameter: coupling_length_um
+  value: '250'
+  unit: um
+  basis: design_target
+  locator: p.4 Sec. III-A
+  notes: printed 'the coupling length was 250 um' (fabricated design; the BPM design used 500 um, p.2)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_opt-m4
+  component_id: cmp_lit_kitoh1995_dc_r10_opt
+  verified_on: '2026-12-02'
+  parameter: gap_nm
+  value: '2000'
+  unit: nm
+  basis: derived
+  locator: p.4 Sec. III-A
+  notes: printed 'waveguide spacing of directional couplers was 2 um' (D157 unit rescale); read as the edge-to-edge gap
+    (an 8 um core excludes a 2 um centre spacing)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_opt-m5
+  component_id: cmp_lit_kitoh1995_dc_r10_opt
+  verified_on: '2026-12-02'
+  parameter: min_bend_radius_um
+  value: '10000'
+  unit: um
+  basis: derived
+  locator: p.6 Fig. 11(b)
+  notes: radius of curvature 10 mm (Fig. 11 axis point; range 'varied between 10 and 80 mm', p.5; D157 unit rescale)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_zero-m1
+  component_id: cmp_lit_kitoh1995_dc_r10_zero
+  verified_on: '2026-12-02'
+  parameter: excess_loss_db
+  value: '1.45'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  includes: junction transition and bending losses of the coupler's input / output bends and coupling section
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, no junction offset (reference design); per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(b)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(b) (p.6, wavelength = 1.55 um label) at R = 10 mm, open markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.05 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_zero-m2
+  component_id: cmp_lit_kitoh1995_dc_r10_zero
+  verified_on: '2026-12-02'
+  parameter: excess_loss_db
+  value: '1.83'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: per_component
+  includes: junction transition and bending losses of the coupler's input / output bends and coupling section
+  excludes: straight-waveguide propagation and fiber coupling (transmission of adjacent straight waveguides subtracted)
+  condition: R = 10 mm, no junction offset (reference design); per unit circuit of the 12-unit series
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 11(b)
+  notes: '''excess loss'' per unit circuit read from Fig. 11(b) (p.6, wavelength = 1.55 um label) at R = 10 mm, open markers
+    (circle TM, square TE); pixel read of the page render, reading uncertainty about +/-0.05 dB'
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_zero-m3
+  component_id: cmp_lit_kitoh1995_dc_r10_zero
+  verified_on: '2026-12-02'
+  parameter: coupling_length_um
+  value: '250'
+  unit: um
+  basis: design_target
+  locator: p.4 Sec. III-A
+  notes: printed 'the coupling length was 250 um' (fabricated design; the BPM design used 500 um, p.2)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_zero-m4
+  component_id: cmp_lit_kitoh1995_dc_r10_zero
+  verified_on: '2026-12-02'
+  parameter: gap_nm
+  value: '2000'
+  unit: nm
+  basis: derived
+  locator: p.4 Sec. III-A
+  notes: printed 'waveguide spacing of directional couplers was 2 um' (D157 unit rescale); read as the edge-to-edge gap
+    (an 8 um core excludes a 2 um centre spacing)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'
+- metric_id: cmp_lit_kitoh1995_dc_r10_zero-m5
+  component_id: cmp_lit_kitoh1995_dc_r10_zero
+  verified_on: '2026-12-02'
+  parameter: min_bend_radius_um
+  value: '10000'
+  unit: um
+  basis: derived
+  locator: p.6 Fig. 11(b)
+  notes: radius of curvature 10 mm (Fig. 11 axis point; range 'varied between 10 and 80 mm', p.5; D157 unit rescale)
+  why: 'audit miss: Fig. 11 (p.6) plots measured excess loss per unit circuit for zero and optimum offsets at R = 10, 15,
+    20, 30, 40, 60 and 80 mm; R = 10 mm is the smallest fabricated radius (radius ''varied between 10 and 80 mm'', p.5)
+    and the largest loss reduction; a sibling design is a new row (rule 9)'

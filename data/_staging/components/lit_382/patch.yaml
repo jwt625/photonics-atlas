@@ -1,0 +1,31 @@
+# Audit patch lit_382 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_382-audit.md).
+# 60 metrics: 59 ok / 1 imprecise / 0 wrong; 12 components: 12 ok / 0 imprecise / 0 wrong. Misses: 1 metric (sun2014
+# heated-waveguide length of the doped-Si phase shifter). After the patch: 12 components, 61 metrics (sun2014 4 / 24,
+# lu2015b 8 / 37; liang2010a keeps 0 rows).
+components: {}
+metrics:
+  cmp_lit_lu2015b_mi_switch_d6-m6:
+    scope: de_embedded
+    why: 'p.3 Sec. III: the 3.3 dB is a whole-device (switch) value normalized to "a pair of grating couplers connected
+      by a short waveguide ... for calibrating the insertion loss"; rule 6 de_embedded = a device-level value with the
+      couplers removed (per_component is for one on-chip part isolated from a cascade); most merged switch_fabric
+      GC-calibrated rows use de_embedded / reference_structure'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_sun2014_doped_si_heater-m3
+  component_id: cmp_lit_sun2014_doped_si_heater
+  parameter: heater_length_um
+  value: '20'
+  unit: um
+  qualifier: approx
+  condition: heated (lightly doped) Si waveguide in the fabricated active unit cell
+  basis: design_target
+  locator: p.10 Sec. IV-C
+  notes: 'printed "averaged temperature increase of about 215 C across the ~20-um waveguide in the unit cell" with the 8.5
+    mW per pi; the p.4 Sec. II-B schematic describes a "sub-10 um doping region", and p.9 says the fabricated lead is
+    shifted from the bend center to increase the heater length (Fig. 12(a)), so the ~20 um applies to the fabricated cell'
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 heater geometry for the phase-shifter template): p.10 Sec. IV-C prints the heated waveguide
+    length next to the measured P_pi; not entered by the distiller'

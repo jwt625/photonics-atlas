@@ -1,0 +1,29 @@
+# Audit patch lit_376 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_376-audit.md).
+# 49 metrics: 47 ok / 2 imprecise / 0 wrong; 4 components: 4 ok / 0 imprecise / 0 wrong. 0 misses. After the patch:
+# 4 components, 49 metrics (all zhang2019h; kikuchi2015 and kazarinov1987 keep 0 rows).
+# Fixes: tunable-laser mode spacing basis (a computed consequence of an approximate cavity length with an unstated
+# group index, kept author_estimate through the pm -> nm conversion, D256a); DBR-laser cavity-length condition no
+# longer asserts "between the DBRs", which the paper does not say.
+components: {}
+metrics:
+  cmp_lit_zhang2019h_tunable_laser-m5:
+    basis: author_estimate
+    notes: >-
+      Printed 'around 60 pm' (pm -> nm). Stated as the consequence of the about 3.2 mm cavity length 'at a
+      resonance of the Vernier filter'; the group index / ring group delay behind it is not printed and no measured
+      mode spacing is shown (origin not stated), so author_estimate, kept through the unit conversion (D256a).
+    why: 'p.10 Sec. V.D "The overall cavity length is about 3.2 mm long, which results in a longitudinal mode spacing
+      around 60 pm at a resonance of the Vernier filter": a computed value resting on an approximate length and an
+      unstated group index, not arithmetic on the source''s own measurements (rule 4); D256a keeps author_estimate
+      after a pm -> nm conversion'
+  cmp_lit_zhang2019h_dbr_laser-m12:
+    condition: >-
+      laser cavity length as printed ('formed by a pair of sidewall-corrugated DBRs'); whether the DBR sections are
+      included is not stated
+    why: 'p.9 Sec. V.C "The laser cavity is 1800 um long, formed by a pair of sidewall-corrugated DBRs": the staged
+      condition "between the DBRs" is an interpretation the paper does not print (rear 900 and front 600 periods of
+      247 nm are about 222 and 148 um, so the reading matters)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics: []

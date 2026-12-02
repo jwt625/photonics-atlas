@@ -1,0 +1,104 @@
+# Audit patch lit_377 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_377-audit.md).
+# 50 metrics: 42 ok / 6 imprecise / 2 wrong; 7 components: 6 ok / 1 imprecise / 0 wrong. 1 miss added. After the
+# patch: 7 components, 51 metrics (wang2022d 2 / 14, snyder2013a 4 / 18, sysak2007 1 / 19; marpaung2019 and
+# kippenberg2011 keep 0 rows).
+# Fixes: wang2022d tuning range from the printed 4 GHz (converted, derived) instead of a figure reading; sysak2007
+# 35 C CW peak power read off the experimental (solid) curve, not the model (dashed) curve; rollover currents of the
+# 15 / 45 C peaks; Fig. 14 -1 dB readings of the MOB tolerance row; LI-model inputs named in the modal-loss condition;
+# notes on two wang2022d ring rows and the Eblana laser row. Miss: grating-coupler design fiber angle.
+components:
+  cmp_lit_snyder2013a_fp_laser:
+    notes: >-
+      Supplied lasers (whether bought is not stated): 'thank Eblana Photonics for providing the Fabry-Perot lasers
+      along with performance specifications' (p.9) and 'individually characterized by the manufacturer' (p.7): vendor
+      of the device under test as fab (rule 12; bundalo2022 / weng2021 precedents). Several lasers packaged (number not
+      printed). Fig. 15 packaged spectrum at the output fiber (lines about 1535-1585 nm, strongest near 1555-1560 nm;
+      relative, not entered). Platform empty (material not stated).
+    why: 'p.9 Acknowledgment says Eblana Photonics was thanked "for providing" the lasers; the staged note called them
+      "Purchased", which the paper does not state'
+metrics:
+  cmp_lit_wang2022d_sin_ring_r625-m2:
+    notes: >-
+      Printed '3.6 million loaded Q' (p.4). Table 1 (p.8) prints QL = 3.5 M across the 4 GHz tuning range (D417). The
+      printed FWHM gives f / FWHM = 193.4 THz / 54.52 MHz = 3.55 M, which matches Table 1; the text value is kept as
+      printed.
+    why: 'p.4 Sec. 2 (54.52 MHz at 1550 nm) and p.8 Table 1 (QL = 3.5 M): the arithmetic check shows which of the two
+      printed values the FWHM supports; value unchanged'
+  cmp_lit_wang2022d_sin_ring_r625-m5:
+    notes: >-
+      Printed '14 dB ER across the full 4 GHz tuning range' (p.4; Fig. 3(b) label '14dB ER'; Discussion p.7 and Table 1
+      p.8 '14 dB'); the abstract (p.1) prints '>14 dB'. Wavelengths from the Fig. 3(b) axis (1550.72-1550.75 nm); the
+      Fig. 3(b) dips read about 13.4-14.6 dB below the off-resonance level.
+    why: 'p.1 Abstract prints ">14 dB extinction ratio", not noted on the row; Fig. 3(b) render read (page_04, crop)'
+  cmp_lit_wang2022d_sin_ring_r625-m6:
+    value: 0.032
+    qualifier: ''
+    wavelength_nm: 1550
+    basis: derived
+    condition: resonance shift by the PZT actuator, DC 0 to 20 V (blue shift); printed as a 4 GHz tuning range
+    locator: p.4 Sec. 2; p.4 Fig. 3(b) caption; p.1 Abstract
+    notes: >-
+      Printed '4 GHz tuning range' (p.4 text, Fig. 3(b) caption, abstract), 0 to 20 V; converted with dlambda =
+      lambda^2 df / c at the stated 1550 nm = 0.0320 nm (D256; lihachev2022 / siddharth2024 / sun2025a precedents).
+      Consistent with the fitted -1.6 pm/V x 20 V = 32 pm. Figure readings are lower and not used: Fig. 3(c) last point
+      about -28.5 pm at 20 V, Fig. 3(b) 0 V / 20 V dips about 1550.743 / 1550.719 nm (about 24 pm).
+    why: 'p.4 Sec. 2 "the full 4 GHz tuning range": a printed value takes precedence over a plot reading; GHz to nm at a
+      stated wavelength is the standing conversion (derived, D256) used on the merged tuning_range_nm rows'
+  cmp_lit_snyder2013a_mob-m6:
+    notes: >-
+      Printed '4 um range over which the excess loss due to misalignment is less than 1 dB' (full width; abstract
+      'less than 1 dB loss over a 4 um range') halved to the registry half-width convention. Fig. 14 -1 dB crossings:
+      X about -2.0 / +2.5 um (about 4.5 um wide), Y about -1.4 / +2.6 um (about 4.0 um wide), reading +/- 0.2 um; the
+      printed 4 um matches the narrower (Y) window.
+    why: 'p.7 Fig. 14 render (crop at 400 dpi): the staged readings (X -1.9 / +2.3, Y -1.6 / +2.1 um) misplace the
+      crossings, Y right edge most (about +2.6 um); value 2 unchanged'
+  cmp_lit_sysak2007_fp_hsel_850um-m8:
+    value: 16.3
+    condition: >-
+      CW, single facet into an integrating sphere, maximum (thermal rollover) at about 0.34 A, backside temperature
+      15 C
+    notes: >-
+      Peak of the solid (experimental, per the caption) curve read off Fig. 7(a) (reading +/- 0.3 mW); the dashed model
+      curve peaks near 16.2 mW at about 0.32 A.
+    why: 'p.6 Fig. 7(a) render (crop at 600 dpi): the jagged experimental curve peaks at about 16.3 mW near 0.34 A;
+      the staged current (0.32 A) is the model curve peak'
+  cmp_lit_sysak2007_fp_hsel_850um-m10:
+    value: 8.5
+    condition: >-
+      CW, single facet into an integrating sphere, maximum (thermal rollover) at about 0.27 A, backside temperature
+      35 C
+    notes: >-
+      Peak of the solid (experimental, per the caption) curve read off Fig. 7(a) (reading +/- 0.2 mW); the dashed model
+      curve peaks near 8.1 mW at about 0.29 A.
+    why: 'p.6 Fig. 7(a) render (crop at 600 dpi): the experimental 35 C curve rises above the 0.008 W gridline to about
+      8.5 mW near 0.26-0.28 A; 8.1 mW at 0.30 A is the dashed model peak'
+  cmp_lit_sysak2007_fp_hsel_850um-m11:
+    condition: >-
+      CW, single facet into an integrating sphere, maximum (thermal rollover) at about 0.25 A, backside temperature
+      45 C
+    why: 'p.6 Fig. 7(a) render (crop at 600 dpi): the experimental 45 C curve peaks (about 4.0-4.1 mW) near 0.24-0.25 A;
+      the dashed model curve peaks near 4.3 mW at about 0.29 A; value 4.0 unchanged'
+  cmp_lit_sysak2007_fp_hsel_850um-m13:
+    condition: >-
+      modal loss used as an input of the CW LI model (Eq. 4), with injection efficiency 70 % and an estimated mirror
+      loss of 11.4 cm-1 (facet reflectivity 38 %, 850 um cavity)
+    why: 'p.6 Sec. 6: the internal_loss_per_cm definition asks for the assumed mirror reflectivity in condition; the
+      three model inputs are printed in one sentence'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_snyder2013a_soi_gc_pair-m4
+    component_id: cmp_lit_snyder2013a_soi_gc_pair
+    parameter: fiber_angle_deg
+    value: '10'
+    unit: deg
+    condition: design input mode of the grating couplers, a single-mode fiber tilted 10 deg from vertical about an axis
+      parallel to the grating ridges
+    basis: design_target
+    locator: p.2 Sec. II-A
+    notes: Printed for 'the grating couplers used' (p.2); the MOB was designed to match this mode (cmp_lit_snyder2013a_mob-m7
+      holds the same angle as the MOB beam angle). Tilt of the aligned input fiber during the loss measurement not printed.
+    verified_on: '2026-12-02'
+    why: 'miss (D153 geometry): p.2 Sec. II-A states the grating couplers'' input mode as an SMF tilted 10 deg from
+      vertical; the grating-coupler row had no angle'

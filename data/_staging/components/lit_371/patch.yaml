@@ -1,0 +1,26 @@
+# Audit patch lit_371 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_371-audit.md).
+# 17 metrics: 16 ok / 1 imprecise / 0 wrong; 4 components: 4 ok / 0 imprecise / 0 wrong. 0 misses. After the patch:
+# 4 components, 17 metrics (guo2016c 1 / 8, delhaye2008 3 / 9, chen2022f 0 / 0).
+# Fix: guo2016c 14 % external efficiency basis derived -> author_estimate. The value is referenced to the bus
+# waveguides by removing a fiber-to-chip insertion loss that the paper never prints (only its uncertainty sets the
+# error bar), the D460 franken2025 / raghunathan2025 situation; D256a keeps author_estimate after the x100 rescale.
+components: {}
+metrics:
+  cmp_lit_guo2016c_aln_ring_sfg-m4:
+    basis: author_estimate
+    notes: >-
+      Printed 0.14 (fraction; x100, D256a). author_estimate: the efficiency is defined between the bus waveguides
+      (photons out of the bottom bus / photons into the top bus, p.4), so the fiber-to-chip insertion losses were
+      removed, but their values and how they were obtained are not printed (only their uncertainty sets the Fig. 3(b)
+      error bar; setup in the uncached supplementary section IV); D460 franken2025 / raghunathan2025 precedent.
+      Wavelength = mode c resonance from Fig. 1(b) (the text names mode c, not a wavelength). Drive power 28.5 mW in
+      the text vs 28.3 mW in the Fig. 3(a) legend.
+    why: 'p.4 "the external conversion efficiency (ratio of output visible photons number collected by bottom waveguide
+      to the input telecom photons number in the top waveguide) is measured"; p.4 Fig. 3 caption "The error bar comes
+      from the uncertainty of the fiber-to-chip insertion loss": the on-chip referencing rests on loss terms the paper
+      does not print (skill rule 4 loss-budget term of unstated origin; D460, lit_96 raghunathan2025), so derived
+      (unit rescale only) understates the dependence'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics: []

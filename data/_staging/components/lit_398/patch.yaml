@@ -1,0 +1,161 @@
+# Audit patch lit_398 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_398-audit.md).
+# 112 metrics: 106 ok / 5 imprecise / 1 wrong; 30 components: 29 ok / 1 imprecise / 0 wrong. 7 misses added.
+# After the patch: 30 components, 119 metrics.
+# Fixes: adar1993 m = 8 Fig. 8 peak readings (both about 3.0 dB, pixel-calibrated), array-coupler 0.8 dB basis derived
+# (remainder of measured reference structures; the cited 0.15 dB term cancels); augustin2017 shallow-deep transition
+# class waveguide_platform.other with insertion_loss_db (same-stack etch-depth transition, alboresmejia2010 / stabile2016),
+# ArF / i-line waveguide loss 1550 nm inferred (rule 8, as the Table I rows). Misses: chen2011a ~45 ohm contact
+# resistance (render p.3; text layer dropped it), adar1993 coupler design geometry (a, r, W) on the m = 8 and m = 1 rows.
+components:
+  cmp_lit_augustin2017_shallow_deep_transition:
+    class: waveguide_platform.other
+    notes: 'Fab org_smart_photonics: ''This paper addresses the SMART Photonics generic integration platform'' and its
+      building blocks (p.1 abstract); Table I lists the platform''s building blocks. Table I values are ''typical performance
+      parameters'' with no measurement, spectrum or method shown in this paper: author_estimate, statistic typical (D44 /
+      D544 velha2016 PDK precedent). Wavelength not printed with the values; the platform operates around 1550 nm (p.5) and
+      the MPW active layer emits at 1550 nm (p.2): 1550 nm inferred. Class waveguide_platform.other (not transition): a
+      shallow-to-deep etch transition inside one InGaAsP / InP stack is not an inter-layer or inter-material transition
+      (rule 10; merged alboresmejia2010 deep-shallow transformer and stabile2016 deep-shallow taper precedents).'
+    why: 'rule 10 and the waveguide_platform.transition definition (inter-layer / inter-material); Table I p.3 names a
+      shallow-deep etch transition of one waveguide stack (Fig. 2(d)-(e) cross sections p.2); merged SMART / JePPIX
+      precedents alboresmejia2010 and stabile2016 use waveguide_platform.other'
+metrics:
+  cmp_lit_augustin2017_shallow_deep_transition-m1:
+    parameter: insertion_loss_db
+    notes: Table I prints 'Shallow-deep transitions, Loss 0.1 dB/transition'; stored as insertion_loss_db per_component
+      (transition_loss_db is defined per layer / material transition; alboresmejia2010 / stabile2016 store the same
+      etch-depth transition as insertion_loss_db)
+    why: 'p.3 Table I; parameter follows the class change (same-stack etch-depth transition, not a layer / material
+      transition)'
+  cmp_lit_augustin2017_arf_deep_wg-m1:
+    band: ''
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: printed 'as low as 2.5 dB/cm'; Fig. 6 mean marker about 2.6 dB/cm with 95 % confidence interval about 1.6-3.6
+      dB/cm; wavelength not printed for the Fabry-Perot measurement; the platform operates around 1550 nm (p.5), so 1550
+      nm inferred (rule 8, as on the Table I rows)
+    why: 'rule 8: no wavelength printed but the operating band is stated (p.5 ''The platform operates at wavelengths around
+      1550 nm''); the Table I rows of the same platform already carry 1550 nm inferred, the staged band unspecified was
+      inconsistent'
+  cmp_lit_augustin2017_iline_deep_wg-m1:
+    band: ''
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: mean marker read off Fig. 6, reading uncertainty about +/- 0.1 dB/cm; 95 % confidence interval about 2.5-5.4
+      dB/cm; wavelength not printed for the Fabry-Perot measurement; the platform operates around 1550 nm (p.5), so 1550
+      nm inferred (rule 8, as on the Table I rows)
+    why: 'rule 8 (p.5 operating band); consistency with the Table I rows'
+  cmp_lit_adar1993_mux_m3_1310_1530-m8:
+    basis: derived
+    method: reference_structure
+    excludes: fiber butt coupling plus propagation (about 0.6 dB, measured on a 5.5 cm straight guide), bends and
+      bend-to-straight transitions (0.3 dB, measured on a bent guide of the top-array-waveguide shape)
+    notes: 'Table I ''input and output array couplers loss 0.8 dB'' and abstract / summary ''only 0.8 dB'' = 1.7 dB measured
+      total minus the two measured reference structures (1.7 - 0.6 - 0.3 = 0.8; p.6); the cited 0.15 dB propagation estimate
+      (ref. [10]) only splits the measured 0.6 dB into butt coupling 0.45 dB and propagation 0.15 dB and cancels out of this
+      remainder; wording ''believed to be due to waveguide to array coupling loss'' (p.6); the 5.5 cm reference is longer
+      than the about 25 mm device (transfer of the 0.6 dB to the device as printed)'
+    why: 'p.6 Sec. V and Table I: the 0.8 dB is the difference between the measured total and two measured reference structures
+      (rule 4 derived, D80a); the staged author_estimate assumed the cited 0.15 dB term enters it, but 0.45 + 0.15 = 0.6 dB
+      is the measured straight-guide value, so the cited term cancels; judgment call 6'
+  cmp_lit_adar1993_mux_m8_1470_1550-m7:
+    value: '3.0'
+    wavelength_nm: '1468'
+    condition: peak of the 1.47 um channel (Fig. 8 peak near 1.468 um); TE and TM traces overlap at the peak
+    notes: 'read off the Fig. 8 raster (embedded page scan p.6, pixel-calibrated on the 0 to -30 dB ticks, about 19.9 px/dB):
+      trace centre at the peak about -3.0 dB at about 1.468 um; reading uncertainty about +/- 0.2 dB and +/- 2 nm; spectra
+      referenced to fiber-to-fiber (p.5)'
+    why: 'p.6 Fig. 8 render: both channel peaks sit at about -3.0 dB (trace top -2.9 dB, centre -3.0 dB); the staged 3.7
+      dB is outside its own +/- 0.5 dB reading band'
+  cmp_lit_adar1993_mux_m8_1470_1550-m8:
+    value: '3.0'
+    wavelength_nm: '1541'
+    condition: peak of the 1.55 um channel (Fig. 8 peak near 1.541 um); TE and TM traces overlap at the peak
+    notes: 'read off the Fig. 8 raster (embedded page scan p.6, pixel-calibrated on the 0 to -30 dB ticks, about 19.9 px/dB):
+      trace centre at the peak about -3.0 to -3.1 dB at about 1.541 um; reading uncertainty about +/- 0.2 dB and +/- 2 nm; spectra
+      referenced to fiber-to-fiber (p.5)'
+    why: 'p.6 Fig. 8 render: the right peak reads about -3.0 dB at about 1.541 um (staged 3.3 dB and 1550 nm)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_chen2011a_ge_wgpd-m5
+  component_id: cmp_lit_chen2011a_ge_wgpd
+  parameter: series_resistance_ohm
+  value: '45'
+  unit: ohm
+  qualifier: approx
+  condition: contact resistance of the detector (stated for the packaged channel-40 detector context; the paper gives it as
+    the cause of the limited high-frequency response)
+  basis: measured
+  locator: p.3
+  notes: printed 'very high contact resistance (~45 ohm) caused by fabrication' (page render p.3; the text layer drops the
+    value); stored as series resistance (contact resistance named as the dominant series term); method not stated
+    (direct statement about the fabricated device, D167 style)
+  why: 'miss: p.3 render prints the ~45 ohm contact resistance next to the < 20 GHz bandwidth estimate; series_resistance_ohm
+    is allowed for photodetector; the garbled text layer hid the number from the distiller'
+- metric_id: cmp_lit_adar1993_mux_m8_1470_1550-m13
+  component_id: cmp_lit_adar1993_mux_m8_1470_1550
+  parameter: fpr_length_um
+  value: '600'
+  unit: um
+  qualifier: approx
+  basis: design_target
+  locator: p.4 Sec. II-C; p.5 Sec. III
+  notes: array radius r about 600 um set by the W = 15 um port width (p.4); the coupler and section I / III design is shared
+    by the three orders, only the section-II angle theta_W changes the order (p.5 'using the same design for sections I and
+    III'; n = 8 is also shared, -m10)
+  why: 'miss (D153 geometry): the Sec. II design (a, r, W) is generic to the three multiplexers; the staged batch attached
+    it to the m = 3 row only although the text ties it to no single order'
+- metric_id: cmp_lit_adar1993_mux_m8_1470_1550-m14
+  component_id: cmp_lit_adar1993_mux_m8_1470_1550
+  parameter: pitch_um
+  value: '9'
+  unit: um
+  condition: period a of the array waveguides at the entrance to the array
+  basis: design_target
+  locator: p.2 Sec. II-B; p.5 Sec. III
+  notes: shared design of the three orders (p.5 'same design for sections I and III'; only theta_W differs)
+  why: 'miss (D153 geometry): shared array-coupler design, as on the m = 3 row'
+- metric_id: cmp_lit_adar1993_mux_m8_1470_1550-m15
+  component_id: cmp_lit_adar1993_mux_m8_1470_1550
+  parameter: port_width_um
+  value: '15'
+  unit: um
+  basis: design_target
+  locator: p.4 Sec. II-C; p.5 Sec. III
+  notes: input / output waveguide width W = 15 um at the array couplers, adiabatically expanded from single-mode widths;
+    shared design of the three orders (only theta_W differs, p.5)
+  why: 'miss (D153 geometry): shared array-coupler design, as on the m = 3 row'
+- metric_id: cmp_lit_adar1993_mux_m1_1030_1550-m9
+  component_id: cmp_lit_adar1993_mux_m1_1030_1550
+  parameter: fpr_length_um
+  value: '600'
+  unit: um
+  qualifier: approx
+  basis: design_target
+  locator: p.4 Sec. II-C; p.5 Sec. III
+  notes: array radius r about 600 um set by the W = 15 um port width (p.4); the coupler and section I / III design is shared
+    by the three orders, only the section-II angle theta_W changes the order (p.5 'using the same design for sections I and
+    III'; n = 8 is also shared, -m6)
+  why: 'miss (D153 geometry): the Sec. II design (a, r, W) is generic to the three multiplexers'
+- metric_id: cmp_lit_adar1993_mux_m1_1030_1550-m10
+  component_id: cmp_lit_adar1993_mux_m1_1030_1550
+  parameter: pitch_um
+  value: '9'
+  unit: um
+  condition: period a of the array waveguides at the entrance to the array
+  basis: design_target
+  locator: p.2 Sec. II-B; p.5 Sec. III
+  notes: shared design of the three orders (p.5 'same design for sections I and III'; only theta_W differs)
+  why: 'miss (D153 geometry): shared array-coupler design, as on the m = 3 row'
+- metric_id: cmp_lit_adar1993_mux_m1_1030_1550-m11
+  component_id: cmp_lit_adar1993_mux_m1_1030_1550
+  parameter: port_width_um
+  value: '15'
+  unit: um
+  basis: design_target
+  locator: p.4 Sec. II-C; p.5 Sec. III
+  notes: input / output waveguide width W = 15 um at the array couplers, adiabatically expanded from single-mode widths;
+    shared design of the three orders (only theta_W differs, p.5)
+  why: 'miss (D153 geometry): shared array-coupler design, as on the m = 3 row'

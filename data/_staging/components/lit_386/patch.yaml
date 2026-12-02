@@ -1,0 +1,20 @@
+# Audit patch lit_386 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_386-audit.md).
+# 7 metrics: 6 ok / 1 imprecise / 0 wrong; 1 component: 1 ok / 0 imprecise / 0 wrong. 0 misses.
+# After the patch: 1 component, 7 metrics (all huang2006; hu2024 keeps 0 rows).
+# Fix: huang2006 converter loss row notes the printed '0.4-dB (~6%)' inconsistency (0.4 dB is about 9 % loss;
+# 6 % is about 0.27 dB and equals the FDTD loss); the dB value, printed twice, stays.
+components: {}
+metrics:
+  cmp_lit_huang2006_mzi_te0_te1_converter-m1:
+    notes: >-
+      printed '0.4-dB (~6%) additional loss' (p.3 Sec. IV) and '0.4 dB per conversion' (p.3 Sec. V); the two printed
+      forms disagree (0.4 dB is about 9 % loss, 6 % is about 0.27 dB and equals the 6 % FDTD loss of p.2), the dB value
+      printed twice is entered; measurement wavelength not stated (tunable laser), 1550 nm design wavelength entered as
+      inferred; launch polarization not stated (device designed for TE only, p.3 Sec. V); which device of the
+      phase-shift set not stated; total output power, mode content not separated
+    why: 'p.3 Sec. IV render "0.4-dB (~6%)": 10^(-0.04) = 0.912 (8.8 % loss), 1 - 0.06 = 0.94 (0.27 dB); the staged
+      note quoted the pair without flagging that they disagree'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics: []

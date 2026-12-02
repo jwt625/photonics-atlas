@@ -1,0 +1,157 @@
+# Audit patch lit_397 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_397-audit.md).
+# 95 metrics: 86 ok / 9 imprecise / 0 wrong; 13 components: 13 ok / 0 imprecise / 0 wrong (1 cross-note edit). 6 misses added.
+# After the patch: 13 components, 101 metrics.
+# Fixes: lee2013 per-cycle switching energies halved to the per-state-change key (16 -> 8, 106 -> 53 pJ, derived;
+# judgment call 8), 4x4 IL statistic mean, 4x4 transients at the 1475 nm laser of Fig. 9(b); piels2013 eye-test
+# wavelength inferred; zirngibl1992 test-waveguide polarization cleared.
+# Misses: zirngibl1992 arrayed-waveguide pitch 4.5 um; piels2013 90 nm core on the taper and two sibling waveguides;
+# lee2013 4x4 crosstalk > 14 dB and tuner heater resistance 180 ohm (Fig. 5(b)).
+components:
+  cmp_lit_zirngibl1992_awg_15x15:
+    notes: 'Fab org_bell_labs: ''we built a monolithic 15 x 15 multiplexer on InP'' (p.1 abstract) and ''We used a buried-rib
+      waveguide structure grown by low pressure (100 torr) MOCVD'' (p.2), all three authors at AT&T Bell Laboratories, Crawford
+      Hill (p.1 footnote): first-person build statement + one org (kaminow1975 / D971 precedent; judgment). Two star couplers
+      (free-space regions) joined by a 48-arm waveguide grating; 16-waveguide I/O arrays, outermost ports 1 and 16 have almost
+      identical spectra so the device acts as 15 x 15 (p.2). Designed for neff 3.3 (theoretical neff calculated by M. Kuznetsov,
+      acknowledged); measured order 148 means a higher neff (p.2-3). Chip 1 x 1 cm. Grating-element spacing at the free-space
+      input a = 4.5 um (p.3) entered as pitch_um (-m24). Measured with an EDFA ASE source (1525-1570 nm), lensed-fiber input,
+      50x 0.7 NA objective output, polarizer, OSA 0.1 nm resolution (p.2). Not entered: filter finesse 26 (p.2; finesse is
+      registry-allowed only for resonator); waveguide birefringence (nTE - nTM)/n = 3.7e-3 deduced from the TE-TM shift (p.3;
+      no parameter); bend share of the on-chip loss, 2 dB estimated from single curved test waveguides (p.3; loss-budget term,
+      no per-bend value); output spectra with all 16 inputs excited (''almost identical'', no value). Table I rows of other
+      works (refs. 2-4, 6, 7) not entered (rule 3).'
+    why: cross-note for the added -m24 (arrayed-waveguide pitch at the free-space region, merged pitch_um practice)
+metrics:
+  cmp_lit_lee2013_wimz_switch_2x2-m6:
+    value: '8'
+    basis: derived
+    condition: 'average energy per state change: printed per-cycle (turn-on plus turn-off) energy 16 pJ / 2; switch plus CMOS
+      driver (per cycle PA 9 + OS 7 pJ), both supplies 1.0 V; slope of the average power vs square-wave frequency (Fig. 4)'
+    notes: 'Printed ''per-cycle (turn-on plus turn-off) switching energy ... inferred to be 16 pJ'' (p.3) and Table I ''16
+      pJ/cycle'' (footnote: includes turn-on and turn-off dissipations). Halved to the mean energy per state change because
+      the registry key is one state change (rule 4 halving, derived); the turn-on / turn-off split is not printed. The 16
+      pJ itself is a standard fit of own data (D80a).'
+    why: switching_energy_pj is defined per one state change; the printed 16 pJ covers two (turn-on plus turn-off, p.3, Table
+      I footnote 2), so the stored value was twice the defined quantity (judgment call 8, audit recommendation; coordinator
+      may revert)
+  cmp_lit_lee2013_mz_fabric_4x4-m7:
+    value: '53'
+    basis: derived
+    condition: 'average energy per state change of the whole fabric (all four drivers): printed total dynamic energy 106 pJ
+      per cycle (PA 82 + OS 24 pJ) / 2; linear fit of power vs square-wave frequency 1-4 MHz'
+    notes: 'Printed ''total dynamic energy of 106 pJ/cycle'' (p.6) and Table II (footnote: includes turn-on and turn-off dissipations).
+      Halved to the mean energy per state change (registry key: one state change; rule 4 halving, derived); the split is not
+      printed.'
+    why: 'same as wimz_switch_2x2-m6: per-cycle energy counts two state changes (p.6, Table II footnote 2); judgment call
+      8, audit recommendation'
+  cmp_lit_lee2013_mz_fabric_4x4-m2:
+    statistic: mean
+    why: 'p.4-5 Sec. III-B prints 14.4 +/- 0.3 dB over the four signal paths (n_samples 4): central value with spread, statistic
+      mean'
+  cmp_lit_lee2013_mz_fabric_4x4-m3:
+    statistic: mean
+    why: 'p.4-5 Sec. III-B prints 16.0 +/- 0.3 dB over the four signal paths (n_samples 4): central value with spread, statistic
+      mean'
+  cmp_lit_lee2013_mz_fabric_4x4-m4:
+    wavelength_nm: '1475'
+    locator: p.6 Fig. 11(a); p.6 Fig. 9(b)
+    notes: 'Figure label 10 ns; ns -> us. Wavelength: CW light of the 1475 nm laser of the Fig. 9(b) setup with the modulator
+      bypassed (Fig. 11 caption).'
+    why: 'p.6 Fig. 11 caption: traces taken by bypassing the modulator in Fig. 9(b); the Fig. 9(b) render labels the laser
+      ''Laser (1475nm)'', so the wavelength is stated'
+  cmp_lit_lee2013_mz_fabric_4x4-m5:
+    wavelength_nm: '1475'
+    locator: p.6 Fig. 11(b); p.6 Fig. 9(b)
+    notes: 'Figure label 2.6 ns; ns -> us. Wavelength: CW light of the 1475 nm laser of the Fig. 9(b) setup with the modulator
+      bypassed (Fig. 11 caption).'
+    why: 'as -m4: Fig. 9(b) laser label 1475 nm, Fig. 11 caption'
+  cmp_lit_piels2013_ingaas_pd_4x30-m9:
+    wavelength_inferred: 'true'
+    why: 'p.6 Sec. V and Fig. 14(c) render: the eye-diagram source is a ''Tunable Laser'' with no wavelength; 1550 nm comes
+      from the responsivity sentence of the same paragraph, so the wavelength is inferred (rule 8; the row notes already say
+      so)'
+  cmp_lit_piels2013_ingaas_pd_4x30-m10:
+    wavelength_inferred: 'true'
+    notes: Laser wavelength of the eye test not printed (Fig. 14(c) 'Tunable Laser'); 1550 nm from the responsivity sentence
+      of the same paragraph (inferred).
+    why: as -m9 (p.6, Fig. 14(c))
+  cmp_lit_zirngibl1992_straight_test_wg-m1:
+    polarization: ''
+    notes: Printed 'well below 1 dB'. Wavelength = Fig. 2 window (inferred). Polarization of the Fabry-Perot measurement not
+      stated (Fig. 2 spectra are TM).
+    why: 'p.2: the Fabry-Perot contrast measurement is described without a polarization; TM belongs to the Fig. 2 AWG spectra,
+      not to this measurement'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_zirngibl1992_awg_15x15-m24
+  component_id: cmp_lit_zirngibl1992_awg_15x15
+  parameter: pitch_um
+  value: '4.5'
+  unit: um
+  condition: spacing a between the grating (arrayed) waveguides at the input to the free-space region
+  basis: design_target
+  locator: p.3
+  notes: Printed 'a = 4.5 um is the spacing between grating elements at the input to the free-space region' (Brillouin-zone
+    discussion); I/O waveguide pitch 20 um on -m22. Merged practice enters the arrayed-waveguide pitch at the FPR as pitch_um
+    (cheben2007, cheung2019, wang2014a).
+  why: 'miss (D153 geometry): the distiller listed a = 4.5 um as having no parameter, but merged AWG rows carry the arrayed-waveguide
+    pitch at the free-propagation region in pitch_um'
+- metric_id: cmp_lit_piels2013_sin_si_taper-m9
+  component_id: cmp_lit_piels2013_sin_si_taper
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  condition: Si3N4 core (lower guiding layer of the transition; Si 500 nm upper layer on -m8)
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss (D153): core_thickness_nm is a required cross-section dimension of the transition_bilayer template (component_layouts.yaml);
+    the 90 nm Si3N4 core is stated p.2'
+- metric_id: cmp_lit_piels2013_sin_wg_no_via-m2
+  component_id: cmp_lit_piels2013_sin_wg_no_via
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  condition: Si3N4 core (same 90 nm core for all three upper-cladding cases)
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss (D153): the sibling waveguide row had no cross-section dimension; the 90 nm core of p.2 Sec. II applies to all
+    Fig. 3 spirals (only the 250 C row carried it)'
+- metric_id: cmp_lit_piels2013_sin_wg_50c_via-m2
+  component_id: cmp_lit_piels2013_sin_wg_50c_via
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  condition: Si3N4 core (same 90 nm core for all three upper-cladding cases)
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss (D153): as sin_wg_no_via-m2'
+- metric_id: cmp_lit_lee2013_mz_fabric_4x4-m12
+  component_id: cmp_lit_lee2013_mz_fabric_4x4
+  parameter: crosstalk_db
+  value: '14'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1470'
+  polarization: te
+  condition: static spectra with one 2 x 2 element enabled at a time (OS supply optimized per element), all relevant input
+    / output traces of five states; within the 30 nm window centered near 1470 nm
+  method: direct
+  basis: measured
+  locator: p.4 Sec. III-B
+  notes: Printed 'crosstalk remains below -14 dB' (sign); window width on -m1; same pattern as wimz_switch_2x2-m1 / -m2.
+  why: 'miss: the 4 x 4 fabric carried only the window width (-m1) and no crosstalk level, unlike the 2 x 2 element (-m1 /
+    -m2) and the 8 x 8 fabric (-m1)'
+- metric_id: cmp_lit_lee2013_to_tuner-m4
+  component_id: cmp_lit_lee2013_to_tuner
+  parameter: heater_resistance_ohm
+  value: '180'
+  unit: ohm
+  condition: each of the two thermo-optic trimming tuner resistors of an MZ element (schematic label)
+  basis: author_estimate
+  locator: p.3 Fig. 5(b)
+  notes: Fig. 5(b) schematic labels the two tuner resistors '180 ohm' (one label for both); no text value; measured vs nominal
+    not stated (author_estimate).
+  why: 'miss: Fig. 5(b) (render p.3, zoomed) prints the heater resistance of the thermo-optic tuners; heater_resistance_ohm
+    is allowed for phase_shifter'

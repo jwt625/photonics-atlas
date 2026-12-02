@@ -1,0 +1,134 @@
+# Audit patch lit_389 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_389-audit.md).
+# 146 metrics: 143 ok / 1 imprecise / 2 wrong; 16 components: 12 ok / 4 imprecise / 0 wrong. 2 misses added.
+# After the patch: 16 components, 146 metrics.
+# Fixes: doerr2005a per-port fiber-to-fiber transmissivities deleted (D401 split deviation; corrected Fig. 3 readings
+# 2.7-5.9 / 3.7-4.4 dB moved to component notes), straight-coupler Fig. 3(c) reading in notes; notomi2008 platform
+# emptied on the three model designs (D422 / D423); he2018a width_tolerance_nm rows added (+/-20 nm measured window,
+# +/-9 nm simulated TE9 duty-cycle window).
+components:
+  cmp_lit_doerr2005a_curved_dc_50:
+    notes: 'Bend radius of the coupling section Rc = 27 mm (middle of the gap) has no splitter radius parameter; entered
+      as coupling_angle_deg = Lc / Rc and in the coupling_length_um condition (D851 bent-coupler convention). Input / output
+      curved regions to full decoupling (19 um apart) are 320 um long each; total length 1.4 x that of the straight coupler
+      (p.2). Measured on the same chip next to cmp_lit_doerr2005a_straight_dc_50. Per-port fiber-to-fiber transmissivity
+      from the upper-left input to the two right-hand outputs, both polarizations (Fig. 3(b), about 1525-1620 nm), reads
+      about 3.7-4.4 dB (reading +/- 0.05 dB); it contains the 50/50 split and the fiber-chip couplings, so it is a split
+      deviation plus coupling loss of unstated size, not a component insertion loss (D401; not entered). The paper states
+      only that the measured losses are fiber-to-fiber and that the curved coupler has no additional loss compared with
+      the straight one (p.3). Not entered: the Sec. II worked example (Ls 500 um -> Lc 919 um, p.2; a numeric example,
+      not a device) and the Table I analytic splitting / phase errors (no device). Fab org_lucent_bell_labs: ''We made some
+      50/50 couplers in silica-on-silicon waveguides'' (p.2 Sec. III), all seven authors at Bell Laboratories, Lucent Technologies
+      (p.1) (rule 12, D72; doerr2005 precedent).'
+    why: 'p.2 Fig. 3(b) (embedded image, pixel read): the per-port curves span -3.70 to -4.37 dB, so the staged 3.6-4.3 dB
+      range was off at both ends; the row itself is deleted as a D401 split deviation and the reading moves here'
+  cmp_lit_doerr2005a_straight_dc_50:
+    notes: 'Reference coupler made next to cmp_lit_doerr2005a_curved_dc_50 (p.2). Per-port fiber-to-fiber transmissivity
+      from the upper-left input to the two right-hand outputs, both polarizations (Fig. 3(a), about 1525-1620 nm), reads
+      about 2.7-5.9 dB (reading +/- 0.05 dB); the spread is mostly the wavelength-dependent split, and the values contain
+      the split and the fiber-chip couplings (D401 split deviation; not entered). Fab org_lucent_bell_labs: ''We made some
+      50/50 couplers in silica-on-silicon waveguides'' (p.2 Sec. III), all seven authors at Bell Laboratories, Lucent Technologies
+      (p.1) (rule 12, D72; doerr2005 precedent).'
+    why: 'p.2 Fig. 3(a) (embedded image, pixel read): curves span -2.72 to -5.89 dB, so the staged 2.8-5.8 dB range was
+      off at both ends; the row is deleted as a D401 split deviation and the reading moves here'
+  cmp_lit_notomi2008_1d_stack_cavity:
+    platform: ''
+    notes: 'Model 1D PBG cavity, fabrication not considered (p.5). Numerical design paper (3D FDTD, Q from the electromagnetic
+      energy decay, p.5); no device fabricated (''Experimental verification is now under way'', p.8). Dimensions are given
+      only in units of the lattice constant a, which is not specified, so no geometry rows and no wavelength. Platform empty
+      (D422 / D423): the paper models Si blocks (n = 3.46) in air and names no wafer, substrate or insulator (qubaisi2020
+      Si-in-vacuum design precedent; the takata2023 soi design rows model that paper''s own fabricated devices). The 2D width-modulated
+      W1 cavity of Fig. 1(a) (Q 1.5e8, Veff 1.5 (lambda/n)^3) is the authors'' earlier result (ref. [19]; refs. [14], [19])
+      and is not entered (D259).'
+    why: 'judgment call 3: p.5 ''we assume that the dielectric is silicon ... in air'' and ''simply a model 1D PBG cavity
+      ... unconcerned about how we fabricate it''; no SOI or substrate anywhere in the text, so D422 / D423 leave the platform
+      empty; takata2023 differs (its design rows sit next to fabricated SOI devices)'
+  cmp_lit_notomi2008_1d_ladder_cavity:
+    platform: ''
+    notes: 'Proposed for the conventional air-bridge process (p.6). Fig. 5 parameter sweeps (Wy 0.75a-4a; modulation depth)
+      are not read off the plot, except the Wy = 1.0a point printed in the text (cmp_lit_notomi2008_1d_ladder_cavity_wy1a).
+      Numerical design paper (3D FDTD, Q from the electromagnetic energy decay, p.5); no device fabricated (''Experimental
+      verification is now under way'', p.8). Dimensions are given only in units of the lattice constant a, which is not
+      specified, so no geometry rows and no wavelength. Platform empty (D422 / D423): Si (n = 3.46) ladder in air; the paper
+      names the air-bridge process but no wafer, substrate or insulator (qubaisi2020 precedent; takata2023 soi design rows
+      model that paper''s own fabricated devices). The 2D width-modulated W1 cavity of Fig. 1(a) (Q 1.5e8, Veff 1.5 (lambda/n)^3)
+      is the authors'' earlier result (ref. [19]; refs. [14], [19]) and is not entered (D259).'
+    why: 'judgment call 3: p.6 names only ''the conventional air-bridge fabrication process'' for the Si ladder; SOI is
+      never stated, so D422 / D423 leave the platform empty (same reading as the stack row)'
+  cmp_lit_notomi2008_1d_ladder_cavity_wy1a:
+    platform: ''
+    notes: 'Sibling design point of the Fig. 5(a) cavity-width sweep (p.7-8). Numerical design paper (3D FDTD, Q from the
+      electromagnetic energy decay, p.5); no device fabricated (''Experimental verification is now under way'', p.8). Dimensions
+      are given only in units of the lattice constant a, which is not specified, so no geometry rows and no wavelength. Platform
+      empty (D422 / D423): Si (n = 3.46) ladder in air, no wafer, substrate or insulator named (qubaisi2020 precedent; takata2023
+      soi design rows model that paper''s own fabricated devices). The 2D width-modulated W1 cavity of Fig. 1(a) (Q 1.5e8,
+      Veff 1.5 (lambda/n)^3) is the authors'' earlier result (ref. [19]; refs. [14], [19]) and is not entered (D259).'
+    why: 'judgment call 3: same design family as the ladder row; SOI never stated (D422 / D423)'
+  cmp_lit_he2018a_swg_dc_mdm_11ch:
+    notes: 'MUX (inputs I0-I10) + 70 um multimode bus + DEMUX (outputs O0-O10) on one chip (Fig. 3, p.3; described p.5).
+      TE1-TE3 use conventional asymmetric DCs, TE4-TE10 SWG-based DCs with an SWG-wire transition taper and SWG bends of
+      10 um radius (p.3). Width tolerance: the +/-20 nm window demonstrated with the fabricated -20 / +20 nm variants (-m84;
+      variants cmp_lit_he2018a_swg_dc_mdm_11ch_wm20 / _wp20) and the simulated TE9 duty-cycle window +/-3 % = +/-9 nm (-m85).
+      Not entered: SWG duty cycles delta TE4-TE10 = 68 / 63 / 60 / 55 / 53 / 50 / 45 % (Table I; fill_factor is not allowed
+      for mode_converter, registry gap); SWG bend radius 10 um (min_bend_radius_um not allowed for mode_converter); adiabatic
+      bus tapers about 0.8 deg (no parameter); simulated Fig. 5 curves. Wafer: SOI, 220 nm Si on 3 um silica (supplier not
+      stated). Fabrication: ''were fabricated on a SOI wafer'' with EBL (Vistec EBPG-5200+), ICP etch (SPTS) and PECVD (Oxford)
+      (p.5), no org named; the acknowledgment thanks the Center for Advanced Electronic Materials and Devices (AEMD) of Shanghai
+      Jiao Tong University ''for the support in device fabrications'' (p.7): facility only, fab empty (rule 12, D652 cheng2023a,
+      D80b).'
+    why: cross-note to the two added width_tolerance_nm rows (the staged note listed the TE9 tolerance as having no parameter;
+      width_tolerance_nm allows mode_converter); Fig. 3 is on p.3
+metrics:
+  cmp_lit_doerr2005a_straight_dc_50-m1:
+    notes: Printed 'varies by ~20%' (percentage points of splitting ratio; the Fig. 3(c) straight-coupler curves span about
+      32.5-52.5 % over about 1525-1620 nm), entered as a fraction (D256).
+    why: 'p.2 Fig. 3(c) (embedded image, pixel read): straight curves start near 52.3 / 50.4 % and end near 34.7 / 32.5 %;
+      the staged note said about 33-51 %'
+delete_metrics:
+- id: cmp_lit_doerr2005a_curved_dc_50-m2
+  why: 'D401: per-port transmissivity of a 2x2 50/50 coupler (Fig. 3(b), p.2) is a split deviation and here also contains
+    the two fiber-chip couplings of unstated size; it is not a component insertion loss (sundaram2024 D450, rizzo2020 D453
+    precedents). The corrected reading (3.7-4.4 dB) is in the component notes; coupling_variation (-m1) stays the row''s
+    performance metric'
+- id: cmp_lit_doerr2005a_straight_dc_50-m2
+  why: 'D401: per-port transmissivity of the straight 50/50 coupler (Fig. 3(a), p.2) is a split deviation plus fiber coupling
+    of unstated size; the corrected reading (2.7-5.9 dB) is in the component notes; coupling_variation (-m1) stays'
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_he2018a_swg_dc_mdm_11ch-m84
+  component_id: cmp_lit_he2018a_swg_dc_mdm_11ch
+  parameter: width_tolerance_nm
+  value: '-20'
+  value_max: '20'
+  unit: nm
+  wavelength_nm: '1545'
+  polarization: te
+  mode: TE0-TE10
+  condition: 'uniform deviation of all access and bus waveguide widths from the Table I design; criterion: insertion loss
+    < 4.0 dB and crosstalk below -10.4 dB for all 11 channels at 1545 nm (whole C band: IL < 6.1 dB, crosstalk below -7.3
+    dB); demonstrated with the -20 nm and +20 nm variants fabricated on the same wafer (Figs. 6, 7)'
+  method: direct
+  basis: measured
+  locator: p.6 Sec. III-C; p.2 Sec. I; p.7 Sec. IV
+  notes: printed 'If the waveguide widths vary by +/-20 nm, our mode (de)multiplexer design shows acceptable insertion loss
+    (<4.0 dB) and crosstalk value (<-10.4 dB) at 1545 nm' (p.2); symmetric window as value..value_max (chee2012 / ding2013
+    precedents); the variants' own bounds are on the _wm20 / _wp20 rows
+  why: 'miss: width_tolerance_nm allows mode_converter (D851); the paper states the +/-20 nm window with its criterion three
+    times (p.2, p.6, p.7) and backs it with fabricated variants'
+- metric_id: cmp_lit_he2018a_swg_dc_mdm_11ch-m85
+  component_id: cmp_lit_he2018a_swg_dc_mdm_11ch
+  parameter: width_tolerance_nm
+  value: '-9'
+  value_max: '9'
+  unit: nm
+  wavelength_nm: '1545'
+  polarization: te
+  mode: TE9
+  condition: 'TE9 SWG-based DC alone (the worst measured channel): SWG duty cycle delta varied by +/-3 %, printed as equivalent
+    to +/-9 nm of the 300 nm period; criterion: insertion loss changes by less than 0.5 dB at 1545 nm'
+  basis: simulated
+  locator: p.6 Sec. III-C
+  notes: printed '+/-3% (equivalent to +/-9 nm)' and 'the insertion losses change by less than 0.5 dB at 1545 nm'; the paper
+    calls the window sufficient to mimic the fabrication width fluctuation (its ref. [35]); symmetric window as value..value_max
+  why: 'miss: stated simulated tolerance window with criterion for the TE9 stage (p.6); width_tolerance_nm covers sub-grating
+    widths and allows mode_converter (D851); stage-specific rows already carry mode conditions on this component (Table I)'

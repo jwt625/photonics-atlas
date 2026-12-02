@@ -1,0 +1,272 @@
+# Audit patch lit_400 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_400-audit.md).
+# 141 metrics: 103 ok / 15 imprecise / 0 wrong + 23 hibino2002 rows read correctly but removed by judgment call 1;
+# 18 components: 13 ok / 0 imprecise / 0 wrong + 5 hibino2002 rows removed by judgment call 1. 14 misses added (dong2010c).
+# After the patch: 13 components, 132 metrics.
+# Coordinator choices: to keep the hibino2002 rows (call 1 alternative, the distiller's reading of D789) drop the whole
+# delete_components block; no other op touches a hibino2002 row.
+# Fixes: okuno1999 fiber coupling scope loopback_half, test-circuit wavelengths inferred, 1.31 / 1.55 um ER rows carry the
+# wavelength, extinction bandwidth "over 100 nm" -> gt, Fig. 7(b) note on the 30 deg crosstalk; heyn2013 1RR example IL
+# shared by channels 1 and 2; dong2010c rejection rows extinction_db -> crosstalk_db (D696, hosseinnia2026 / jeong2013);
+# dong2010c misses: ring and bend cross-section (D153, ring_bus / waveguide templates), bend radius, width sensitivity
+# (simulated) and thermal drift (author_estimate) converted with the paper's own 0.4 nm = 50 GHz.
+metrics:
+  cmp_lit_okuno1999_fiber_butt_coupling-m1:
+    scope: loopback_half
+    wavelength_inferred: 'true'
+    notes: '''estimated from measuring test-circuits'' (p.6); Table I prints 0.8 dB (0.4 dB/point x 2): the per-point value
+      is half of the two-joint loss of the test circuits, so loopback_half (D880 park2013 / tsuchizawa2005 precedent), basis
+      kept measured (printed per-point value, D82d); test-circuit wavelength not stated: 1310 nm inferred from the 1.31 um
+      switch whose loss budget Table I gives; fiber of the test circuit not stated (switch measurement: PANDA fiber in, SMF
+      out); attributed to the fiber / waveguide field mismatch'
+    why: 'p.6 Table I "0.8 dB (0.4 dB/point x 2)" and Sec. V.C: the value is the half of a two-coupling test-circuit loss,
+      not a coupling isolated individually (rule 6 loopback_half); the test-circuit measurement wavelength is not printed
+      (rule 8)'
+  cmp_lit_okuno1999_wg_0p75pct-m1:
+    wavelength_inferred: 'true'
+    notes: '''estimated from measuring test-circuits'' (p.6); test-circuit wavelength not stated: 1310 nm inferred from the
+      1.31 um switch whose loss budget Table I gives; 3.8 dB / 41 cm = 0.093 dB/cm'
+    why: p.6 Sec. V.C and Table I print no wavelength for the test-circuit propagation loss; the 1.31 um is the switch's operating
+      wavelength (rule 8 wavelength_inferred)
+  cmp_lit_okuno1999_crossing_30deg-m2:
+    wavelength_nm: '1310'
+    notes: printed 'under -60 dB' (p.4); 1.31 um laser diode (p.4, Fig. 7(b) label 'wavelength 1.31 um'); the Fig. 7(b) TE
+      / TM points at 30 deg read about -59 to -60 dB (render p.4, +/- 1 dB), the text's bound kept (D417 note)
+    why: p.4 Sec. IV.C and Fig. 7(b) label state 1.31 um, so the wavelength belongs in wavelength_nm; render p.4 shows the
+      30 deg points at the -60 dB line, noted
+  cmp_lit_okuno1999_switch_8x8_1310-m4:
+    wavelength_nm: '1310'
+    why: p.7 Fig. 11 label 'wavelength 1.31 um' and Sec. V title; the wavelength was only in the condition text
+  cmp_lit_okuno1999_switch_8x8_1310-m5:
+    wavelength_nm: '1310'
+    why: p.7 Fig. 11 label 'wavelength 1.31 um'; the wavelength was only in the condition text
+  cmp_lit_okuno1999_switch_8x8_1310-m6:
+    wavelength_nm: '1310'
+    why: p.7 Fig. 11 label 'wavelength 1.31 um'; the wavelength was only in the condition text
+  cmp_lit_okuno1999_switch_8x8_1310-m7:
+    wavelength_nm: '1310'
+    why: p.7 Fig. 11 label 'wavelength 1.31 um'; the wavelength was only in the condition text
+  cmp_lit_okuno1999_switch_8x8_1310-m11:
+    qualifier: gt
+    notes: printed 'over 100 nm' (abstract p.1) and 'more than 100 nm' (p.9 Sec. VII); measured span 1.25-1.35 um limited by
+      the SLD source (p.7 Sec. V.E)
+    why: 'rule 7: "over" / "more than" -> gt (p.1 abstract, p.9 Sec. VII); the staged ge does not match the printed bound'
+  cmp_lit_okuno1999_switch_8x8_1550-m3:
+    wavelength_nm: '1550'
+    why: p.9 Fig. 16(b) label 'Wavelength 1.55 um' and Sec. VI; the wavelength was only in the condition text
+  cmp_lit_okuno1999_switch_8x8_1550-m4:
+    wavelength_nm: '1550'
+    why: p.9 Fig. 16(b) label 'Wavelength 1.55 um' and Sec. VI; the wavelength was only in the condition text
+  cmp_lit_heyn2013_wdm_1rr_4ch-m24:
+    wavelength_max_nm: '1561.5'
+    notes: printed -5.7 dB (p.6 Sec. V.D); Fig. 11(a) labels IL = -5.7 dB on both channel 1 (peak near 1559 nm) and channel
+      2 (near 1561.5 nm), so the worst-channel IL holds for both; the worst XT -12.6 dB (-m25) is channel 2's label
+    why: 'p.7 Fig. 11(a) render: channels 1 and 2 both carry the -5.7 dB label; the staged row tied the value to channel 1 only'
+  cmp_lit_dong2010c_ring_filter_2nd-m3:
+    parameter: crosstalk_db
+    condition: out-of-band rejection at the drop port (type not stated); Fig. 4(a) arrow from the through-port maximum (0 dB
+      normalization) to the drop-port floor
+    notes: Fig. 4(a) label 51 dB; text 'more than 50 dB' (p.5) and 'out-of-band extinction ratios of 50 dB at the drop port'
+      (p.6); the drop peak sits about 2 dB below the normalization level (the 2 dB IL)
+    why: 'D696 (out-of-band rejection -> crosstalk_db) and the merged wdm.mrr precedents (hosseinnia2026 RF band-pass filters,
+      jeong2013 CROW, khope2019: 14 rejection rows on crosstalk_db); extinction_db is notch depth / on-off contrast; render p.5
+      Fig. 4(a)'
+  cmp_lit_dong2010c_ring_filter_2nd-m4:
+    parameter: crosstalk_db
+    condition: suppression of the drop-port transmission at 2 x f3dB (about 2.0 GHz) from the passband centre, relative to
+      the drop-port peak (Fig. 5 normalization; type not stated)
+    why: same parameter as the rejection row (D696); a drop-port suppression at a stated offset is a crosstalk magnitude
+      with the offset in condition (popovic2006 precedent), not a notch depth; Fig. 5 render p.6 at f = 2 reads about -24
+      to -25 dB on the 2nd-order curve
+  cmp_lit_dong2010c_ring_filter_5th-m3:
+    parameter: crosstalk_db
+    condition: out-of-band rejection at the drop port (type not stated); Fig. 4(b) arrow from the through-port maximum (0 dB
+      normalization) to the drop-port floor
+    notes: Fig. 4(b) label 53 dB; text 'more than 50 dB' (p.5) and 'out-of-band extinction ratios of 50 dB at the drop port'
+      (p.6)
+    why: D696 and the merged wdm.mrr rejection precedents (hosseinnia2026, jeong2013); render p.5 Fig. 4(b)
+  cmp_lit_dong2010c_ring_filter_5th-m4:
+    parameter: crosstalk_db
+    condition: suppression of the drop-port transmission at 2 x f3dB (about 3.8 GHz) from the passband centre, relative to
+      the drop-port peak (Fig. 5 normalization; type not stated)
+    why: same parameter as the rejection row (D696); Fig. 5 render p.6 at f = 2 reads about -46 dB on the 5th-order curve
+delete_components:
+- id: cmp_lit_hibino2002_wg_1p5pct
+  why: 'judgment call 1 (D408 / D789 strict reading, coordinator may revert): invited review ("This paper reviews recent
+    progress", p.1); the Introduction attributes the propagation-loss reduction of the 1.5 %-Delta waveguides to ref. [9]
+    ("reducing the propagation [9]", p.1), the authors'' OFC 2000 paper titled "Fabrication of silica-on-Si waveguide with
+    higher index difference and its application to 256 channel AWG" (p.12); no sentence marks the 0.05 / 0.09 dB/cm or the
+    Fig. 7 bend data as new'
+- id: cmp_lit_hibino2002_wg_2p5pct
+  why: judgment call 1 (D408 / D789 strict reading); same Sec. III.B.2 and Introduction ref. [9] attribution as wg_1p5pct
+- id: cmp_lit_hibino2002_awg_16ch_100ghz
+  why: 'judgment call 1 (D408 / D789 strict reading): the Sec. IV.A paragraph credits the 4x density of this AWG to ref. [9]
+    (p.4), and Sec. IV.C builds the module from "the 100-GHz-spacing 16-channel AWG" with ref. [21] (p.6), the authors''
+    ECOC 2000 paper "Low-loss and compact silica-based 16 channel arrayed-waveguide grating multiplexer module with higher
+    index difference" (p.12); nothing marks the Fig. 9 chip as new'
+- id: cmp_lit_hibino2002_ssc_enlarged_core
+  why: 'judgment call 1 (D408 / D789 strict reading): the Introduction introduces the SSCs with ref. [10] ("newly developed
+    spot-size converters (SSCs) [10]", p.1), the Sec. IV.C application of the same SSC cites ref. [10] (p.9), and ref. [10]
+    is the authors'' Electron. Lett. 2002 paper "Large reduction of singlemode-fiber coupling loss in 1.5%-Delta planar
+    lightwave circuits using spot-size converters" (p.12), the result of this section'
+- id: cmp_lit_hibino2002_smf_butt_1p5pct
+  why: judgment call 1 (D408 / D789 strict reading); the 1.6 dB/point is the before-SSC reference of the ref. [10] result
+    (p.9); the conflicting 2.0 dB (p.5) and Fig. 14 (about 1.75 dB, origin not stated) stay out with it
+add_metrics:
+- metric_id: cmp_lit_dong2010c_ring_filter_2nd-m10
+  component_id: cmp_lit_dong2010c_ring_filter_2nd
+  parameter: width_nm
+  value: '1000'
+  unit: nm
+  condition: ring (and bus) shallow-ridge waveguide width, the proposed waveguide geometry used for the filters
+  basis: derived
+  locator: p.2 Sec. 2; p.3 Sec. 2
+  notes: printed 1 um (p.2); p.3 'Based on the proposed waveguide geometry, we designed second and fifth order Butterworth
+    filters'; um -> nm (D157)
+  why: 'miss (D153; ring_bus template xsec requires width_nm and core_thickness_nm): the paper ties the filter rings to the
+    shallow-ridge geometry (p.3)'
+- metric_id: cmp_lit_dong2010c_ring_filter_2nd-m11
+  component_id: cmp_lit_dong2010c_ring_filter_2nd
+  parameter: core_thickness_nm
+  value: '250'
+  unit: nm
+  condition: Si layer (ridge height) of the ring waveguide
+  basis: derived
+  locator: p.2 Sec. 2; p.3 Sec. 2
+  notes: printed 0.25 um (waveguide height, p.2; 0.25 um Si layer, p.3); um -> nm (D157)
+  why: miss (D153; ring_bus xsec required); stated geometry of the filter waveguides (p.2-3)
+- metric_id: cmp_lit_dong2010c_ring_filter_2nd-m12
+  component_id: cmp_lit_dong2010c_ring_filter_2nd
+  parameter: etch_depth_nm
+  value: '60'
+  unit: nm
+  condition: ridge etch depth of the ring waveguide
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: printed 0.06 um; um -> nm (D157)
+  why: miss (D153; ring_bus xsec optional etch depth); stated geometry of the filter waveguides (p.2-3)
+- metric_id: cmp_lit_dong2010c_ring_filter_2nd-m13
+  component_id: cmp_lit_dong2010c_ring_filter_2nd
+  parameter: wavelength_sensitivity_width_pm_per_nm
+  value: '32'
+  unit: pm/nm
+  qualifier: approx
+  condition: theoretical ring resonance shift per nm of waveguide-width variation (shallow-ridge geometry, R 248 um); direction
+    not stated
+  basis: simulated
+  locator: p.4-5 Sec. 5
+  notes: 'printed ''approximately 4 GHz/nm'' (theoretical); converted with the paper''s own FSR ''0.4 nm or 50 GHz'' (p.4), 8 pm per GHz: 4 x 8 = 32 pm/nm; conversion of a simulated value keeps its basis (D256a); stated for the rings of both filters (same radius and waveguide); the etch-depth (26 GHz/nm) and Si-thickness (150 GHz/nm) sensitivities have no parameter (registry gap)'
+  why: miss; the registry key exists for wdm (D851) and the paper fixes the GHz -> nm factor itself (lit_271 precedent for
+    conversions at a printed factor; dahlem2010 differs, no factor printed)
+- metric_id: cmp_lit_dong2010c_ring_filter_2nd-m14
+  component_id: cmp_lit_dong2010c_ring_filter_2nd
+  parameter: thermal_drift_pm_per_k
+  value: '76.8'
+  unit: pm/K
+  qualifier: approx
+  condition: ring resonance shift per degree, estimated from the Si thermo-optic coefficient 1.86e-4 /K (value printed without
+    a measurement)
+  basis: author_estimate
+  locator: p.5 Sec. 5
+  notes: printed '9.6 GHz per degree' ('estimated'); converted with the paper's own '0.4 nm or 50 GHz' (p.4), 8 pm per GHz;
+    9.6 x 8 = 76.8 pm/K; the estimate rests on a material coefficient, not on a measurement of this ring (rule 4); stated
+    for the rings of both filters
+  why: miss; thermal_drift_pm_per_k is allowed for wdm; the paper states the per-degree shift of its rings (p.5)
+- metric_id: cmp_lit_dong2010c_ring_filter_5th-m8
+  component_id: cmp_lit_dong2010c_ring_filter_5th
+  parameter: width_nm
+  value: '1000'
+  unit: nm
+  condition: ring (and bus) shallow-ridge waveguide width, the proposed waveguide geometry used for the filters
+  basis: derived
+  locator: p.2 Sec. 2; p.3 Sec. 2
+  notes: printed 1 um (p.2); p.3 'Based on the proposed waveguide geometry, we designed second and fifth order Butterworth
+    filters'; um -> nm (D157)
+  why: 'miss (D153; ring_bus template xsec requires width_nm and core_thickness_nm): the paper ties the filter rings to the
+    shallow-ridge geometry (p.3)'
+- metric_id: cmp_lit_dong2010c_ring_filter_5th-m9
+  component_id: cmp_lit_dong2010c_ring_filter_5th
+  parameter: core_thickness_nm
+  value: '250'
+  unit: nm
+  condition: Si layer (ridge height) of the ring waveguide
+  basis: derived
+  locator: p.2 Sec. 2; p.3 Sec. 2
+  notes: printed 0.25 um (waveguide height, p.2; 0.25 um Si layer, p.3); um -> nm (D157)
+  why: miss (D153; ring_bus xsec required); stated geometry of the filter waveguides (p.2-3)
+- metric_id: cmp_lit_dong2010c_ring_filter_5th-m10
+  component_id: cmp_lit_dong2010c_ring_filter_5th
+  parameter: etch_depth_nm
+  value: '60'
+  unit: nm
+  condition: ridge etch depth of the ring waveguide
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: printed 0.06 um; um -> nm (D157)
+  why: miss (D153; ring_bus xsec optional etch depth); stated geometry of the filter waveguides (p.2-3)
+- metric_id: cmp_lit_dong2010c_ring_filter_5th-m11
+  component_id: cmp_lit_dong2010c_ring_filter_5th
+  parameter: wavelength_sensitivity_width_pm_per_nm
+  value: '32'
+  unit: pm/nm
+  qualifier: approx
+  condition: theoretical ring resonance shift per nm of waveguide-width variation (shallow-ridge geometry, R 248 um); direction
+    not stated
+  basis: simulated
+  locator: p.4-5 Sec. 5
+  notes: 'printed ''approximately 4 GHz/nm'' (theoretical); converted with the paper''s own FSR ''0.4 nm or 50 GHz'' (p.4), 8 pm per GHz: 4 x 8 = 32 pm/nm; conversion of a simulated value keeps its basis (D256a); stated for the rings of both filters (same radius and waveguide)'
+  why: miss; the registry key exists for wdm (D851) and the paper fixes the GHz -> nm factor itself
+- metric_id: cmp_lit_dong2010c_ring_filter_5th-m12
+  component_id: cmp_lit_dong2010c_ring_filter_5th
+  parameter: thermal_drift_pm_per_k
+  value: '76.8'
+  unit: pm/K
+  qualifier: approx
+  condition: ring resonance shift per degree, estimated from the Si thermo-optic coefficient 1.86e-4 /K (value printed without
+    a measurement)
+  basis: author_estimate
+  locator: p.5 Sec. 5
+  notes: printed '9.6 GHz per degree' ('estimated'); converted with the paper's own '0.4 nm or 50 GHz' (p.4), 8 pm per GHz;
+    9.6 x 8 = 76.8 pm/K; the estimate rests on a material coefficient, not on a measurement of this ring (rule 4); stated
+    for the rings of both filters
+  why: miss; thermal_drift_pm_per_k is allowed for wdm; the paper states the per-degree shift of its rings (p.5)
+- metric_id: cmp_lit_dong2010c_bend_r100-m2
+  component_id: cmp_lit_dong2010c_bend_r100
+  parameter: min_bend_radius_um
+  value: '100'
+  unit: um
+  condition: bend radius of the simulated radiation-loss case
+  basis: design_target
+  locator: p.2-3 Sec. 2
+  notes: printed 100 um (p.3 render, 'bending radius of 100 um')
+  why: miss (D153; waveguide template top view min_bend_radius_um); the defining dimension of the design row was only in
+    its label and condition
+- metric_id: cmp_lit_dong2010c_bend_r100-m3
+  component_id: cmp_lit_dong2010c_bend_r100
+  parameter: width_nm
+  value: '1000'
+  unit: nm
+  condition: shallow-ridge waveguide width (proposed geometry)
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: printed 1 um; um -> nm (D157)
+  why: miss (D153; waveguide template xsec requires width_nm and core_thickness_nm)
+- metric_id: cmp_lit_dong2010c_bend_r100-m4
+  component_id: cmp_lit_dong2010c_bend_r100
+  parameter: core_thickness_nm
+  value: '250'
+  unit: nm
+  condition: Si layer (ridge height)
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: printed 0.25 um; um -> nm (D157)
+  why: miss (D153; waveguide template xsec required)
+- metric_id: cmp_lit_dong2010c_bend_r100-m5
+  component_id: cmp_lit_dong2010c_bend_r100
+  parameter: etch_depth_nm
+  value: '60'
+  unit: nm
+  condition: ridge etch depth
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: printed 0.06 um; um -> nm (D157)
+  why: miss (D153; waveguide template xsec optional etch depth)

@@ -1,0 +1,90 @@
+# Audit patch lit_373 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_373-audit.md).
+# 30 metrics: 25 ok / 5 imprecise / 0 wrong; 4 components: 3 ok / 1 imprecise / 0 wrong. 1 miss added.
+# After the patch: 4 components, 31 metrics (worhoff2009 2 / 14, liu2020f 2 / 17; steinmetz2008, hansryd2002,
+# miller2000a keep 0 rows).
+# Fixes: worhoff2009 slab loss note gets the stated moving-prism accuracy (lost in the text layer); liu2020f Fig. 4(d)
+# lasing lines tied to their trace colour on the render; output-power pump point re-read; laser notes record that the
+# dBm spectra confirm the nW axes; the 1460 nm pumped line near 1560.8 nm below the mode hop (Fig. 5(c)/(d)) added.
+components:
+  cmp_lit_liu2020f_er_lnoi_microdisk_laser:
+    notes: >-
+      D396: same physical microdisk as cmp_lit_liu2020f_er_lnoi_microdisk_d150. Pumps: 974 nm and 1460 nm laser diodes
+      (Golight) through the tapered fiber; pump power plane (in fiber or coupled) not stated. Laser power axes of Fig.
+      4(c) / 4(e) are in nW (slope efficiencies of order 1e-6), while Fig. 4(b) shows the 1531.6 nm line at about 0.35
+      uW on an intensity axis; output-power reads use Fig. 4(c) / 4(e), which agree with the dBm spectra of the same
+      figure (Fig. 4(a): 1531.6 nm peak about -44 dBm, about 40 nW, at 12.38 mW pump; Fig. 4(d): 1531.2 nm peak about
+      -43.5 dBm, about 45 nW, on the 30.6 mW trace; render reads), so the Fig. 4(b) uW axis is the outlier (about 10x).
+      Fig. 4 caption says 'around 1531.8 nm' while the Fig. 4(b) label and p.5 text print 1531.6 nm. Not entered
+      (registry gap): lasing-wavelength drift with optical pump power, 47.9 pm/mW (974 nm pump, ~1560 nm line, linear
+      fit, Fig. 5(b)) and 3.95 pm/mW (1460 nm pump, ~1561 nm line, below 27 mW, Fig. 5(d));
+      tuning_efficiency_pm_per_mw covers heater power or device electrical input only. Mode hop of about 0.4 nm above
+      27 mW (1460 nm pump, p.5-6) not entered (no parameter). Visible up-conversion emission (Fig. 3) not entered. Fab
+      org_shanghai_jiao_tong_university: abstract first person 'we developed 1 mol% erbium-doped LN crystal and its
+      LNOI wafer, and fabricated an erbium-doped LNOI microdisk' (p.1), all authors at Shanghai Jiao Tong University
+      (D72 / D80b). The acknowledgement (p.6) credits Shanghai Daheng Optics and Fine Mechanics Co., Ltd. and Jinan
+      Jingzheng Electronics Co., Ltd. for the 'Er3+-doped LNOI cooperative research and development' (crystal / wafer
+      supply partners, D428: note only). FIB milling with a ZEISS Auriga, microring scanning pattern on the disk edge,
+      BOE undercut to an irregular silica pedestal (p.2). Tapered-fiber coupling (~1 um waist) is setup (rule 13).
+    why: 'p.4 Fig. 4(a), 4(d) renders: the dBm spectra put the lasing peaks at about -44 dBm (12.38 mW, 974 nm pump) and
+      -43.5 dBm (30.6 mW, 1460 nm pump), i.e. about 40-45 nW, matching the nW axes of Fig. 4(c) / 4(e); the note left
+      the axis conflict open although the source itself resolves it'
+metrics:
+  cmp_lit_worhoff2009_al2o3_slab_550c-m1:
+    notes: >-
+      printed 0.11 +/- 0.02 dB/cm (fit in Fig. 1(b) legend and p.4 text); Table II rounds it to 0.1 dB/cm at 1523 nm;
+      abstract 'as low as 0.1 dB/cm'; stated moving-prism measurement accuracy +/- 0.05 dB/cm (p.2 Sec. II-C, render;
+      the value is missing from the text layer), and the authors say further loss reduction at higher deposition
+      temperature was inconclusive because the setup's measurement limits were reached (p.4)
+    why: 'p.2 Sec. II-C render: "The measurement accuracy was +/-0.05 dB/cm"; the note said the accuracy figure was lost,
+      and the 0.11 dB/cm value sits near that limit (p.4 "measurement limits of our setup were reached")'
+  cmp_lit_liu2020f_er_lnoi_microdisk_laser-m8:
+    condition: >-
+      lasing line, 1460 nm pump at 27.3 mW: the peak is on the red (27.3 mW) trace of Fig. 4(d) and absent from the
+      overlaid green (30.6 mW) trace (render read); OSA
+    why: 'p.4 Fig. 4(d) render (enlarged): the 1547.2 nm spike is drawn only in red (legend: 27.3 mW); the green 30.6 mW
+      trace, plotted on top, is flat there. The trace is identified by colour, so D156 does not apply and the condition
+      can name the pump power'
+  cmp_lit_liu2020f_er_lnoi_microdisk_laser-m9:
+    condition: >-
+      lasing line, 1460 nm pump: the peak is on the green (30.6 mW) trace of Fig. 4(d) (render read; a red 27.3 mW
+      peak at this position would be hidden under the overlaid green trace); Fig. 5(c) / 5(d) place the ~1561 nm line
+      at about 1561.2 nm at 27.17 and 28.45 mW, after the about 0.4 nm hop from about 1560.8 nm (p.5-6); OSA
+    locator: p.4 Fig. 4(d); p.5 Fig. 5(c), 5(d); p.5-6
+    why: 'p.4 Fig. 4(d) render: the 1561.2 nm spike is green (30.6 mW); p.5 Fig. 5(d) shows the line at 1561.2 nm at
+      27.17 / 28.45 mW (red points above the 27 mW hop) and the text describes the 0.4 nm jump (p.5-6); the condition
+      said the trace was not stated'
+  cmp_lit_liu2020f_er_lnoi_microdisk_laser-m10:
+    condition: >-
+      lasing line, 1460 nm pump: the peak is on the green (30.6 mW) trace of Fig. 4(d) (render read; a red 27.3 mW
+      peak at this position would be hidden under the overlaid green trace); OSA
+    why: 'p.4 Fig. 4(d) render (enlarged): the 1567.2 nm spike is green (legend: 30.6 mW); the condition said the trace
+      was not stated'
+  cmp_lit_liu2020f_er_lnoi_microdisk_laser-m11:
+    condition: >-
+      974 nm pump at about 12.7 mW (highest Fig. 4(c) point, read off the render; the Fig. 4(a) spectrum is labelled
+      12.38 mW); 1531.6 nm line; collection plane not stated (tapered fiber to OSA)
+    notes: >-
+      read off Fig. 4(c): about 37 nW (+/- 1 nW) -> 3.7e-5 mW (nW -> mW conversion); no value printed; consistent with
+      the Fig. 4(a) 1531.6 nm peak of about -44 dBm (about 40 nW) at 12.38 mW
+    why: 'p.4 Fig. 4(c) render (enlarged, x ticks 4 / 12 / 14 mW): the highest point sits at about 12.7 mW, not 12.4 mW;
+      the dBm cross-check supports the nW reading'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_liu2020f_er_lnoi_microdisk_laser-m13
+  component_id: cmp_lit_liu2020f_er_lnoi_microdisk_laser
+  parameter: center_wavelength_nm
+  value: '1560.8'
+  unit: nm
+  qualifier: approx
+  condition: >-
+    lasing line, 1460 nm pump at 21.76-24.70 mW (Fig. 5(c) legend), below the ~27 mW mode hop; OSA
+  basis: extracted_from_figure
+  locator: p.5 Fig. 5(c), 5(d); p.5
+  notes: >-
+    read off Fig. 5(d): 1560.80-1560.81 nm over 21.76-24.70 mW (reading uncertainty about +/- 0.01 nm), peaks of
+    Fig. 5(c) at about 1560.8 nm; text 'laser emission wavelength at around 1561 nm' (p.5); the drift slope (3.95
+    pm/mW) is the registry gap in the component notes
+  why: 'miss: p.5 Fig. 5(c) / 5(d) show the 1460 nm pumped ~1561 nm line at about 1560.8 nm below 27 mW, a lasing
+    line the text discusses (p.5-6); the staged rows hold this line only after the hop (m9, 1561.2 nm)'

@@ -1,0 +1,16 @@
+# fix_d218_followups audit (2026-12-01): one consistency op, applied after patch.yaml.
+# harris2014 n_doped_resistor_heater: patch.yaml rules (correctly) that the p.2 OpSIS sentence names only the optimized
+# phase shifter and the p.5 thermal-decay test structure has no fabrication statement (D515 / D463), but the row keeps
+# process_name 'OpSIS process (IME A*STAR), 220 nm SOI, two B implant levels, two Al routing layers', which is the
+# p.2 process of the phase shifter and contradicts the printed n-doped (phosphorus) resistor (p.5). See
+# DevLog/audits/2026-12-01-fix_d218_followups-audit.md, Q1.
+components:
+  cmp_lit_harris2014_n_doped_resistor_heater:
+    process_name: ''
+    notes: 'Population row (D165): six structures with heater-to-waveguide separation 1, 2, 4, 8, 16, 32 um (p.5, Fig. 4(a)); the resistance is printed once for the resistor. Doping
+      printed as phosphorus 5e-3 cm-3 (p.5, evidently a typo). Phase shift of the near MZI arm decays with power density as a power law with exponent 0.937 +/- 0.015 (p.5, Fig. 4(b)):
+      no parameter. Fig. 4(c) phase vs separation: log-scale curves, no printed values. Fab org_astar_ime from the paper-wide acknowledgment of IME fabrication support (p.5; D84b borderline).
+      OpSIS is not added: the p.2 OpSIS sentence names the optimized phase shifter only, and the thermal-decay test structure (p.5, Fig. 4(a)) has no fabrication statement (fab per component,
+      D515 / D463). process_name empty for the same reason: the p.2 OpSIS process (two boron implant levels) is printed for the phase shifter, not for this n-doped resistor.'
+    why: 'p.2 ''Our optimized thermo-optic phase shifter ... was fabricated in the OpSIS process'' (two boron implant levels) vs p.5 ''n-doped (phosphorus ...) resistor'' with no process
+      or fabrication statement: process_name as printed for this component is empty (Contract v7 process_name, D515 / D463), consistent with the patch.yaml OpSIS ruling on this row'

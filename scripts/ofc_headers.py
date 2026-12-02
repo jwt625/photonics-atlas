@@ -890,8 +890,12 @@ def cmd_show(batch: str, codes: list[str], pdf: bool) -> int:
 # ---------------------------------------------------------------- check
 
 
+# lit_h79 O2: a typographic apostrophe in a printed name ("O\u2019Callaghan") matches the straight form
+APOSTROPHES = str.maketrans({"\u2019": "'", "\u2018": "'", "\u02bc": "'"})
+
+
 def _toks(name: str) -> list[str]:
-    return fold(name.translate(FOLD_FIX)).split()  # D362: also oe ligature, dotless i
+    return fold(name.translate(FOLD_FIX).translate(APOSTROPHES)).split()  # D362: also oe ligature, dotless i
 
 
 def _exact(h: str, m: str) -> bool:
@@ -988,12 +992,22 @@ SYMBOLS = [
     (re.compile("\u00b6"), " pilcrow "),
 ]
 SYM_OPT = "(?:star|dagger|ddagger|section|pilcrow)*"
-CUES = ("nowwith", "nowat", "nowin", "presentaddress", "currentlywith", "currentlyat", "presentlywith", "presentlyat")
-CUE_OPT = "(?:" + "|".join(CUES) + ")?"
+D442_CUES: tuple[str, ...] = ("currentaddress", "currentaddresses", "currentaffiliation", "currentaffiliations")  # D442
+D442_CUES += ("presentaffiliation", "presentaffiliations", "presentaddresses")  # "4Current affiliation is ..."
+CUES: tuple[str, ...] = ("nowwith", "nowat", "nowin", "presentaddress", "currentlywith", "currentlyat")
+CUES += ("presentlywith", "presentlyat", *D442_CUES)
+ALSO_CUES = ("alsoat", "alsowith")  # "2Also at: <block>": an additional affiliation, never a present-address cue
+CUE_OPT = f"(?:(?:{'|'.join(D442_CUES)})(?:is|are)?(?:with|at)?|{'|'.join(CUES + ALSO_CUES)})?"
 CUE_WORDS = re.compile(
     r" (?:now with|now at|now in|present address|currently with|currently at|presently with|presently at) "
 )
-NON_AFF_RE = re.compile(r"\b(?:no longer|deceased|passed away|visiting|on leave|retired)\b", re.I)
+# D442: these cues mark a present-address block; a regular block fails only when one opens it (after its marker),
+# not when an unrecorded "Current address" footnote falls in its window (committed D442 / D779 dropped-marker form)
+D442_WORDS = "(?:current address(?:es)?|current affiliations?|present affiliations?|present addresses)"
+D442_LEAD = re.compile(r" (?:[a-z0-9]+ ){0,2}" + D442_WORDS + " ")
+NON_AFF_RE = re.compile(
+    r"\b(?:no longer|deceased|passed away|visiting|on leave|retired|(?:guest\s+)?editors?)\b", re.I
+)  # D249; editors: lit_h80 agrell2016 guest-editor footnote
 TAG_RE = re.compile(r"</?(?:sup|sub|a|span|b|i|em|strong|br|u)\b[^>]*>", re.I)
 WINDOW_TAIL = 600  # normalized characters after the last block start
 
@@ -1133,6 +1147,27 @@ def _author_marks(
     return all(k in it for k in rec)  # recorded markers in printed order
 
 
+# lit_h78 O1: the last author's marker run, up to the line end (separators, digits, symbol words, single letters)
+# a space after a complete marker and before a digit / letter ends the run ("Jones1,2 3M Company", an ORCID id);
+# spaces after commas stay inside it
+RUN_END_RE = re.compile(r"(?<=[0-9A-Za-z)\]}])[ \t]+(?=[0-9A-Za-z])")
+LAST_RUN_RE = re.compile(r"(?:[ \t,;^{}()\[\]]|\d+|(?:ddagger|dagger|section|pilcrow|star)\b|[A-Za-z](?![A-Za-z]))*")
+
+
+def _last_run_unknown(p: PaperIn, au: AuthorIn, t: str, i: int, optional: frozenset[str]) -> list[str]:
+    """Marker tokens printed after the last author (prepared text `t` from index i to the line end) that no recorded
+    block, no `dropped_markers` entry of the author and no optional single-block "1" accounts for; symbol marks are
+    ignored here (a symbol a block uses is checked by `_author_marks`)."""
+    m = LAST_RUN_RE.match(t, i)
+    run = RUN_END_RE.split(m.group(0) if m else "", maxsplit=1)[0]
+    known = {
+        k
+        for x in [b.marker for b in p.affiliations] + [d.marker for d in au.dropped_markers]
+        for k in TOK_RE.findall(mnorm(x))
+    }
+    return [k for k in TOK_RE.findall(_norm_map(run)[0]) if k not in known | optional and k not in SYM_TOKENS]
+
+
 def analyse(p: PaperIn, text: str, src: str, coverage: bool = False) -> list[str]:
     """One source text (md extraction or local PDF page 1), D246 as amended by D286: authors located in order, each
     followed by exactly its printed markers; blocks located after the author line in printed order (unit first,
@@ -1169,6 +1204,12 @@ def analyse(p: PaperIn, text: str, src: str, coverage: bool = False) -> list[str
         if not _author_marks(au, seg, block_syms, nxt is not None, single_one):
             errs.append(f"{src}: author {au.name!r}: printed markers differ from {au.markers} (+ dropped) (D286d)")
         if nxt is None:  # the last author's markers extend the author line
+            unknown = _last_run_unknown(p, au, t, idx[e - 1] + 1, single_one)
+            if unknown:
+                errs.append(
+                    f"{src}: author {au.name!r}: printed marker(s) {unknown} after the last author point to no "
+                    "recorded block and no dropped_markers entry (D286d)"
+                )
             rec = "".join(mnorm(mk) for mk in au.markers)
             hit = re.match(SYM_OPT + "".join(re.escape(mnorm(mk)) + SYM_OPT for mk in au.markers), n[e:])
             end = max(end, e + (hit.end() if hit else len(rec)))
@@ -1214,6 +1255,41 @@ def analyse(p: PaperIn, text: str, src: str, coverage: bool = False) -> list[str
     return errs
 
 
+def _mo_span(y: MoreOrg, ws: str, frm: int = 0) -> tuple[int, int]:
+    """(start, end) of a more_orgs member in the word view at or after `frm`: its first unit occurrence with the org
+    printed next to it (either order, <= 12 characters apart), else the org's first occurrence; (-1, -1) when not
+    found."""
+    ow = _words(y.org)
+    if not ow.strip():
+        return -1, -1
+    if y.unit.strip():
+        uw = _words(y.unit)
+        u = ws.find(uw, frm)
+        while u >= 0:
+            o = ws.find(ow, max(frm, u - len(ow) - 12), u + len(uw) + 12)
+            if o >= 0:
+                return min(u, o), max(u + len(uw), o + len(ow))
+            u = ws.find(uw, u + 1)
+    o = ws.find(ow, frm)
+    return (o, o + len(ow)) if o >= 0 else (-1, -1)
+
+
+def _mo_segment(b: AffIn, x: MoreOrg, ws: str) -> str:
+    """D367 (lit_h83 O2): word view of a structured more_orgs member's own printed segment, from its start to the
+    next printed start after the member's own name of the block's org / unit (first occurrence) or of another member
+    with its own country (searched after the own name; members without one share the block's place); the whole
+    window when the member's org is not found in the word view (glued text)."""
+    s, own_end = _mo_span(x, ws)
+    if s < 0:
+        return ws
+    own_end -= 1  # the trailing space of the own span starts the next word
+    # the block's own org / unit: first printed occurrence (the block's head), not a later repeat ("Ghent University-imec")
+    others = [ws.find(_words(v)) for v in (b.org, b.unit) if v.strip()]
+    others += [_mo_span(y, ws, own_end)[0] for y in b.mo if y.country and y != x]  # a repeat of x is no boundary
+    e = min((k for k in others if k >= own_end), default=len(ws))
+    return ws[s : e + 1]
+
+
 def _window_checks(b: AffIn, w: str, ws: str, tag: str, errs: list[str]) -> None:
     """Fields inside the block window (normalized `w`, word view `ws`); unit + org one segment; cue; country."""
     for fld, v in [
@@ -1233,7 +1309,7 @@ def _window_checks(b: AffIn, w: str, ws: str, tag: str, errs: list[str]) -> None
             u, o = re.escape(alnum(x.unit)), re.escape(alnum(x.org))
             if not (re.search(u + "[a-z]{0,10}" + o, w) or re.search(o + "[a-z]{0,10}" + u, w)):
                 errs.append(f"{tag}: more_orgs unit and org are not one contiguous printed segment (D367)")
-        if x.country and not _country_hit(x.country, ws):
+        if x.country and not _country_hit(x.country, _mo_segment(b, x, ws)):
             errs.append(f"{tag}: more_orgs country {x.country!r} is not printed in this block (D367)")
     postal = b.skip_between == POSTAL_BOX
     if b.skip_between and not postal and alnum(b.skip_between) not in w:
@@ -1244,7 +1320,10 @@ def _window_checks(b: AffIn, w: str, ws: str, tag: str, errs: list[str]) -> None
         gap = "[a-z]{0,10}" + (k + "[a-z]{0,10}" if k else "")
         if not (re.search(u + gap + o, w) or re.search(o + gap + u, w)):
             errs.append(f"{tag}: unit and org are not one contiguous printed segment (D246)")
-    if bool(CUE_WORDS.search(ws)) != (b.role == "present_address"):
+    pa_cue = bool(CUE_WORDS.search(ws)) or (
+        bool(re.search(" " + D442_WORDS + " ", ws)) if b.role == "present_address" else bool(D442_LEAD.match(ws))
+    )
+    if pa_cue != (b.role == "present_address"):
         errs.append(
             f"{tag}: role {b.role} but the block "
             f"{'has' if b.role != 'present_address' else 'lacks'} a present-address cue (D246)"
@@ -1260,24 +1339,32 @@ VERB_RE = "(?:is|are|was|were)(?:also|now|currently|presently)?with(?:the)?"
 CLAUSE_RE = "(?:and(?:is|are|was|were)?(?:also)?|also)with(?:the)?"  # D366: "<names> is with A, and (also) with B" clause of one statement
 # D366: a statement subject starts after a real sentence boundary: ")" (contact parentheses), ";", a blank line, a
 # number or an upper-case / lower-case word or a country name followed by ". ", or the previous statement's verb.
-# A period after a capitalized name ("F. Ferraro. Y. Ban") is not a boundary.
+# A period after a capitalized name ("F. Ferraro. Y. Ban") is not a boundary. A list bullet at a line start (extracted
+# as "." or a bullet sign, IEEE Computer Society footnotes: ". A. Shacham is with ...") is a boundary.
 _NOT_BOUNDARY = {"jordan", "chad", "georgia", "guinea", "niger", "mali", "peru", "cuba", "togo", "oman", "wales"}
 _COUNTRY_WORDS = sorted(
     {a for v in COUNTRIES.values() for a in v if len(a) > 3 and a not in _NOT_BOUNDARY}, key=len, reverse=True
 )
 PROSE_CUT_RE = re.compile(
-    r"\)|;\s|\n\s*\n|\d\.\s|\b[A-Z]{2,}\.\s|\b[a-z]{2,}\.\s|[\u201d\u2019\"]\.\s|\.[\u201d\u2019\"]\s|"
+    r"\)|;\s|\n\s*\n|\n[ \t]*[.\u2022]\s|\d\.\s|\b[A-Z]{2,}\.\s|\b[a-z]{2,}\.\s|[\u201d\u2019\"]\.\s|\.[\u201d\u2019\"]\s|"
     r"(?i:\b(?:" + "|".join(re.escape(c).replace(r"\ ", r"\s+") for c in _COUNTRY_WORDS) + r"))\.\s|"
     r"\b(?:is|are|was|were)(?:\s+(?:also|now|currently|presently))?\s+with\b"
 )
 
 
-def _subject(t: str, idx: list[int], start: int) -> tuple[str, list[str]]:
+def _subject(t: str, idx: list[int], start: int, pronoun_end: bool = False) -> tuple[str, list[str]]:
     """Subject of the statement whose verb phrase starts at normalized position `start` and its name candidates
     (split at commas, "and", "&", and a period after a full word: "F. Ferraro. Y. Ban" -> two names)."""
     before = t[max(0, idx[start] - 600) : idx[start]]
-    cut = max((m.end() for m in PROSE_CUT_RE.finditer(before)), default=0)
+    last = max(PROSE_CUT_RE.finditer(before), key=lambda m: m.end(), default=None)
+    cut = last.end() if last else 0
     subject = before[cut:].strip(" .\n")
+    # `pronoun_end`: a pronoun after a period that ends the previous statement ("X was with <org>,
+    # Los Angeles, California. He is now with ..."): that period is a sentence end once the statement's verb was seen
+    # (rabiei2002, piels2013, subramanian2012); also in the D361 coverage scan.
+    pron = re.search(r"\.\s+(He|She|They)$", subject) if pronoun_end else None
+    if pron and last is not None and last.group(0).endswith("with"):
+        subject = pron.group(1)
     parts = re.split(r",|\band\b|&|(?<=[A-Za-z]{2})\.\s", subject)
     names = [c.strip(" .\n").translate(FOLD_FIX) for c in parts if c.strip(" .\n")]
     return subject, names
@@ -1374,7 +1461,7 @@ def _prose_checks(p: PaperIn, n: str, t: str, idx: list[int], src: str, errs: li
                 errs.append(f"{tag}: clause without a preceding statement block (D366)")
             subject, names = stmt_subject, stmt_names
         else:
-            subject, names = _subject(t, idx, start)
+            subject, names = _subject(t, idx, start, pronoun_end=True)
             if re.fullmatch(r"(?i)(he|she|they)", subject):
                 names = prev
             else:
@@ -1409,7 +1496,7 @@ def _prose_checks(p: PaperIn, n: str, t: str, idx: list[int], src: str, errs: li
                 continue  # body text after the statement ended ("... high-volume and with a high yield")
             names_author = True
         else:
-            subject, names = _subject(t, idx, vs)
+            subject, names = _subject(t, idx, vs, pronoun_end=True)
             if re.fullmatch(r"(?i)(he|she|they)", subject):
                 names_author = names_prev
             else:
@@ -1500,7 +1587,7 @@ def strict_compatible(h: str, m: str) -> bool:
         return False
     from photonics_atlas.people import parse
 
-    a, b = parse(h.translate(FOLD_FIX)), parse(m.translate(FOLD_FIX))
+    a, b = (parse(x.translate(FOLD_FIX).translate(APOSTROPHES)) for x in (h, m))
     if a.abbreviated == b.abbreviated:
         return True
     ab, full = (a, b) if a.abbreviated else (b, a)

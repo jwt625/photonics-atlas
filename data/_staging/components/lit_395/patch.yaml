@@ -1,0 +1,27 @@
+# Audit patch lit_395 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_395-audit.md).
+# 84 metrics: 84 ok / 0 imprecise / 0 wrong; 11 components: 11 ok. 1 miss added.
+# After the patch: 11 components, 85 metrics.
+# Fix: liow2009 VPD 3-dB bandwidth about 5 GHz read off Fig. 17(b) (miss).
+components: {}
+metrics: {}
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_liow2009_ge_vpd-m11
+  component_id: cmp_lit_liow2009_ge_vpd
+  parameter: bw3db_ghz
+  value: '5'
+  unit: GHz
+  qualifier: approx
+  condition: VPD split p+-Si sub & Ge anneal; normalized frequency response = FFT of the measured impulse response at a 0.1
+    mA peak pulse photocurrent; the curves for bias 0, -0.25, -0.5, -1, -2 and -4 V coincide (bias_v left empty); measurement-system
+    response not stated as removed
+  basis: extracted_from_figure
+  locator: p.7 Fig. 17(b); p.7 Sec. IV
+  notes: 'read off the Fig. 17(b) raster (img_p07_1, log axis 1G / 10G gridlines 317 px per decade, 0 / -3 dB gridlines 80
+    px apart): the curve bundle crosses -3 dB near 5 GHz (upper / lower envelope 4.6-5.4 GHz) and stays between -3.0 and -3.3
+    dB up to about 7 GHz, so the crossing is reading-sensitive; no bandwidth is printed (the text uses tFWHM as the speed
+    metric)'
+  why: 'miss: Fig. 17(b) (render p.7) shows the paper''s own measured frequency response of the VPD p+-Si sub & anneal split;
+    bw3db_ghz is allowed for photodetector and a figure-read value is extracted_from_figure (Contract v6)'

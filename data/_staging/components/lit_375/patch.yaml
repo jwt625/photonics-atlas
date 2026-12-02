@@ -1,0 +1,107 @@
+# Audit patch lit_375 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_375-audit.md).
+# 42 metrics: 40 ok / 2 imprecise / 0 wrong; 10 components: 9 ok / 1 imprecise / 0 wrong. 4 misses added.
+# After the patch: 10 components, 46 metrics (morton2018 6 / 22, isaac2019 2 / 7, yariv2007 2 / 17; liang2021a 0).
+# Fixes: morton2018 1550 Standard RIN row condition narrowed to the bias points the Fig. 8(b) render supports;
+# isaac2019 FM-efficiency row notes the two-branch Fig. 6(d) data behind the printed 3 GHz/mA; yariv2007 supermode
+# component note records that the p.3 / p.5 text sides with the Fig. 3 panel signs of delta (caption is the outlier).
+# Misses: morton2018 1319 nm frequency-noise floors (Fig. 21 labels FN = 5.5 / 3, the 1550 rows carry theirs);
+# yariv2007 evanescent reference mesa width and Si height (same stack, D153).
+components:
+  cmp_lit_yariv2007_supermode_laser:
+    notes: >-
+      Design-only proposal (2-D mode solver, p.5 Sec. 4); fab empty. Fig. 3 energy fractions are for the even
+      supermode at Si widths 0.84 / 0.99 / 1.20 um, all inside the 0.75-1.35 um taper of this design. Printed conflict
+      kept: the Fig. 3 caption assigns delta > 0 to W 0.84 um and delta < 0 to W 1.20 um, the panel labels print
+      delta = -42.1 mm-1 at (b) and +41.4 mm-1 at (d); the text sides with the panels (p.3: widening the Si guide
+      changes delta from < 0 to > 0 and moves the energy into Si; p.5: wide Si guide delta > 0, III-V amplifying
+      section delta < 0), so the caption is the outlier. delta and kappa (32.0-34.7 mm-1, waveguide-waveguide
+      coupling) not entered (kappa_per_cm is the grating coupling coefficient). SiO2 gap 0.05 um not entered (gap_nm
+      not allowed for laser). Odd-supermode fractions not entered (non-lasing mode). '18 %' higher output coupling
+      (p.5) not entered (no parameter). Amplifier and modulator variants proposed without values (p.5).
+    why: 'call (6): p.3 Sec. 3 (Si widening drives delta from < 0 to > 0, energy shifts to the Si guide) and p.5 Sec. 3
+      (wide Si delta > 0, III-V section delta < 0) agree with the p.4 Fig. 3 panel signs (render p.4); the staged note
+      recorded the caption / panel conflict without saying which side the text supports'
+metrics:
+  cmp_lit_morton2018_uln_hl_1550_standard-m6:
+    condition: >-
+      1-20 GHz; bias near the grating reflection peak (start of an SM range) in the upper SM ranges (330 / 430 mA
+      traces of Fig. 8(b)); shot noise (about -160 dBm at about 10 mA photocurrent) subtracted
+    notes: >-
+      Printed 'RIN that is <= -165 dBc/Hz at microwave frequencies from 1 to 20 GHz' (conclusion) and 'worst case
+      measured RIN ... below -165 dBc/Hz' (abstract); Fig. 8(b) RIN falls below the measurement floor of -165 to -170
+      dBc/Hz. Fig. 8(b) render: the 330 / 430 mA traces sit at the -180 dBc/Hz plot floor with spikes up to about -163
+      to -165 dBc/Hz; the 80 mA trace lies near -150 dBc/Hz and the 180 mA trace near -158 to -165 dBc/Hz over 1-20
+      GHz, so the bound does not hold at the lowest SM ranges (photocurrent possibly below the 10 mA setting, p.5).
+      Mode-interaction peaks on the long-wavelength side of the grating (Fig. 8(a), about -155 dBc/Hz near 3.5 GHz at
+      510 mA) are excluded by the paper's own statement.
+    why: 'p.5 Fig. 8(b) render: the -165 dBc/Hz bound is met by the 330 / 430 mA traces only; 80 mA (about -150) and
+      180 mA (about -158 to -165) exceed it, so the staged condition "bias near the grating reflection peak" alone
+      overstates the bias range'
+  cmp_lit_isaac2019_sgdbr_laser-m5:
+    condition: >-
+      laser frequency-locked to the on-chip a-MZI discriminator by the off-chip feedback circuit (into the SGDBR phase
+      section); actuator = a-MZI 'chirp' phase-shifter current, 0-10 mA; 30 GHz excursion as printed ('continuously')
+    notes: >-
+      Printed 'tuning efficiency of 3 GHz/mA' with 'modulated continuously over 30 GHz' for a 10 mA current range
+      (ratio of the two printed numbers). Fig. 6(d) render: the locked offset rises from about +2 to +14 GHz over
+      0-3.3 mA and from about -16 to -5 GHz over 4-10 mA (jump of about 30 GHz between; reading +/- 1 GHz), i.e.
+      local slopes of about 4 and 2 GHz/mA. The actuator is the discriminator's chirp section, not a laser section
+      (locked-loop tuning). Band inferred as for the threshold row.
+    why: 'p.5 Fig. 6(d) render shows two branches with a jump near 3.5 mA, not one continuous 3 GHz/mA line; the
+      printed value is the 30 GHz / 10 mA span ratio, which the staged condition ("30 GHz continuous excursion") and
+      notes did not qualify'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_morton2018_uln_hl_1319_standard-m5
+  component_id: cmp_lit_morton2018_uln_hl_1319_standard
+  parameter: frequency_noise_hz2_per_hz
+  value: '30.25'
+  unit: Hz2/Hz
+  wavelength_nm: '1319'
+  condition: white floor (flat section) of the frequency-noise PSD; prototype; bias not stated; sidedness not stated
+  method: direct
+  basis: derived
+  locator: p.9 Fig. 21 label 'FN = 5.5'
+  notes: >-
+    Printed 5.5 Hz/rt(Hz) on the Hz/rt(Hz) axis; squared -> 30.25 Hz2/Hz. Curves are not labelled by design in
+    Fig. 21; 5.5 is the Standard floor by the caption linewidths (5.5^2 x pi = 95.0 Hz, printed 95 Hz Standard).
+  why: 'miss: p.9 Fig. 21 prints the white-floor labels FN = 5.5 and FN = 3 Hz/rt(Hz) for the 1319 nm prototypes, the
+    same quantity entered for the 1550 nm rows from Fig. 16 (standard-m5, extended-m2)'
+- metric_id: cmp_lit_morton2018_uln_hl_1319_extended-m2
+  component_id: cmp_lit_morton2018_uln_hl_1319_extended
+  parameter: frequency_noise_hz2_per_hz
+  value: '9'
+  unit: Hz2/Hz
+  wavelength_nm: '1319'
+  condition: white floor (flat section) of the frequency-noise PSD; prototype; bias not stated; sidedness not stated
+  method: direct
+  basis: derived
+  locator: p.9 Fig. 21 label 'FN = 3'
+  notes: >-
+    Printed 3 Hz/rt(Hz) on the Hz/rt(Hz) axis; squared -> 9 Hz2/Hz. Curves are not labelled by design in Fig. 21; 3
+    is the Extended floor by the caption linewidths (3^2 x pi = 28.3 Hz, printed 28 Hz Extended).
+  why: 'miss: p.9 Fig. 21 white-floor label FN = 3 Hz/rt(Hz) of the 1319 nm Extended prototype (1550 nm rows carry the
+    Fig. 16 equivalents)'
+- metric_id: cmp_lit_yariv2007_evanescent_reference-m4
+  component_id: cmp_lit_yariv2007_evanescent_reference
+  parameter: ridge_width_um
+  value: '3.34'
+  unit: um
+  condition: III-V waveguide mesa width (same stack as the supermode design)
+  basis: design_target
+  locator: p.4 Fig. 3(a) caption; p.5 Sec. 4
+  why: 'miss (D153): the evanescent reference is the same III-V / 0.05 um SiO2 / Si stack (p.5 Sec. 4: 3.34 um mesa,
+    fixed H 0.8 um for all widths); the supermode row carries it (m9), the sibling row only had W'
+- metric_id: cmp_lit_yariv2007_evanescent_reference-m5
+  component_id: cmp_lit_yariv2007_evanescent_reference
+  parameter: core_thickness_nm
+  value: '800'
+  unit: nm
+  condition: Si waveguide height H
+  basis: derived
+  locator: p.4 Fig. 3(a) caption; p.5 Sec. 4
+  notes: Printed H = 0.8 um, fixed for all Si widths (p.5); um -> nm.
+  why: 'miss (D153): same fixed Si height as the supermode design (supermode m10); p.5 Sec. 4 "The Si waveguide has a
+    fixed height H = 0.8 um"'

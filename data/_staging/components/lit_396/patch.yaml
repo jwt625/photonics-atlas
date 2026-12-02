@@ -1,0 +1,87 @@
+# Audit patch lit_396 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_396-audit.md).
+# 132 metrics: 128 ok / 4 imprecise / 0 wrong; 26 components: 25 ok / 1 imprecise / 0 wrong. 3 misses added.
+# After the patch: 26 components, 135 metrics.
+# Fixes: zhu2010 TMC insertion-loss rows method direct -> unspecified (no measurement method printed for Table 2);
+# saber2018 IL note (3.08 dB is the Fig. 5 IL maximum near 1.55 um, ER peak near 1.545 um); vivien2006 design-study
+# cladding conflict noted; manolatou1999 Fig. 22 crossing reflections added (back_reflection_db, simulated figure reads,
+# as the batch already does for the bends).
+components:
+  cmp_lit_vivien2006_gc_sim_p430_e30:
+    notes: Design study of Fig. 2 (differential method for Lc and the optimum waist / position, then BPM with forced excitation
+      for a 3D Gaussian beam, p.2); its period / etch pair matches neither fabricated coupler. Cladding conflict (D417), not
+      resolved by the paper - the Sec. II text describes the simulated structure as covered with a 700-nm-thick SiO2 cladding
+      (p.2), while the Fig. 2 caption says 'without silica cladding' (p.2); the row follows the caption. Generic limit not
+      entered - 82% for an exponential decoupled profile overlapping a Gaussian, slightly higher for Lc about 10 um (p.2-3,
+      credited in part to ref. [24]). Characteristic length 10-20 um and 100 um grating length from the simulations (p.3)
+      are design statements.
+    why: 'p.2 Sec. II first paragraph ("covered with a 700-nm-thick SiO2 cladding layer") vs p.2 Fig. 2 caption ("without
+      silica cladding"): the label / core_material follow the caption without noting the conflict (D417 note)'
+metrics:
+  cmp_lit_zhu2010_tmc_7core-m1:
+    method: unspecified
+    why: p.4 Sec. 3 and Table 2 give the per-core losses without a measurement method (the p.4-5 setup with a split 1310 nm
+      source and seven power meters is the MCF splice test); rule 6 - method unspecified when the paper does not say
+  cmp_lit_zhu2010_tmc_7core-m2:
+    method: unspecified
+    why: p.4 Table 2 average row; no measurement method printed for the TMC losses (rule 6)
+  cmp_lit_zhu2010_tmc_7core-m3:
+    method: unspecified
+    why: p.4 Table 2 average row; no measurement method printed for the TMC losses (rule 6)
+  cmp_lit_saber2018_tm_pass_n1e21-m2:
+    notes: printed 3.08 dB near 1550 nm (p.4); sign as defined in Eq. (4), stored positive. Fig. 5 (render p.8) - 3.08 dB is
+      the maximum of the simulated IL curve, at about 1.55 um, while the ER peak (30.11 dB, -m1) sits near 1.545 um, where
+      the IL curve reads about 2.6 dB (reading +/- 0.1 dB); the paper quotes the two peak values together
+    why: p.8 Fig. 5 render - the printed IL is the peak of the IL curve (about 1.55 um), not the IL at the ER peak (about 1.545
+      um); the note now says so, value unchanged
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_manolatou1999_plain_crossing-m4
+  component_id: cmp_lit_manolatou1999_plain_crossing
+  parameter: back_reflection_db
+  value: '16'
+  value_max: '17.8'
+  unit: dB
+  statistic: range
+  wavelength_nm: '1500'
+  wavelength_max_nm: '1600'
+  condition: 2D FDTD (20 nm cells, PML), Gaussian pulse source with the fundamental slab-mode profile, E-field perpendicular
+    to the simulation plane; reflection back into the input port (cross section R of Fig. 18)
+  basis: simulated
+  locator: p.10 Fig. 22
+  notes: 'Fig. 22 reflection panel, solid line (plain crossing): about 1.7e-2 at 1500 nm rising to about 2.5e-2 at 1600 nm
+    (log-axis reading +/- 1 dB); -10 log10 = 17.8-16.0 dB; no number printed (D454: simulated curve read off a plot stays
+    simulated)'
+  why: 'miss: Fig. 22 (render p.10) plots the reflection of the plain and resonant crossings; back_reflection_db is allowed
+    on crossing and the batch enters the same kind of figure read for the bends (plain_bend-m2, quarter_disk-m2)'
+- metric_id: cmp_lit_manolatou1999_resonant_crossing_one_pair-m4
+  component_id: cmp_lit_manolatou1999_resonant_crossing_one_pair
+  parameter: back_reflection_db
+  value: '36'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1560'
+  condition: 2D FDTD (20 nm cells, PML), Gaussian pulse source with the fundamental slab-mode profile, E-field perpendicular
+    to the simulation plane; reflection back into the input port (cross section R of Fig. 18); reflection minimum
+  basis: simulated
+  locator: p.10 Fig. 22
+  notes: 'Fig. 22 reflection panel, dashed line: minimum about 2.5e-4 near 1560 nm (log-axis reading +/- 1.5 dB); away from
+    the minimum about 4e-2 at 1500 nm and 1.5e-2 at 1600 nm; no number printed (D454)'
+  why: 'miss: Fig. 22 (render p.10) reflection of the one-pair resonant crossing; same treatment as the bend reflection rows'
+- metric_id: cmp_lit_manolatou1999_resonant_crossing_two_pair-m4
+  component_id: cmp_lit_manolatou1999_resonant_crossing_two_pair
+  parameter: back_reflection_db
+  value: '37'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1553'
+  condition: 2D FDTD (20 nm cells, PML), Gaussian pulse source with the fundamental slab-mode profile, E-field perpendicular
+    to the simulation plane; reflection back into the input port (cross section R of Fig. 18); reflection minimum
+  basis: simulated
+  locator: p.10 Fig. 22
+  notes: 'Fig. 22 reflection panel, dotted line: narrow dip to about 2e-4 near 1553 nm at the transmission peak (reading +/-
+    3 dB; the dip may be under-resolved in the plot); away from the dip about 0.4 at 1500 nm and 0.26 at 1600 nm; no number
+    printed (D454). The three-pair (dash-dotted) dip near 1551 nm crosses the other curves and is not read'
+  why: 'miss: Fig. 22 (render p.10) reflection of the best-compromise (two-pair) crossing; same treatment as the bend reflection
+    rows'

@@ -1,0 +1,43 @@
+# Audit patch lit_390 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_390-audit.md).
+# 108 metrics: 102 ok / 6 imprecise / 0 wrong; 14 components: 14 ok / 0 imprecise / 0 wrong. 1 miss added.
+# After the patch: 14 components, 109 metrics.
+# Fixes: ye2021a Fig. 2 locators point to p.6 (the figure page; text values stay on p.4 / p.5);
+# xu2008a racetrack design straight-section length 0.5 um added as coupling_length_um.
+components: {}
+metrics:
+  cmp_lit_ye2021a_finger_b-m1:
+    locator: p.4 Sec. 2; p.6 Fig. 2(d)
+    why: 'locator: D1/2pi is printed on p.4, Fig. 2(d) (integrated dispersion of B) is on p.6 (render); ''p.4 ... Fig. 2(d)''
+      sent the reader to a page without the figure'
+  cmp_lit_ye2021a_finger_b-m2:
+    locator: p.4 Sec. 2; p.6 Fig. 2(d)
+    why: 'locator: D2/2pi is printed on p.4, Fig. 2(d) is on p.6 (render)'
+  cmp_lit_ye2021a_finger_b-m4:
+    locator: p.5 Sec. 2; p.6 Fig. 2(g)
+    why: 'locator: the 10 - 11 MHz statement is on p.5, the Fig. 2(g) histogram of B is on p.6 (render)'
+  cmp_lit_ye2021a_snail_c-m1:
+    locator: p.5 Sec. 2; p.6 Fig. 2(f)
+    why: 'locator: D1/2pi of C is printed on p.5, Fig. 2(f) is on p.6 (render)'
+  cmp_lit_ye2021a_snail_c-m2:
+    locator: p.5 Sec. 2; p.6 Fig. 2(f)
+    why: 'locator: D2/2pi of C is printed on p.5, Fig. 2(f) is on p.6 (render)'
+  cmp_lit_ye2021a_snail_c-m4:
+    locator: p.5 Sec. 2; p.6 Fig. 2(i)
+    why: 'locator: the 14 - 16 MHz statement is on p.5, the Fig. 2(i) histogram of C is on p.6 (render)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_xu2008a_racetrack_design-m3
+  component_id: cmp_lit_xu2008a_racetrack_design
+  parameter: coupling_length_um
+  value: '0.5'
+  unit: um
+  condition: straight waveguide section added in the coupling region of the 1.5 um radius ring to form the racetrack
+    (3D FDTD design)
+  basis: design_target
+  locator: p.5 Sec. 3
+  notes: printed '0.5-um-long straight waveguide section' added 'in the coupling region of the ring'; registry radius_um
+    keeps the bend radius for a racetrack (-m2), the straight length goes in coupling_length_um
+  why: 'miss (D153 geometry): p.5 prints the racetrack straight-section length; coupling_length_um is the registry key for
+    the straight coupling section of a racetrack (allowed on resonator); the staged row carried it only in the -m2 condition'

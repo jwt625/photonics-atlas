@@ -5,6 +5,7 @@ literature cache (references/, cache/literature/merged.jsonl); skips without it.
 from __future__ import annotations
 
 import importlib.util
+import re
 import shutil
 import sys
 from collections.abc import Callable
@@ -347,3 +348,293 @@ def test_strict_initials() -> None:
 def test_show_page_separators(env: dict[str, Any]) -> None:
     t = env["oh"].lit_text("sheng2012", {1, 2}, sep=True)
     assert "----- text.md page 1 -----" in t and "----- text.md page 2 -----" in t
+
+
+def _readable(d: list[dict[str, Any]], code: str) -> dict[str, Any]:
+    """Every author of the paper readable, status ok; returns the paper."""
+    p = _p(d, code)
+    p["status"] = "ok"
+    for a in p["authors"]:
+        a.pop("unreadable", None)
+    return p
+
+
+def _add_block(d: list[dict[str, Any]], code: str, at: int, block: dict[str, Any], authors: dict[int, str]) -> None:
+    """Record block `block` at position `at` (or replace the block already recorded with its marker, after a
+    re-record) and move its marker from `dropped_markers` to `markers`."""
+    affs = _p(d, code)["affiliations"]
+    old = [k for k, x in enumerate(affs) if x["marker"] == block["marker"]]
+    if old:
+        affs[old[0]] = {"basis": "printed", **block}
+    else:
+        affs.insert(at, {"basis": "printed", **block})
+    for i, mk in authors.items():
+        a = _au(d, code, i)
+        a["dropped_markers"] = [x for x in a.get("dropped_markers", []) if x["marker"] != mk]
+        if not a["dropped_markers"]:
+            a.pop("dropped_markers")
+        if mk not in a["markers"]:
+            a["markers"] = [*a["markers"], mk]
+
+
+_KIT = {"marker": "*", "org": "Karlsruhe Institute of Technology", "unit": "Institute of Nanotechnology"}
+_KIT |= {"locality": "Karlsruhe", "country": "DE", "role": "present_address"}
+_UCD = {
+    "marker": "2",
+    "org": "University of California",
+    "campus": "Davis",
+    "unit": "Electrical and Computer Engineering",
+}
+_UCD |= {"locality": "Davis", "country": "US"}
+_ASML = {"marker": "2", "org": "ASML", "locality": "Veldhoven", "country": "NL", "role": "present_address"}
+
+# 2026-12-01 checker gaps (audits lit_h78-lit_h83): (batch, paper, mutation, expected error fragment; "" = clean)
+GAPS: dict[str, tuple[str, str, Mut, str]] = {
+    "bullet-led prose statements (shacham2008, h83 SH1)": (
+        "lit_h83",
+        "shacham2008",
+        lambda d: _readable(d, "shacham2008"),
+        "",
+    ),
+    "bullet-led prose statements, authors swapped": (
+        "lit_h83",
+        "shacham2008",
+        lambda d: (
+            _readable(d, "shacham2008"),
+            _au(d, "shacham2008", 0).update(markers=["P2"]),
+            _au(d, "shacham2008", 1).update(markers=["P1"]),
+        ),
+        "is not named in the statement subject",
+    ),
+    "Current address on a symbol marker (pernice2012b, h81 PE1, D442)": (
+        "lit_h81",
+        "pernice2012b",
+        lambda d: _add_block(d, "pernice2012b", 1, _KIT, {0: "*"}),
+        "",
+    ),
+    "Current address recorded as affiliation (D442)": (
+        "lit_h81",
+        "pernice2012b",
+        lambda d: _add_block(d, "pernice2012b", 1, {**_KIT, "role": "affiliation"}, {0: "*"}),
+        "present-address cue",
+    ),
+    "Present affiliation is with (zhang2025c, D442)": (
+        "lit_h21",
+        "zhang2025c",
+        lambda d: _add_block(d, "zhang2025c", 1, _ASML, {1: "2"}),
+        "",
+    ),
+    "Also at cue (dory2019, h83 DO1)": (
+        "lit_h83",
+        "dory2019",
+        lambda d: _add_block(d, "dory2019", 1, _UCD, {9: "2"}),
+        "",
+    ),
+    "Also at is never a present-address cue": (
+        "lit_h83",
+        "dory2019",
+        lambda d: _add_block(d, "dory2019", 1, {**_UCD, "role": "present_address"}, {9: "2"}),
+        "lacks a present-address cue",
+    ),
+    "more_orgs country in its own segment (clean)": ("lit_h83", "kues2019", lambda d: None, ""),
+    "more_orgs country from another member's segment (kues2019, h83 KU4)": (
+        "lit_h83",
+        "kues2019",
+        lambda d: _aff(d, "kues2019", 6)["more_orgs"][1].update(country="CN"),
+        "more_orgs country 'CN' is not printed",
+    ),
+    "guest-editor footnote as a block (agrell2016, h80 AG8)": (
+        "lit_h80",
+        "agrell2016",
+        lambda d: _add_block(
+            d,
+            "agrell2016",
+            17,
+            {"marker": "18", "org": "Guest editors of the roadmap", "locator": "p.2 header"},
+            {0: "18", 1: "18"},
+        ),
+        "status footnote",
+    ),
+    "curly apostrophe matches without an explicit slot (zhang2018, h79 ZH1)": (
+        "lit_h79",
+        "zhang2018",
+        lambda d: _au(d, "zhang2018", 2).pop("slot"),
+        "",
+    ),
+    "last author: printed markers without a block (wu2018b, h78 WU3)": (
+        "lit_h78",
+        "wu2018b",
+        lambda d: (_readable(d, "wu2018b"), _au(d, "wu2018b", 7).update(markers=["1", "2", "4"])),
+        "point to no recorded block",
+    ),
+    "last author: committed partial record (clean)": ("lit_h78", "wu2018b", lambda d: None, ""),
+}
+
+
+@needs_cache
+@needs_batches
+@pytest.mark.parametrize("name", sorted(GAPS))
+def test_checker_gaps_2026_12(env: dict[str, Any], tmp_path: Path, name: str) -> None:
+    batch, code, mutate, expect = GAPS[name]
+    errors, _ = _run(env, tmp_path, mutate, only=code, src=LIT / batch)
+    if not expect:
+        assert errors == [], errors
+    else:
+        assert any(expect in e for e in errors), (name, errors)
+
+
+def test_bullet_is_a_statement_boundary() -> None:
+    """lit_h83: a line-start bullet (extracted as "." or a bullet sign) ends the previous text; the subject is the
+    name after it."""
+    oh = _load()
+    for bullet in (".", "\u2022"):
+        t = f"IEEE TRANSACTIONS ON COMPUTERS, VOL. 57\nSEPTEMBER 2008\n{bullet} A. Shacham is with Aprius Inc."
+        n, idx = oh._norm_map(t)
+        subject, names = oh._subject(t, idx, n.index("iswith"))
+        assert subject == "A. Shacham" and names == ["A. Shacham"], (bullet, subject)
+
+
+def test_curly_apostrophe_names() -> None:
+    oh = _load()
+    assert oh.compatible("James O\u2019Callaghan", "James R. O'Callaghan")
+    assert oh.strict_compatible("Peter O\u2019Brien", "Peter A. O'Brien")
+    assert not oh.compatible("James O\u2019Callaghan", "Peter A. O'Brien")
+
+
+def test_more_orgs_segment_after_own_name() -> None:
+    """Review fix: another member's org printed inside this member's own name is not a segment boundary."""
+    oh = _load()
+    text = (
+        "1 Department of Physics, University of Tokyo, Tokyo, Japan; University of Chinese Academy of Sciences, "
+        "Beijing, China; Chinese Academy of Sciences, Shanghai, China"
+    )
+    ucas = {"org": "University of Chinese Academy of Sciences", "locality": "Beijing", "country": "CN"}
+
+    def errs(cas_country: str) -> list[str]:
+        cas = {"org": "Chinese Academy of Sciences", "locality": "Shanghai", "country": cas_country}
+        b = oh.AffIn.model_validate(
+            {"marker": "1", "basis": "printed", "org": "University of Tokyo", "unit": "Department of Physics"}
+            | {"locality": "Tokyo", "country": "JP", "more_orgs": [ucas, cas]}
+        )
+        out: list[str] = []
+        oh._window_checks(b, oh._norm_map(oh._prep(text, False))[0], oh._words(text), "t", out)
+        return out
+
+    assert errs("CN") == []
+    assert any("more_orgs country 'JP'" in e for e in errs("JP"))
+
+
+def test_plural_present_address_cues() -> None:
+    oh = _load()
+    for cue in ("presentaddresses", "currentaddresses", "currentaffiliations", "currentaddress"):
+        assert re.fullmatch(oh.CUE_OPT, cue), cue
+    text = "Present addresses: IBM T. J. Watson Research Center, Yorktown Heights, USA"
+
+    def errs(role: str) -> list[str]:
+        b = oh.AffIn.model_validate(
+            {"marker": "#", "basis": "printed", "org": "IBM T. J. Watson Research Center"}
+            | {"locality": "Yorktown Heights", "country": "US", "role": role}
+        )
+        out: list[str] = []
+        oh._window_checks(b, oh._norm_map(oh._prep(text, False))[0], oh._words(text), "t", out)
+        return out
+
+    assert errs("present_address") == []
+    assert any("present-address cue" in e for e in errs("affiliation"))
+
+
+def test_last_author_run_ends_at_next_word() -> None:
+    """Review fix: text after the last author's markers on the same line is not read as markers."""
+    oh = _load()
+    p = oh.PaperIn.model_validate(
+        {
+            "source_id": "lit:x",
+            "status": "ok",
+            "affiliations": [{"marker": m, "basis": "printed", "org": f"Org {m}"} for m in ("1", "2")],
+            "authors": [{"name": "Bob Jones", "markers": ["1", "2"]}],
+        }
+    )
+    au = p.authors[0]
+
+    def unknown(t: str) -> list[str]:
+        return oh._last_run_unknown(p, au, t, len("Bob Jones"), frozenset())  # type: ignore[no-any-return]
+
+    assert unknown("Bob Jones1,2 3M Company, Saint Paul") == []
+    assert unknown("Bob Jones1,2 0000-0002-1825-0097") == []
+    assert unknown("Bob Jones1, 2\nOrg 1") == []
+    assert unknown("Bob Jones1,2,5\n1 Org 1") == ["5"]
+
+
+def test_more_orgs_segment_own_repeat() -> None:
+    """A member's own org printed again after its name (site "CEA Grenoble") does not end its segment."""
+    oh = _load()
+    text = "1 Univ. Grenoble Alpes, CEA, LETI, Minatec Campus, CEA Grenoble, Grenoble, France"
+    b = oh.AffIn.model_validate(
+        {"marker": "1", "basis": "printed", "org": "Univ. Grenoble Alpes", "locality": "Grenoble", "country": "FR"}
+        | {"more_orgs": [{"org": "CEA", "unit": "LETI", "locality": "Grenoble", "country": "FR"}]}
+    )
+    out: list[str] = []
+    oh._window_checks(b, oh._norm_map(oh._prep(text, False))[0], oh._words(text), "t", out)
+    assert out == []
+
+
+def test_pronoun_after_place_period() -> None:
+    """lit_h86 / lit_h87: "X was with <org>, Los Angeles, California. He is now with ..." links He to X's statement
+    for recorded blocks; the "F. Ferraro. Y. Ban" subject-name period is unchanged."""
+    oh = _load()
+
+    def subj(t: str, end: bool, verb: str = "iswith") -> tuple[str, list[str]]:
+        n, idx = oh._norm_map(t)
+        return oh._subject(t, idx, n.rindex(verb), pronoun_end=end)  # type: ignore[no-any-return]
+
+    t = "L. R. Dalton was with the Department of Chemistry, University of Southern\nCalifornia. He is now with"
+    t = t.replace("is now with", "is with")
+    assert subj(t, True)[0] == "He"
+    assert subj(t, False)[0] != "He"  # the default (pronoun_end off) keeps the old reading
+    t2 = "Foo is with Bar Inc. (e-mail: x).\nA. Bee, F. Ferraro. Y. Ban are with"
+    assert subj(t2, True, "arewith")[1] == ["A. Bee", "F. Ferraro", "Y. Ban"]
+
+
+PRONOUN: dict[str, tuple[str, str, Mut, str]] = {
+    "rabiei2002 He is now with recorded on Dalton (clean)": ("lit_h86", "rabiei2002", lambda d: None, ""),
+    "rabiei2002 He statement on the wrong author": (
+        "lit_h86",
+        "rabiei2002",
+        lambda d: (
+            _au(d, "rabiei2002", 3).update(markers=["P3"]),
+            _au(d, "rabiei2002", 2).update(markers=["P2", "P4"]),
+        ),
+        "is not named in the statement subject",
+    ),
+    "piels2013 committed record (clean)": ("lit_h87", "piels2013", lambda d: None, ""),
+    "piels2013 omitted She is now with (D361 coverage)": (
+        "lit_h87",
+        "piels2013",
+        lambda d: (
+            _p(d, "piels2013")["affiliations"].pop(1),
+            _au(d, "piels2013", 0).update(markers=["P1"]),
+        ),
+        "names an author but is not recorded",
+    ),
+    "rabiei2002 omitted He is now with (D361 coverage)": (
+        "lit_h86",
+        "rabiei2002",
+        lambda d: (
+            _p(d, "rabiei2002")["affiliations"].pop(3),
+            _au(d, "rabiei2002", 3).update(markers=["P3"]),
+        ),
+        "names an author but is not recorded",
+    ),
+}
+
+
+@needs_cache
+@needs_batches
+@pytest.mark.parametrize("name", sorted(PRONOUN))
+def test_pronoun_statements(env: dict[str, Any], tmp_path: Path, name: str) -> None:
+    batch, code, mutate, expect = PRONOUN[name]
+    errors, _ = _run(env, tmp_path, mutate, only=code, src=LIT / batch)
+    if not expect:
+        assert errors == [], errors
+    else:
+        assert any(expect in e for e in errors), (name, errors)

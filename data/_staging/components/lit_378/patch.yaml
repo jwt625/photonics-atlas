@@ -1,0 +1,116 @@
+# Audit patch lit_378 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_378-audit.md).
+# 78 metrics: 71 ok / 7 imprecise / 0 wrong; 19 components: 19 ok / 0 imprecise / 0 wrong. 6 misses (D153 geometry).
+# After the patch: 19 components, 84 metrics (kippenberg2018 keeps 0 rows).
+# Fixes: guo2013 Fig. 14 wavelength span on the two wavelength-steering rows and in the waveguide-loss note;
+# liao2007 notes quote the printed 1550 nm (no "~"); franken2021 ring, heater and taper rows get the stated
+# 2 um x 25 nm feedback-circuit core (ring_bus, heater_ps and edge_taper templates need it).
+components: {}
+metrics:
+  cmp_lit_guo2013_deep_ridge_wg-m1:
+    notes: >-
+      printed approximately 2.0 dB/mm, x10 (dB/mm -> dB/cm); no wavelength stated with the value; the PIC was operated
+      over about 1524-1569 nm (Fig. 14 data points, p.7) with the QW PL peak at 1.54 um (C band inferred)
+    why: 'p.7 Fig. 14 render: the wavelength-steering data run from about 1524 to 1569 nm; the staged note said
+      1529-1569 nm (1529 nm is only the filter wavelength of the Sec. IV-F switching test, p.9)'
+  cmp_lit_guo2013_opa_emitter-m5:
+    wavelength_nm: '1524'
+    wavelength_max_nm: '1569'
+    notes: >-
+      matches the 0.14 deg/nm predicted from a group index of about 3.75 (p.7); wavelength span = the six Fig. 14 data
+      points, read about 1524, 1530, 1539, 1550, 1560, 1569 nm (+/- 1 nm), angles about -2.6 to 3.5 deg
+    why: 'p.7 Fig. 14 render: the 0.14 deg/nm slope is a linear fit over input wavelengths about 1524-1569 nm; the
+      staged row carried no wavelength'
+  cmp_lit_guo2013_opa_emitter-m7:
+    wavelength_nm: '1524'
+    wavelength_max_nm: '1569'
+    notes: >-
+      'What has been shown here is ... 6 deg in the longitudinal direction' (p.8); Fig. 14 data points span about
+      1524-1569 nm (+/- 1 nm) and about -2.6 to 3.5 deg
+    why: 'p.7 Fig. 14 render: the 6 deg longitudinal span is the Fig. 14 sweep over about 1524-1569 nm; the staged row
+      carried no wavelength'
+  cmp_lit_liao2007_mmi_1x2-m1:
+    notes: >-
+      loss-breakdown term, origin not stated; the loss sentences (p.1) state no wavelength; 1550 nm (printed without
+      approximation) is the CW laser of the high-speed tests (p.2), so the wavelength stays inferred (rule 8)
+    why: 'p.2 "A continuous-wave laser beam at 1550 nm": printed without "~"; the staged note said "~1550 nm", which
+      would invoke D393; the inference rests on rule 8 instead'
+  cmp_lit_liao2007_passive_wg-m1:
+    notes: >-
+      loss-breakdown term, origin not stated; the loss sentences (p.1) state no wavelength; 1550 nm (printed without
+      approximation) is the CW laser of the high-speed tests (p.2), so the wavelength stays inferred (rule 8)
+    why: 'p.2 "A continuous-wave laser beam at 1550 nm": printed without "~"; staged note said "~1550 nm"'
+  cmp_lit_liao2007_untapered_facet-m1:
+    notes: >-
+      stated directly per facet (D167); the p.1 sentence states no wavelength; 1550 nm (printed without approximation)
+      is the CW laser coupled via the same lensed fibers in the high-speed tests (p.2), wavelength inferred (rule 8)
+    why: 'p.2 "A continuous-wave laser beam at 1550 nm is coupled into the Si modulator via a lensed fibre": printed
+      without "~"; staged note said "~1550 nm"'
+  cmp_lit_liao2007_optical_taper-m1:
+    notes: >-
+      'should improve coupling loss to ~3 dB/facet' (expectation for future devices); no wavelength stated; 1550 nm is
+      the CW laser of the paper's tests (p.2), wavelength inferred (rule 8)
+    why: 'p.2 prints "1550 nm" without "~"; staged note said "device band ~1550 nm"'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_franken2021_vernier_rings-m7
+    component_id: cmp_lit_franken2021_vernier_rings
+    parameter: width_nm
+    value: '2000'
+    unit: nm
+    condition: ring waveguide core (the feedback circuit uses one 2 um x 25 nm Si3N4 core throughout)
+    basis: derived
+    locator: p.2 Sec. 2
+    notes: printed 2 um (um -> nm, D157)
+    why: 'D153 geometry miss: p.2 "the feedback circuit is implemented using a high aspect ratio Si3N4 core that is
+      2 um wide and 25 nm thick"; the ring_bus template needs width_nm and core_thickness_nm'
+  - metric_id: cmp_lit_franken2021_vernier_rings-m8
+    component_id: cmp_lit_franken2021_vernier_rings
+    parameter: core_thickness_nm
+    value: '25'
+    unit: nm
+    condition: ring waveguide core, centered in 16 um SiO2
+    basis: design_target
+    locator: p.2 Sec. 2
+    why: 'D153 geometry miss: p.2 feedback-circuit core 25 nm thick (same statement as the straight-waveguide row -m3)'
+  - metric_id: cmp_lit_franken2021_cr_heater-m2
+    component_id: cmp_lit_franken2021_cr_heater
+    parameter: width_nm
+    value: '2000'
+    unit: nm
+    condition: waveguide under the Cr heaters (feedback-circuit core)
+    basis: derived
+    locator: p.2 Sec. 2
+    notes: printed 2 um (um -> nm, D157); heater dimensions not stated
+    why: 'D153 geometry miss: the heater_ps cross-section needs width_nm and core_thickness_nm; p.2 core 2 um x 25 nm
+      for the whole feedback circuit'
+  - metric_id: cmp_lit_franken2021_cr_heater-m3
+    component_id: cmp_lit_franken2021_cr_heater
+    parameter: core_thickness_nm
+    value: '25'
+    unit: nm
+    condition: waveguide under the Cr heaters (feedback-circuit core), centered in 16 um SiO2
+    basis: design_target
+    locator: p.2 Sec. 2
+    why: 'D153 geometry miss: p.2 feedback-circuit core 25 nm thick'
+  - metric_id: cmp_lit_franken2021_fiber_taper-m3
+    component_id: cmp_lit_franken2021_fiber_taper
+    parameter: core_thickness_nm
+    value: '25'
+    unit: nm
+    condition: Si3N4 core of the output taper, centered in 16 um SiO2
+    basis: design_target
+    locator: p.2 Sec. 2
+    why: 'D153 geometry miss: the edge_taper template requires core_thickness_nm; p.2 core 25 nm thick, taper in width
+      only ("the waveguide width is tapered down to 0.8 um at the fiber side")'
+  - metric_id: cmp_lit_franken2021_fiber_taper-m4
+    component_id: cmp_lit_franken2021_fiber_taper
+    parameter: width_nm
+    value: '2000'
+    unit: nm
+    condition: untapered waveguide width before the taper (taper 2 um -> 0.8 um)
+    basis: derived
+    locator: p.2 Sec. 2
+    notes: printed 2 um (um -> nm, D157)
+    why: 'D153 geometry miss: p.2 2 um core width tapered down to 0.8 um at the fiber side; edge_taper optional width_nm'

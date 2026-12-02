@@ -1,0 +1,169 @@
+# Audit patch lit_392 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_392-audit.md).
+# 119 metrics: 113 ok / 6 imprecise / 0 wrong; 19 components: 19 ok / 0 imprecise / 0 wrong. 10 misses added.
+# After the patch: 19 components, 129 metrics.
+# Fixes: randel2011 coupling-loss rows no longer assert in `includes` that the number covers both MMUXs (scope stays
+# unspecified, rule 6); morrison2017 SBS gain row carries the probe (Stokes) wavelength, ring-coupler loss is an excess
+# loss (rule 6); zhang2019j 230 um rod spacing from the Fig. 2(e) label (283 GHz, measured comb line spacing).
+# Misses: soltani2007 facet-taper geometry (edge-coupler template), morrison2017 ring cross-section and the Fig. 4(e) / 4(g)
+# lasing lines and Stokes power, besse1994 rib etch depth (Fig. 3 layer labels).
+components: {}
+metrics:
+  cmp_lit_randel2011_phase_plate_mmux-m1:
+    includes: ''
+    why: 'p.5 Sec. 2.3: the paper does not say whether 8.3 dB is per MMUX or for the pair; `includes` stated that the number
+      covers two MMUXs, which is the guess rule 6 forbids with scope unspecified (the measurement configuration stays in
+      condition)'
+  cmp_lit_randel2011_phase_plate_mmux-m2:
+    includes: ''
+    why: 'p.5 Sec. 2.3: as -m1 (scope unspecified; the configuration of two MMUXs and 2 m FMF stays in condition)'
+  cmp_lit_randel2011_phase_plate_mmux-m3:
+    includes: ''
+    why: 'p.5 Sec. 2.3: as -m1 (scope unspecified; the configuration of two MMUXs and 2 m FMF stays in condition)'
+  cmp_lit_morrison2017_as2s3_spiral_sbs_amp-m3:
+    wavelength_nm: '1551.24'
+    wavelength_inferred: 'true'
+    condition: on-off gain of the weak probe at the Stokes (gain) wavelength, 80 mW coupled pump at 1551.18 nm, OSA pump-probe
+      measurement (0.8 pm resolution)
+    notes: 'Printed ''An on-off gain of >10 dB was observed at 80 mW coupled power''. Probe wavelength not printed: pump
+      1551.18 nm (printed, p.3) plus the ~7.6 GHz Brillouin shift = about 0.061 nm longer, i.e. about 1551.24 nm, where the
+      Fig. 3(a) render shows the gain peak'
+    why: 'p.3 Sec. 3 and Fig. 3(a) render: 1551.18 nm is the back-reflected pump; the gain acts on the probe ~7.6 GHz (about
+      0.061 nm) to the red, at the Fig. 3(a) gain peak near 1551.24 nm, so wavelength_nm now names the signal wavelength
+      (inferred) and the pump wavelength stays in condition'
+  cmp_lit_morrison2017_ring_coupler-m1:
+    parameter: excess_loss_db
+    why: 'p.5 Sec. 4 ''losses due to the ring coupler on the order of 0.2 dB'': a power loss of a 2x2 coupler beyond its split
+      is excess_loss_db (rule 6; dc layout primary), not insertion_loss_db; scope per_component, basis author_estimate
+      unchanged'
+  cmp_lit_zhang2019j_soliton_comb_d230um-m2:
+    parameter: repetition_rate_ghz
+    value: '283'
+    basis: measured
+    condition: single-soliton comb line spacing labelled on the measured optical spectrum of the 230 um rod, 780 uW pump in
+      the tapered fiber
+    locator: p.3 Fig. 2(e); p.2
+    notes: 'Fig. 2(e) label ''283 GHz mode spacing'' on the measured spectrum; the text (p.2) describes the resonator as
+      ''(280 GHz mode spacing)'', the rounded value (D417 note); comb line spacing = repetition rate, as -m1 of the 1.3
+      mm comb row (repetition_rate_ghz)'
+    why: 'p.3 Fig. 2(e) render prints ''283 GHz mode spacing'' on the measured single-soliton spectrum: the comb spacing
+      is a measured, printed value; the text''s 280 GHz (author_estimate, origin not stated) is its rounded form'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_soltani2007_facet_taper-m3
+  component_id: cmp_lit_soltani2007_facet_taper
+  parameter: tip_width_nm
+  value: '4000'
+  unit: nm
+  condition: waveguide width at the input facet (taper start); taper narrows to 550 nm over 1 mm
+  basis: derived
+  locator: p.5 Sec. 4.1
+  notes: Printed 'tapered from 4 um to 550 nm over a 1 mm length'; x1000 (um -> nm, D157); facet width as tip_width_nm
+    (edge-coupler template; lu2021 / D813)
+  why: 'miss (D153): the edge_taper template needs tip_width_nm; p.5 prints the 4 um facet width of the taper'
+- metric_id: cmp_lit_soltani2007_facet_taper-m4
+  component_id: cmp_lit_soltani2007_facet_taper
+  parameter: width_nm
+  value: '550'
+  unit: nm
+  condition: waveguide width at the narrow end of the facet taper (ridge bus width)
+  basis: design_target
+  locator: p.5 Sec. 4.1; p.5 Sec. 3
+  why: 'miss (D153): p.5 prints the 550 nm end width of the taper (edge_taper template optional width)'
+- metric_id: cmp_lit_soltani2007_facet_taper-m5
+  component_id: cmp_lit_soltani2007_facet_taper
+  parameter: core_thickness_nm
+  value: '225'
+  unit: nm
+  condition: Si thickness after processing (same SOI layer as the disk and bus)
+  basis: design_target
+  locator: p.5 Sec. 3
+  notes: Printed 'The thickness of the silicon is 225 nm'; starting SOITEC device layer 250 nm (p.4)
+  why: 'miss (D153): the edge_taper cross-section requires core_thickness_nm; p.5 prints 225 nm for the fabricated structure'
+- metric_id: cmp_lit_morrison2017_as2s3_ring-m9
+  component_id: cmp_lit_morrison2017_as2s3_ring
+  parameter: core_thickness_nm
+  value: '680'
+  unit: nm
+  condition: As2S3 deposited thickness (the ring is patterned in the same As2S3 layer)
+  basis: design_target
+  locator: p.2 Sec. 2; p.2 Fig. 1(e) caption
+  why: 'miss (D153): the ring_bus cross-section requires core_thickness_nm; p.2 prints the 680 nm As2S3 layer and Fig. 1(e)
+    names the 2.6 um resonator width in the same platform'
+- metric_id: cmp_lit_morrison2017_as2s3_ring-m10
+  component_id: cmp_lit_morrison2017_as2s3_ring
+  parameter: cladding_thickness_um
+  value: '1'
+  unit: um
+  condition: sputtered SiO2 top cladding
+  basis: design_target
+  locator: p.2 Sec. 2
+  why: 'miss (D153): p.2 prints the 1 um sputtered silica cladding over the sample (xsec_common optional)'
+- metric_id: cmp_lit_morrison2017_brillouin_ring_laser-m6
+  component_id: cmp_lit_morrison2017_brillouin_ring_laser
+  parameter: center_wavelength_nm
+  value: '1552.885'
+  unit: nm
+  qualifier: approx
+  condition: Stokes lasing line in the OSA spectrum of Fig. 4(e) (back-reflected pump near 1552.824 nm); coupled pump power
+    of this trace not stated (above the ~50 mW onset)
+  basis: extracted_from_figure
+  locator: p.5 Fig. 4(e)
+  notes: 'read off the Fig. 4(e) render (axis 1552.80-1552.90 nm): lasing peak about 1552.885 nm, pump about 1552.824 nm,
+    separation about 0.061 nm = 7.6 GHz (consistent with the printed beat); reading +/- 0.003 nm'
+  why: 'miss: the laser row had no wavelength; Fig. 4(e) (render p.5) shows the measured lasing line'
+- metric_id: cmp_lit_morrison2017_brillouin_ring_laser-m7
+  component_id: cmp_lit_morrison2017_brillouin_ring_laser
+  parameter: center_wavelength_nm
+  value: '1551.96'
+  unit: nm
+  qualifier: approx
+  condition: Stokes lasing line while sweeping a weak probe over the ring resonances, coupled pump 75 mW (back-reflected
+    pump near 1551.90 nm)
+  basis: extracted_from_figure
+  locator: p.5 Fig. 4(g); p.6 Sec. 5
+  notes: 'read off the Fig. 4(g) render (axis 1551.75-1552.05 nm): lasing peak about 1551.96 nm, pump about 1551.90 nm;
+    reading +/- 0.005 nm; 75 mW coupled pump printed p.6'
+  why: 'miss: second measured operating point with a stated pump power (p.6 ''coupled pump power was 75 mW'', Fig. 4(g))'
+- metric_id: cmp_lit_morrison2017_brillouin_ring_laser-m8
+  component_id: cmp_lit_morrison2017_brillouin_ring_laser
+  parameter: output_power_dbm
+  value: '-17'
+  unit: dBm
+  qualifier: approx
+  ref_plane: fiber
+  condition: backward Stokes lasing line on the OSA after the circulator (ports 2 -> 3), coupled pump 75 mW, probe swept over
+    the resonances (Fig. 4(g)); OSA resolution not stated for this trace
+  basis: extracted_from_figure
+  locator: p.5 Fig. 4(g); p.6 Sec. 5
+  notes: 'read off the Fig. 4(g) dBm axis: SBS laser peak about -17 dBm (+/- 0.5 dB) above a probe background near -29.5
+    dBm; the back-reflected pump is off scale (> -15 dBm). The text value ''in the range of -30 dBm'' (-m4) belongs to the
+    Fig. 4(e) trace, whose pump power is not stated'
+  why: 'miss: the only Stokes power with a stated pump power (75 mW coupled, p.6) is the Fig. 4(g) trace on an absolute dBm
+    axis (render p.5)'
+- metric_id: cmp_lit_besse1994_mmi_3db_2x2-m11
+  component_id: cmp_lit_besse1994_mmi_3db_2x2
+  parameter: etch_depth_nm
+  value: '1500'
+  unit: nm
+  condition: rib etched through the upper InP layers (p+ InP 0.3 um, p- InP 0.9 um, InP 0.3 um) down to the InGaAsP guiding
+    layer
+  basis: derived
+  locator: p.3 Fig. 3
+  notes: 0.3 + 0.9 + 0.3 um = 1.5 um from the Fig. 3 layer labels (the rib of width w or W spans these three layers; the
+    0.6 um InGaAsP layer runs unetched under it); um -> nm (D157)
+  why: 'miss (D153): Fig. 3 (render p.3) labels the three rib layers and draws the InGaAsP layer as the unetched slab, which
+    fixes the etch depth for the xsec_common template'
+- metric_id: cmp_lit_besse1994_mmi_cross_2x2-m12
+  component_id: cmp_lit_besse1994_mmi_cross_2x2
+  parameter: etch_depth_nm
+  value: '1500'
+  unit: nm
+  condition: rib etched through the upper InP layers (p+ InP 0.3 um, p- InP 0.9 um, InP 0.3 um) down to the InGaAsP guiding
+    layer
+  basis: derived
+  locator: p.3 Fig. 3
+  notes: 0.3 + 0.9 + 0.3 um = 1.5 um from the Fig. 3 layer labels (same waveguide structure for all MMIs, p.3 Sec. III);
+    um -> nm (D157)
+  why: 'miss (D153): as the 3 dB coupler; p.3 Sec. III says all MMIs use the Fig. 3 waveguide structure'

@@ -1,0 +1,438 @@
+# Audit patch lit_394 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_394-audit.md).
+# 57 metrics: 55 ok / 2 imprecise / 0 wrong; 10 components: 9 ok / 1 imprecise / 0 wrong. Misses: 3 components and 23
+# metrics added (chen2010b 3 / 21 from full-page renders of the scan, doany2010 2 simulated Fig. 3 rows). After the
+# patch: 13 components, 80 metrics (zhang2021f 0 / 0, doany2010 3 / 27, roelkens2007a 1 / 16, chen2010b 4 / 27,
+# doerr2012 5 / 10).
+# Main finding: chen2010b is fully readable. The stored figures/img_p0N_1.png files are a low-resolution layer of the
+# scan; the full-page render of source.pdf (the page composite) shows the title, abstract, Secs. II-V and Figs. 2-5.
+# The distiller's "pages 2-3 unreadable" and the unread Si coupler sentence are wrong: the Si coupler (1.5-2.0 dB/facet
+# at 1550 nm, author_estimate), its 4.2 / 5.2 dB chip losses, the Si3N4 TE / TM bounds, the air-clad 5 dB/facet, the
+# Si3N4 paper-clip loss and the simulated design are added. Other fixes: chen2010b 0.7 dB/facet gets its printed
+# 1580 nm / TE condition and loopback_half scope; doany2010 MTC-to-chip < 1 dB scope per_interface -> per_coupler.
+components:
+  cmp_lit_chen2010b_cantilever_sin:
+    core_material: SiO2 film etched into a rectangular cantilever beam (glass waveguide, lateral glass support beams;
+      Si substrate removed underneath by an isotropic Si dry etch before the deep-trench etch) surrounding a buried
+      Si3N4 inverse taper (120 nm tip, 150 um long) to a 500 nm x 400 nm Si3N4 waveguide
+    cladding: index-matching oil, quoted index 1.447, drawn around the suspended glass waveguide by capillary action
+      (UV-curable adhesive proposed for packaging)
+    notes: 'Image-only scan (no text layer): read from full-page renders of the scan; the stored img_p0N_1.png files are
+      a low-resolution layer. Page-1 title matches the source row; authors L. Chen, C. R. Doerr, Y.-K. Chen (Bell
+      Laboratories, Alcatel-Lucent) and T.-Y. Liow (Institute of Microelectronics, Singapore). Fab empty: ''We
+      fabricated the cantilevered couplers on a 200-mm-diameter wafer using CMOS compatible processes'' (p.2 Sec. III)
+      is first-person with authors at two orgs (D72 / D80b); the paper has no acknowledgment section. Per-facet loss =
+      (transmission - fiber-to-fiber baseline (1.5 dB at 1550 nm for polarizer and connectors) - 6-mm Si3N4 waveguide
+      loss from paper-clip structures) / 2 (p.2-3 Sec. IV); Fig. 5 ripples of about 0.1 dB at 1520-1540 nm come from
+      the waveguide-loss subtraction. Platform = layer at the fiber-facing facet (D82f, chen2012a precedent). Related
+      rows: simulated design (80 nm tip, 300 um taper, glass 6 -> 3 um) cmp_lit_chen2010b_cantilever_sin_design; Si
+      version cmp_lit_chen2010b_cantilever_si; Si3N4 paper-clip loss cmp_lit_chen2010b_sin_wg.'
+    why: 'p.1-3 full-page renders: the component notes claimed pages 2-3 unreadable and the Si sentence cut off, both
+      wrong; cladding is the index-matching oil n = 1.447 actually used (p.2 Sec. III), not an unspecified fluid; taper
+      tip / length of the measured coupler printed on p.3 Sec. IV'
+metrics:
+  cmp_lit_doany2010_sion_ssc-m1:
+    scope: per_coupler
+    notes: Printed 'less than 1 dB' from 9.1 - 2.0 - 3.3 - 3.0 = 0.8 dB (the 2.0 / 3.3 dB terms from test-site
+      measurements on the same chip, 'approximately'). Scope per_coupler - one fiber-side coupler (MTC tapered end) to
+      the chip, including the MTC-to-SiON interface and the on-chip SiON SSC taper; the MTC's own 3.0 dB internal loss
+      is excluded. Wavelength not stated.
+    why: 'p.5 Sec. III-B: the value isolates one fiber-to-chip coupling (MTC to Si waveguide through the SSC) of a
+      fiber_chip_coupler row by loss breakdown; rule 6 per_coupler covers a fiber coupler isolated individually,
+      per_interface is the chip-chip scope (no merged fiber_chip_coupler row uses per_interface)'
+  cmp_lit_chen2010b_cantilever_sin-m1:
+    wavelength_nm: '1580'
+    band: ''
+    polarization: te
+    scope: loopback_half
+    method: loopback
+    excludes: fiber-to-fiber baseline of the set-up (polarizer and connectors, 1.5 dB at 1550 nm) and the 6-mm Si3N4
+      waveguide loss (paper-clip value)
+    condition: TE, 1580 nm; cleaved SMF on both facets; index-matching oil n = 1.447; buried Si3N4 taper 120 nm tip,
+      150 um long
+    locator: p.3 Sec. IV; p.3 Fig. 5; p.1 Abstract
+    notes: Printed 'Coupling loss is only 0.7 dB/facet for the TE polarization at 1580 nm' (p.3) and 'as low as 0.7
+      dB/facet' (abstract, conclusion). Per-facet value = half of the baseline- and waveguide-corrected chip
+      transmission (p.2-3 Sec. IV).
+    why: 'p.3 Sec. IV prints the wavelength (1580 nm) and polarization (TE) of the 0.7 dB/facet value and the
+      de-embedding (subtract baseline and 6-mm waveguide loss, divide by two): half of a two-coupler measurement ->
+      loopback_half, method loopback; band unspecified was set only because pages 2-3 were not read'
+delete_metrics: []
+delete_components: []
+add_components:
+- component_id: cmp_lit_chen2010b_cantilever_si
+  source_id: lit:chen2010b
+  class: fiber_chip_coupler.edge
+  label: Cantilevered SiO2 waveguide coupler with index-matched cladding over a buried Si inverse taper (120 nm tip,
+    300 um) to a 500 x 220 nm Si waveguide, cleaved SMF
+  row_kind: fabricated
+  platform: silica
+  core_material: SiO2 cantilever glass waveguide surrounding a buried Si inverse taper (120 nm tip, 300 um coupler
+    length) to a 500 nm x 220 nm Si waveguide
+  cladding: index-matched cladding of 'the same coupler design' as the Si3N4 version (n = 1.447 oil there); not
+    restated for the Si measurement
+  tags: cantilever;inverse_taper;cleaved_fiber;low_text_scan
+  verified_on: '2026-12-02'
+  notes: 'Same cantilever design as cmp_lit_chen2010b_cantilever_sin implemented on 500 x 220 nm Si waveguides (p.3
+    Sec. IV). Test chip: two couplers and a 6-mm S-shaped Si waveguide, 500 nm at the coupler ends, 1.2 um in most
+    straight sections, 0.6 um in the bends. The per-facet value rests on a propagation loss of about 1.4-2.0 dB/cm that
+    the authors take from previous batches (no Si paper-clip structures on this batch; not entered). Platform = layer
+    at the fiber-facing facet (D82f). Fab empty: first-person fabrication with authors at two orgs (see the Si3N4 row).'
+  why: 'audit miss: p.1 Abstract, p.1 Sec. I, p.3 Sec. IV and p.3 Sec. V print the Si coupler (1.5-2.0 dB/facet at
+    1550 nm, 4.2 / 5.2 dB chip loss); readable on the full-page renders'
+- component_id: cmp_lit_chen2010b_cantilever_sin_design
+  source_id: lit:chen2010b
+  class: fiber_chip_coupler.edge
+  label: Cantilevered glass waveguide coupler (6 x 4 um, tapering to 3 um) over an 80 nm-tip, 300 um Si3N4 inverse
+    taper (500 x 400 nm), simulated design
+  row_kind: design
+  platform: silica
+  core_material: glass (SiO2, index 1.45 assumed) waveguide 6 um wide x 4 um thick at the facet, width reduced to 3 um
+    over 300 um; buried Si3N4 taper starting 2 um from the glass facet, 80 -> 500 nm wide, 400 nm thick
+  cladding: index-matched cladding n = 1.44 (air n = 1.00 as comparison)
+  tags: cantilever;inverse_taper;cleaved_fiber;design;low_text_scan
+  verified_on: '2026-12-02'
+  notes: 'Simulation design of Figs. 2-3 (TE, 1550 nm; Corning SMF-28 fiber, 8.2 um core, 0.36 % index difference,
+    mode diameter about 10.4 um; 3D finite-difference beam propagation). Differs from the measured Si3N4 coupler
+    (120 nm tip, 150 um taper), hence a separate design row. Fiber misalignment below 1 um adds less than 0.2 dB (p.2;
+    no 1-dB tolerance value, not entered). The 220 nm Si case is printed only as ''similar'' (no value).'
+  why: 'audit miss: p.2 Sec. II prints the simulated coupler (about 0.5 dB/facet) and the facet mode-mismatch losses
+    (4.0 dB air-clad, 0.3 dB at n_clad 1.44) for a geometry different from the fabricated taper (rule 9 sibling design)'
+- component_id: cmp_lit_chen2010b_sin_wg
+  source_id: lit:chen2010b
+  class: waveguide_platform.straight
+  label: Si3N4 waveguide of the cantilever-coupler chip (paper-clip loss structures)
+  row_kind: fabricated
+  platform: sin
+  core_material: Si3N4 (cross-section of the paper-clip structures not printed; the coupler test waveguide is 500 nm x
+    400 nm)
+  cladding: deposited SiO2
+  test_structure: 'true'
+  tags: paper_clip;cutback;low_text_scan
+  verified_on: '2026-12-02'
+  notes: 'Paper-clip structures on the coupler chip used to extract the waveguide loss for both polarizations and
+    de-embed the 6-mm Si3N4 waveguide of the coupler test device (p.3 Sec. IV). Fab empty (see
+    cmp_lit_chen2010b_cantilever_sin).'
+  why: 'audit miss: p.3 Sec. IV prints the measured Si3N4 propagation loss (about 0.8 dB/cm at 1550 nm, both
+    polarizations)'
+add_metrics:
+- metric_id: cmp_lit_chen2010b_cantilever_sin-m7
+  component_id: cmp_lit_chen2010b_cantilever_sin
+  parameter: insertion_loss_db
+  value: '1.0'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1480'
+  wavelength_max_nm: '1580'
+  polarization: te
+  scope: loopback_half
+  excludes: fiber-to-fiber baseline of the set-up and the 6-mm Si3N4 waveguide loss
+  condition: TE, over the 100-nm range 1480-1580 nm; cleaved SMF; index-matching oil n = 1.447
+  method: loopback
+  basis: measured
+  locator: p.3 Sec. IV; p.3 Fig. 5
+  notes: Printed '<1.0 dB/facet for the TE polarization' over the 100-nm range (Fig. 5 TE trace about 0.72-0.95
+    dB/facet).
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV per-polarization bound over the measured range, not entered (page not read)'
+- metric_id: cmp_lit_chen2010b_cantilever_sin-m8
+  component_id: cmp_lit_chen2010b_cantilever_sin
+  parameter: insertion_loss_db
+  value: '1.2'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1480'
+  wavelength_max_nm: '1580'
+  polarization: tm
+  scope: loopback_half
+  excludes: fiber-to-fiber baseline of the set-up and the 6-mm Si3N4 waveguide loss
+  condition: TM, over the 100-nm range 1480-1580 nm; cleaved SMF; index-matching oil n = 1.447
+  method: loopback
+  basis: measured
+  locator: p.3 Sec. IV; p.3 Fig. 5
+  notes: Printed '<1.2 dB/facet for the transverse-magnetic (TM) polarization' over the 100-nm range.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV TM bound, not entered'
+- metric_id: cmp_lit_chen2010b_cantilever_sin-m9
+  component_id: cmp_lit_chen2010b_cantilever_sin
+  parameter: insertion_loss_db
+  value: '5'
+  unit: dB
+  qualifier: approx
+  band: unspecified
+  scope: loopback_half
+  excludes: fiber-to-fiber baseline of the set-up and the 6-mm Si3N4 waveguide loss
+  condition: same coupler without the index-matching fluid (air around the cantilever); cleaved SMF
+  method: loopback
+  basis: measured
+  locator: p.3 Sec. IV
+  notes: Printed 'close to 5 dB/facet, which is about 4 dB higher than the case with the fluid present'; wavelength and
+    polarization of this comparison not stated.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV measured air-clad state of the same coupler (the comparison that motivates the
+    index-matched cladding)'
+- metric_id: cmp_lit_chen2010b_cantilever_sin-m10
+  component_id: cmp_lit_chen2010b_cantilever_sin
+  parameter: tip_width_nm
+  value: '120'
+  unit: nm
+  condition: buried Si3N4 inverse-taper tip of the measured coupler
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV "The buried Si3N4 taper has a tip width of 120 nm and a length of 150
+    um"'
+- metric_id: cmp_lit_chen2010b_cantilever_sin-m11
+  component_id: cmp_lit_chen2010b_cantilever_sin
+  parameter: taper_length_um
+  value: '150'
+  unit: um
+  condition: buried Si3N4 inverse taper of the measured coupler
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV taper length 150 um'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m1
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: insertion_loss_db
+  value: '1.5'
+  value_max: '2.0'
+  unit: dB
+  wavelength_nm: '1550'
+  scope: loopback_half
+  excludes: estimated 6-mm Si waveguide propagation loss (about 1.4-2.0 dB/cm from previous batches)
+  condition: 1550 nm; cleaved SMF; per facet from the two-coupler chip insertion loss
+  method: loss_breakdown
+  basis: author_estimate
+  locator: p.3 Sec. IV; p.1 Abstract; p.3 Sec. V
+  notes: Printed 'we estimate the fiber coupling loss to be 1.5-2.0 dB/facet' (p.3); rests on a propagation loss taken
+    from previous batches (assumed input, rule 4). Polarization not stated for the range (the chip losses are 4.2 dB
+    TE and 5.2 dB TM on different chips). Abstract and conclusion print it as 'demonstrated'.
+  verified_on: '2026-12-02'
+  why: 'audit miss: the Si coupler value the distiller could not read (p.1 Abstract "Coupling loss of 1.5-2.0 dB/facet
+    to 500 nm x 220 nm Si waveguides at 1550 nm"); p.3 Sec. IV shows it is an estimate on an assumed waveguide loss'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m2
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: insertion_loss_db
+  value: '4.2'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: fiber_to_fiber
+  includes: two cantilever couplers and a 6-mm S-shaped Si waveguide
+  condition: total chip insertion loss, TE, 1550 nm; cleaved SMF
+  method: direct
+  basis: measured
+  locator: p.3 Sec. IV
+  notes: Printed 'total chip insertion loss of 4.2 dB for TE polarization at 1550 nm'.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV measured chip loss of the Si coupler test chip'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m3
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: insertion_loss_db
+  value: '5.2'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: fiber_to_fiber
+  includes: two cantilever couplers and a 6-mm S-shaped Si waveguide
+  condition: total chip insertion loss, TM, 1550 nm, measured on a different chip than the TE value; cleaved SMF
+  method: direct
+  basis: measured
+  locator: p.3 Sec. IV
+  notes: Printed '5.2 dB for TM polarization with a different chip'.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m4
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: tip_width_nm
+  value: '120'
+  unit: nm
+  condition: buried Si inverse-taper tip
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV "For a tip width of 120 nm and a coupler length of 300 um"'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m5
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: taper_length_um
+  value: '300'
+  unit: um
+  condition: printed 'coupler length' of the Si version
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m6
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si waveguide width at the coupler
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV "silicon waveguides with dimensions of 500 nm x 220 nm"'
+- metric_id: cmp_lit_chen2010b_cantilever_si-m7
+  component_id: cmp_lit_chen2010b_cantilever_si
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si waveguide thickness
+  basis: design_target
+  locator: p.3 Sec. IV
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.3 Sec. IV'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m1
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: insertion_loss_db
+  value: '0.5'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  polarization: te
+  scope: per_facet
+  condition: calculated coupling loss of the whole coupler (3D finite-difference beam propagation), n_clad 1.44
+  basis: simulated
+  locator: p.2 Sec. II; p.2 Fig. 3
+  notes: Printed 'The calculated coupling loss is only about 0.5 dB/facet' for the 400-nm-thick Si3N4 case. Simulation
+    'with parameters similar to Fig. 2' (TE at 1550 nm), so wavelength and polarization are taken from the Fig. 2
+    statement (inferred).
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.2 Sec. II simulated coupler loss'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m2
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: insertion_loss_db
+  value: '0.3'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_facet
+  condition: mode-mismatch loss only, cleaved SMF-28 mode vs the 6 x 4 um glass waveguide mode (index 1.45) with
+    cladding n_clad = 1.44 (delta n = -0.01)
+  basis: simulated
+  locator: p.2 Sec. II; p.2 Fig. 2(e)
+  notes: Printed 'the mode mismatch loss is reduced to only 0.3 dB'. Facet overlap only (no taper transition).
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.2 Sec. II simulated facet mode-mismatch loss with the index-matched cladding'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m3
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: insertion_loss_db
+  value: '4.0'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_facet
+  condition: mode-mismatch loss only, cleaved SMF-28 mode vs the 6 x 4 um glass waveguide mode with air cladding
+    (n_clad = 1.00, delta n = -0.45)
+  basis: simulated
+  locator: p.2 Sec. II; p.2 Fig. 2(e)
+  notes: Printed 'leading to a mode mismatch of as large as 4.0 dB'.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.2 Sec. II simulated air-clad mode mismatch'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m4
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: tip_width_nm
+  value: '80'
+  unit: nm
+  condition: buried Si3N4 taper start width in the simulation
+  basis: design_target
+  locator: p.2 Sec. II
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.2 Sec. II "a width tapering from 80 to 500 nm during a length of 300 um"'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m5
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: taper_length_um
+  value: '300'
+  unit: um
+  condition: buried taper length in the simulation (glass width reduced 6 -> 3 um over the same length)
+  basis: design_target
+  locator: p.2 Sec. II
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.2 Sec. II'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m6
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: overlay_width_um
+  value: '6'
+  unit: um
+  condition: glass (cantilever) waveguide width at the facet, reduced to 3 um at the taper end
+  basis: design_target
+  locator: p.2 Sec. II
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.2 Sec. II "we choose a width of 6 um and a thickness of 4 um"; overlay_* as
+    for the chen2012a SiO2 cantilever'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m7
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: overlay_thickness_um
+  value: '4'
+  unit: um
+  condition: glass (cantilever) waveguide thickness
+  basis: design_target
+  locator: p.2 Sec. II
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.2 Sec. II'
+- metric_id: cmp_lit_chen2010b_cantilever_sin_design-m8
+  component_id: cmp_lit_chen2010b_cantilever_sin_design
+  parameter: core_thickness_nm
+  value: '400'
+  unit: nm
+  condition: Si3N4 waveguide thickness of the simulated case
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 3
+  verified_on: '2026-12-02'
+  why: 'audit miss (D153 geometry): p.2 Sec. II "the case of a 400-nm-thick Si3N4 waveguide"'
+- metric_id: cmp_lit_chen2010b_sin_wg-m1
+  component_id: cmp_lit_chen2010b_sin_wg
+  parameter: prop_loss_db_per_cm
+  value: '0.8'
+  unit: dB/cm
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: both
+  condition: Si3N4 paper-clip structures on the coupler chip; value printed for both polarizations
+  method: cutback
+  basis: measured
+  locator: p.3 Sec. IV
+  notes: Printed 'e.g., ~0.8 dB/cm at 1550 nm for both polarizations'; the loss is wavelength dependent (p.3, ripple
+    remark) and only the 1550 nm example is printed.
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Sec. IV measured Si3N4 waveguide loss from paper-clip structures'
+- metric_id: cmp_lit_doany2010_sion_ssc-m13
+  component_id: cmp_lit_doany2010_sion_ssc
+  parameter: insertion_loss_db
+  value: '0.32'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_coupler
+  excludes: Si-to-SiON inverse-taper transition and the MTC internal loss
+  condition: simulated coupling loss between the 12.5 draw-ratio MTC tapered end and a 3.0 um x 1.0 um SiON waveguide
+    (index 1.7), Fimmwave / Fimmprop
+  basis: simulated
+  locator: p.3 Fig. 3; p.3-4 Sec. II-B
+  notes: Read off the Fig. 3 TE curve at the 3.0 um width / 1.0 um height end point (about -0.32 dB; reading +/- 0.01
+    dB); the TE curve spans about 0.32-0.35 dB over 2.5-3.0 um width / 0.8-1.0 um height (text - varies by < 0.04 dB).
+    The 3.0 x 1.0 um point is the SSC cross-section of the measured single-waveguide link (p.5). Simulated curve read
+    off a plot stays simulated (D454).
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Fig. 3 is the paper''s simulated MTC-to-SiON coupling loss (the design result the tolerance
+    and wavelength rows build on); 400 dpi render, 632 px/dB, TE point at 3.0 um = 0.324 dB'
+- metric_id: cmp_lit_doany2010_sion_ssc-m14
+  component_id: cmp_lit_doany2010_sion_ssc
+  parameter: insertion_loss_db
+  value: '0.48'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: tm
+  scope: per_coupler
+  excludes: Si-to-SiON inverse-taper transition and the MTC internal loss
+  condition: simulated coupling loss between the 12.5 draw-ratio MTC tapered end and a 3.0 um x 1.0 um SiON waveguide
+    (index 1.7), Fimmwave / Fimmprop
+  basis: simulated
+  locator: p.3 Fig. 3; p.4 Sec. II-B
+  notes: Read off the Fig. 3 TM curve at the 3.0 um / 1.0 um end point (about -0.48 dB; reading +/- 0.01 dB); TM spans
+    about 0.48-0.59 dB over the explored sizes. Shown 'to give the full data' (TE is the case of interest, p.4).
+  verified_on: '2026-12-02'
+  why: 'audit miss: p.3 Fig. 3 TM curve, same render calibration (TM point at 3.0 um = 0.478 dB)'

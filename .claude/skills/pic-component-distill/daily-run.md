@@ -49,6 +49,9 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 - Per-paper statuses that do not stop a run: `bad_doi`, `no_access`, `no_ieee_copy`, `wrong_pdf`, `no_arnumber`,
   `not_found`, `error`, and a single IEEE `blocked` with the session intact. They go in the final report's caching
   table with the paper id; a `bad_doi` row also goes on the owner list (queue DOI to fix).
+- IEEE `--max` is capped at 30 per launch (session cap). More rows (a held backlog day): launch twice in one tmux
+  session, `--paper-ids <first 30>` then, after `sleep 900`, `--paper-ids <rest>`; the saved cookies carry the
+  sign-in to the second launch (day 218: 27 + 30, no sign-in).
 - IEEE crash on the first home-page `goto` (`net::ERR_ABORTED; maybe frame was detached`, day 203) is transient:
   relaunch the same command once; it found institutional access 12 s later.
 - Progress: `grep -c "\] ok" logs/lit_bench_dN_ieee_*.log`; `cat logs/lit_optica_oa_dN_2*.log`. Wait with a
@@ -65,8 +68,12 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 2. Register: `uv run python scripts/lit_register_sources.py > logs/lit_register_dN_$TS.log 2>&1`,
    `uv run python scripts/validate_db.py` (0 errors), `uv run python scripts/lit_manual_list.py`.
 3. Plan: `uv run python $SK/scripts/plan_batches.py N <next lit_NN> $S/batches_dN.json --max=5`
-   (`ls data/_staging/components | sort -V | tail -1` for the next NN). Next decision id:
-   `grep -ho '^| D6[0-9]*' DevLog/*.md | sort -V | tail -1` (lit-ingest range; D1200+ belongs to DevLog-019).
+   (`ls data/_staging/components | sort -V | tail -1` for the next NN). Next decision ids: one sequence across
+   DevLogs, so take a free gap, never a used id: list the gaps with
+   `grep -ho '^| D[0-9]*' DevLog/*.md | sed 's/| D//' | sort -n | uniq | awk 'NR>1 && $1-p>1 {print p+1"-"$1-1} {p=$1}'`
+   and check a candidate is referenced nowhere (`grep -rlw D9xx DevLog .claude config scripts`). D883-D899 and D915-D917
+   were used on day 218; free after that: D918, D935-D949, D976-D979, D1045-D1099 (D1200+ belongs to DevLog-019).
+   Combine audit rulings of several batches into one decision row when ids are short (day 218: 3-6 batches per row).
 4. Backup and side batches: `zip -qr $S/components_before_lit<NN>_$TS.zip data/components`;
    `uv run python $SK/scripts/write_header_batches.py $S/batches_dN.json <next hNN>` (next hNN:
    `ls data/_staging/people/lit_headers | sort -V | tail -1`); vendor scan with the printed `VENDOR_ONLY` list:
@@ -109,7 +116,7 @@ You are a distill agent for the photonics-atlas repo at <repo root> (all paths b
 
 Read first and follow exactly: .claude/skills/pic-component-distill/SKILL.md (hard rules, Contracts v4-v7, workflow, pitfalls), then data/schema/components.schema.yaml, data/schema/component_parameters.yaml, and the decision tables in DevLog/DevLog-002-p1-component-atlas.md and DevLog/DevLog-007-lit-distill.md (lit rulings D150-<latest>).
 
-Batch lit_NN: papers lit:<id>, lit:<id>, ... (inputs references/<paper_id>/text.md, figures/page_NN.png, source.json; source rows in data/registry/sources.csv). <per-paper notes from the title check: preprint of the listed journal paper, garbled_text_layer, etc.>
+Batch lit_NN: papers lit:<id>, lit:<id>, ... (inputs references/<paper_id>/text.md, figures/page_NN.png, source.json; source rows in data/registry/sources.csv). <per-paper notes from the title check: preprint of the listed journal paper, garbled_text_layer, etc.; for a `low_text` image-only scan: read a full-page render of references/<id>/source.pdf (the stored img_pNN files can be a low-resolution layer, day 218 chen2010b); two-column texts may be interleaved without the garbled flag: read values from the page renders when the text looks fragmented>
 Write only into data/_staging/components/lit_NN/: components.csv, component_metrics.csv (same columns as data/components/*.csv) and BATCH_REPORT.md (per paper: components / metric rows, values not entered and why, missing fab / facility orgs as printed + locator, judgment calls, registry gaps). Validate with `uv run --offline python scripts/merge_component_staging.py data/_staging/components/lit_NN --dry-run` until 0 errors. Helper scripts only in <S>/lit_NN/.
 
 These papers were selected because other papers cite them in benchmark tables; distill only what each paper itself reports (rule 1 and 3). No network, no git, no edits outside your staging dir and scratch folder, no emoji, no e-mail addresses or postal addresses. verified_on = <today>. Final message 5-10 lines: per paper components / metrics, anything stopped on.

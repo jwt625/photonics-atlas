@@ -1,0 +1,60 @@
+# Audit patch lit_391 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_391-audit.md).
+# 197 metrics: 189 ok / 8 imprecise / 0 wrong; 27 components: 27 ok. No misses added.
+# After the patch: 27 components, 197 metrics.
+# Fixes: mckinnon2009 R 2 um racetrack alpha reads carry the wavelength of the read marker (1553 / 1554 nm, steep slope);
+# wang2017e on-chip delay-line losses scope de_embedded (grating couplers removed), P_switch / correction-power notes
+# say the printed averages are not reproduced by simple averaging of Table 1; yang2018c Table 1 lowest OSNR 15.8 dB vs
+# printed 15.3 dB (D417 note).
+components: {}
+metrics:
+  cmp_lit_mckinnon2009_racetrack_r2_lc5_s04-m1:
+    wavelength_nm: '1553'
+    notes: 'alpha about 0.798 at 1553.1 nm (0.918 at 1489 nm, 0.885 at 1509 nm, 0.844 at 1530 nm) read from the vector
+      markers of the Fig. 9(b) top-right panel (calibrated on the panel ticks, about +/-0.003); wavelength = the read marker
+      (alpha falls about 0.002 per nm here, so 1550 nm would read about 0.80-0.81)'
+    why: 'p.12 Fig. 9(b) top-right panel (vector markers, re-read): the closed circle nearest 1550 nm sits at 1553.1 nm on
+      a steep branch (0.844 at 1530.5 nm -> 0.798 at 1553.1 nm), so wavelength_nm 1550 misplaces the 1.96 dB read by about
+      0.06 dB; value confirmed'
+  cmp_lit_mckinnon2009_racetrack_r2_lc5_s05-m1:
+    wavelength_nm: '1554'
+    notes: 'alpha about 0.797 at 1554.3 nm (0.941 at 1471 nm, 0.869 at 1510 nm, 0.842 at 1532 nm) read from the vector
+      markers of the Fig. 9(b) bottom-right panel (calibrated on the panel ticks, about +/-0.003); wavelength = the read marker
+      (alpha falls about 0.002 per nm here, so 1550 nm would read about 0.80-0.81)'
+    why: 'p.12 Fig. 9(b) bottom-right panel (vector markers, re-read): the closed circle nearest 1550 nm sits at 1554.3 nm
+      on a steep branch (0.842 at 1531.7 nm -> 0.797 at 1554.3 nm); value confirmed'
+  cmp_lit_wang2017e_switchable_delay_line-m4:
+    scope: de_embedded
+    why: 'p.5 Sec. 4.B and Table 3 ''On-Chip Insertion Loss'': a device-level loss with the grating couplers removed is scope
+      de_embedded (skill rule 6; 248 merged grating-excluded IL rows use de_embedded, 20 device_total); basis author_estimate
+      kept (D460, de-embedding method not stated)'
+  cmp_lit_wang2017e_switchable_delay_line-m5:
+    scope: de_embedded
+    why: 'p.5 Sec. 4.B and Table 3 ''All'' column, on-chip loss with grating couplers removed: scope de_embedded (rule 6);
+      author_estimate kept (D460)'
+  cmp_lit_wang2017e_switchable_delay_line-m6:
+    scope: de_embedded
+    why: 'p.5 Sec. 4.B and p.1 abstract ''on-chip insertion loss of 12.4 dB'': scope de_embedded (rule 6); author_estimate
+      kept (D460)'
+  cmp_lit_wang2017e_dual_stage_mzi_switch-m4:
+    notes: 'printed 12.24 mW (mW -> W); per-switch values in Table 1 up to 13.5 mW (Table 2 ''<13.5''). Not reproduced
+      by simple averaging of Table 1 (mean of the larger of Pbar / Pcross 11.8 mW, mean |Pcross - Pbar| 10.5 mW): averaging
+      rule not stated, printed value kept (D417)'
+    why: 'p.3 Table 1 (render / text p.3): the eight Pbar / Pcross pairs do not give 12.24 mW by any stated averaging; the
+      condition cites Table 1, so the note records that the value is the printed average, not a recomputation'
+  cmp_lit_wang2017e_dual_stage_mzi_switch-m5:
+    notes: 'printed 1.26 mW (mW -> W). Table 1 mean of the smaller of Pbar / Pcross is 1.275 mW (rounds to 1.28): averaging
+      rule not stated, printed value kept (D417)'
+    why: 'p.3 Table 1: the eight smaller values (1.8, 0.6, 1.0, 1.2, 0.0, 2.6, 2.6, 0.4 mW) average 1.275 mW, close to but
+      not the printed 1.26 mW; note added'
+  cmp_lit_yang2018c_mode_switch_2x2_4mode-m4:
+    locator: p.5 Sec. 3.C.1; p.5 Table 1; p.1 Abstract; p.7 Sec. 4
+    notes: 'printed as optical SNR; the noise is leaked signal (crosstalk), not amplifier noise, so it is entered as crosstalk_db.
+      Printed ''larger than 15.3 dB'' three times (abstract, p.5 text, conclusion), but the lowest Table 1 entry is 15.8 dB
+      (I3_1 -> O3_2 and I3_2 -> O3_1; Table 2 / 3 minima 17.1 / 16.9 dB match their text): printed bound kept, conflict
+      noted (D417)'
+    why: 'p.5 Table 1 (render): OSNR lower ends 18.1 / 16.6 / 16.6 / 15.8 / 18.0 / 17.4 / 15.9 / 15.8 dB, minimum 15.8 dB,
+      not the printed 15.3 dB; value kept as printed three times (tossoun2024 / D417 precedent)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics: []

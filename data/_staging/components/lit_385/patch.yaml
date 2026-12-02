@@ -1,0 +1,146 @@
+# Audit patch lit_385 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_385-audit.md).
+# 99 metrics: 94 ok / 5 imprecise / 0 wrong; 39 components: 35 ok / 4 imprecise / 0 wrong. 3 misses added (jutzi2005
+# responsivities from Fig. 3). Scope (question 1): dong2018 3 components / 9 metrics deleted as unpatterned free-space
+# film stacks (D411); drop the delete_components block if the coordinator keeps them (content checked ok).
+# After the patch: 36 components, 93 metrics (rahim2019 30 / 52, jutzi2005 6 / 41, dong2018 0 / 0).
+components:
+  cmp_lit_rahim2019_vtt_up_mirror:
+    process_name: VTT thick-SOI platform, 3 um SOI (dedicated runs)
+    why: 'p.5 Sec. II-D ''Dedicated runs also include up-reflecting mirrors ... and Ge photodiodes'': these two building
+      blocks are not in the MPW offer (MPW only planned, p.6), so ''MPW'' is dropped from process_name'
+  cmp_lit_rahim2019_vtt_ge_pd:
+    process_name: VTT thick-SOI platform, 3 um SOI (dedicated runs)
+    why: 'p.5 Sec. II-D ''Dedicated runs also include up-reflecting mirrors ... and Ge photodiodes'': these two building
+      blocks are not in the MPW offer (MPW only planned, p.6), so ''MPW'' is dropped from process_name'
+  cmp_lit_rahim2019_lionix_tunable_laser:
+    fab_org_ids: org_lionix_international
+    notes: 'Offered in the TriPleX MPW as a PDK building block: ''the user receives an assembled module including the
+      InP integration'' (p.9). Fab org_lionix_international (audit 2026-12-02): the LioniX MPW service delivers the assembled
+      module (rule 12 ''MPW service''), and LioniX''s offer integrates design, manufacturing and assembly (p.9); the
+      InP gain-chip maker is not named. Platform / PDK value with no measurement, method or sample count shown: author_estimate,
+      origin not stated (D544 velha2016, D787 siew2021). Invited review of European open-access platforms written with
+      each platform''s staff. Only platform values printed without a reference marker are entered (siew2021 precedent,
+      D787); values carrying a reference are cited (rule 3): IHP building-block list (p.5, refs. [12], [40], [41]), IMB-CNM
+      building-block list (p.11, ref. [76]), VTT rib-strip converters [43] and Euler bends [44] (p.5), LioniX 0.1 dB/m
+      single-stripe loss [62] (p.9), CORNERSTONE grating couplers < 1 dB [56] and modulators [53] / [54] (p.7), imec
+      photodiodes [10] / [33] and transceiver [34] (p.3); modulator values stay with the EO atlas (rule 2).'
+    why: 'p.9 Sec. III-B: the TriPleX MPW ''offers a tunable laser module ... as a PDK building block whereby the user
+      receives an assembled module''; the MPW service that delivers the assembled part is the stated maker (rule 12 ''MPW
+      service''), the same reading that sets fab on every other platform row of this paper; InP chip maker unnamed (note)'
+  cmp_lit_rahim2019_leti_sige_awg:
+    notes: 'Fab org_cea_leti: ''CEA-LETI has developed a technology platform for PIC fabrication based on SiGe materials
+      on 200 mm Si wafers'' and ''we report here results'' at 4.5 um with the SiGe/Si technology (p.12); new results
+      of the platform paper (ref. [83] is a textbook cited for the cut-back method only). Access via the MIRPHAB pilot
+      line and the broker CMP (named for access, not fabrication). Design channel spacing 2.94 cm-1 (wavenumber; no registry
+      unit, not converted); the central output''s largest measured deviation from it is 0.13 cm-1 (4 %, p.12). Fig. 13(c)
+      caption says 31 channels are shown vs the 17 outputs / 35 inputs of the text (not resolved). Fig. 13(c) x axis
+      is labelled ''Wavelength (nm)'' but spans about 2200-2280 with about 2.8-2.9 units between peaks: this matches
+      wavenumber in cm-1 (2222 cm-1 = 4.5 um; designed spacing 2.94 cm-1), so the 4500 nm condition follows the text
+      (D417 note, audit 2026-12-02). Invited review of European open-access platforms written with each platform''s staff.
+      Only platform values printed without a reference marker are entered (siew2021 precedent, D787); values carrying
+      a reference are cited (rule 3): IHP building-block list (p.5, refs. [12], [40], [41]), IMB-CNM building-block list
+      (p.11, ref. [76]), VTT rib-strip converters [43] and Euler bends [44] (p.5), LioniX 0.1 dB/m single-stripe loss
+      [62] (p.9), CORNERSTONE grating couplers < 1 dB [56] and modulators [53] / [54] (p.7), imec photodiodes [10] /
+      [33] and transceiver [34] (p.3); modulator values stay with the EO atlas (rule 2).'
+    why: 'p.12 Fig. 13(c) render: x axis labelled ''Wavelength (nm)'' 2200-2280 contradicts the text''s 4.5 um; the axis
+      is wavenumber in cm-1 (peak spacing matches the 2.94 cm-1 design); conflict noted'
+metrics:
+  cmp_lit_rahim2019_vtt_rib_wg-m1:
+    notes: Printed '~0.1 dB/cm'; no wavelength stated for the 3 um SOI building blocks. The same ~0.1 dB/cm also appears
+      on p.5 in 'The combination [43] of single-mode rib waveguides and multi-mode strip waveguides offers ... low losses
+      (~0.1 dB/cm)', where [43] (a 2006 converter paper) is attached to the combination; the MPW building-block list
+      prints the value without a marker, so it is kept (D787 reading, audit 2026-12-02).
+    why: 'p.5 Sec. II-D: the ~0.1 dB/cm also sits in a sentence carrying ref. [43]; rule-3 context noted'
+  cmp_lit_rahim2019_vtt_rib_wg-m2:
+    basis: derived
+    notes: Printed '3 um thick SOI' (um); stored in nm, so derived (D157 / D256; D872 / D880 precedents).
+    why: 'p.5 Sec. II-D: pure um -> nm rescale of a printed design dimension is derived (D157 / D256)'
+  cmp_lit_rahim2019_vtt_strip_wg-m2:
+    basis: derived
+    notes: Printed '3 um thick SOI' (um); stored in nm, so derived (D157 / D256; D872 / D880 precedents).
+    why: 'p.5 Sec. II-D: pure um -> nm rescale of a printed design dimension is derived (D157 / D256)'
+  cmp_lit_rahim2019_vtt_midir_4um_wg-m2:
+    basis: derived
+    notes: Printed '4 um thick SOI' (um); stored in nm, so derived (D157 / D256; D872 / D880 precedents).
+    why: 'p.12 Sec. IV: pure um -> nm rescale of a printed design dimension is derived (D157 / D256)'
+  cmp_lit_rahim2019_vtt_midir_11um_wg-m2:
+    basis: derived
+    notes: Printed '11 um thick SOI' (um); stored in nm, so derived (D157 / D256; D872 / D880 precedents).
+    why: 'p.12 Sec. IV: pure um -> nm rescale of a printed design dimension is derived (D157 / D256)'
+delete_metrics: []
+delete_components:
+- id: cmp_lit_dong2018_sbs24_fp_filter
+  why: 'p.9 ''This simple device structure was deliberately chosen to demonstrate the superior performance of Sb2S3,
+    rather than a new type of photonics device''; unpatterned blanket film stacks on Si (cm-scale samples, p.12 Fig.
+    5(d), p.14 Fig. 6(b)) measured at normal incidence with a microspectrophotometer (p.16): not an integrated / chip-scale
+    component or fiber-coupled part (D411); the flat-optics rulings D618 / D763 cover lithographically patterned flat
+    optics only; values kept in the audit record'
+- id: cmp_lit_dong2018_sbs19_laser_switch
+  why: 'p.9 ''This simple device structure was deliberately chosen to demonstrate the superior performance of Sb2S3,
+    rather than a new type of photonics device''; unpatterned blanket film stacks on Si (cm-scale samples, p.12 Fig.
+    5(d), p.14 Fig. 6(b)) measured at normal incidence with a microspectrophotometer (p.16): not an integrated / chip-scale
+    component or fiber-coupled part (D411); the flat-optics rulings D618 / D763 cover lithographically patterned flat
+    optics only; values kept in the audit record'
+- id: cmp_lit_dong2018_sbs21_al_absorber_design
+  why: 'p.9 ''This simple device structure was deliberately chosen to demonstrate the superior performance of Sb2S3,
+    rather than a new type of photonics device''; unpatterned blanket film stacks on Si (cm-scale samples, p.12 Fig.
+    5(d), p.14 Fig. 6(b)) measured at normal incidence with a microspectrophotometer (p.16): not an integrated / chip-scale
+    component or fiber-coupled part (D411); the flat-optics rulings D618 / D763 cover lithographically patterned flat
+    optics only; values kept in the audit record'
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_jutzi2005_ge_pin_d10-m10
+  component_id: cmp_lit_jutzi2005_ge_pin_d10
+  source_id: lit:jutzi2005
+  verified_on: '2026-12-02'
+  parameter: responsivity_a_per_w
+  value: '0.15'
+  unit: A/W
+  qualifier: approx
+  wavelength_nm: '1298'
+  bias_v: '-2'
+  ref_plane: fiber
+  condition: 0.91 mW at 1298 nm from the lensed fiber probe (power calibrated at the fiber tip); photocurrent flat from
+    about -0.2 to -5 V
+  basis: derived
+  locator: p.2 Fig. 3(a); p.2 Sec. III
+  notes: 'Photocurrent read off the Fig. 3(a) log axis: about 1.4e-4 A at -2 V (decade 30 px on the page render, trace
+    2 px wide, reading +/- 10 %), divided by the printed 0.91 mW = 0.15 A/W; not printed as a number. Disk-contact 10
+    um diode (light enters only the mesa periphery, p.2).'
+  why: 'miss: p.2 Fig. 3(a) gives the only responsivity of the 10 um diode (illuminated I-V at a printed power); figure-read
+    photocurrent / printed power, derived (D80a)'
+- metric_id: cmp_lit_jutzi2005_ge_pin_ring_contact-m4
+  component_id: cmp_lit_jutzi2005_ge_pin_ring_contact
+  source_id: lit:jutzi2005
+  verified_on: '2026-12-02'
+  parameter: responsivity_a_per_w
+  value: '0.0095'
+  unit: A/W
+  qualifier: approx
+  wavelength_nm: '1610'
+  bias_v: '0'
+  ref_plane: fiber
+  condition: zero bias, beyond the Ge absorption edge
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b); p.2 Sec. III
+  notes: 'Read off the Fig. 3(b) log axis at 0 V: about 9.5 mA/W (decade 94 px on the page render, reading +/- 5 %).
+    The text says the responsivity slightly above the cutoff is a strong function of reverse bias (p.2).'
+  why: 'miss: p.2 Fig. 3(b) measured 1610 nm responsivity vs bias of the ring-contact device (registry responsivity_a_per_w;
+    figure values allowed, D785 / D574 precedents)'
+- metric_id: cmp_lit_jutzi2005_ge_pin_ring_contact-m5
+  component_id: cmp_lit_jutzi2005_ge_pin_ring_contact
+  source_id: lit:jutzi2005
+  verified_on: '2026-12-02'
+  parameter: responsivity_a_per_w
+  value: '0.025'
+  unit: A/W
+  qualifier: approx
+  wavelength_nm: '1610'
+  bias_v: '-4'
+  ref_plane: fiber
+  condition: 4 V reverse bias (left end of the Fig. 3(b) axis)
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3(b); p.2 Sec. III
+  notes: 'Read off the Fig. 3(b) log axis at -4 V: about 25 mA/W (reading +/- 5 %). 1298 nm trace (about 0.17-0.18 A/W,
+    nearly flat) not entered: it restates the 16 % QE row at zero bias.'
+  why: 'miss: p.2 Fig. 3(b) measured 1610 nm responsivity at the largest plotted reverse bias'

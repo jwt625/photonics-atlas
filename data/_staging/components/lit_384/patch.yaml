@@ -1,0 +1,142 @@
+# Audit patch lit_384 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_384-audit.md).
+# 54 metrics: 45 ok / 9 imprecise / 0 wrong; 16 components: 13 ok / 3 imprecise / 0 wrong. 1 miss (added).
+# After the patch: 16 components, 55 metrics (geis2004 6 / 26, mueller2010 4 / 19, stojanovic2018 6 / 10).
+# Fixes: geis2004 unit / prefix conversions (ns -> us, mW -> W, uW -> mW) basis derived (D256 / D82d); geis2004
+# over-driven ~50 ns and modelled 10 ns moved from the phase-shifter row to the differentially biased switch row
+# (both use the differential drive of "the same device", p.3); mueller2010 stated 1550 nm put in the wavelength column
+# of three rows; stojanovic2018 >12.5 GHz also on the eSiGe PD ("These devices" follows "both types of SiGe PDs").
+components:
+  cmp_lit_geis2004_direct_heated_si_arm:
+    notes: >-
+      Heating element of the paper's Mach-Zehnder switches (rows sw_single_arm, sw_diff_bias, sw_9contact,
+      sw_17contact_500um; D396 heater-row split as espinola2003). Design-level row for the directly heated arm: P_pi
+      from the single-heated-arm interferometer (Fig. 1); thermal time constant stated for 'these devices' (p.2-3);
+      the 10-90 % rise time and the 20-dB switching time come from the Fig. 2 device but are tied to tau_0 by the paper,
+      which states that differential heating does not affect the switching time (p.3 Sec. V); the over-driven ~50 ns
+      and the modelled 10 ns use the differential drive of that device and are on row sw_diff_bias (p.3 Sec. IV).
+      Printed resistance ~1e4 ohm per um of waveguide (p.1; per length, no parameter; 'more than a factor of two
+      higher than expected'). P_pi corresponds to ~36 C between the arms with a cited dn/dT (ref. [7], not entered).
+      Devices failed at heater voltages >= 300 V, temperatures > 340 C (p.1; no parameter). Free-carrier absorption
+      from the substrate field limits transmission at high voltage (Fig. 1). Fab empty: all authors at Lincoln
+      Laboratory, MIT (p.1), fabrication described in passive voice (Sec. II, p.1; D80b); acknowledgment thanks named
+      staff for technical assistance only (p.3; no org or facility named, D72). Unibond wafers (ref. [6]) are a wafer
+      supply, note only.
+    why: 'follows the move of the over-driven and modelled switching times to sw_diff_bias (metrics below); p.3 Sec. IV
+      "inherent advantage of heating both arms ... makes it possible to overdrive", "the same device should switch in
+      10 ns"; p.3 Sec. V differential heating "does not affect the switching time"'
+  cmp_lit_geis2004_sw_diff_bias:
+    notes: >-
+      Single switch element (D158) with three Al contacts: +V_Bias on one arm, -V_Bias on the other, V_Signal shared
+      (Fig. 2(a) SEM). The 600 ns rise time measured on this device is on row direct_heated_si_arm (tied to tau_0,
+      D396); the over-driven ~50 ns (Fig. 2(c)) and the modelled 10 ns for 'the same device' are on this row (p.3 Sec.
+      IV). Insertion loss dominated by the electrical contacts (row si_stub_contact); free-carrier loss negligible
+      (p.2). Eq. (1): P_Min = P_pi^2 / (16 P_Bias) (p.2-3, no value). Fab empty: all authors at Lincoln Laboratory, MIT
+      (p.1), fabrication described in passive voice (Sec. II, p.1; D80b); acknowledgment thanks named staff for
+      technical assistance only (p.3; no org or facility named, D72). Unibond wafers (ref. [6]) are a wafer supply,
+      note only.
+    why: 'cross-note after the move of the two switching-time rows to this row (p.2 Fig. 2(c) caption "The same device
+      used in (b) is switched in ~50 ns by over-driving"; p.3 Sec. IV)'
+  cmp_lit_stojanovic2018_esige_ring_pd_32nm:
+    notes: >-
+      Invited review: values the paper credits to cited work (incl. the authors' own refs. [19], [24]-[26],
+      [28]-[31], [33]-[35], [38], [40]) are not entered (rule 3, D259); this row holds only values printed without a
+      citation. Unoptimized microring (row pd_ring_32nm, D396). 32 nm photonic structures are 'still at an early stage
+      of development' (p.11); a 2-3x Q improvement is expected (p.11, not entered). Ref. [22,23] are cited for the
+      32 nm platform in Sec. 3.1 but not next to these values. The '>12.5 GHz' and '150 nA' sentence (p.12, 'These
+      devices') follows the sentence on 'both types of SiGe PDs', so the bandwidth is entered on both PD rows (Table 3
+      prints it once, in the single 32 nm column next to the cSiGe 0.13 A/W); dark current 150 nA not entered (no
+      bias stated; dark_current_na requires one). Fab borderline org_ibm + org_globalfoundries: no fabrication
+      sentence names a foundry; the acknowledgment thanks 'the IBM/GlobalFoudries [sic] staff involved in handling the
+      design submissions' (p.16; D84b staff-thanks reading), devices made in multi-project wafer runs (p.8, p.10) and
+      Fig. 1 labels the processes 'GF 45RF' / 'GF 32nm'. MOSIS and the Trusted Foundries, thanked in the same
+      sentence, are not in the registry (report). BWRC staff thanks: not a facility (D72). Authors at five orgs: no
+      own-org fab.
+    why: 'p.12 "The responsivity of both types of SiGe PDs will improve ... These devices exhibit a >12.5 GHz 3 dB
+      bandwidth (measured via a 13.5 GHz VNA) and 150 nA dark current": the antecedent of "These devices" is both PD
+      types, so D159 (ambiguous identity) does not apply and the value belongs on both rows; acknowledgment quote
+      corrected to the printed spelling'
+metrics:
+  cmp_lit_geis2004_direct_heated_si_arm-m2:
+    basis: derived
+    notes: 'printed 450 ns (ns -> us, D256 / D82d: the us form is not printed); 19 % of the temperature-time function
+      is set by time constants < 100 ns (p.3)'
+    why: 'p.2 Sec. III and p.3 Sec. IV print "450 ns" only; a prefix conversion is derived (D256)'
+  cmp_lit_geis2004_sw_diff_bias-m3:
+    basis: derived
+    notes: printed ~20 mW (mW -> W, D256 / D82d)
+    why: 'p.2 Sec. III prints "P_Bias of ~20 mW" only (render p.2); stored as 0.02 W = prefix conversion, derived (D256)'
+  cmp_lit_geis2004_sw_9contact-m2:
+    basis: derived
+    why: 'p.2 Sec. IV and p.1 Abstract print "P_Diff < 100 uW" only (render p.1 / p.2); stored as 0.1 mW = prefix
+      conversion, derived (D256)'
+  cmp_lit_geis2004_sw_9contact-m3:
+    basis: derived
+    notes: printed 90 mW (mW -> W, D256 / D82d)
+    why: 'p.2 Sec. IV prints "equals 90 mW" only; stored as 0.09 W = prefix conversion, derived (D256)'
+  cmp_lit_mueller2010_mgm_bilayer-m4:
+    wavelength_nm: '1550'
+    why: 'p.6 "A modulated optical signal at 1550 nm wavelength ... A 3-dB bandwidth of 16 GHz is determined": stated
+      wavelength was only in the condition text'
+  cmp_lit_mueller2010_mgm_bilayer-m5:
+    wavelength_nm: '1550'
+    why: 'p.6 "used to modulate a 1550 nm wavelength light" (10 Gb/s link): stated wavelength was only in the condition
+      text'
+  cmp_lit_mueller2010_mgm_bilayer-m6:
+    wavelength_nm: '1550'
+    why: 'p.17 Fig. 2 caption title "... with 1.55 um light excitation" and p.5 "1.55 um light is focused ... for DC and
+      high frequency photocurrent measurements" (Fig. 2(b) is the DC power sweep): stated wavelength'
+  cmp_lit_stojanovic2018_csige_ring_pd_32nm-m2:
+    notes: printed '>12.5 GHz 3 dB bandwidth' for 'these devices' (p.12), which follows 'both types of SiGe PDs'; also on the eSiGe row (esige_ring_pd_32nm-m2); Table 3 prints it in the 32 nm column next to 0.13 A/W
+    why: cross-note for the eSiGe row added below (same p.12 sentence)
+delete_metrics:
+- id: cmp_lit_geis2004_direct_heated_si_arm-m4
+  why: 'moved to cmp_lit_geis2004_sw_diff_bias-m6: p.2 Fig. 2(c) caption "The same device used in (b) is switched in
+    ~50 ns by over-driving"; p.3 Sec. IV ties the over-drive to heating both arms differentially ("allowing one arm to
+    cool while the other is being heated, makes it possible to overdrive"), a property of the switch drive, not of the
+    heated arm alone'
+- id: cmp_lit_geis2004_direct_heated_si_arm-m6
+  why: 'moved to cmp_lit_geis2004_sw_diff_bias-m7: p.3 Sec. IV "the same device should switch in 10 ns if driven with
+    a peak signal input power of 23 mW", modelled for the differential drive (V_Bias >= V_Signal)'
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_geis2004_sw_diff_bias-m6
+  component_id: cmp_lit_geis2004_sw_diff_bias
+  parameter: rise_time_us
+  value: '0.05'
+  unit: us
+  qualifier: approx
+  condition: over-driven differential drive, V_Signal pulsed to ~60 V (peak power ~10 mW) then decaying to the static V_pi
+    12 V, +/-V_Bias 80-100 V (Fig. 2(b) setting); switching-time criterion not restated
+  basis: derived
+  locator: p.2 Sec. III; p.2 Fig. 2(c); p.3 Sec. IV; p.1 Abstract
+  notes: printed ~50 ns (ns -> us, D256 / D82d); moved from direct_heated_si_arm (audit 2026-12-02)
+  why: 'move of cmp_lit_geis2004_direct_heated_si_arm-m4 (p.2 Fig. 2(c) caption: same device as Fig. 2(b), switched in
+    ~50 ns by over-driving); basis derived for the ns -> us conversion (D256)'
+- metric_id: cmp_lit_geis2004_sw_diff_bias-m7
+  component_id: cmp_lit_geis2004_sw_diff_bias
+  parameter: rise_time_us
+  value: '0.01'
+  unit: us
+  condition: modelled with a peak signal input power of 23 mW (switching time scaling inversely with the square of the
+    peak power for times below tau_0, V_Bias >= V_Signal); abstract '~23 mW'
+  basis: author_estimate
+  locator: p.3 Sec. IV; p.3 Sec. V; p.1 Abstract
+  notes: printed 10 ns ('Modeling indicates', 'predicted'); extrapolated from the ~50 ns / 10 mW over-drive (D435);
+    ns -> us keeps author_estimate (D256a); moved from direct_heated_si_arm (audit 2026-12-02)
+  why: 'move of cmp_lit_geis2004_direct_heated_si_arm-m6: p.3 Sec. IV "Thus, the same device should switch in 10 ns if
+    driven with a peak signal input power of 23 mW"'
+- metric_id: cmp_lit_stojanovic2018_esige_ring_pd_32nm-m2
+  component_id: cmp_lit_stojanovic2018_esige_ring_pd_32nm
+  parameter: bw3db_ghz
+  value: '12.5'
+  unit: GHz
+  qualifier: gt
+  condition: measured with a 13.5 GHz VNA (instrument-limited); bias not stated with the value
+  basis: measured
+  locator: p.12
+  notes: printed '>12.5 GHz 3 dB bandwidth' for 'These devices' (p.12), the sentence after 'both types of SiGe PDs';
+    same value on csige_ring_pd_32nm-m2; Table 3 prints only the 32 nm column next to the cSiGe 0.13 A/W
+  why: 'miss: p.12 "The responsivity of both types of SiGe PDs will improve ... These devices exhibit a >12.5 GHz 3 dB
+    bandwidth (measured via a 13.5 GHz VNA)"; the antecedent is both PD types, so the value is stated for the eSiGe PD
+    too (the distiller applied D159, which would have meant neither row)'

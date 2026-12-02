@@ -1,0 +1,50 @@
+# Audit patch lit_387 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_387-audit.md).
+# 35 metrics: 31 ok / 4 imprecise / 0 wrong; 6 components: 6 ok / 0 imprecise / 0 wrong. 0 misses. After the patch:
+# 6 components, 35 metrics (elshaari2020 0 / 0, asano2006 2 / 15, yamada2005 4 / 20).
+# Fixes: yamada2005 three wavelength-response rows of the 100 um and 800 um directional couplers had neither a
+# wavelength nor a band (rule 8): the Fig. 4(a) / Fig. 5 scans span the stated 1510-1640 nm measurement range ->
+# wavelength 1510-1640 nm, inferred; asano2006 B1 free-carrier absorption Q gets a note that Eq. (3) with the printed
+# alpha does not reproduce the Table 1 value (value kept as printed, D417).
+components: {}
+metrics:
+  cmp_lit_yamada2005_dc_100um-m1:
+    wavelength_nm: '1510'
+    wavelength_max_nm: '1640'
+    wavelength_inferred: 'true'
+    notes: Printed 'extinction ratio greater than 20 dB'. Wavelength range not printed for this value; the Fig. 4(a)
+      measured scan spans about 1510-1640 nm on its axis, the measurement range stated for the same set-up (p.2), so
+      the range is entered as inferred.
+    why: 'rule 8: the row had neither a wavelength nor a band. p.2 Fig. 4(a) axis spans about 1512-1642 nm (1550 / 1600
+      ticks at 1.8 px/nm on the page render), matching the stated 1510-1640 nm measurement range (p.2 Sec. III)'
+  cmp_lit_yamada2005_dc_800um-m1:
+    wavelength_nm: '1510'
+    wavelength_max_nm: '1640'
+    wavelength_inferred: 'true'
+    notes: Printed '2.5-nm wavelength spacing between the parallel and cross ports'. Printed polarization (Fig. 5 title)
+      electric field perpendicular to the substrate (TM by the usual definition; the paper does not use TE / TM labels).
+      Wavelength range not printed for this value; the Fig. 5 scan spans about 1510-1640 nm on its axis (the stated
+      measurement range of p.2), entered as inferred.
+    why: 'rule 8: no wavelength or band on the row. p.3 Fig. 5 axis spans about 1509-1642 nm (1550 / 1600 ticks at 2.62
+      px/nm on the page render); the periodic response holds over the whole scan'
+  cmp_lit_yamada2005_dc_800um-m2:
+    wavelength_nm: '1510'
+    wavelength_max_nm: '1640'
+    wavelength_inferred: 'true'
+    notes: Printed 'extinction ratio greater than 10 dB'. Printed polarization (Fig. 5 title) electric field
+      perpendicular to the substrate (TM by the usual definition; the paper does not use TE / TM labels). Wavelength
+      range not printed for this value; the Fig. 5 scan spans about 1510-1640 nm on its axis, entered as inferred.
+    why: 'rule 8: no wavelength or band on the row; same Fig. 5 scan span as the 2.5 nm spacing row (p.3 Fig. 5)'
+  cmp_lit_asano2006_hetero_nanocavity-m12:
+    notes: Printed 600 x 10^6 (Table 1, 'Absorption' column, B1). Rests on the substrate specification and a model
+      (author_estimate). One absorption mechanism of two (see the B2 row). Wavelength read off the Fig. 2 axis
+      (resonance near 1582.77 nm); not printed in the text. Internal inconsistency (D417, value kept as printed) - Eq.
+      (3) Q = 2 pi n0 / (alpha lambda) with the printed alpha 2.3e-2 cm-1 at a 1.58 um resonance gives a Q of order
+      1e7 for any Si index near 3.5, not 6e8; the Table 1 value is the one the paper's Qimperfect ~900,000 sum uses
+      (p.6).
+    why: 'p.5 Eq. (3) and the printed alpha 2.3 x 10^-2 cm^-1 vs p.6 Table 1 B1 600 (x 10^6): the paper does not
+      reproduce its own table value; summing the inverse Table 1 Q factors with 600e6 gives ~0.87e6, consistent with the
+      printed Qimperfect ~900,000, so the table value is the paper''s working number. Note only (D417)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics: []
