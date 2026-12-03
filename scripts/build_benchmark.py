@@ -2,7 +2,7 @@
 
 Columns are (foundry, platform family); rows are PDK building-block metrics; a cell is the best value among the metric
 rows that pass the row's filters (config/benchmark.yaml, D900-D903). Inputs are read-only: data/components/,
-data/registry/sources.csv, data/crosswalk/org_crosswalk.csv and the EO modulator atlas (config/inputs.yaml eo_atlas).
+data/registry/sources.csv, data/crosswalk/org_crosswalk.csv and the EO modulator atlas (data/eo/, DevLog-021).
 Ranking and emphasis are done by the renderer (app/src/lib/benchmark/render.js), which can rank across all columns or
 within a family.
 
@@ -25,11 +25,16 @@ from typing import Any
 import yaml
 
 from photonics_atlas.csvio import read_csv, split_list
-from photonics_atlas.paths import ROOT, input_path
+from photonics_atlas.paths import ROOT, eo_data
 from photonics_atlas.runlog import RunLog
 
 CONFIG = ROOT / "config" / "benchmark.yaml"
 OUT = ROOT / "app" / "static" / "data" / "benchmark.json"
+
+
+def fmt_mm(um: str) -> str:
+    """Length in um (component row) as mm for the tooltip."""
+    return f"{float(um) / 1000:.6g}"
 BASIS_ORDER = {"measured": 0, "extracted_from_figure": 1, "derived": 2, "customer_spec": 4, "private_communication": 5}
 PRIVATE = "private_communication"
 CUSTOMER = "customer_spec"  # a foundry customer's public product spec naming the foundry process (D927)
@@ -123,10 +128,14 @@ class Builder:
                 self.foundry_of_org[o] = fd["id"]
         self.org_name = {r["org_id"]: r["name"] for r in read_csv(root / "data" / "registry" / "organizations.csv")}
         self.comps = {r["component_id"]: r for r in read_csv(root / "data" / "components" / "components.csv")}
+        self.attrs: dict[str, dict[str, str]] = defaultdict(dict)  # component -> attribute -> first value (DevLog-021)
+        attr_path = root / "data" / "components" / "component_attributes.csv"
+        for r in read_csv(attr_path) if attr_path.exists() else []:
+            self.attrs[r["component_id"]].setdefault(r["attribute"], r["value"])
         self.metrics = read_csv(root / "data" / "components" / "component_metrics.csv")
-        eo = eo_root or input_path("eo_atlas")
-        self.eo_devices = read_csv(eo / "data" / "devices.csv")
-        self.eo_papers = {r["paper_id"]: r for r in read_csv(eo / "data" / "papers.csv")}
+        eo = eo_root / "data" if eo_root else eo_data()
+        self.eo_devices = read_csv(eo / "devices.csv")
+        self.eo_papers = {r["paper_id"]: r for r in read_csv(eo / "papers.csv")}
         self.eo_org: dict[str, list[str]] = {}
         for r in read_csv(root / "data" / "crosswalk" / "org_crosswalk.csv"):
             if r["corpus"] == "eo":
@@ -135,6 +144,9 @@ class Builder:
         self.eo_exclude_integration = set(cfg.get("eo_exclude_integration") or [])
         # component wavelength fallback (D907): a metric row with no wavelength or band takes the wavelength span of
         # the component's other metric rows, so e.g. an AWG crosstalk row of a 1 um AWG is not read as telecom
+        self.metrics_by_comp: dict[str, list[dict[str, str]]] = defaultdict(list)
+        for m in self.metrics:
+            self.metrics_by_comp[m["component_id"]].append(m)
         self.comp_wl: dict[str, list[float]] = defaultdict(list)
         for m in self.metrics:
             w = _num(m["wavelength_nm"])
@@ -260,18 +272,20 @@ class Builder:
         return out
 
     def _component_reject(self, row: dict[str, Any], m: dict[str, str], c: dict[str, str], scopes: set[str],
-                          excl: set[str], allowed_basis: set[str]) -> str:
+                          excl: set[str], allowed_basis: set[str], family: str | None = None) -> str:
         if m["metric_id"] in self.exclude:
             return "excluded"
         if c["row_kind"] != "fabricated":
             return "row_kind"
         if m["basis"] not in allowed_basis:
             return f"basis_{m['basis']}"
+        if m["method"] in row.get("exclude_methods", ()):
+            return f"method_{m['method']}"
         if m["statistic"] == "std":
             return "std"
         if _num(m["value"]) is None:
             return "no_value"
-        if not self._family(c) or c["platform"] in excl:
+        if not (self._family(c) if family is None else family) or c["platform"] in excl:
             return "platform"
         if scopes and m["scope"] not in scopes:
             return f"scope_{m['scope'] or 'empty'}"
@@ -365,6 +379,76 @@ class Builder:
                 self._note_col(col, org, p.get("process_name", ""), sid)
         return out
 
+    def modulator_candidates(self, row: dict[str, Any]) -> list[Candidate]:
+        """Modulator rows (`source: modulator`, DevLog-021): metric rows of the `modulator` family with the component
+        filters, plus the EO rules (D903): platform-native effect only, no heterogeneous integration, no cryogenic
+        rows. Family from the platform (`eo_platforms`), else the EO material. Fab: the component's fab / facility orgs, else the
+        affiliation rule. The paper-level foundry of the old EO paper record (data/eo/papers.csv) is not used: the
+        re-ingestion (DevLog-021) set fab per component and left it empty where the paper names none for that device."""
+        out: list[Candidate] = []
+        classes = set(row["classes"])
+        allowed_basis = set(self.cfg["basis"])
+        for m in self.metrics:
+            if m["parameter"] != row["parameter"]:
+                continue
+            c = self.comps.get(m["component_id"])
+            if not c or c["class"] not in classes:
+                continue
+            at = self.attrs.get(c["component_id"], {})
+            fam = self.fam_of_eo_platform.get(c["platform"], "") if c["platform"] else ""
+            fam = fam or self.fam_of_eo_material.get(at.get("eo_material", ""), "")
+            hosts = split_list(c["host_device_ids"])
+            why = self._component_reject(row, m, c, set(), set(), allowed_basis, family=fam)
+            if not why and any(f"{h}:{row.get('eo_field', '')}" in self.exclude for h in hosts):
+                why = "excluded"
+            elif not why and at.get("integration", "") in self.eo_exclude_integration:
+                why = "integration"
+            elif not why and at.get("eo_material", "") not in self.eo_native[fam]:
+                why = "not_native"
+            elif not why and at.get("temperature_class") == "cryogenic":
+                why = "cryogenic"
+            if why:
+                self.dropped[f"{row['id']}:{why}"] += 1
+                continue
+            v = _num(m["value"])
+            assert v is not None
+            vmax = _num(m["value_max"])
+            sid = c["source_id"]
+            year = self.pubs.src.get(sid, {}).get("year", "")
+            orgs = split_list(c["fab_org_ids"])
+            stated = bool(c["fab_org_ids"].strip() or c["facility_org_ids"].strip())
+            pairs, via = self._fab(orgs, sid, year, stated)
+            if not pairs:
+                self.dropped[f"{row['id']}:not_a_foundry_column"] += 1
+                continue
+            length = next((x for x in self.metrics_by_comp.get(c["component_id"], []) if x["parameter"] == "length_um"), None)
+            for fid, org in pairs:
+                col = f"{fid}.{fam}"
+                info = {
+                    "org": self.org_name.get(org, org),
+                    "via": self.org_name.get(via, via) if via else "",
+                    "component": self.pubs.scrub(c["label"]),
+                    "platform": c["platform"],
+                    "effect": at.get("eo_material", "").replace("_", " "),
+                    "process": self.pubs.scrub(c["process_name"]),
+                    "convention": at.get("vpi_convention", "").replace("_", " ") if row["parameter"].startswith(("v_pi", "vpi")) else "",
+                    "length_mm": fmt_mm(length["value"]) if length else "",
+                    "condition": self.pubs.scrub(m["condition"]),
+                    "wavelength_nm": m["wavelength_nm"],
+                    "band": m["band"],
+                    "statistic": m["statistic"],
+                    "temperature_k": m["temperature_k"],
+                    "bias_v": m["bias_v"],
+                    "method": m["method"],
+                    "locator": self.plain_locator(m["locator"]),
+                }
+                out.append(
+                    Candidate(col, rank_value(v, vmax), v, vmax, m["qualifier"], m["basis"],
+                              sid, year, {k: x for k, x in info.items() if x})
+                )
+                self._note_col(col, org, c["process_name"], sid)
+        return out
+
     def private_candidates(self, row: dict[str, Any]) -> list[Candidate]:
         """Overlay values (config `private_values`): private communication (D910, unpublished, source not named) and
         customer product specs that name the foundry process (D927, public source with URL). Marked in the view,
@@ -413,7 +497,12 @@ class Builder:
         rows_out: list[tuple[str, dict[str, Any]]] = []
         for cat in self.cfg["categories"]:
             for row in cat["rows"]:
-                cands = self.eo_candidates(row) if row["source"] == "eo" else self.component_candidates(row)
+                if row["source"] == "eo":
+                    cands = self.eo_candidates(row)
+                elif row["source"] == "modulator":
+                    cands = self.modulator_candidates(row)
+                else:
+                    cands = self.component_candidates(row)
                 cands += self.private_candidates(row)
                 by_col: dict[str, list[Candidate]] = defaultdict(list)
                 for c in cands:

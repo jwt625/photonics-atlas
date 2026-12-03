@@ -209,6 +209,7 @@ def validate(root: Path = ROOT) -> Report:
     _source_rules(ok, rep)
     _crosswalk_rules(ok, tables, rep)
     _component_rules(ok, tables, rep)
+    _attribute_rules(ok, tables, rep)
     # Tranche rule modules (P2 supply, P3 people): photonics_atlas/rules_<name>.py with
     # rules(ok_tables, all_tables, report). Each tranche owns its module; this file stays shared.
     import importlib
@@ -448,6 +449,28 @@ def band_for(nm: float) -> str:
     return "other"
 
 
+def _attribute_rules(t: dict[str, list[dict[str, str]]], full: dict[str, list[dict[str, str]]], rep: Report) -> None:
+    """component_attributes (DevLog-021 D1002): attribute registered and allowed for the class, enum values listed, eo:
+    and lit: locators start with p.N."""
+    attrs: dict[str, dict[str, Any]] = load_parameters().get("attributes") or {}
+    comps = {r["component_id"]: r for r in full["components"]}
+    corpus = {r["source_id"]: r["corpus"] for r in full["sources"]}
+    for r in t.get("component_attributes", []):
+        cid, name = r["component_id"], r["attribute"]
+        a = attrs.get(name)
+        if a is None:
+            rep.err(f"component_attributes {cid}: unknown attribute {name!r}")
+            continue
+        c = comps.get(cid)
+        top = c["class"].partition(".")[0] if c else ""
+        if c and a["classes"] != "*" and top not in a["classes"]:
+            rep.err(f"component_attributes {cid}: attribute {name} not allowed for class {c['class']}")
+        if a["kind"] == "enum" and r["value"] not in a["values"]:
+            rep.err(f"component_attributes {cid}: {name} value {r['value']!r} not in the registry values")
+        if r["locator"] and c and corpus.get(c["source_id"]) in ("eo", "lit") and not re.match(r"^p\.~?[0-9]+", r["locator"]):
+            rep.err(f"component_attributes {cid}: {name} locator must start with p.N")
+
+
 def _component_rules(t: dict[str, list[dict[str, str]]], full: dict[str, list[dict[str, str]]], rep: Report) -> None:
     if not full["components"] and not full["component_metrics"]:
         return
@@ -519,8 +542,9 @@ def _component_rules(t: dict[str, list[dict[str, str]]], full: dict[str, list[di
                     f"component_metrics {mid}: band {r['band']} != {band_for(float(r['wavelength_nm']))} for {r['wavelength_nm']} nm"
                 )
         s = src.get(c["source_id"]) if c else None
-        if s and s["corpus"] == "eo" and not re.match(r"^p\.[0-9]+", r["locator"]):
-            rep.err(f"component_metrics {mid}: eo: locator must start with p.N (EO text.md page)")
+        if s and s["corpus"] == "eo" and not re.match(r"^(p\.~?[0-9]+|pNA)", r["locator"]):
+            # p.~N / pNA: EO OFC 2026 papers with no cached PDF, located in the OFC extracted text (DevLog-021, D4)
+            rep.err(f"component_metrics {mid}: eo: locator must start with p.N (EO text.md page), p.~N or pNA")
         if s and s["corpus"] == "lit" and not re.match(r"^p\.[0-9]+", r["locator"]):
             rep.err(f"component_metrics {mid}: lit: locator must start with p.N (references/<id>/text.md page)")
         if s and s["corpus"] == "ofc2026" and not re.match(r"^(p\.~[0-9]+|pNA)", r["locator"]):

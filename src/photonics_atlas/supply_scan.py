@@ -26,7 +26,7 @@ import yaml
 
 from .csvio import read_csv
 from .orgmatch import load_matcher
-from .paths import REGISTRY, ROOT, input_path
+from .paths import REGISTRY, ROOT, eo_references, input_path
 from .textnorm import norm_key
 
 CONFIG = ROOT / "config" / "supply_scanner.yaml"
@@ -738,7 +738,7 @@ def text_path(source_id: str) -> Path | None:
         od = input_path("ofc_text_dir")
         hits = sorted(od.glob(f"{native}-*.md")) if od.is_dir() else []
         return hits[0] if hits else None
-    base = {"eo": lambda: input_path("eo_atlas") / "references", "pk": lambda: input_path("pk_atlas") / "references"}
+    base = {"eo": lambda: eo_references(), "pk": lambda: input_path("pk_atlas") / "references"}
     root = base[corpus]() if corpus in base else (ROOT / "references" if corpus == "lit" else None)
     p = root / native / "text.md" if root else None
     return p if p and p.exists() else None

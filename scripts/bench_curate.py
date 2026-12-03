@@ -40,7 +40,7 @@ from photonics_atlas.litpool import norm_doi, norm_title  # noqa: E402
 
 BENCH = ROOT / "cache" / "literature" / "bench"
 STAGE = ROOT / "data" / "_staging" / "literature"
-EO = ROOT.parent / "eo-modulator-atlas" / "data"
+EO = ROOT / "data" / "eo"
 TIER3_PROMOTE = 3
 SUBTYPE_CAP = 70
 EXCLUDED_OA_PREFIX = ("10.1364/ol.", "10.1364/prj.")

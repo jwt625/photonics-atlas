@@ -1,5 +1,6 @@
 // Explore page logic: filters, metric-row selection and pairing, plotted points with omitted counts, count tables.
 // Pure functions (no runes) so they are unit-tested in logic.test.ts.
+import { attrSlots, attrValueLabel, attrValues, type AttrDefs } from '../attributes';
 import type { Component, Metric } from '../components.svelte';
 import { CLASS_SLOTS, GROUP_ORDER, OTHER_GROUP, platformFamily } from './colors';
 
@@ -304,6 +305,36 @@ export interface BuildOpts {
 	xLog?: boolean;
 	yLog?: boolean;
 	panel?: number;
+	/** colour key of a point; default the platform family (colors.ts) */
+	group?: (c: Component) => string;
+}
+
+/** Colour of the points by something other than the platform family (an attribute): the keys in slot order, the key of a
+ *  component (OTHER_GROUP when it has none of the slotted values), and the words shown in the legend and the card. */
+export interface ColorBy {
+	title: string;
+	groups: string[];
+	key: (c: Component) => string;
+	label: (g: string) => string;
+	/** palette slot of a key (colors.ts slotColor); -1 for OTHER_GROUP */
+	slot: (g: string) => number;
+	/** what the card says for a component (its own value, also when it falls in OTHER_GROUP) */
+	text: (c: Component) => string;
+}
+
+/** Colour by a registry attribute: its `max` most frequent values over `comps` (all components, so a filter never repaints
+ *  a value) get a slot each; other values, `other`, `unspecified` and components without the attribute share OTHER_GROUP. */
+export function colorByAttr(name: string, comps: Component[], defs: AttrDefs, max: number): ColorBy {
+	const slots = attrSlots(comps, name, defs, max);
+	const idx = new Map(slots.map((v, i) => [v, i]));
+	return {
+		title: defs[name]?.label ?? name.replace(/_/g, ' '),
+		groups: [...slots, OTHER_GROUP],
+		key: (c) => attrValues(c, name).find((v) => idx.has(v)) ?? OTHER_GROUP,
+		label: (g) => (g === OTHER_GROUP ? 'other / not stated' : attrValueLabel(g)),
+		slot: (g) => idx.get(g) ?? -1,
+		text: (c) => attrValues(c, name).map(attrValueLabel).join(', ') || 'not stated'
+	};
 }
 
 /** x-y scatter of two metrics; one point per component (the preferred compatible pair). */
@@ -325,7 +356,7 @@ export function buildScatter(comps: Component[], xs: AxisSpec, ys: AxisSpec, o: 
 			c,
 			x: r.x.v,
 			y: r.y.v,
-			group: familyOf(c),
+			group: (o.group ?? familyOf)(c),
 			sim: modelled(r.x) || modelled(r.y),
 			qx: qualOf(r.x.m),
 			qy: qualOf(r.y.m),
@@ -392,7 +423,7 @@ export function buildVsWavelength(comps: Component[], ys: AxisSpec, o: BuildOpts
 			c,
 			x,
 			y: y.v,
-			group: familyOf(c),
+			group: (o.group ?? familyOf)(c),
 			sim: modelled(y) || (xRow ? modelled(xRow) : false),
 			qx: null,
 			qy: qualOf(y.m),
@@ -478,6 +509,45 @@ export function buildStrip(comps: Component[], ys: AxisSpec, o: BuildOpts): { pt
 		return { group: g, index: i, n: ys2.length, total: gp.length, median: median(ys2) };
 	});
 	return { pts, omitted: om, stats };
+}
+
+/**
+ * One metric against publication year: the preferred row of the component (pickRow) at its publication year, jittered
+ * by up to +-0.3 year (xText keeps the year) so the points of one year stay apart.
+ */
+export function buildVsYear(comps: Component[], ys: AxisSpec, o: BuildOpts): { pts: Pt[]; omitted: Omitted } {
+	const om = emptyOmitted(comps.length);
+	const pts: Pt[] = [];
+	for (const c of comps) {
+		const y = pickRow(candidates(c, ys, o.measuredOnly));
+		const yr = yearOf(c);
+		if (!y || yr === null) {
+			tally(om, !y && yr === null ? 'missingBoth' : !y ? 'missingY' : 'missingX');
+			continue;
+		}
+		if (o.yLog && y.v <= 0) {
+			om.nonpositive++;
+			continue;
+		}
+		pts.push({
+			id: c.component_id,
+			c,
+			x: yr + 0.3 * jitter(c.component_id),
+			y: y.v,
+			group: (o.group ?? familyOf)(c),
+			sim: modelled(y),
+			qx: null,
+			qy: qualOf(y.m),
+			panel: o.panel ?? 0,
+			xv: null,
+			yv: y,
+			xLabel: 'Year',
+			yLabel: ys.label,
+			xText: String(yr)
+		});
+		om.plotted++;
+	}
+	return { pts, omitted: om };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from photonics_atlas.csvio import read_csv, write_csv
-from photonics_atlas.paths import REGISTRY, ROOT, STAGING, input_path
+from photonics_atlas.paths import REGISTRY, ROOT, STAGING, eo_references, input_path
 from photonics_atlas.runlog import RunLog
 from photonics_atlas.supply_scan import load_dictionary, scan_text, text_path
 
@@ -59,7 +59,7 @@ def documents(corpora: set[str]) -> list[tuple[str, str, Path]]:
     """(source_id, corpus, text path) of every registered source with a cached text, sorted by source id."""
     src = {s["source_id"]: s for s in read_csv(REGISTRY / "sources.csv")}
     found: dict[str, tuple[str, Path]] = {}
-    dirs = {"eo": input_path("eo_atlas") / "references", "pk": input_path("pk_atlas") / "references"}
+    dirs = {"eo": eo_references(), "pk": input_path("pk_atlas") / "references"}
     dirs["lit"] = ROOT / "references"
     for corpus, d in dirs.items():
         if corpus in corpora and d.is_dir():

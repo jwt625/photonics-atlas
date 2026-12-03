@@ -1,0 +1,167 @@
+# eo_gf_07 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_07-audit.md); applied after patch.yaml
+components:
+  cmp_li2020_mod_a:
+    facility_org_ids: org_cornell_nanoscale_facility
+    why: 'p.7-8 Acknowledgment: the work was performed in part at the Cornell NanoScale Facility (shared facility where the work was performed, rule 12); the distiller set only the fab org'
+  cmp_li2020_mod_b:
+    facility_org_ids: org_cornell_nanoscale_facility
+    why: 'p.7-8 Acknowledgment: performed in part at the Cornell NanoScale Facility (rule 12); same chip as row a'
+  cmp_li2020_mod_c:
+    facility_org_ids: org_cornell_nanoscale_facility
+    why: 'p.7-8 Acknowledgment: performed in part at the Cornell NanoScale Facility (rule 12); same chip as row a'
+  cmp_mao2022_mod_a:
+    notes: 'Single device; propagation loss comes from separate cut-back waveguides of the Si/TFLN structure. Vpi from a 10 kHz triangle wave at 5.0 Vpp (bias point not stated); Vpi*L 1.9 V cm is Vpi times
+      the 6.0 mm length (abstract calls it measured). On-chip loss 2.7 dB is the authors'' estimate (0.9 dB phase shifter + 1.8 dB other passives); no fiber-to-fiber loss given. Bandwidth: the -3 dB point
+      is read by the authors at 60 GHz on a VNA trace to 70 GHz; the trace touches about -3.5 dB near 55 GHz before that marked crossing (Fig. 4, figure read). The 79.7 GHz velocity-mismatch limit
+      for the 6.0 mm line (p.4, f3dB L = 47.8 GHz cm from the simulated group and RF indices, negligible microwave loss assumed) is a calculated limit, not a device bandwidth, and is not entered.
+      slab_thickness_nm is empty because the LN film is unetched (loaded-platform convention); the film is eo_film_thickness_nm; the 70 nm a-Si loading strip is core_thickness_nm. Eye ER 3.8 dB (84
+      Gbit/s) and 3.0 dB (100 Gbit/s) are dynamic rows; static ER 17.9 dB. Z0, n_RF and ng are the authors'' simulated design values. Confinement factor 73 % in the LN and effective mode area 0.49 um2
+      (simulated, p.4) and the 200 um adiabatic tapers and 0.8 mm Y-branch splitter / combiner length (p.4) have no modulator parameter (registry gaps). Not reported: optical input power, temperature,
+      energy per bit, RF loss, ground widths. Fab empty: fabrication described in the passive voice with no org named; TFLN wafer from NANOLN (supplier).'
+    why: 'p.4 Sec. II A: the calculated 79.7 GHz velocity-mismatch limit moves to notes (row m27 deleted, audit); internal decision id removed from the notes'
+  cmp_wang2026a_mod_a:
+    notes: 'Total MZM length 2.5 mm, effective modulation length 2.25 mm (the effective length is the length_um row). VpiL 2.3 V cm extracted from phase shift versus bias in transmission spectra; Vpi approx
+      10.2 V is the authors'' value for DC from VpiL and length. Fig. 1(d): -3 dB crossing near 82 GHz on a trace to 110 GHz, with about +2 dB peaking near 15-20 GHz; reference dc derived. Eye driven by
+      about 2.5 Vpp at the MZM input (Fig. 1(e)), a limit of the setup; authors say the data rate is limited by AWG rate, PD bandwidth and the large VpiL. 50 ohm characteristic impedance of the trace
+      and the on-chip termination is a design value (z0_ohm row, design_target). Insertion loss 2.6 dB: definition and exclusions not stated. C band stated (p.1, Table I); the exact wavelength is not
+      stated. Not reported: ER, optical power, doping.'
+    why: 'p.1 Sec. 1, Fig. 1(e), Table I p.3: the converted note said z0_ohm empty and wavelength not reported; this batch added the z0_ohm design row and C-band statements'
+  cmp_wang2026a_mod_b:
+    notes: 'Improved-efficiency device for verification, O-band (spectra near 1305-1313 nm, Fig. 2(a)). VpiL 1.36 V cm from transmission spectra at 0 to 6 V; Vpi approx 6 V is the authors'' value. Table
+      I lists 2.5 mm for both devices of this work (the C-band device has 2.5 mm total and 2.25 mm effective length): entered as the Table I length. EO response at 59.5 GHz crossing, about 60 GHz in text.
+      ER 4.2 dB, SER 4.8e-4 and TDECQ 2.6 dB belong to the PAM-4 100 GBd eye; the PAM-8 eyes at 100 and 112 GBd have no BER. Drive amplitude not stated. Insertion loss 2.45 dB: definition not stated. Part
+      of a DR8 transceiver circuit (Fig. 2(f)), not characterized. Fab empty: "designed and fabricated" with no org named for this device (the AMF fabrication sentences are about the 81.8 GHz device;
+      all authors at AMF, which alone does not set a fab).'
+    why: 'p.1 Sec. 1, p.2 Sec. 2: internal decision id removed from the distiller note; content unchanged'
+metrics:
+  cmp_levy2026_mod_a-m2:
+    notes: 'formula: NRZ carries one bit per symbol, 50 Gb/s = 50 GBd; O band stated (abstract)'
+    why: 'p.1 abstract: same arithmetic; the note named a lettered convention of the old EO schema instead of plain words'
+  cmp_mao2022_mod_a-m7:
+    basis: author_estimate
+    notes: 'In-device EO coefficient from the measured Vpi via Eq. (2) with the simulated confinement factor (73 %, p.4) and an assumed uniform field; the value rests on those model inputs (author_estimate);
+      tensor component not stated; text says around 31; at the 1550 nm measurement wavelength'
+    why: 'p.5 Sec. II B, Eq. (2): r_eff rests on the simulated confinement factor and the uniform-field assumption (rule 4: result resting on an assumed or simulated input), as for the other r_eff rows'
+  cmp_mao2022_mod_a-m10:
+    condition: PAM4, raised-cosine roll-off 0.4, feed-forward equalization (tap count stated only for the OOK eyes), BER 1.0e-3 below the 7% HD-FEC threshold 3.8e-3; error-free above -6 dBm ROP
+    why: 'p.6 Sec. II C: tap = 4 is stated for the 84 / 100 Gbit/s OOK eye analysis; for PAM4 the paper says only "after the feed-forward equalizer"'
+  cmp_sayem2026a_mod_m25-m2:
+    temperature_k: '301.15'
+    condition: OSA sideband method, measured 3.0 to 50 GHz, referenced to low frequency (not stated); no 3 dB crossing in range; Fig. 3(b) trace at 28 C hot-plate temperature (the Vpi of this row is at 25 C)
+    why: 'p.3 Fig. 3(b) legend: the EO response was measured at 28, 92 and 119 C, not at the Vpi temperatures 25, 91, 120 C (Fig. 2(c)); the converted row carried the Vpi temperature'
+  cmp_sayem2026a_mod_m91-m2:
+    temperature_k: '365.15'
+    condition: OSA sideband method, measured 3.0 to 50 GHz, referenced to low frequency (not stated); no 3 dB crossing in range; Fig. 3(b) trace at 92 C hot-plate temperature (the Vpi of this row is at 91 C)
+    why: 'p.3 Fig. 3(b) legend: EO response measured at 92 C (Vpi at 91 C, Fig. 2(c)); the converted row carried the Vpi temperature'
+  cmp_sayem2026a_mod_m120-m2:
+    temperature_k: '392.15'
+    condition: OSA sideband method, measured 3.0 to 50 GHz, referenced to low frequency (not stated); no 3 dB crossing in range; Fig. 3(b) trace at 119 C hot-plate temperature (the Vpi of this row is at 120 C)
+    why: 'p.3 Fig. 3(b) legend: EO response measured at 119 C (Vpi at 120 C, Fig. 2(c)); the converted row carried the Vpi temperature'
+  cmp_hu2026_mod_a-m22:
+    notes: printed as the intrinsic optical Q range; extraction model not stated and the coupling regime is not determined from the data; the main-text Q 1500 of the headline device (row m10, q_loaded) lies inside this range
+    why: 'p.42-43 Supp. Note 2.A: same content; internal decision id removed from the note'
+  cmp_hu2026_mod_a-m27:
+    condition: 64 GT/s PAM4 (PCIe 6.0, SSPRQ), 0.58 Vpp at the DUT, Rop 5 dBm, SER threshold 1e-2, zero electrical bias, no equalization (Fig. 4(f) label)
+    why: 'p.32 Fig. 4(f) labels Rop = 5 dBm, Vpp = 0.58 V, No Equ.; the swing was missing from the condition'
+  cmp_hu2026_mod_a-m28:
+    condition: 128 GT/s PAM4 (PCIe 7.0, SSPRQ), 0.73 Vpp at the DUT, Rop 5 dBm, SER threshold 1e-2, zero electrical bias, no equalization (Fig. 4(g) label)
+    why: 'p.32 Fig. 4(g) labels Rop = 5 dBm, Vpp = 0.73 V, No Equ.; the swing was missing from the condition'
+  cmp_hu2026_mod_a-m29:
+    condition: 256 GT/s PAM4 (128 GBd), 16-tap FFE, Rop 6 dBm, 0.73 Vpp at the DUT, zero electrical bias
+    why: 'p.32 Fig. 4(i) labels Rop = 6 dBm, Vpp = 0.73 V, 16 FFE; p.16 text'
+  cmp_hu2026_mod_a-m30:
+    notes: 'unit converted from 0.78 fJ/bit (basis of the stated value: author_estimate, it rests on the simulated Cj 21 fF); p.16 lists 0.97, 0.49 and 0.78 for PCIe 5.0-7.0 with a pJ/bit unit, the Methods
+      give fJ/bit; the 0.49 PCIe 6.0 value is row m32; wavelength from the device''s operating wavelength'
+    why: 'p.32 Fig. 4(f): the PCIe 6.0 swing is printed (0.58 Vpp), so the note that it is not stated was wrong; the value is now row m32'
+  cmp_hu2026_mod_b-m16:
+    condition: PAM4, modulator only (CjVpp^2 PAM-N model, Methods); the swing is printed only with the NRZ value (2 Vpp), the 4.44 fJ/bit follows from the Methods formula at 2 Vpp and Cj 16 fF
+    why: 'p.22 Methods: auditor check Cj Vpp^2 x 2.222 / 32 = 16 fF x 4 V^2 x 2.222 / 32 = 4.44 fJ; the -3 V values share the 2 Vpp drive (p.17)'
+  cmp_yu2024_mod_s3-m8:
+    notes: '101 pm/V in the abstract (p.2) and plotted for S3 in Fig. 4(d) (about 101 on the right axis); the Results text (p.11) states 69 pm/V for the same state (inconsistent). The plotted values follow
+      32 pm/V (the cited bulk value assigned to the untreated state S0) x VpiL(S0) / VpiL(state): 32 x 1.98 / 0.63 = 100.6 for S3 (auditor check); 69 equals 101 - 32, possibly the increase over the
+      untreated value (not stated). Rests on the cited 32 pm/V (author_estimate)'
+    why: 'p.2 abstract, p.10 Fig. 4(d), p.11: 101 pm/V is the stated result (abstract and figure) and matches the authors'' scaling of the cited 32 pm/V; record the arithmetic that supports it'
+delete_metrics:
+- id: cmp_mao2022_mod_a-m27
+  why: 'p.4 Sec. II A: 79.7 GHz is the calculated velocity-mismatch limit (f3dB L = 1.4c / (pi |no - nm|), negligible microwave loss assumed), not an EO bandwidth of the device; a calculated component limit is not
+    bw3db_ghz (as the calculated RC limit in the 01 / 06 audits); kept in the component notes'
+attributes:
+  cmp_levy2026_mod_a|drive|differential:
+    basis: design_target
+    why: 'p.1 Sec. A: the inverter-based driver drives the MRM diode differentially; a stated circuit design fact, not a measurement (rule 4)'
+add_metrics:
+- metric_id: cmp_hu2026_mod_a-m31
+  component_id: cmp_hu2026_mod_a
+  parameter: tdecq_db
+  value: '4.85'
+  unit: dB
+  wavelength_nm: '1315'
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '0'
+  condition: 140 GBd PAM4 (280 Gb/s), 16-tap FFE, Rop 6 dBm, 0.73 Vpp at the DUT, zero electrical bias, SER threshold 1e-2
+  basis: measured
+  locator: p.32, Fig. 4(j); p.16
+  notes: printed Fig. 4(j) label of the 280 Gb/s PAM4 eye (data_rate_gbps row m7); wavelength from the device's operating wavelength
+  why: 'p.32 Fig. 4(j): TDECQ 4.85 dB of the headline 140 GBd PAM4 eye, held only in the notes of m7'
+- metric_id: cmp_hu2026_mod_a-m32
+  component_id: cmp_hu2026_mod_a
+  parameter: energy_pj_per_bit
+  value: '0.00049'
+  unit: pJ/bit
+  wavelength_nm: '1315'
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '0'
+  condition: 64 GT/s PAM4 (PCIe 6.0) at 0.58 Vpp, modulator only (CjVpp^2 PAM-N model, Methods), zero electrical bias
+  basis: derived
+  locator: p.16; p.22, Methods; p.32, Fig. 4(f)
+  notes: 'unit converted from 0.49 fJ/bit (p.16 prints the unit as pJ/bit; Methods p.22 use fJ/bit and the formula gives 21 fF x 0.58^2 V^2 x 2.222 / 32 = 0.49 fJ; basis of the stated value: author_estimate,
+    it rests on the simulated Cj 21 fF); swing from Fig. 4(f); wavelength from the device''s operating wavelength'
+  why: 'p.16: PCIe 6.0 energy per bit stated; its 0.58 Vpp swing is printed in Fig. 4(f) (the distiller left it out as swing not stated)'
+- metric_id: cmp_hu2026_mod_a-m33
+  component_id: cmp_hu2026_mod_a
+  parameter: radius_um
+  value: '8'
+  unit: um
+  basis: design_target
+  locator: p.9, Sec. 2; Fig. 1(c)
+  notes: ring radius stated with the FIB-SEM cross-section description; no measured value given, entered as the design radius
+  why: 'p.9: 8 um ring radius stated (geometry absent from the converted rows)'
+- metric_id: cmp_hu2026_mod_b-m18
+  component_id: cmp_hu2026_mod_b
+  parameter: radius_um
+  value: '8'
+  unit: um
+  basis: design_target
+  locator: p.9, Sec. 2; Fig. 1(c)
+  notes: same physical ring as row a; radius stated with the FIB-SEM cross-section description; no measured value given, entered as the design radius
+  why: 'p.9: 8 um ring radius stated (geometry absent from the converted rows; geometry is repeated on both operating-point rows)'
+- metric_id: cmp_yu2024_mod_s1-m8
+  component_id: cmp_yu2024_mod_s1
+  parameter: r_eff_pm_per_v
+  value: '37'
+  unit: pm/V
+  qualifier: approx
+  wavelength_nm: '1550'
+  band: c_band
+  condition: state S1 after magnetic-field annealing; authors' estimate plotted in Fig. 4(d)
+  basis: author_estimate
+  locator: p.10, Fig. 4(d)
+  notes: 'read off the Fig. 4(d) Pockels-coefficient axis (reading uncertainty about +/- 2 pm/V); no value in the text; consistent with 32 pm/V (cited bulk value assigned to S0) x 1.98 / 1.70 = 37.3, so
+    it rests on the cited 32 pm/V'
+  why: 'p.10 Fig. 4(d): the authors plot their Pockels-coefficient estimate for every state; only S3 was entered'
+- metric_id: cmp_yu2024_mod_s2-m8
+  component_id: cmp_yu2024_mod_s2
+  parameter: r_eff_pm_per_v
+  value: '91'
+  unit: pm/V
+  qualifier: approx
+  wavelength_nm: '1550'
+  band: c_band
+  condition: state S2 after the first rapid anneal; authors' estimate plotted in Fig. 4(d)
+  basis: author_estimate
+  locator: p.10, Fig. 4(d)
+  notes: 'read off the Fig. 4(d) Pockels-coefficient axis (reading uncertainty about +/- 2 pm/V); no value in the text; consistent with 32 pm/V (cited bulk value assigned to S0) x 1.98 / 0.696 = 91.0, so
+    it rests on the cited 32 pm/V'
+  why: 'p.10 Fig. 4(d): the authors plot their Pockels-coefficient estimate for every state; only S3 was entered'

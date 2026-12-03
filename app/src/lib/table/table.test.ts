@@ -1,6 +1,7 @@
 // Filter and pivot logic on the real generated views (DevLog-013 D502-D504).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { attrRowTip, attrText, attrValueLabel, attrValues, DEFAULT_ATTRS, defaultAttrs, rankAttrs } from '../attributes';
 import type { Component, ComponentsView, Metric } from '../components.svelte';
 import { applyFilters, chipText, dateYear, EMPTY, facets, inRange, isActive, matches, nextSort, numStats, safeDecode, sortRows, type Col } from './filters';
 import { cellKey, cellNums, cellRep, cellText, cellTip, defaultParams, MAX_GEOM, MAX_PERF, normScope, paramLabel, pivot, rankParams, repRow, rowNum, rowPass, rowWavelength } from './pivot';
@@ -80,6 +81,8 @@ describe('pivot', () => {
 		expect(paramLabel('insertion_loss_db')).toBe('insertion loss');
 		expect(paramLabel('prop_loss_db_per_cm')).toBe('prop loss');
 		expect(paramLabel('responsivity_a_per_w')).toBe('responsivity');
+		expect(paramLabel('symbol_rate_gbd')).toBe('symbol rate');
+		expect(paramLabel('data_rate_gbps')).toBe('data rate');
 		expect(paramLabel('q_intrinsic')).toBe('q intrinsic');
 		expect(paramLabel('per_db')).toBe('per');
 		for (const p of Object.keys(params)) expect(paramLabel(p).length).toBeGreaterThan(0);
@@ -216,5 +219,57 @@ describe('pivot', () => {
 		expect(cellText(m({ value: '120000' }))).toBe('120000');
 		expect(cellText(m({ value: '0.52', qualifier: 'lt' }))).toBe('< 0.52');
 		expect(cellText(m({ value: '1.0', value_max: '1.4' }))).toBe('1.0-1.4');
+	});
+});
+
+describe('component attributes (DevLog-021 D1002)', () => {
+	const defs = cv.attributes ?? {};
+	const mods = comps.filter((c) => c.class.startsWith('modulator.'));
+	it('every served attribute row is registered and allowed for its class; only those components carry rows', () => {
+		expect(mods.length).toBeGreaterThan(0);
+		for (const c of comps)
+			for (const a of c.attributes ?? []) {
+				const d = defs[a.attribute];
+				expect(d, a.attribute).toBeDefined();
+				expect(d.classes.some((k) => c.class === k || c.class.startsWith(k + '.'))).toBe(true);
+				if (d.kind === 'enum') expect(d.values).toContain(a.value);
+			}
+	});
+	it('enum values and attribute labels read as plain words', () => {
+		for (const [k, d] of Object.entries(defs)) {
+			expect(d.label, k).not.toMatch(/_/);
+			for (const v of d.values ?? []) expect(attrValueLabel(v), v).not.toMatch(/_/);
+		}
+		expect(attrValueLabel('push_pull')).toBe('push-pull');
+		expect(attrValueLabel('tw_gsg')).toBe('traveling-wave GSG');
+		expect(attrValueLabel('mzm_push_pull')).toBe('MZM push-pull');
+		expect(attrValueLabel('lithium_niobate')).toBe('lithium niobate');
+		expect(attrValueLabel('wafer_bonded_iii_v')).toBe('wafer-bonded III-V');
+	});
+	it('modulator family: attributes ranked by coverage, the four comparison columns shown by default', () => {
+		const r = rankAttrs(mods, defs);
+		expect(r[0].n).toBeGreaterThanOrEqual(r[r.length - 1].n);
+		expect(r.find((x) => x.name === 'eo_material')?.n).toBe(mods.filter((c) => attrValues(c, 'eo_material').length).length);
+		expect(defaultAttrs(r, mods.length)).toEqual(DEFAULT_ATTRS.filter((k) => r.some((x) => x.name === k)));
+		expect(defaultAttrs(r, mods.length)).toContain('eo_material');
+		// a family without attributes has none
+		expect(rankAttrs(comps.filter((c) => c.class.startsWith('laser.')), defs)).toEqual([]);
+	});
+	it('enum attribute column: multi-select on the stored values, facets in plain words', () => {
+		const col: Col<Component> = { key: 'a:eo_material', label: 'EO material', kind: 'enum', get: (c) => attrValues(c, 'eo_material'), enumLabel: attrValueLabel };
+		const f = facets(mods, col);
+		expect(f.reduce((t, x) => t + x.n, 0)).toBe(mods.length);
+		const top = f[0];
+		expect(top.label).not.toMatch(/_/);
+		expect(applyFilters(mods, [col], { 'a:eo_material': { t: 'enum', sel: [top.value] } }).length).toBe(top.n);
+	});
+	it('text attribute column: contains filter on the stored text; hover text carries basis and locator', () => {
+		const withCut = mods.filter((c) => attrValues(c, 'crystal_cut').length);
+		expect(withCut.length).toBeGreaterThan(0);
+		const col: Col<Component> = { key: 'a:crystal_cut', label: 'Crystal cut', kind: 'text', get: (c) => attrText(c, 'crystal_cut', defs.crystal_cut) };
+		const got = applyFilters(mods, [col], { 'a:crystal_cut': { t: 'text', q: 'x-cut' } });
+		expect(got.length).toBe(mods.filter((c) => attrValues(c, 'crystal_cut').some((v) => v.toLowerCase().includes('x-cut'))).length);
+		const located = comps.flatMap((c) => c.attributes ?? []).find((a) => a.locator && a.basis);
+		if (located) expect(attrRowTip(located, defs[located.attribute])).toContain(located.locator!);
 	});
 });

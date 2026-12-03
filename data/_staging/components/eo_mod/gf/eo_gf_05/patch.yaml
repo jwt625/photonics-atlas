@@ -1,0 +1,1095 @@
+# EO gap-fill batch eo_gf_05 (DevLog-021), distiller patch 2026-12-02.
+# Papers: aimone2026, chaudhury2024 (no rows), liu2021, luan2026, niels2025a, niels2026, shen2024, taghavi2022a, ummethala2021, yamaguchi2026.
+# Applied to data/_staging/components/eo_mod; every op carries why + locator. See BATCH_REPORT.md.
+components:
+  cmp_aimone2026_mod_a:
+    notes: 'Only the I channel of the I/Q chip is characterized. Vpi 3.26 V is the modulator''s own measurement, taken stand-alone in GSG fashion (implied; drive not stated explicitly), so entered as push-pull
+      MZM Vpi; it was not measured under the differential driver. Authors'' Vpi*L 1.1 V cm is referenced to the single-ended signal under differential push-pull drive; it is not reproducible from 3.26 V
+      and 7.5 mm (2.45 V cm; 1.22 V cm if halved), so not entered, and the view derives 2.45 V cm. Stand-alone EO response (Fig. 1(b)) measured to 67 GHz (equipment limit), no 3 dB crossing; S21 normalized
+      to its peak near 5 GHz, noise dips reach about -3 dB near 60 GHz (Fig. 1(b), approx.); EM simulation dashed in the same plot not used. Assembly (driver plus MZM, Fig. 1(d)): 3 dB bandwidth about 60
+      GHz at mid-gain, wire-bond penalty; terminations 35 ohm instead of 50 ohm. 50 ohm TWE impedance is a design statement (z0_ohm design_target). Driver swing 2.8 V per output pair is simulated, not entered.
+      Net 347 Gb/s is 140 GBd PAM-8 under the SC-LDPC plus BCH FEC (rate 0.8262, NGMI threshold 0.8714); 1.4 pJ/bit is the assembly energy on the gross rate, equal to driver IC power (605 mW per channel
+      / 420 Gb/s). PAM-4 at 180 GBd NGMI about 0.95 (Fig. 2(b)), above threshold. Coupling loss above 15 dB (estimated), so 23 dBm into the assembly. Electrode gap, metal, rib geometry, IL not reported.
+      Optical input power at the device 23 dBm. Fab empty: a custom design ''fabricated in a commercial foundry multi-project wafer run'' (p.1 Sec. 2), foundry not named (D80b).'
+    why: 'z0_ohm row added; Contract v7: fab statement checked (p.1 Sec. 2)'
+  cmp_liu2021_mod_a:
+    notes: 'Vpi from a 100 kHz triangular sweep (Fig. 4(c)); VpiL 1.7 V cm is the authors product of 3.4 V and 5 mm. Authors do not state push-pull or the Vpi convention: entered by geometry (one arm per
+      gap of the G-S-G line, x-cut) with basis derived. bw3db 67 with gt is a preparer inference (basis derived): the text gives only "less than 2 dB roll-off" and 1.3 dB at 67 GHz, limited by the test
+      system, and no 3 dB bound there; the 3 dB bandwidth over 110 GHz is the authors'' prediction from the extracted microwave index (p.5), entered as author_estimate. EO response reference frequency not
+      stated. Microwave S21 of the electrodes: roll-off below 2 dB to 67 GHz, 6 dB bandwidth over 110 GHz (electrical, Fig. 5), S11 below -18 dB. Fiber-to-fiber 17 dB with tapered fibers, mostly coupling
+      (Fig. 4(b) plots about 17.8 dB for the 3 um gap); on-chip loss not reported. A 4 um T-rail gap device is plotted in Fig. 4(b) (loss only), no row. ER beyond 17 dB (p.5 text) and the Fig. 4(c) inset
+      labels 17 dB; the arXiv supplement gives 17 dB from a DC voltage scan. Electrode metal gold from the Fig. 1(a),(b) labels (design schematics, p.2). Fabricated ridge width and rail thickness not stated
+      (1 um ridge only in the Fig. 1(c) simulation). Supplement-only facts from the arXiv cache (references/liu2021/arxiv/, supplement pp.5-9): T-rail Table S1 (period 50, rail length 45, stem 5, rail width
+      3, unloaded spacing 15 um), electrode S21 roll-off 3.7 dB at 104 GHz. Same device as the arXiv preprint 2103.03684 (folded 2026-10-05). Journal notice: "Posted Online June 25, 2021" (p.1). Fab empty:
+      ''fabricated with a wafer of TFLN on quartz provided by NanoLN'' (p.4) names the wafer supplier only (D80b).'
+    why: 'predicted bandwidth row added; Contract v7: fab statement checked (p.4)'
+  cmp_luan2026_mod_a:
+    fab_org_ids: org_technical_university_of_denmark
+    why: 'p.8 Author contribution: C. Luan led device design, simulation, fabrication and characterization; all authors at DTU Electro, Technical University of Denmark (p.1) (D395 / D399); DTU Nanolab thanked
+      for equipment training only (no facility)'
+  cmp_luan2026_mod_b:
+    fab_org_ids: org_technical_university_of_denmark
+    why: 'p.8 Author contribution: C. Luan led device design, simulation, fabrication and characterization; all authors at DTU Electro, Technical University of Denmark (p.1) (D395 / D399); DTU Nanolab thanked
+      for equipment training only (no facility)'
+  cmp_luan2026_mod_c:
+    fab_org_ids: org_technical_university_of_denmark
+    why: 'p.8 Author contribution: C. Luan led device design, simulation, fabrication and characterization; all authors at DTU Electro, Technical University of Denmark (p.1) (D395 / D399); DTU Nanolab thanked
+      for equipment training only (no facility); statistic set on the mean rows'
+    notes: 'Reproducibility statistics of the 1.5 um band design (Fig. 5): slot 50 nm, coupling length 5 um, bus-ring gap 100-150 nm, graphene length 10 um. Mean ER 26.4 dB and mean IL 5.2 dB, mean OMA
+      -5.3 dBm at 6 V swing, all bandwidths above 40 GHz at the resonance wavelengths (p.6). Text and caption say 10 devices; Fig. 5 shows 9 bars (IDs 1-9). These are resonance-depth values of devices with
+      different coupling gaps, not the operating point of luan2026-a. Numbers from arXiv v1 (2604.08472v1). ER, IL and OMA rows are means over the devices (statistic mean, n_samples 10); the bandwidth is
+      an all-devices bound.'
+  cmp_niels2026_mod_a:
+    fab_org_ids: org_imec;org_ghent_university
+    process_name: imec iSiPP200 (Si and SiN waveguide layers only); LiTaO3 membranes micro-transfer printed and electrodes added as post-processing
+    why: 'p.5 Author contributions: imec authors developed and fabricated the Si / SiN platform on 200 mm, M.N., T.Z. and M.B. (Ghent University - imec) fabricated the hybrid LiTaO3/SiN devices; p.3 imec
+      iSiPP200; p.5 Acknowledgments imec 200 mm pilot line (Contract v7, foundry plus post-processing -> both orgs); push-pull VpiL row added'
+    notes: 'Numbers from the arXiv v1 manuscript (PDF dated 2025-03-14), not the Nature Photonics 20(2) version. Per-arm Vpi 7.0 V; push-pull 3.5 V and VpiL 2.3 V cm refer to the push-pull value (3.5 V
+      x 6.6 mm), entered with the push-pull condition (v_pi_v m2, vpi_l_v_cm row). Simulated Vpi 3.6 V (push-pull, FEM + analytic, Gamma 0.454, n_eff 1.852, gap 5.5 um). Quasi-DC and IL substrate type not
+      stated (HR vs standard Si); EOE response on standard-Si substrate is far worse (no number). ''Estimated 90 GHz'' bandwidth is an author estimate. Differential drive in the IMDD demo only; bias-less
+      eye diagrams with FFE. Projected patterned-LT design: gap 3.4 um, Vpi 2.7 V, VpiL 1.8 V cm (simulation, not a device).'
+  cmp_shen2024_mod_a:
+    fab_org_ids: org_yale_university
+    why: 'p.8 Author contributions: M.S. fabricated the device (J.X., Y.X. helped); all authors at Yale University (p.1) (D395 / D399); staff thanks give no facility'
+  cmp_shen2024_mod_b:
+    fab_org_ids: org_yale_university
+    why: 'p.8 Author contributions: M.S. fabricated the device (J.X., Y.X. helped); all authors at Yale University (p.1) (D395 / D399); staff thanks give no facility'
+  cmp_shen2024_mod_c:
+    fab_org_ids: org_yale_university
+    why: 'p.8 Author contributions: M.S. fabricated the device (J.X., Y.X. helped); all authors at Yale University (p.1) (D395 / D399); staff thanks give no facility'
+  cmp_shen2024_mod_d:
+    fab_org_ids: org_yale_university
+    why: 'p.8 Author contributions: M.S. fabricated the device (J.X., Y.X. helped); all authors at Yale University (p.1) (D395 / D399); staff thanks give no facility'
+  cmp_shen2024_mod_e:
+    fab_org_ids: org_yale_university
+    why: 'p.8 Author contributions: M.S. fabricated the device (J.X., Y.X. helped); all authors at Yale University (p.1) (D395 / D399); staff thanks give no facility'
+  cmp_taghavi2022a_mod_a:
+    fab_org_ids: org_georgia_institute_of_technology
+    facility_org_ids: org_georgia_tech_institute_for_electronics_and_nanotechnology
+    why: 'p.14 Author Contributions: designs and fabrication processes ''developed and implemented'' by I.T., A.A.E. and A.A. at Georgia Tech; p.15 Acknowledgments: performed in part at the Georgia Tech
+      IEN (facility, D80c); CMC Microsystems tool access is not fabrication'
+  cmp_ummethala2021_mod_a:
+    fab_org_ids: org_karlsruhe_institute_of_technology
+    why: 'p.3 Sec. 3: ''we fabricate a 1 mm-long CC-SOH MZM''; p.9 Supp. Sec. 1 fabrication; authors at KIT (affiliations 1-4) and the University of Washington chemistry department (EO polymer YLD124 supplier)
+      (D395 / D399); KNMF appears in the funding list only (D80c)'
+metrics:
+  cmp_aimone2026_mod_a-m2:
+    condition: stand-alone modulator, GSG probing; normalized to the peak near 5 GHz (Fig. 1(b)); measured to 67 GHz
+    why: 'p.1 Sec. 2; p.2 Fig. 1(b): stand-alone response normalized to its peak near 5 GHz, measured to 67 GHz (equipment limit)'
+  cmp_aimone2026_mod_a-m3:
+    condition: PAM-4, NGMI above the 0.8714 threshold (SC-LDPC 5/6 + BCH 0.9915, code rate 0.8262); IC-MZM assembly, driver at max gain, digital pre-emphasis, 601-tap LMS equalizer
+    why: 'p.3 Sec. 3; Fig. 2: FEC criterion and setup moved into condition; p.3 Fig. 2(a): setup schematic labels the 1550 nm laser'
+    wavelength_inferred: ''
+    notes: PAM-4 at 180 GBd with NGMI above threshold; PAM-8 error-free to 140 GBd. Laser 1550 nm (Fig. 2(a) setup).
+  cmp_aimone2026_mod_a-m4:
+    basis: measured
+    condition: 140 GBd PAM-8, maximum error-free rate under SC-LDPC + BCH FEC (code rate 0.8262, NGMI threshold 0.8714)
+    why: 'p.3 Sec. 3: net rate printed by the paper (pilot convention: measured); FEC in condition; p.3 Fig. 2(a): 1550 nm laser'
+    wavelength_inferred: ''
+    notes: Single-dimension net rate at 140 GBd PAM-8 after FEC; authors compute it. Laser 1550 nm (Fig. 2(a) setup).
+  cmp_aimone2026_mod_a-m5:
+    notes: 'Printed as 1.4 pJ/bit (p.1 abstract; p.3 Sec. 3): IC-MZM assembly energy on the gross rate, equal to the driver IC power of 605 mW per channel (p.2) / 420 Gb/s; laser and EDFAs excluded; wavelength
+      from the device''s operating wavelength'
+    why: p.1 abstract; p.3 Sec. 3 print 1.4 pJ/bit (no unit conversion); p.2 driver power 605 mW
+  cmp_aimone2026_mod_a-m6:
+    notes: 'TWE length; unit converted from 7.5 mm (basis of the stored value: design_target)'
+    why: 'p.1 Sec. 2: TWE length is a design value (rule 4, D402)'
+  cmp_aimone2026_mod_a-m7:
+    basis: design_target
+    notes: Lithium niobate on silicon substrate; film of the commercial foundry MPW run
+    why: 'p.1 Sec. 2: film thickness of the foundry MPW wafer is a design value (rule 4, D402)'
+  cmp_liu2021_mod_a-m1:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: 100 kHz triangular sweep. TE at 1550 nm (p.5).
+  cmp_liu2021_mod_a-m2:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: authors product of 3.4 V and 5 mm; formula implicit. TE at 1550 nm (p.5).
+  cmp_liu2021_mod_a-m3:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: no 3 dB bound stated at 67 GHz; inferred from 1.3 dB roll-off at the system limit. TE at 1550 nm (p.5).
+  cmp_liu2021_mod_a-m4:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: reference frequency not stated. TE at 1550 nm (p.5).
+  cmp_liu2021_mod_a-m5:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: total insertion loss, end-butt tapered fibers; mostly coupling loss. TE at 1550 nm (p.5).
+  cmp_liu2021_mod_a-m6:
+    polarization: te
+    why: 'p.5: TE polarized light at 1550 nm stated for the measurements; p.5: 1550 nm stated'
+    wavelength_inferred: ''
+    notes: 'text: beyond 17 dB (gt); Fig. 4(c) inset labels 17 dB; the arXiv supplement gives 17 dB from a DC scan. TE at 1550 nm (p.5).'
+  cmp_liu2021_mod_a-m15:
+    condition: SiO2 bonding layer below the TFLN film
+    why: 'p.4: distinguish the bonding layer below the film from the PECVD buffer row'
+  cmp_luan2026_mod_a-m1:
+    wavelength_nm: '1550'
+    why: 'p.1 abstract: VpiL stated at 1550 nm; p.1 abstract: at 1550 nm'
+    wavelength_inferred: ''
+    notes: pi phase between 20 V and -2 V (22 V swing), 10 um graphene; deduced from ring resonance shift (SI V, not cached). Abstract states 1550 nm.
+  cmp_luan2026_mod_a-m2:
+    wavelength_nm: '1550'
+    why: 'p.1 abstract: VpiL stated at 1550 nm; p.1 abstract: at 1550 nm'
+    wavelength_inferred: ''
+    notes: 'paper: V_pi L = 220 V um, converted to V*cm. Abstract states 1550 nm.'
+  cmp_luan2026_mod_a-m3:
+    wavelength_inferred: ''
+    notes: over 70 GHz, bound; no 3 dB crossing in the measured range.
+    why: 'p.5: laser set to 1549.023 nm for the bandwidth measurement'
+  cmp_luan2026_mod_a-m8:
+    notes: 'CV^2/4, about 10.5 fJ/bit at 50 Gbit/s, 2 Vpp; unit converted from 10.5 fJ/bit (basis of the stored value: author_estimate; capacitance from the SI); wavelength from the device''s operating
+      wavelength'
+    why: 'p.6: CV^2/4 rests on the estimated graphene capacitance'
+  cmp_luan2026_mod_a-m11:
+    basis: design_target
+    notes: graphene length 10 um
+    why: 'p.1; p.5: graphene length printed as 10 um (no conversion); design value (rule 4)'
+  cmp_luan2026_mod_b-m4:
+    basis: design_target
+    notes: graphene length 10 um
+    why: 'p.1; p.5: graphene length printed as 10 um (no conversion); design value (rule 4)'
+  cmp_luan2026_mod_c-m4:
+    basis: design_target
+    notes: graphene length 10 um
+    why: 'p.1; p.5: graphene length printed as 10 um (no conversion); design value (rule 4)'
+  cmp_luan2026_mod_a-m13:
+    basis: design_target
+    notes: 2 um SiO2 buried layer of the commercial SOI chip (below the device layer)
+    why: 'p.6 Methods: buried oxide of a commercial SOI chip is a design value (rule 4, D402)'
+  cmp_luan2026_mod_b-m6:
+    basis: design_target
+    notes: 2 um SiO2 buried layer of the commercial SOI chip (below the device layer)
+    why: 'p.6 Methods: buried oxide of a commercial SOI chip is a design value (rule 4, D402)'
+  cmp_luan2026_mod_c-m6:
+    basis: design_target
+    notes: 2 um SiO2 buried layer of the commercial SOI chip (below the device layer)
+    why: 'p.6 Methods: buried oxide of a commercial SOI chip is a design value (rule 4, D402)'
+  cmp_luan2026_mod_b-m1:
+    wavelength_inferred: ''
+    notes: over 20 GHz, bound; photodetector limited.
+    why: 'p.5: CW laser at 2000 nm for the S21 measurement'
+  cmp_luan2026_mod_c-m2:
+    statistic: mean
+    n_samples: '10'
+    why: 'p.6: averages over 10 devices (eo-gapfill statistics rule); p.6 Fig. 5'
+    notes: 'average over devices (text and caption: 10 devices; Fig. 5 shows 9 bars); wavelength from the device''s operating wavelength'
+  cmp_luan2026_mod_c-m3:
+    statistic: mean
+    n_samples: '10'
+    why: 'p.6: averages over 10 devices (eo-gapfill statistics rule); p.6 Fig. 5'
+    notes: 'average over devices (text and caption: 10 devices; Fig. 5 shows 9 bars); wavelength from the device''s operating wavelength'
+  cmp_niels2025a_mod_a-m3:
+    condition: static fringe extinction of the unbalanced MZM from a wavelength sweep, no drive; dip near 1549.6 nm (Fig. 7(c))
+    why: 'p.5 Sec. 4; p.7 Fig. 7(c): ER extracted from a wavelength sweep of the unbalanced MZM'
+  cmp_niels2025a_mod_a-m4:
+    wavelength_inferred: ''
+    notes: 0.9 +- 0.8 dB/cm of hybrid SiN-LN section, measured on separate cut-back structures.
+    why: 'p.5 Sec. 3: loss measured at 1550 nm'
+  cmp_niels2026_mod_a-m2:
+    notes: 7.0 V per arm corresponds to 3.5 V push-pull; push-pull VpiL 2.3 V cm (3.5 V x 6.6 mm) is a separate row.; wavelength from the device's operating wavelength
+    why: VpiL row added
+  cmp_niels2026_mod_a-m7:
+    condition: NRZ, BER below the 15% overhead FEC threshold; transmitter-side correction, 64-tap FFE at the receiver
+    why: 'p.4-5: criterion and equalization moved into condition'
+  cmp_niels2026_mod_a-m8:
+    basis: measured
+    condition: PAM4, BER below the 15% overhead FEC threshold; transmitter-side correction, 64-tap FFE at the receiver
+    notes: 'Authors: more than 320 Gbit/s with PAM4; the symbol rate of that point is not printed in the text (Fig. 6(b) axis labels not legible in the cached copy); wavelength from the device''s operating
+      wavelength'
+    why: 'p.5 Conclusions: rate printed by the paper (pilot convention: measured)'
+  cmp_niels2026_mod_a-m5:
+    wavelength_inferred: ''
+    notes: fringe contrast of the passive unbalanced MZM in a wavelength sweep at 1310 nm, FSR 4 nm; not a voltage-swept modulation ER.
+    why: 'p.3: ER stated at 1310 nm'
+  cmp_niels2026_mod_a-m6:
+    wavelength_inferred: ''
+    notes: hybrid SiN/LiTaO3 waveguide, +-0.5 dB/cm; transition loss 0.3 +-0.1 dB each.
+    why: 'p.7-8 Supp. Loss characterisation: O-band hybrid loss; locator: supplement page'
+    locator: p.7-8 Supp. Loss characterisation
+  cmp_niels2026_mod_a-m4:
+    notes: 'Additional loss of the EO sections beyond the 3.8 dB of the PDK MZM structure (p.3); Supp. Table II: transitions 0.6 and SiN/LiTaO3 propagation 0.7 dB (measured), metal misalignment 1.6 dB (COMSOL
+      simulation); wavelength from the device''s operating wavelength'
+    why: 'p.3; p.8 Supp. Table II: note states the reference and the origin of each term'
+  cmp_niels2026_mod_a-m9:
+    notes: 'effective EO length per arm; membrane 7 mm minus 200 um transitions; unit converted from 6.6 mm (basis of the stored value: design_target)'
+    why: 'p.3: effective EO length is a design value (rule 4)'
+  cmp_niels2026_mod_a-m10:
+    basis: design_target
+    notes: LiTaO3 membrane 30 um x 7 mm from a commercial LTOI wafer, micro-transfer printed on 50 nm BCB
+    why: 'p.3: membranes from a commercial LTOI wafer, design value (rule 4, D402)'
+  cmp_niels2026_mod_a-m12:
+    basis: design_target
+    why: 'p.3: deposited electrode thickness is a design value (rule 4, D402)'
+  cmp_shen2024_mod_a-m6:
+    basis: design_target
+    notes: x-cut LNOI wafer (NanoLN)
+    why: 'p.8 Methods: film of the purchased NanoLN LNOI wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_a-m7:
+    basis: design_target
+    why: 'p.8 Methods: process etch depth, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_a-m8:
+    basis: design_target
+    why: 'p.8 Methods: remaining slab of the process, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_a-m11:
+    basis: design_target
+    notes: Buried oxide of the LNOI wafer (below the film)
+    why: 'p.8 Methods: buried oxide of the purchased wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_a-m5:
+    notes: '1.0 m total, 0.5 m in each MZ arm; unit converted from 500 mm (basis of the stored value: design_target)'
+    why: length is a layout value (rule 4)
+  cmp_shen2024_mod_b-m4:
+    basis: design_target
+    notes: x-cut LNOI wafer (NanoLN)
+    why: 'p.8 Methods: film of the purchased NanoLN LNOI wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_b-m5:
+    basis: design_target
+    why: 'p.8 Methods: process etch depth, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_b-m6:
+    basis: design_target
+    why: 'p.8 Methods: remaining slab of the process, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_b-m9:
+    basis: design_target
+    notes: Buried oxide of the LNOI wafer (below the film)
+    why: 'p.8 Methods: buried oxide of the purchased wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_b-m3:
+    notes: '0.4 m total, 0.2 m per arm; unit converted from 200 mm (basis of the stored value: design_target)'
+    why: length is a layout value (rule 4)
+  cmp_shen2024_mod_c-m4:
+    basis: design_target
+    notes: x-cut LNOI wafer (NanoLN)
+    why: 'p.8 Methods: film of the purchased NanoLN LNOI wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_c-m5:
+    basis: design_target
+    why: 'p.8 Methods: process etch depth, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_c-m6:
+    basis: design_target
+    why: 'p.8 Methods: remaining slab of the process, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_c-m9:
+    basis: design_target
+    notes: Buried oxide of the LNOI wafer (below the film)
+    why: 'p.8 Methods: buried oxide of the purchased wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_c-m3:
+    notes: '0.2 m total, 0.1 m per arm; unit converted from 100 mm (basis of the stored value: design_target)'
+    why: length is a layout value (rule 4)
+  cmp_shen2024_mod_d-m6:
+    basis: design_target
+    notes: x-cut LNOI wafer (NanoLN)
+    why: 'p.8 Methods: film of the purchased NanoLN LNOI wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_d-m7:
+    basis: design_target
+    why: 'p.8 Methods: process etch depth, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_d-m8:
+    basis: design_target
+    why: 'p.8 Methods: remaining slab of the process, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_d-m13:
+    basis: design_target
+    notes: Buried oxide of the LNOI wafer (below the film)
+    why: 'p.8 Methods: buried oxide of the purchased wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_d-m5:
+    notes: '0.2 m total modulation length, 0.1 m per arm; unit converted from 100 mm (basis of the stored value: design_target)'
+    why: length is a layout value (rule 4)
+  cmp_shen2024_mod_e-m11:
+    basis: design_target
+    notes: x-cut LNOI wafer (NanoLN)
+    why: 'p.8 Methods: film of the purchased NanoLN LNOI wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_e-m12:
+    basis: design_target
+    why: 'p.8 Methods: process etch depth, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_e-m13:
+    basis: design_target
+    why: 'p.8 Methods: remaining slab of the process, not a measured profile (rule 4, D402)'
+  cmp_shen2024_mod_e-m16:
+    basis: design_target
+    notes: Buried oxide of the LNOI wafer (below the film)
+    why: 'p.8 Methods: buried oxide of the purchased wafer is a design value (rule 4, D402)'
+  cmp_shen2024_mod_e-m10:
+    notes: '0.2 m SEOM; 0.1 m per arm (p.24 Sec. IX); unit converted from 100 mm (basis of the stored value: design_target)'
+    why: length is a layout value (rule 4)
+  cmp_shen2024_mod_d-m1:
+    basis: measured
+    notes: From fitted S21 at 5.6 K inside the measured span (Fig. 3(d)); the other temperatures are separate rows
+    why: 'p.5 Fig. 3(d): bandwidth from fits of the measured S21 inside the measured span is measured (D80a)'
+  cmp_shen2024_mod_a-m3:
+    condition: 1 m SEOM eye at room temperature, 200 kb/s (format not stated)
+    notes: 3 mV eye is a separate row
+    why: 'p.3 Fig. 2(e) caption; p.4: conditions moved from notes'
+  cmp_shen2024_mod_a-m4:
+    condition: room temperature, eyes at 1 and 3 mV; limited by the normal-metal electrode resistance; format not stated
+    why: 'p.4: conditions stated'
+  cmp_shen2024_mod_e-m6:
+    condition: RSFQ circuit output, 1 Gb/s NRZ PRBS7, no electrical amplification; SNR 3.1 dB, calculated BER 2.2e-2 within the 20% overhead FEC limit 2.7e-2
+    notes: AWG 10 and 20 mV are separate rows
+    why: 'p.6: criterion and source moved into condition'
+  cmp_shen2024_mod_e-m7:
+    condition: NRZ PRBS7 from the RSFQ circuit at 5 mV; calculated BER 2.2e-2 within the 20% overhead FEC limit 2.7e-2
+    why: 'p.5-6: criterion stated'
+  cmp_shen2024_mod_e-m8:
+    condition: NRZ PRBS7 from the RSFQ circuit at 5 mV; calculated BER 2.2e-2 within the 20% overhead FEC limit 2.7e-2
+    why: 'p.5-6: criterion stated'
+  cmp_shen2024_mod_e-m9:
+    notes: 'Author-computed 125 aJ/bit: V^2/Z0 microwave dissipation at 5 mV Vpp and 1 Gb/s; optical power excluded; unit converted from 0.125 fJ/bit (basis of the stored value: author_estimate; Z0 taken
+      as nominal 50 ohm)'
+    why: 'p.7: energy rests on a nominal impedance'
+  cmp_taghavi2022a_mod_a-m1:
+    notes: ER > 20 dB attributed to directional couplers; spectrum recorded at 0 V and 1 V; static inferred from the transmission spectra; Fig. 11 spectrum spans about 1618.6-1622 nm
+    why: 'p.12 Fig. 11: wavelength axis; p.12 Fig. 11: wavelength read from the plotted axis'
+    wavelength_inferred: ''
+  cmp_taghavi2022a_mod_a-m2:
+    notes: '1 mm arm length; Table 1 (p.5) lists a 0.5 mm arm for the model; the poling-current area on p.12 implies 3 mm; unit converted from 1 mm (basis of the stored value: design_target)'
+    why: arm length is a layout value (rule 4)
+  cmp_taghavi2022a_mod_a-m3:
+    basis: design_target
+    notes: 3 um BOX of the 250 nm SOI chip (below the device layer)
+    why: 'p.7 Sec. 3.1: BOX of the purchased SOI chip is a design value (rule 4, D402)'
+  cmp_ummethala2021_mod_a-m7:
+    condition: 100 GBd OOK (BER 4e-6, below 7% HD-FEC) and 100 GBd PAM4 (BER 9e-3, below 20% SD-FEC)
+    why: 'p.5 Sec. 4: formats and criteria; p.5: laser near 1550 nm for the data experiments'
+    wavelength_inferred: ''
+    notes: Laser near 1550 nm (p.5).
+  cmp_ummethala2021_mod_a-m8:
+    condition: 100 GBd PAM4, BER 9e-3 below the 20% overhead SD-FEC limit
+    why: 'p.5 Sec. 4: criterion; p.5: laser near 1550 nm for the data experiments'
+    wavelength_inferred: ''
+    notes: 100 GBd PAM4, BER 9e-3 below the 20 percent overhead SD-FEC limit. Laser near 1550 nm (p.5).
+  cmp_ummethala2021_mod_a-m6:
+    wavelength_inferred: ''
+    notes: Peak-to-peak drive at 100 GBd estimated by authors; reference point not stated. Laser near 1550 nm (p.5).
+    why: 'p.5: laser near 1550 nm for the data experiments'
+  cmp_yamaguchi2026_mod_a-m6:
+    basis: design_target
+    why: 'p.1 Sec. 2: gap ''set to 5 um'' is a design value (rule 4, D402)'
+  cmp_yamaguchi2026_mod_a-m7:
+    basis: design_target
+    why: 'p.1 Sec. 2: electrode ''designed to be 1.2 um thick'' (rule 4, D402)'
+  cmp_yamaguchi2026_mod_a-m4:
+    notes: 'Three 15 mm sections (fundamental, same-polarity, reverse-polarity); total electrode length stated approximately 45 mm; unit converted from 45 mm (basis of the stored value: design_target)'
+    why: electrode length is a layout value (rule 4)
+add_metrics:
+- metric_id: cmp_aimone2026_mod_a-m8
+  component_id: cmp_aimone2026_mod_a
+  parameter: bw3db_ghz
+  value: '60'
+  unit: GHz
+  qualifier: approx
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  method: eo_s21
+  condition: differential IC-MZM assembly (driver IC + MZM, wire-bonded), driver mid-gain; referenced to low frequency (not stated); measured to 110 GHz
+  notes: Ripples from 35 ohm terminations (target 50 ohm); wire-bond penalty stated; wavelength from the device's operating wavelength
+  basis: measured
+  locator: p.2 Sec. 2; Fig. 1(d)
+  why: 'miss: assembly 3 dB bandwidth held only in component notes'
+- metric_id: cmp_aimone2026_mod_a-m9
+  component_id: cmp_aimone2026_mod_a
+  parameter: symbol_rate_gbd
+  value: '140'
+  unit: GBd
+  wavelength_nm: '1550'
+  band: c_band
+  condition: PAM-8, maximum error-free rate under SC-LDPC + BCH FEC (NGMI threshold 0.8714), IC-MZM assembly
+  notes: Laser 1550 nm (Fig. 2(a) setup).
+  basis: measured
+  locator: p.3 Sec. 3; Fig. 2(b)
+  why: 'miss: PAM-8 error-free symbol rate held only in notes'
+- metric_id: cmp_aimone2026_mod_a-m10
+  component_id: cmp_aimone2026_mod_a
+  parameter: z0_ohm
+  value: '50'
+  unit: ohm
+  notes: TWE characteristic impedance as designed; fabricated terminations 35 ohm instead of 50 ohm (p.2)
+  basis: design_target
+  locator: p.1 Sec. 2
+  why: 'miss: TWE impedance design statement (registry: design statements as design_target)'
+- metric_id: cmp_liu2021_mod_a-m16
+  component_id: cmp_liu2021_mod_a
+  parameter: slab_thickness_nm
+  value: '300'
+  unit: nm
+  notes: '600 nm film minus 300 nm partial etch (basis of the inputs: design_target)'
+  basis: derived
+  locator: p.4 fabrication paragraph
+  why: 'pending value: 600 nm film partially etched by 300 nm (p.4, main text)'
+- metric_id: cmp_liu2021_mod_a-m17
+  component_id: cmp_liu2021_mod_a
+  parameter: buffer_oxide_um
+  value: '0.1'
+  unit: um
+  condition: PECVD SiO2 over the etched waveguide, below the T-rail electrodes
+  notes: 'Layer between waveguide and electrodes; the 2 um bonding layer below the film is a separate row (m15). p.5: the silica buffer suppresses the excess loss of narrow gaps.'
+  basis: design_target
+  locator: p.4 fabrication paragraph; p.5
+  why: 'miss: PECVD silica buffer between waveguide and electrodes'
+- metric_id: cmp_liu2021_mod_a-m18
+  component_id: cmp_liu2021_mod_a
+  parameter: period_nm
+  value: '50000'
+  unit: nm
+  condition: T-rail period of the capacitively loaded electrode, 90% duty cycle
+  notes: 'Unit converted from 50 um (basis of the stored value: design_target)'
+  basis: derived
+  locator: p.3 T-rail design; p.4 Fig. 4 caption
+  why: 'miss: T-rail period stated'
+- metric_id: cmp_liu2021_mod_a-m19
+  component_id: cmp_liu2021_mod_a
+  parameter: bw3db_ghz
+  value: '110'
+  unit: GHz
+  qualifier: gt
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  method: indirect
+  condition: predicted from the extracted microwave refractive index (details in the supplement); not measured
+  notes: Beyond the 67 GHz measured span (D435); wavelength from the device's operating wavelength
+  basis: author_estimate
+  locator: p.5 Sec. 3
+  why: 'miss: predicted bandwidth stated in the main text (p.5)'
+- metric_id: cmp_luan2026_mod_a-m14
+  component_id: cmp_luan2026_mod_a
+  parameter: slot_width_nm
+  value: '50'
+  unit: nm
+  condition: vertical Si slot, oxide-planarized, graphene on top
+  basis: design_target
+  locator: p.5 Results; p.7 Methods; p.6 Fig. 5 caption
+  why: 'miss: slot width stated'
+- metric_id: cmp_luan2026_mod_a-m15
+  component_id: cmp_luan2026_mod_a
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si device layer of the SOI chip
+  basis: design_target
+  locator: p.5 Results; p.6 Methods
+  why: 'miss: SOI device-layer thickness stated'
+- metric_id: cmp_luan2026_mod_b-m7
+  component_id: cmp_luan2026_mod_b
+  parameter: slot_width_nm
+  value: '50'
+  unit: nm
+  condition: vertical Si slot, oxide-planarized, graphene on top
+  basis: design_target
+  locator: p.5 Results; p.7 Methods; p.6 Fig. 5 caption
+  why: 'miss: slot width stated'
+- metric_id: cmp_luan2026_mod_b-m8
+  component_id: cmp_luan2026_mod_b
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si device layer of the SOI chip
+  basis: design_target
+  locator: p.5 Results; p.6 Methods
+  why: 'miss: SOI device-layer thickness stated'
+- metric_id: cmp_luan2026_mod_c-m7
+  component_id: cmp_luan2026_mod_c
+  parameter: slot_width_nm
+  value: '50'
+  unit: nm
+  condition: vertical Si slot, oxide-planarized, graphene on top
+  basis: design_target
+  locator: p.5 Results; p.7 Methods; p.6 Fig. 5 caption
+  why: 'miss: slot width stated'
+- metric_id: cmp_luan2026_mod_c-m8
+  component_id: cmp_luan2026_mod_c
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si device layer of the SOI chip
+  basis: design_target
+  locator: p.5 Results; p.6 Methods
+  why: 'miss: SOI device-layer thickness stated'
+- metric_id: cmp_luan2026_mod_a-m16
+  component_id: cmp_luan2026_mod_a
+  parameter: radius_um
+  value: '40'
+  unit: um
+  condition: racetrack ring, straight coupling length 5 um (p.5)
+  basis: design_target
+  locator: p.5 Results
+  why: 'miss: ring radius stated'
+- metric_id: cmp_luan2026_mod_a-m17
+  component_id: cmp_luan2026_mod_a
+  parameter: gap_nm
+  value: '130'
+  unit: nm
+  condition: bus-ring coupling gap
+  basis: design_target
+  locator: p.5 Results; p.4 Fig. 3(a) caption
+  why: 'miss: bus-ring gap stated'
+- metric_id: cmp_luan2026_mod_c-m9
+  component_id: cmp_luan2026_mod_c
+  parameter: gap_nm
+  value: '100'
+  unit: nm
+  value_max: '150'
+  statistic: range
+  n_samples: '10'
+  condition: bus-ring coupling gap across the 10 devices
+  basis: design_target
+  locator: p.6 Fig. 5 caption
+  why: 'miss: gap range of the reproducibility set'
+- metric_id: cmp_luan2026_mod_a-m18
+  component_id: cmp_luan2026_mod_a
+  parameter: oma_dbm
+  value: '-1.97'
+  unit: dBm
+  wavelength_nm: '1549.023'
+  band: c_band
+  condition: 3 V swing at 5.5 V bias; best OMA wavelength (maximum over the sweep)
+  notes: Calculated OMA (Fig. 3(d) caption); 1549.023 nm is the best OMA wavelength (p.5).
+  basis: author_estimate
+  locator: p.1 abstract; p.5; p.4 Fig. 3(d) caption
+  why: 'miss: OMA held only in notes; Fig. 3(d) caption says calculated'
+- metric_id: cmp_luan2026_mod_b-m9
+  component_id: cmp_luan2026_mod_b
+  parameter: oma_dbm
+  value: '-3.36'
+  unit: dBm
+  wavelength_nm: '2000'
+  band: nir_above_u
+  wavelength_inferred: 'true'
+  condition: 6 V swing, 2 um band, TDFA source
+  notes: Origin not stated (the 1.5 um OMA of Fig. 3(d) is calculated); wavelength from the device's operating wavelength
+  basis: author_estimate
+  locator: p.1 abstract; p.5
+  why: 'miss: 2 um band OMA held only in notes'
+- metric_id: cmp_luan2026_mod_c-m10
+  component_id: cmp_luan2026_mod_c
+  parameter: oma_dbm
+  value: '-5.3'
+  unit: dBm
+  statistic: mean
+  n_samples: '10'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 6 V swing; average over the devices
+  notes: 'Origin not stated; text: 10 devices, Fig. 5 shows 9 bars; wavelength from the device''s operating wavelength'
+  basis: author_estimate
+  locator: p.6
+  why: 'miss: mean OMA of the reproducibility set held only in notes'
+- metric_id: cmp_niels2025a_mod_a-m9
+  component_id: cmp_niels2025a_mod_a
+  parameter: vpi_l_v_cm
+  value: '3.2'
+  unit: V cm
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: push-pull MZM, optical-electrical overlap 0.42
+  notes: Simulation method of the authors' ref. [16]; wavelength from the device's operating wavelength
+  basis: simulated
+  locator: p.6 Sec. 4
+  why: 'miss: simulated VpiL stated beside the measured value'
+- metric_id: cmp_niels2025a_mod_a-m10
+  component_id: cmp_niels2025a_mod_a
+  parameter: eo_rolloff_db
+  value: '6.5'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  method: eo_s21
+  condition: at 35 GHz, relative to the lowest plotted frequency; de-embedded |S21|, measured to 35 GHz
+  notes: Most of the drop (about 4.5 dB) is below 3 GHz, attributed by the authors to electrode-probe impedance mismatch; then about -6 to -7 dB flat to 35 GHz; reading +-1 dB; wavelength from the device's
+    operating wavelength
+  basis: extracted_from_figure
+  locator: p.7 Fig. 8(b); p.7 text
+  why: 'miss: EO response has no 3 dB crossing statement; roll-off read from the figure'
+- metric_id: cmp_niels2025a_mod_a-m11
+  component_id: cmp_niels2025a_mod_a
+  parameter: width_nm
+  value: '1500'
+  unit: nm
+  condition: SiN strip width under the printed LN coupon
+  basis: design_target
+  locator: p.5 Sec. 4
+  why: 'miss: SiN waveguide geometry stated'
+- metric_id: cmp_niels2025a_mod_a-m12
+  component_id: cmp_niels2025a_mod_a
+  parameter: core_thickness_nm
+  value: '300'
+  unit: nm
+  condition: SiN waveguide thickness
+  basis: design_target
+  locator: p.5 Sec. 4; p.7 Fig. 7 caption
+  why: 'miss: SiN waveguide geometry stated'
+- metric_id: cmp_niels2026_mod_a-m13
+  component_id: cmp_niels2026_mod_a
+  parameter: vpi_l_v_cm
+  value: '2.3'
+  unit: V cm
+  wavelength_nm: '1310'
+  band: o_band
+  wavelength_inferred: 'true'
+  condition: push-pull MZM equivalent (3.5 V x 6.6 mm); at 0.0001 GHz
+  notes: From per-arm Vpi 7.0 V halved and the 6.6 mm EO length; wavelength from the device's operating wavelength
+  basis: derived
+  locator: p.2; p.4; p.5 Conclusions
+  why: 'miss: VpiL stated three times in the main text'
+- metric_id: cmp_niels2026_mod_a-m14
+  component_id: cmp_niels2026_mod_a
+  parameter: v_pi_v
+  value: '3.6'
+  unit: V
+  wavelength_nm: '1310'
+  band: o_band
+  wavelength_inferred: 'true'
+  condition: push-pull, slab configuration, 6.6 mm EO section; dc or <= 1 GHz
+  notes: FEM + analytic model (Supp. Table III); wavelength from the device's operating wavelength
+  basis: simulated
+  locator: p.9 Supp. Half wave voltage calculation
+  why: 'miss: simulated Vpi held only in notes'
+- metric_id: cmp_niels2026_mod_a-m15
+  component_id: cmp_niels2026_mod_a
+  parameter: bw3db_ghz
+  value: '90'
+  unit: GHz
+  qualifier: approx
+  wavelength_nm: '1310'
+  band: o_band
+  wavelength_inferred: 'true'
+  method: indirect
+  condition: authors' estimate beyond the 70 GHz measurement limit; basis of the estimate not stated
+  notes: wavelength from the device's operating wavelength
+  basis: author_estimate
+  locator: p.2
+  why: 'miss: estimated bandwidth held only in notes'
+- metric_id: cmp_niels2026_mod_a-m16
+  component_id: cmp_niels2026_mod_a
+  parameter: extinction_db
+  value: '25'
+  unit: dB
+  qualifier: gt
+  n_samples: '4'
+  wavelength_nm: '1310'
+  band: o_band
+  condition: static fringe extinction of four MZMs (eight printed membranes), peak near 1310 nm; normalized for grating couplers and routing
+  notes: All four devices above 25 dB (all-device bound).
+  basis: measured
+  locator: p.7 Supp. (Supplementary Data Fig. 2)
+  why: 'miss: ER of four MZMs in the supplement'
+- metric_id: cmp_niels2026_mod_a-m17
+  component_id: cmp_niels2026_mod_a
+  parameter: fsr_nm
+  value: '4'
+  unit: nm
+  wavelength_nm: '1310'
+  band: o_band
+  condition: fringe FSR of the unbalanced MZM
+  basis: measured
+  locator: p.3; Fig. 5(a)
+  why: 'miss: FSR stated'
+- metric_id: cmp_niels2026_mod_a-m18
+  component_id: cmp_niels2026_mod_a
+  parameter: width_nm
+  value: '900'
+  unit: nm
+  condition: SiN waveguide width in the hybrid SiN/LiTaO3 section
+  basis: design_target
+  locator: p.8 Supp. (hybrid section design)
+  why: 'miss: SiN width of the hybrid section stated'
+- metric_id: cmp_niels2026_mod_a-m19
+  component_id: cmp_niels2026_mod_a
+  parameter: core_thickness_nm
+  value: '300'
+  unit: nm
+  condition: SiN layer thickness (full etch)
+  basis: design_target
+  locator: p.3 Design and fabrication
+  why: 'miss: SiN layer thickness stated'
+- metric_id: cmp_shen2024_mod_a-m12
+  component_id: cmp_shen2024_mod_a
+  parameter: cladding_thickness_um
+  value: '0.9'
+  unit: um
+  condition: HSQ spun on the waveguides and annealed at 400 C into SiO2
+  notes: Spun thickness; final thickness after anneal not stated
+  basis: design_target
+  locator: p.8 Methods
+  why: 'miss: HSQ cladding thickness stated'
+- metric_id: cmp_shen2024_mod_b-m10
+  component_id: cmp_shen2024_mod_b
+  parameter: cladding_thickness_um
+  value: '0.9'
+  unit: um
+  condition: HSQ spun on the waveguides and annealed at 400 C into SiO2
+  notes: Spun thickness; final thickness after anneal not stated
+  basis: design_target
+  locator: p.8 Methods
+  why: 'miss: HSQ cladding thickness stated'
+- metric_id: cmp_shen2024_mod_c-m10
+  component_id: cmp_shen2024_mod_c
+  parameter: cladding_thickness_um
+  value: '0.9'
+  unit: um
+  condition: HSQ spun on the waveguides and annealed at 400 C into SiO2
+  notes: Spun thickness; final thickness after anneal not stated
+  basis: design_target
+  locator: p.8 Methods
+  why: 'miss: HSQ cladding thickness stated'
+- metric_id: cmp_shen2024_mod_d-m14
+  component_id: cmp_shen2024_mod_d
+  parameter: cladding_thickness_um
+  value: '0.9'
+  unit: um
+  condition: HSQ spun on the waveguides and annealed at 400 C into SiO2
+  notes: Spun thickness; final thickness after anneal not stated
+  basis: design_target
+  locator: p.8 Methods
+  why: 'miss: HSQ cladding thickness stated'
+- metric_id: cmp_shen2024_mod_e-m17
+  component_id: cmp_shen2024_mod_e
+  parameter: cladding_thickness_um
+  value: '0.9'
+  unit: um
+  condition: HSQ spun on the waveguides and annealed at 400 C into SiO2
+  notes: Spun thickness; final thickness after anneal not stated
+  basis: design_target
+  locator: p.8 Methods
+  why: 'miss: HSQ cladding thickness stated'
+- metric_id: cmp_shen2024_mod_a-m13
+  component_id: cmp_shen2024_mod_a
+  parameter: signal_width_um
+  value: '1'
+  unit: um
+  value_max: '2'
+  statistic: range
+  condition: narrow niobium signal electrode (1-2 um), chosen to reduce footprint
+  basis: design_target
+  locator: p.4
+  why: 'miss: as-built signal electrode width range stated'
+- metric_id: cmp_shen2024_mod_a-m14
+  component_id: cmp_shen2024_mod_a
+  parameter: electrode_thickness_um
+  value: '0.2'
+  unit: um
+  value_max: '0.3'
+  statistic: range
+  condition: niobium electrodes, e-beam evaporated, lift-off
+  basis: design_target
+  locator: p.4; p.8 Methods
+  why: 'miss: as-built niobium thickness range stated'
+- metric_id: cmp_shen2024_mod_b-m11
+  component_id: cmp_shen2024_mod_b
+  parameter: signal_width_um
+  value: '1'
+  unit: um
+  value_max: '2'
+  statistic: range
+  condition: narrow niobium signal electrode (1-2 um), chosen to reduce footprint
+  basis: design_target
+  locator: p.4
+  why: 'miss: as-built signal electrode width range stated'
+- metric_id: cmp_shen2024_mod_b-m12
+  component_id: cmp_shen2024_mod_b
+  parameter: electrode_thickness_um
+  value: '0.2'
+  unit: um
+  value_max: '0.3'
+  statistic: range
+  condition: niobium electrodes, e-beam evaporated, lift-off
+  basis: design_target
+  locator: p.4; p.8 Methods
+  why: 'miss: as-built niobium thickness range stated'
+- metric_id: cmp_shen2024_mod_c-m11
+  component_id: cmp_shen2024_mod_c
+  parameter: signal_width_um
+  value: '1'
+  unit: um
+  value_max: '2'
+  statistic: range
+  condition: narrow niobium signal electrode (1-2 um), chosen to reduce footprint
+  basis: design_target
+  locator: p.4
+  why: 'miss: as-built signal electrode width range stated'
+- metric_id: cmp_shen2024_mod_c-m12
+  component_id: cmp_shen2024_mod_c
+  parameter: electrode_thickness_um
+  value: '0.2'
+  unit: um
+  value_max: '0.3'
+  statistic: range
+  condition: niobium electrodes, e-beam evaporated, lift-off
+  basis: design_target
+  locator: p.4; p.8 Methods
+  why: 'miss: as-built niobium thickness range stated'
+- metric_id: cmp_shen2024_mod_e-m18
+  component_id: cmp_shen2024_mod_e
+  parameter: signal_width_um
+  value: '1'
+  unit: um
+  value_max: '2'
+  statistic: range
+  condition: narrow niobium signal electrode (1-2 um), chosen to reduce footprint
+  basis: design_target
+  locator: p.4
+  why: 'miss: as-built signal electrode width range stated'
+- metric_id: cmp_shen2024_mod_e-m19
+  component_id: cmp_shen2024_mod_e
+  parameter: electrode_thickness_um
+  value: '0.2'
+  unit: um
+  value_max: '0.3'
+  statistic: range
+  condition: niobium electrodes, e-beam evaporated, lift-off
+  basis: design_target
+  locator: p.4; p.8 Methods
+  why: 'miss: as-built niobium thickness range stated'
+- metric_id: cmp_shen2024_mod_d-m15
+  component_id: cmp_shen2024_mod_d
+  parameter: bw3db_ghz
+  value: '13.5'
+  unit: GHz
+  temperature_k: '4.8'
+  method: eo_s21
+  condition: referenced to low frequency (not stated); superconducting Nb electrodes
+  notes: From fitted S21 inside the measured span (Fig. 3(d))
+  basis: measured
+  locator: p.5 Fig. 3(d) caption; p.5 text
+  why: 'miss: bandwidth at other temperatures held only in notes'
+- metric_id: cmp_shen2024_mod_d-m16
+  component_id: cmp_shen2024_mod_d
+  parameter: bw3db_ghz
+  value: '16.8'
+  unit: GHz
+  temperature_k: '6.4'
+  method: eo_s21
+  condition: referenced to low frequency (not stated); superconducting Nb electrodes
+  notes: From fitted S21 inside the measured span (Fig. 3(d))
+  basis: measured
+  locator: p.5 Fig. 3(d) caption; p.5 text
+  why: 'miss: bandwidth at other temperatures held only in notes'
+- metric_id: cmp_shen2024_mod_d-m17
+  component_id: cmp_shen2024_mod_d
+  parameter: bw3db_ghz
+  value: '11.0'
+  unit: GHz
+  temperature_k: '6.8'
+  method: eo_s21
+  condition: referenced to low frequency (not stated); superconducting Nb electrodes
+  notes: From fitted S21 inside the measured span (Fig. 3(d))
+  basis: measured
+  locator: p.5 Fig. 3(d) caption; p.5 text
+  why: 'miss: bandwidth at other temperatures held only in notes'
+- metric_id: cmp_shen2024_mod_d-m18
+  component_id: cmp_shen2024_mod_d
+  parameter: z0_ohm
+  value: '50'
+  unit: ohm
+  qualifier: approx
+  condition: modelled Nb line, gap 5.2 um, signal about 2 um, Nb about 275 nm
+  basis: simulated
+  locator: p.5 Fig. 3 caption
+  why: 'miss: simulated line impedance at the matching geometry'
+- metric_id: cmp_shen2024_mod_a-m15
+  component_id: cmp_shen2024_mod_a
+  parameter: drive_vpp_v
+  value: '0.003'
+  unit: V
+  condition: 1 m SEOM eye at room temperature, 200 kb/s (format not stated)
+  basis: measured
+  locator: p.3 Fig. 2(e) caption; p.4
+  why: 'miss: second eye swing held only in notes'
+- metric_id: cmp_shen2024_mod_a-m16
+  component_id: cmp_shen2024_mod_a
+  parameter: footprint_um2
+  value: '56000000'
+  unit: um2
+  notes: '14 mm x 4 mm for the 1 m-long modulator (basis of the inputs: design_target)'
+  basis: derived
+  locator: p.3
+  why: 'miss: chip area stated'
+- metric_id: cmp_shen2024_mod_b-m13
+  component_id: cmp_shen2024_mod_b
+  parameter: footprint_um2
+  value: '25000000'
+  unit: um2
+  notes: '10 mm x 2.5 mm for the 0.4 m-long device (basis of the inputs: design_target)'
+  basis: derived
+  locator: p.3
+  why: 'miss: chip area stated'
+- metric_id: cmp_shen2024_mod_e-m20
+  component_id: cmp_shen2024_mod_e
+  parameter: v_pi_v
+  value: '0.22'
+  unit: V
+  temperature_k: '300'
+  condition: dc or <= 1 GHz; packaged module at 300 K
+  basis: measured
+  locator: p.5; p.17 Fig. S5
+  why: 'miss: 300 K Vpi of the packaged module held only in notes'
+- metric_id: cmp_shen2024_mod_e-m21
+  component_id: cmp_shen2024_mod_e
+  parameter: drive_vpp_v
+  value: '0.02'
+  unit: V
+  temperature_k: '4'
+  condition: AWG at room temperature into the 4 K module, 1 Gb/s NRZ PRBS7; SNR 10.4 dB, calculated BER 1.4e-6
+  basis: measured
+  locator: p.5; p.6 Fig. 4(e)-(f)
+  why: 'miss: AWG drive swings held only in notes'
+- metric_id: cmp_shen2024_mod_e-m22
+  component_id: cmp_shen2024_mod_e
+  parameter: drive_vpp_v
+  value: '0.01'
+  unit: V
+  temperature_k: '4'
+  condition: AWG at room temperature into the 4 K module, 1 Gb/s NRZ PRBS7; SNR 7.0 dB, calculated BER 7.7e-4
+  basis: measured
+  locator: p.5; p.6 Fig. 4(e)-(f)
+  why: 'miss: AWG drive swings held only in notes'
+- metric_id: cmp_taghavi2022a_mod_a-m4
+  component_id: cmp_taghavi2022a_mod_a
+  parameter: tuning_efficiency_pm_per_v
+  value: '120'
+  unit: pm/V
+  wavelength_nm: '1620'
+  band: l_band
+  condition: MZM transmission spectra at 0 V and 1 V; poled, TiO2-passivated 40 nm slot, 1 mm arm
+  notes: Wavelength from the Fig. 11 axis.
+  basis: measured
+  locator: p.12 text; Fig. 11
+  why: 'miss: measured spectral shift per volt stated in the text'
+- metric_id: cmp_taghavi2022a_mod_a-m5
+  component_id: cmp_taghavi2022a_mod_a
+  parameter: fsr_nm
+  value: '1.15'
+  unit: nm
+  qualifier: approx
+  wavelength_nm: '1620'
+  band: l_band
+  condition: fringe FSR of the MZM
+  notes: Wavelength from the Fig. 11 axis.
+  basis: measured
+  locator: p.12 text; Fig. 11
+  why: 'miss: FSR stated'
+- metric_id: cmp_taghavi2022a_mod_a-m6
+  component_id: cmp_taghavi2022a_mod_a
+  parameter: slot_width_nm
+  value: '40'
+  unit: nm
+  condition: vertical Si slot filled with EO polymer, TiO2-passivated
+  basis: design_target
+  locator: p.12 Fig. 11 caption; p.3
+  why: 'miss: slot width of the measured device stated'
+- metric_id: cmp_taghavi2022a_mod_a-m7
+  component_id: cmp_taghavi2022a_mod_a
+  parameter: core_thickness_nm
+  value: '250'
+  unit: nm
+  condition: Si device layer of the SOI chip
+  basis: design_target
+  locator: p.7 Sec. 3.1
+  why: 'miss: SOI device layer stated'
+- metric_id: cmp_taghavi2022a_mod_a-m8
+  component_id: cmp_taghavi2022a_mod_a
+  parameter: slab_thickness_nm
+  value: '50'
+  unit: nm
+  condition: Si pedestal connecting the rails
+  basis: design_target
+  locator: p.11
+  why: 'miss: pedestal thickness stated'
+- metric_id: cmp_ummethala2021_mod_a-m14
+  component_id: cmp_ummethala2021_mod_a
+  parameter: vpi_l_v_cm
+  value: '0.13'
+  unit: V cm
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: dc or <= 1 GHz
+  notes: 'Printed as 1.3 V mm; unit converted from 1.3 V mm (basis of the stored value: measured); wavelength from the device''s operating wavelength'
+  basis: derived
+  locator: p.1 abstract; p.3 Sec. 3
+  why: 'pending value: UpiL printed in the main text (p.1, p.3)'
+- metric_id: cmp_ummethala2021_mod_a-m15
+  component_id: cmp_ummethala2021_mod_a
+  parameter: prop_loss_db_per_cm
+  value: '60'
+  unit: dB/cm
+  qualifier: approx
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: slot-waveguide phase shifter, first-generation process
+  notes: 'Printed as approximately 6 dB/mm; unit converted from 6 dB/mm (basis of the stored value: measured); wavelength from the device''s operating wavelength'
+  basis: derived
+  locator: p.5 Sec. 3; p.9 Supp. Sec. 1
+  why: 'pending value: phase-shifter loss printed in the main text (p.5)'
+- metric_id: cmp_ummethala2021_mod_a-m16
+  component_id: cmp_ummethala2021_mod_a
+  parameter: rf_loss_db_per_cm
+  value: '45'
+  unit: dB/cm
+  condition: at 50 GHz; 150 nm gold GSG line on BTO
+  notes: 'Printed as 4.5 dB/mm; unit converted from 4.5 dB/mm (basis of the stored value: measured). The supplement (p.15) gives the 4.5 dB/mm from the CPW test structures; the modulator line loss is extracted
+    separately and not printed as a number.'
+  basis: derived
+  locator: p.5 Sec. 3; p.15 Supp. Sec. 2
+  why: 'pending value: RF loss printed in the main text (p.5)'
+- metric_id: cmp_ummethala2021_mod_a-m17
+  component_id: cmp_ummethala2021_mod_a
+  parameter: insertion_loss_db
+  value: '6'
+  unit: dB
+  scope: per_component
+  ref_plane: on_chip
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: phase section only (1 mm slot waveguide)
+  notes: 6 dB/mm x 1 mm, as in the authors' fiber-to-fiber budget; wavelength from the device's operating wavelength
+  basis: derived
+  locator: p.9 Supp. Sec. 1
+  why: 'miss: phase-section loss in the authors'' loss budget'
+- metric_id: cmp_ummethala2021_mod_a-m18
+  component_id: cmp_ummethala2021_mod_a
+  parameter: data_rate_gbps
+  value: '100'
+  unit: Gb/s
+  wavelength_nm: '1550'
+  band: c_band
+  condition: 100 GBd OOK, BER 4e-6 below the 7% overhead HD-FEC limit
+  notes: Laser near 1550 nm (p.5).
+  basis: measured
+  locator: p.5 Sec. 4; p.6 Fig. 3
+  why: 'miss: OOK result held only in notes'
+- metric_id: cmp_ummethala2021_mod_a-m19
+  component_id: cmp_ummethala2021_mod_a
+  parameter: slot_width_nm
+  value: '100'
+  unit: nm
+  condition: vertical Si slot filled with YLD124
+  basis: design_target
+  locator: p.3 Sec. 3
+  why: 'miss: slot geometry stated'
+- metric_id: cmp_ummethala2021_mod_a-m20
+  component_id: cmp_ummethala2021_mod_a
+  parameter: width_nm
+  value: '200'
+  unit: nm
+  condition: each Si rail of the slot waveguide
+  basis: design_target
+  locator: p.3 Sec. 3
+  why: 'miss: rail width stated'
+- metric_id: cmp_ummethala2021_mod_a-m21
+  component_id: cmp_ummethala2021_mod_a
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si device layer of the SOI substrate
+  basis: design_target
+  locator: p.3 Sec. 3
+  why: 'miss: device layer stated'

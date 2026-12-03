@@ -1,0 +1,210 @@
+# eo_gf_01 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_01-audit.md); applied after patch.yaml
+metrics:
+  cmp_sayem2026c_mod_a-m2:
+    condition: drive frequency not stated (transmission vs applied voltage, Fig. 2(b)); same device, G = 5 um
+    why: 'p.3 Sec. Modulator performance, Fig. 2(b)-(c): the paper states no drive frequency for the VpiL-versus-wavelength measurement; "low-frequency drive" was not printed (the 100 Hz of Fig. 1(f) belongs to the Vpi row m1)'
+  cmp_sayem2026c_mod_b-m1:
+    condition: drive frequency not stated (transmission vs applied voltage, Fig. 2(b)); same device, G = 5 um
+    why: 'p.3 Sec. Modulator performance, Fig. 2(b)-(c): no drive frequency stated for the VpiL-versus-wavelength measurement'
+  cmp_sayem2026c_mod_c-m1:
+    condition: drive frequency not stated (transmission vs applied voltage, Fig. 2(b)); same device, G = 5 um
+    why: 'p.3 Sec. Modulator performance, Fig. 2(b)-(c): no drive frequency stated for the VpiL-versus-wavelength measurement'
+  cmp_sayem2026c_mod_d-m1:
+    condition: drive frequency not stated (transmission vs applied voltage, Fig. 2(b)); same device, G = 5 um
+    why: 'p.3 Sec. Modulator performance, Fig. 2(b)-(c): no drive frequency stated for the VpiL-versus-wavelength measurement'
+  cmp_tobing2026_mod_a-m3:
+    condition: referenced to low frequency (not stated); Fig. 4(f) trace from about 3 GHz to about 65 GHz, measurement limit not stated
+    why: 'p.3 Fig. 4(f): the normalized S21 trace ends near 65 GHz and the paper names no instrument or limit; "measured to 67 GHz" was not printed (the distiller note already says about 65 GHz)'
+  cmp_valdez2022_mod_a-m1:
+    condition: average over 0.1-10 MHz drive frequency, trapezoidal overdrive (Fig. 4(b))
+    why: 'p.7 Sec. High-Speed, High-Power Measurements and Fig. 4(b): average VpiL 3.1 V cm in the range 0.1 to 10 MHz; the generic condition "dc or <= 1 GHz" replaced by the stated range (spot-check of a converted row)'
+  cmp_lin2026_mod_a-m5:
+    basis: author_estimate
+    notes: 'Printed FSR 19.5 nm of the 5 um radius ring (p.2 Sec. 3), listed with n_eff at two biases, n_g and the amplitude / coupling coefficients; how it was obtained is not stated (origin not stated): Fig. 2(a) spans only 1555.6-1557.0 nm, less than one FSR. Wavelength from the device''s operating wavelength.'
+    why: 'p.2 Sec. 3, Fig. 2(a): the converted note "fitted ring spectrum, Fig. 2(a)" is wrong (the plotted span is 1.4 nm, below one FSR); a value printed with no stated origin is author_estimate (rule 4, eo-gapfill task 6)'
+  cmp_lin2026_mod_a-m6:
+    basis: author_estimate
+    notes: 'Printed n_g = 3.95 (p.2 Sec. 3) with no stated method (origin not stated); it equals lambda^2 / (FSR x 2 pi R) for 1556.3 nm, 19.5 nm and 5 um within rounding. Wavelength from the device''s operating wavelength.'
+    why: 'p.2 Sec. 3: group index printed in the list of ring parameters with no measurement described; measured is not supported (rule 4)'
+  cmp_zhang2023_mod_b-m4:
+    locator: p.1 Abstract; p.8 text; Fig. 4(h)
+    why: 'p.8, Fig. 4 caption: the 100 Gb/s NRZ BER result is Fig. 4(h); Fig. 4(d) is the 100 Gb/s PAM-4 eye (row m16), so the locator "Fig. 4d,h" mixed the two results'
+  cmp_zhang2023_mod_c-m3:
+    notes: 'Electrode-free cavity; 3-dB bandwidth 0.172 nm is m8. Wavelength from the device''s operating wavelength (resonance about 1558 nm, Fig. 2(d)).'
+    why: 'p.5 text: the 0.172 nm linewidth is now entered as m8 (linewidth_pm allowed for modulator since D1013); note updated'
+add_metrics:
+- metric_id: cmp_eltes2023_mod_a-m16
+  component_id: cmp_eltes2023_mod_a
+  parameter: tuning_power_mw
+  value: '0.1'
+  unit: mW
+  qualifier: lt
+  wavelength_nm: '1550'
+  band: c_band
+  condition: electrical power of the BTO (Pockels) DC tuner used to set the operating point in the transmission experiments
+  basis: measured
+  locator: p.2 Sec. 2; p.3 Table 1; Fig. 1(d)
+  notes: 'Printed "less than 100 uW" (p.2) and "<100 uW" (Table 1); Fig. 1(d) shows the tuner transmission versus power over 100-300 uW. Laser at 1550 nm (p.2 Sec. 3).'
+  verified_on: '2026-12-02'
+  why: 'miss: DC tuner power was a distiller registry gap; tuning_power_mw is allowed for modulator since D1013 (p.2 Sec. 2, p.3 Table 1)'
+- metric_id: cmp_gong2026_mod_a-m19
+  component_id: cmp_gong2026_mod_a
+  parameter: tdecq_db
+  value: '1.3'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '-1'
+  condition: 160 Gb/s PAM-4 (80 GBd), 3.2 Vppd, 7-tap FFE, target BER 3.8e-3
+  basis: measured
+  locator: p.3 Sec. 3; Fig. 4(a)
+  notes: O-band from the title; no wavelength stated with the value.
+  verified_on: '2026-12-02'
+  why: 'miss: TDECQ was a distiller registry gap; tdecq_db exists since D1013 (p.3 Sec. 3: TDECQ 1.3 dB at 160 Gbps)'
+- metric_id: cmp_gong2026_mod_a-m20
+  component_id: cmp_gong2026_mod_a
+  parameter: tdecq_db
+  value: '2.9'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '-1'
+  condition: 200 Gb/s PAM-4 (100 GBd), 3.2 Vppd, 7-tap FFE, target BER 3.8e-3
+  basis: measured
+  locator: p.1 Abstract; p.3 Sec. 3; Fig. 4(b)
+  notes: Degraded by noise of the electrical test setup (p.3). O-band from the title; no wavelength stated with the value.
+  verified_on: '2026-12-02'
+  why: 'miss: p.3 Sec. 3 and abstract: TDECQ 2.9 dB at 200 Gbps with 3.2 Vppd (tdecq_db, D1013)'
+- metric_id: cmp_gong2026_mod_a-m21
+  component_id: cmp_gong2026_mod_a
+  parameter: tdecq_db
+  value: '1.6'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '-1'
+  condition: 200 Gb/s PAM-4, cleaner drive at 2.65 Vppd (Fig. 4(c) label), 7-tap FFE
+  basis: measured
+  locator: p.3 Sec. 3; Fig. 4(c)
+  notes: O-band from the title; no wavelength stated with the value.
+  verified_on: '2026-12-02'
+  why: 'miss: p.3 Sec. 3, Fig. 4(c) label: TDECQ 1.6 dB at 200 Gbps with reduced swing (tdecq_db, D1013)'
+- metric_id: cmp_gong2026_mod_a-m22
+  component_id: cmp_gong2026_mod_a
+  parameter: tdecq_db
+  value: '3.1'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  bias_v: '-1'
+  condition: 240 Gb/s PAM-4, 1.92 Vppd (Fig. 4(d) label), 7-tap FFE
+  basis: measured
+  locator: p.3 Sec. 3; Fig. 4(d)
+  notes: O-band from the title; no wavelength stated with the value.
+  verified_on: '2026-12-02'
+  why: 'miss: p.3 Sec. 3, Fig. 4(d) label: TDECQ 3.1 dB at 240 Gbps (tdecq_db, D1013)'
+- metric_id: cmp_lin2026_mod_a-m9
+  component_id: cmp_lin2026_mod_a
+  parameter: radius_um
+  value: '5'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. 3
+  notes: 5-um-radius microring (design value; no measurement stated).
+  verified_on: '2026-12-02'
+  why: 'miss: ring radius was a distiller registry gap; radius_um allowed for modulator since D1013 (p.2 Sec. 3)'
+- metric_id: cmp_lin2026_mod_a-m10
+  component_id: cmp_lin2026_mod_a
+  parameter: tdecq_db
+  value: '1.58'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 200 Gb/s PAM4 optical eye, -6 dB optical detuning, no equalization, sampling oscilloscope
+  basis: measured
+  locator: p.3 Sec. 3; p.3 Sec. 4; Fig. 2(g)
+  notes: Fig. 2(g) upper eye label. Wavelength from the device's operating wavelength.
+  verified_on: '2026-12-02'
+  why: 'miss: TDECQ was a distiller registry gap; tdecq_db exists since D1013 (p.3 Sec. 3 and 4, Fig. 2(g): 1.58 dB at 200 Gb/s)'
+- metric_id: cmp_lin2026_mod_a-m11
+  component_id: cmp_lin2026_mod_a
+  parameter: tdecq_db
+  value: '2.94'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 224 Gb/s PAM4 optical eye, -6 dB optical detuning, no equalization stated, sampling oscilloscope
+  basis: measured
+  locator: p.3 Sec. 3; Fig. 2(g)
+  notes: Fig. 2(g) lower eye label. Wavelength from the device's operating wavelength.
+  verified_on: '2026-12-02'
+  why: 'miss: p.3 Sec. 3, Fig. 2(g): TDECQ 2.94 dB at 224 Gb/s (tdecq_db, D1013)'
+- metric_id: cmp_lin2026_mod_a-m12
+  component_id: cmp_lin2026_mod_a
+  parameter: oma_dbm
+  value: '7.5'
+  unit: dBm
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: outer OMA of the 200-224 Gb/s PAM4 eyes (the paper does not attribute it to one rate), -6 dB detuning
+  basis: derived
+  locator: p.3 Sec. 3
+  notes: 'Printed outer OMA 5.63 mW; 10 log10(5.63) = 7.5 dBm. Wavelength from the device''s operating wavelength.'
+  verified_on: '2026-12-02'
+  why: 'miss: OMA was a distiller registry gap; oma_dbm exists since D1013 (p.3 Sec. 3: outer OMA 5.63 mW, converted to dBm)'
+- metric_id: cmp_zhang2023_mod_c-m8
+  component_id: cmp_zhang2023_mod_c
+  parameter: linewidth_pm
+  value: '172'
+  unit: pm
+  wavelength_nm: '1558'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 3-dB bandwidth of the resonance of the electrode-free cavity
+  basis: derived
+  locator: p.5 text; Fig. 2(d)
+  notes: 'Printed 3-dB bandwidth 0.172 nm; unit converted from 0.172 nm (basis of the printed value: measured). Wavelength from the device''s operating wavelength (resonance about 1558 nm, Fig. 2(d)).'
+  verified_on: '2026-12-02'
+  why: 'miss: linewidth was a distiller registry gap; linewidth_pm allowed for modulator since D1013 (p.5: 3-dB bandwidth 0.172 nm)'
+- metric_id: cmp_zhang2023_mod_c-m9
+  component_id: cmp_zhang2023_mod_c
+  parameter: period_nm
+  value: '420'
+  unit: nm
+  basis: design_target
+  locator: p.4 text
+  notes: Period of the rectangular-hole unit cells of the integrated TPC cavity (170 unit cells; design parameter, per-device values not given).
+  verified_on: '2026-12-02'
+  why: 'miss: lattice period was a distiller registry gap; period_nm allowed for modulator since D1013 (p.4: period 420 nm); entered on all three rows like the 1600 nm width'
+- metric_id: cmp_zhang2023_mod_a-m9
+  component_id: cmp_zhang2023_mod_a
+  parameter: period_nm
+  value: '420'
+  unit: nm
+  basis: design_target
+  locator: p.4 text
+  notes: Period of the rectangular-hole unit cells of the integrated TPC cavity (170 unit cells; design parameter, per-device values not given).
+  verified_on: '2026-12-02'
+  why: 'miss: p.4 period 420 nm (period_nm allowed for modulator since D1013); same design as the 1600 nm width row'
+- metric_id: cmp_zhang2023_mod_b-m25
+  component_id: cmp_zhang2023_mod_b
+  parameter: period_nm
+  value: '420'
+  unit: nm
+  basis: design_target
+  locator: p.4 text
+  notes: Period of the rectangular-hole unit cells of the integrated TPC cavity (170 unit cells; design parameter, per-device values not given).
+  verified_on: '2026-12-02'
+  why: 'miss: p.4 period 420 nm (period_nm allowed for modulator since D1013); same design as the 1600 nm width row'
+- metric_id: cmp_zhang2023_mod_b-m24
+  component_id: cmp_zhang2023_mod_b
+  parameter: photon_lifetime_ns
+  value: '0.0045'
+  unit: ns
+  band: unspecified
+  condition: 'calculated by the authors as tau = Q lambda / (2 pi c) from the loaded Q 5400'
+  basis: derived
+  locator: p.6 text
+  notes: 'Printed 4.5 ps (unit converted to ns); authors'' arithmetic on their measured Q (m7). No operating wavelength stated for this device.'
+  verified_on: '2026-12-02'
+  why: 'miss: photon lifetime was a distiller registry gap; photon_lifetime_ns allowed for modulator since D1013 (p.6: tau = 4.5 ps from Q 5400)'

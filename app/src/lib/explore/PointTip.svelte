@@ -1,10 +1,16 @@
 <script lang="ts">
-	import type { Metric } from '../components.svelte';
+	import type { Component, Metric } from '../components.svelte';
 	import { unitLabel } from '../layout/resolve';
 	import { familyLabel } from './colors';
-	import { isInferred, type Pt, type Val } from './logic';
+	import { familyOf, isInferred, type ColorBy, type Pt, type Val } from './logic';
 
-	let { pt, classLabel, pinned = false }: { pt: Pt; classLabel: (cls: string) => string; pinned?: boolean } = $props();
+	let {
+		pt,
+		classLabel,
+		pinned = false,
+		colorBy,
+		tipLines
+	}: { pt: Pt; classLabel: (cls: string) => string; pinned?: boolean; colorBy?: ColorBy; tipLines?: (c: Component) => string[] } = $props();
 
 	const QSYM: Record<string, string> = { lt: '<', gt: '>', le: '<=', ge: '>=', approx: '~' };
 
@@ -37,7 +43,9 @@
 <div class="tip">
 	<div class="tt">{c.label}</div>
 	<div class="sub">{classLabel(c.class)}</div>
-	<div class="sub">{c.platform || 'platform not stated'} ({familyLabel(pt.group)}){c.fab_orgs.length ? '; fab ' + c.fab_orgs.join(', ') : ''}</div>
+	<div class="sub">{c.platform || 'platform not stated'} ({familyLabel(familyOf(c))}){c.fab_orgs.length ? '; fab ' + c.fab_orgs.join(', ') : ''}</div>
+	{#if colorBy}<div class="sub">{colorBy.title}: {colorBy.text(c)}</div>{/if}
+	{#each tipLines?.(c) ?? [] as l, i (i)}<div class="sub">{l}</div>{/each}
 	{#if !pt.xv}
 		<div class="kv"><span class="l">{pt.xLabel}</span> <span class="v">{pt.xText}</span></div>
 	{/if}

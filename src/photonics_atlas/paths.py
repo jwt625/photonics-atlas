@@ -15,7 +15,7 @@ STAGING = ROOT / "data" / "_staging"
 LOGS = ROOT / "logs"
 CACHE = ROOT / "cache"
 
-_IN_REPO = {"blog_local_pdfs", "ror_cache"}
+_IN_REPO = {"blog_local_pdfs", "ror_cache", "eo_data", "eo_references"}
 
 
 def inputs_root() -> Path:
@@ -30,3 +30,13 @@ def input_path(key: str) -> Path:
         cfg: dict[str, str] = yaml.safe_load(f)
     rel = cfg[key]
     return (ROOT / rel) if key in _IN_REPO else (inputs_root() / rel)
+
+
+def eo_data() -> Path:
+    """EO modulator atlas tables, frozen import snapshot in this repo (DevLog-021 D1010)."""
+    return input_path("eo_data")
+
+
+def eo_references() -> Path:
+    """EO paper cache references/eo/<paper_id>/ (text.md, figures; local-only like references/<paper_id>/)."""
+    return input_path("eo_references")

@@ -33,6 +33,14 @@ describe('data parts', () => {
 		const classes = parts.flat().map((c: { class: string }) => c.class);
 		expect(classes).toEqual([...classes].sort());
 	});
+	it('components: the attribute registry rides in the meta, attribute rows in the parts', () => {
+		const { meta, parts } = shardComponents(cv);
+		expect(Object.keys(meta.attributes ?? {})).toEqual(Object.keys(cv.attributes ?? {}));
+		expect(Object.keys(cv.attributes ?? {})).toContain('eo_material');
+		const withAttrs = (cs: { attributes?: unknown[] }[]) => cs.filter((c) => c.attributes?.length).length;
+		expect(withAttrs(parts.flat())).toBe(withAttrs(cv.components));
+		expect(withAttrs(cv.components)).toBeGreaterThan(0);
+	});
 	it('people: reassembly equals the canonical view', () => {
 		const { meta, parts } = shardPeople(pr);
 		const { parts: _p, total, ...rest } = meta;

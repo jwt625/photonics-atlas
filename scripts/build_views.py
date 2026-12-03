@@ -80,14 +80,27 @@ PUB_TYPE = {
 # Keys whose values are join ids (may carry a corpus prefix; never rendered by the app).
 JOIN_KEYS = frozenset({"source_id", "obs_id", "sources", "lin_sources", "datasheet_source_id"})
 CORPUS_ID = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds):[A-Za-z0-9][A-Za-z0-9_.\-/#]*")
-_DREF = r"D\d{2,3}[a-z]?(?:\([a-z]\))?"
+# Internal references stripped from served text: decision ids, extraction-guide rule numbers, contract versions.
+# A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") is kept.
+_DID = (
+    r"(?<!Eq\. )(?<!Eqs\. )(?<!Eq )(?<!wafer )(?<!device )D\d{2,4}[a-z]?(?:\([a-z]\))?"
+    r"(?!\s+(?:photonic|wafers?|devices?|chips?)\b)"
+)
+_DREF = rf"(?:{_DID}|(?:skill\s+)?rule\s+\d{{1,2}}[a-z]?|Contract\s+v\d+)"
 DREF_PAREN = re.compile(rf"\s*\((?:\s*(?:see\s+|per\s+)?{_DREF}\s*(?:[/,;]|and)?\s*)+\)")
 DREF_TAIL = re.compile(rf"\s*[;,]\s*(?:see\s+|per\s+)?{_DREF}(?:\s*(?:[/,]|and)\s*{_DREF})*(?=\s*\))")
 DREF_LEAD = re.compile(rf"(?<=\()\s*(?:see\s+|per\s+)?{_DREF}(?:\s*(?:[/,]|and)\s*{_DREF})*\s*[;:,]\s*")
 DREF_LABEL = re.compile(rf"\b{_DREF}:\s*")
 DREF_ANY = re.compile(rf"\s*\b(?:see\s+|per\s+|under\s+|by\s+)?{_DREF}\b")
 BATCH_PAREN = re.compile(r"\s*\([^()]*\bbatch_\d+[^()]*\)")
+DEVLOG_PAREN = re.compile(r"\s*\(\s*DevLog-\d{3}[^()]*\)")
 ATLAS_ANCHOR = re.compile(r"^(eo|pk)-atlas:\S+$")
+# Internal ids in free text (rewritten to names and labels by Pubs._plain_ids).
+ORG_ID = re.compile(r"\borg_[a-z0-9_]*[a-z0-9]")
+CMP_ID = re.compile(r"\bcmp_[a-z0-9_]*[a-z0-9](?:-m\d+)?")
+CMP_GLOB = re.compile(r"\b(?:the )?cmp_[a-z0-9_]*_\*(?: rows?)?")
+EO_ROW = re.compile(r"(?P<pre>\b(?:the )?EO rows? )?\b(?P<dev>[a-z][a-z_]*\d{4}[a-z]{0,2}(?:-[a-z0-9]+)+)\b")
+EO_ROW_WORD = re.compile(r"\bEO row(s?)\b")
 
 
 def _nonempty(r: dict[str, str], drop: tuple[str, ...] = ()) -> dict[str, str]:
@@ -99,6 +112,17 @@ class Pubs:
 
     def __init__(self, root: Path = ROOT) -> None:
         self.src = {s["source_id"]: s for s in read_csv(root / "data" / "registry" / "sources.csv")}
+        orgs, cf = root / "data" / "registry" / "organizations.csv", root / "data" / "components" / "components.csv"
+        self.org_name = {o["org_id"]: o["name"] for o in read_csv(orgs)} if orgs.exists() else {}
+        comps = read_csv(cf) if cf.exists() else []
+        self.cmp_label = {c["component_id"]: c["label"] for c in comps}
+        # EO atlas device id -> label of its modulator row (cmp_<paper>_mod_<letter> first, else any modulator row).
+        self.dev_label: dict[str, str] = {}
+        for c in sorted(comps, key=lambda c: (not c["class"].startswith("modulator"), c["component_id"])):
+            for d in filter(None, c["host_device_ids"].split(";")):
+                paper, _, letter = d.rpartition("-")
+                if c["component_id"] == f"cmp_{paper}_mod_{letter}" or d not in self.dev_label:
+                    self.dev_label[d] = c["label"]
 
     def type_of(self, sid: str) -> str:
         st = self.src.get(sid, {}).get("source_type", "")
@@ -127,9 +151,9 @@ class Pubs:
         return {i: self.meta(i) for i in sorted(ids) if i in self.src}
 
     def scrub(self, s: str) -> str:
-        """Served free text without decision ids and with corpus-prefixed source ids replaced by the publication title
-        (curator notes, parameter definitions, showcase rationale; D199i)."""
-        if "D" in s:
+        """Served free text without decision ids, guide rule numbers, contract versions or parenthesized DevLog references and with corpus-prefixed source ids
+        replaced by the publication title (curator notes, parameter definitions, showcase rationale; D199i)."""
+        if "D" in s or "rule" in s or "Contract" in s:
             s = DREF_PAREN.sub("", s)
             s = DREF_TAIL.sub("", s)
             s = DREF_LEAD.sub("", s)
@@ -137,9 +161,38 @@ class Pubs:
             s = DREF_ANY.sub("", s)
         if "batch_" in s:
             s = BATCH_PAREN.sub("", s)
+        if "DevLog" in s:
+            s = DEVLOG_PAREN.sub("", s)
         if ":" in s:
             s = CORPUS_ID.sub(lambda m: self._title_ref(m.group(0)), s)
+        if " " in s:  # free text; a bare id or id list (no space) is a join value and stays
+            s = self._plain_ids(s)
         return re.sub(r"\(\s*\)", "", s).replace("  ", " ").strip()
+
+    def _plain_ids(self, s: str) -> str:
+        """Registry org ids, component ids and EO atlas device ids in free text become names and labels (rule 17)."""
+        if "org_" in s:
+            s = ORG_ID.sub(lambda m: self.org_name.get(m.group(0), m.group(0)), s)
+        if "cmp_" in s:
+            s = CMP_GLOB.sub("the related component rows of this paper", s)
+            s = CMP_ID.sub(
+                lambda m: self._label(self.cmp_label.get(m.group(0).split("-m")[0]), "a related component"), s
+            )
+        if "-" in s:
+            s = EO_ROW.sub(lambda m: self._dev(m), s)
+        if "EO row" in s:
+            s = EO_ROW_WORD.sub(r"modulator row\1", s)
+        return s
+
+    @staticmethod
+    def _label(label: str | None, fallback: str) -> str:
+        return f'"{label}"' if label else fallback
+
+    def _dev(self, m: re.Match[str]) -> str:
+        label = self.dev_label.get(m.group("dev"))
+        if label is None:
+            return m.group(0)
+        return ("the modulator " if m.group("pre") else "") + f'"{label}"'
 
     def _title_ref(self, ref: str) -> str:
         sid = ref.split("#", 1)[0].rstrip(".,;)")
@@ -454,10 +507,23 @@ def build_overview(root: Path = ROOT, pubs: Pubs | None = None, top: int = 12) -
 # ---------- components ----------
 
 
+# Attribute name tokens written as acronyms in the served label (eo_material -> "EO material").
+ATTR_ACRONYM = {"eo": "EO", "rf": "RF", "vpi": "Vpi", "iii": "III", "pdk": "PDK"}
+
+
+def attr_label(name: str) -> str:
+    """Served label of a registry attribute: words of the name, acronyms upper case, first letter capitalized."""
+    words = [ATTR_ACRONYM.get(w, w) for w in name.split("_")]
+    return " ".join(words)[:1].upper() + " ".join(words)[1:]
+
+
 def build_components(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, Any]:
-    """Component rows with their metric rows, publication record and org names, the class / parameter registry, the
-    layout templates (component_layouts.yaml) and the showcase rows (component_showcase.csv) the layout viewer reads
-    (DevLog-005). Not served: verified_on, host_device_ids (EO atlas device ids), showcase selected_on (D199j)."""
+    """Component rows with their metric rows, attribute rows (component_attributes.csv, DevLog-021 D1002; served as
+    `attributes`, a list of {attribute, value, basis, locator, notes} like the metric rows, only on components that have
+    any), publication record and org names, the class / parameter / attribute registry, the layout templates
+    (component_layouts.yaml) and the showcase rows (component_showcase.csv) the layout viewer reads (DevLog-005). Not
+    served: verified_on, host_device_ids (EO atlas device ids), showcase selected_on (D199j). Attribute locators and notes
+    are scrubbed like metric locators and notes (scrub_tree)."""
     from photonics_atlas.schema import load_layouts, load_parameters
 
     pubs = pubs or Pubs(root)
@@ -472,21 +538,40 @@ def build_components(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, A
     by_comp: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for m in mets:
         by_comp[m["component_id"]].append(_nonempty(m, ("component_id",)))
+    attr_reg: dict[str, dict[str, Any]] = reg.get("attributes") or {}
+    attr_path = comp_dir / "component_attributes.csv"
+    attrs = read_csv(attr_path) if attr_path.exists() else []
+    order = {k: i for i, k in enumerate(attr_reg)}
+    attrs.sort(key=lambda a: (a["component_id"], order.get(a["attribute"], len(order)), a["attribute"], a["value"]))
+    by_attr: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for a in attrs:
+        by_attr[a["component_id"]].append(_nonempty(a, ("component_id",)))
     out: list[dict[str, Any]] = []
     for c in comps:
-        out.append(
-            {
-                **_nonempty(c, ("verified_on", "host_device_ids")),
-                "fab_orgs": [orgs.get(o, o) for o in split_list(c["fab_org_ids"])],
-                "source": pubs.meta(c["source_id"]),
-                "metrics": by_comp.get(c["component_id"], []),
-            }
-        )
+        row: dict[str, Any] = {
+            **_nonempty(c, ("verified_on", "host_device_ids")),
+            "fab_orgs": [orgs.get(o, o) for o in split_list(c["fab_org_ids"])],
+            "source": pubs.meta(c["source_id"]),
+            "metrics": by_comp.get(c["component_id"], []),
+        }
+        if c["component_id"] in by_attr:
+            row["attributes"] = by_attr[c["component_id"]]
+        out.append(row)
     view: dict[str, Any] = {
         "generated_on": dt.date.today().isoformat(),
         "classes": {k: {"label": v["label"], "subtypes": v["subtypes"]} for k, v in reg["classes"].items()},
         "parameters": {
             k: {"unit": v["unit"], "kind": v["kind"], "def": v["def"]} for k, v in reg["parameters"].items()
+        },
+        "attributes": {
+            k: {
+                "label": attr_label(k),
+                "kind": v["kind"],
+                "def": v.get("def", ""),
+                "classes": list(v.get("classes") or []),
+                **({"values": list(v["values"])} if v.get("values") else {}),
+            }
+            for k, v in attr_reg.items()
         },
         "layouts": layouts,
         "showcase": showcase,

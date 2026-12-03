@@ -1,0 +1,71 @@
+# eo_gf_18 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_18-audit.md); applied after patch.yaml
+metrics:
+  cmp_valdez2026_mod_a-m2:
+    value: '1.36'
+    basis: measured
+    locator: p.1 abstract; p.1 Sec. 1; p.3 Conclusions; p.2 Sec. 2
+    notes: 'VpiL 1.36 V cm printed three times as the device result (abstract, Sec. 1 with the measured 6.8 V, conclusions); Sec. 2 prints 1.4 V cm next to Vpi 6.7 V, which is 1.36 rounded (6.7 V x 0.2 cm would give 1.34); the Fig. 2(b) label gives Vpi 6.7 V (row m1); wavelength from the device''s operating wavelength'
+    why: 'p.1 abstract, p.1 Sec. 1, p.3 Conclusions print 1.36 V cm; p.2 Sec. 2 prints 1.4 V cm once. The repeated printed reading is kept with the conflict in notes, and a printed value is never replaced by a recomputation; 1.4 is not consistent with 6.7 V either (6.7 x 0.2 = 1.34). A VpiL the paper prints as its own measured result is measured'
+  cmp_valdez2026_mod_a-m4:
+    basis: author_estimate
+    notes: 'Total device insertion loss 1.75 dB (p.1), called on-chip insertion loss in the conclusions (p.3); the fiber-to-fiber spectrum of Fig. 2(a) peaks near -3.5 dB, so an edge-coupling loss was removed, but how it was obtained is not stated (origin not stated); abstract places the value in the C-band; wavelength from the device''s operating wavelength'
+    why: 'p.1 Sec. 1 / p.3 Conclusions / p.3 Fig. 2(a): an on-chip loss that removes a coupler loss of unstated origin rests on an unstated input (rule 4) -> author_estimate; scope device_total with edge coupling excluded kept'
+  cmp_geravand2025_mod_a-m2:
+    basis: measured
+    notes: 'Printed as measured: "a modulation efficiency of 0.96 V.cm at 0.5 V reverse bias is measured" with VpiL = FSR x pi R / (dlambda/dV) (resonance-shift definition; differs from the phase-fit Vpi in row m1); wavelength from the device''s operating wavelength'
+    why: 'p.9: the paper prints 0.96 V cm as its own measured result at 0.5 V reverse bias; a VpiL the paper prints as its own measured result is measured (the converted basis was derived)'
+  cmp_geravand2025_mod_b-m7:
+    basis: measured
+    why: 'p.11 Sec. Coherent transmission / Fig. 6(d) caption: "We achieve 1 Tb/s or greater on net data rate" (shaded markers, B2B and 80 km) is printed as the authors'' own result; a net rate the paper prints as its own result is measured'
+  cmp_geravand2025_mod_b-m15:
+    basis: measured
+    why: 'p.10: "The recorded highest net bit rate is 524.19 Gb/s/pol, given by 130 GB 32QAM with a 24% FEC" is printed as the authors'' own result; a net rate the paper prints as its own result is measured'
+  cmp_taghavi2024_mod_a-m13:
+    basis: measured
+    notes: 'Table 2 DC value of this work (printed 1.05 V.dB); consistent with 0.5 V x 0.05 cm x 42 dB/cm; wavelength from the device''s operating wavelength'
+    why: 'p.22 Table 2: the DC VpiL-alpha is printed as the device''s own result from its measured Vpi and recorded loss; a product the paper prints as its own measured result is measured'
+  cmp_taghavi2024_mod_a-m11:
+    basis: author_estimate
+    notes: 'IL about 2.1 dB from the Fig. 3(d) spectrum, which is normalized versus the grating-coupler loss; how that coupler loss was obtained is not stated (origin not stated); the authors attribute about 1.6 dB to FLS propagation and about 0.5 dB to FN-LC absorption (from similar polymer-coated structures); the 2.6 dB row adds the Vpi/2 bias loss; wavelength from the device''s operating wavelength'
+    why: 'p.7 Characterization / p.25 Fig. 3(d) caption ("normalized versus grating coupler loss"): an on-chip loss that subtracts a coupler loss of unstated origin is author_estimate (rule 4)'
+  cmp_liu2025d_mod_a-m1:
+    condition: QPSK on a linear-frequency-modulated RF carrier (LFM-QPSK; Fig. 3(b) spectrogram near 30 GHz) received wirelessly by the on-chip bow-tie antenna; 23, 33 and 43 cm links; EVM 15.5, 16.1 and 16.8 percent, below the 17.5 percent 3GPP QPSK threshold
+    why: 'p.7 Fig. 3(b),(e) / p.8: the paper states no LFM carrier frequency (30.5 GHz is the antenna resonance and ring FSR, p.4); the condition no longer names one'
+  cmp_liu2025d_mod_a-m2:
+    condition: QPSK on a linear-frequency-modulated RF carrier (LFM-QPSK; Fig. 3(b) spectrogram near 30 GHz) received wirelessly by the on-chip bow-tie antenna; 23, 33 and 43 cm links; EVM 15.5, 16.1 and 16.8 percent, below the 17.5 percent 3GPP QPSK threshold
+    why: 'p.7 Fig. 3(b),(e) / p.8: the paper states no LFM carrier frequency (30.5 GHz is the antenna resonance and ring FSR, p.4); the condition no longer names one'
+add_metrics:
+- metric_id: cmp_larocque2024_mod_a-m17
+  component_id: cmp_larocque2024_mod_a
+  parameter: footprint_um2
+  value: '8000'
+  unit: um2
+  condition: IQ modulator footprint as stated (40 um by 200 um)
+  basis: derived
+  locator: p.6 Discussion
+  notes: 'formula: 40 um x 200 um = 8000 um2 (the paper prints "a footprint of 40-by-200 um2")'
+  why: 'p.6 Discussion: footprint printed as 40-by-200 um2; the area is arithmetic on the stated dimensions (rule 4: derived, formula in notes)'
+- metric_id: cmp_liu2025d_mod_a-m5
+  component_id: cmp_liu2025d_mod_a
+  parameter: footprint_um2
+  value: '3400000'
+  unit: um2
+  condition: whole receiver chip (bow-tie antenna and microring modulator), as stated
+  basis: derived
+  locator: p.2 abstract
+  notes: 'formula: 2 mm x 1.7 mm = 3.4 mm2 = 3.4e6 um2 (the paper prints "a compact footprint of 2x1.7 mm2")'
+  why: 'p.2 abstract: footprint printed as 2x1.7 mm2; area and unit conversion are arithmetic on the stated dimensions (rule 4: derived)'
+- metric_id: cmp_valdez2026_mod_a-m11
+  component_id: cmp_valdez2026_mod_a
+  parameter: extinction_db
+  value: '18'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  wavelength_max_nm: '1552'
+  band: c_band
+  condition: resonance-dip extinction of the deepest (critically coupled) RAMZM resonances in the static fiber-to-fiber transmission spectrum, no drive
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(a)
+  notes: 'Read off Fig. 2(a) (left axis, RAMZM transmission): maximum near -3.5 to -4 dB, deepest dips near -22 dB between 1550 and 1552 nm; reading uncertainty about +-2 dB; the text says only that resonance regions with a high extinction ratio correspond to critical coupling (p.2)'
+  why: 'p.2 Sec. 2 / p.3 Fig. 2(a): the device''s static resonance extinction is shown but no ER row existed (ER first); figure value with the reading uncertainty in notes'

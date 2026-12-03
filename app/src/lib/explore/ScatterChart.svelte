@@ -5,8 +5,9 @@
 	import Plot from './Plot.svelte';
 	import PointTip from './PointTip.svelte';
 	import { ui } from '../state.svelte';
-	import { groupColor, plotTheme, GROUP_ORDER } from './colors';
-	import { logDtick, type Omitted, type Pt } from './logic';
+	import type { Component } from '../components.svelte';
+	import { groupColor, plotTheme, slotColor, GROUP_ORDER } from './colors';
+	import { logDtick, type ColorBy, type Omitted, type Pt } from './logic';
 
 	interface PanelSpec {
 		pts: Pt[];
@@ -34,6 +35,10 @@
 		emptyText?: string;
 		headerExtra?: Snippet;
 		wide?: boolean;
+		/** colour by something other than the platform family (the points' `group` must be its keys); adds a legend row */
+		colorBy?: ColorBy;
+		/** extra lines of the hover card */
+		tipLines?: (c: Component) => string[];
 	}
 	let {
 		letter,
@@ -53,8 +58,14 @@
 		xRange,
 		emptyText = 'no component in the filter reports both values',
 		headerExtra,
-		wide = false
+		wide = false,
+		colorBy,
+		tipLines
 	}: Props = $props();
+
+	const groups = $derived(colorBy ? colorBy.groups : GROUP_ORDER);
+	const colorOf = (g: string) => (colorBy ? slotColor(colorBy.slot(g), ui.theme) : groupColor(g, ui.theme));
+	const legend = $derived(colorBy ? colorBy.groups.filter((g) => panels.some((p) => p.pts.some((t) => t.group === g))) : []);
 
 	const th = $derived(plotTheme(ui.theme));
 	const nPan = $derived(panels.length);
@@ -93,10 +104,10 @@
 		const out: any[] = [];
 		panels.forEach((panel, pi) => {
 			const ax = { xaxis: 'x', yaxis: yRef(pi) };
-			for (const g of GROUP_ORDER) {
+			for (const g of groups) {
 				const pts = panel.pts.filter((p) => p.group === g);
 				if (!pts.length) continue;
-				const color = groupColor(g, ui.theme);
+				const color = colorOf(g);
 				out.push({
 					type: 'scatter',
 					mode: 'markers',
@@ -233,7 +244,9 @@
 		if (gdEl) recompute(gdEl);
 	});
 
-	function place(x: number, y: number, w = 340, h = 260): { left: number; top: number } {
+	// the card grows by one line for the colour attribute and one per extra line (about 15 px each)
+	const cardH = $derived(260 + (colorBy ? 15 : 0) + (tipLines ? 45 : 0));
+	function place(x: number, y: number, w = 340, h = cardH): { left: number; top: number } {
 		const W = wrap?.clientWidth ?? 600;
 		const H = wrap?.clientHeight ?? 400;
 		let left = x + 14;
@@ -266,6 +279,13 @@
 			</span>
 		{/if}
 	</header>
+	{#if colorBy && legend.length}
+		<div class="lg">
+			{#each legend as g (g)}
+				<span class="it" data-tip="{colorBy.title}: {colorBy.label(g)}"><i class="sw" style="background:{colorOf(g)}"></i>{colorBy.label(g)}</span>
+			{/each}
+		</div>
+	{/if}
 	<div class="body" bind:this={wrap} onpointerdown={pdown} onclick={wclick} role="presentation">
 		<Plot data={traces} {layout} {onhover} {onunhover} {onclick} onafterplot={recompute} bind:gd={gdEl} />
 		{#if omitted.plotted === 0}<div class="empty muted">{emptyText}</div>{/if}
@@ -277,13 +297,13 @@
 					<button class="x" aria-label="Unpin" data-tip="Unpin" onclick={() => (pins = pins.filter((q) => `${q.panel}|${q.id}` !== p.key))}>
 						<svg viewBox="0 0 10 10" width="8" height="8"><path d="M1 1 L9 9 M9 1 L1 9" stroke="currentColor" stroke-width="1.4" /></svg>
 					</button>
-					<PointTip {pt} {classLabel} pinned />
+					<PointTip {pt} {classLabel} {colorBy} {tipLines} pinned />
 				</div>
 			{/if}
 		{/each}
 		{#if hover && hoverPt}
 			{@const pos = place(hover.x, hover.y)}
-			<div class="float" style="left:{pos.left}px; top:{pos.top}px"><PointTip pt={hoverPt} {classLabel} /></div>
+			<div class="float" style="left:{pos.left}px; top:{pos.top}px"><PointTip pt={hoverPt} {classLabel} {colorBy} {tipLines} /></div>
 		{/if}
 	</div>
 </section>
@@ -331,6 +351,27 @@
 		height: 20px;
 		font-size: 10px;
 		padding: 0 6px;
+	}
+	.lg {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 10px;
+		padding: 3px 8px;
+		flex: none;
+		font-size: 10px;
+		color: var(--ink-2);
+		border-bottom: 1px solid var(--border);
+	}
+	.lg .it {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		white-space: nowrap;
+	}
+	.lg .sw {
+		width: 8px;
+		height: 8px;
+		display: inline-block;
 	}
 	.body {
 		position: relative;
