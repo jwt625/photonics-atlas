@@ -1,0 +1,144 @@
+# Audit patch lit_410 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_410-audit.md).
+# 55 metrics: 54 ok / 1 imprecise / 0 wrong; 7 components: 2 ok / 5 imprecise / 0 wrong (marsili2013 notes appended for the record only). 4 misses added (judgment call).
+# After the patch: 7 components, 59 metrics.
+# Fixes: marsili2013 Fig. 2(c) end-point reads and device-identity evidence in notes; padmaraju2012 fab org_cornell_university
+# (stated place, D448; borderline, revertible); li2012d disk sizes read as diameters (radius_um 3000 / 1000 derived, revertible:
+# drop the four add_metrics and the five li2012d notes ops) and the mode G cross-check in the 6 mm notes.
+components:
+  cmp_lit_marsili2013_wsi_snspd:
+    notes: 'Fab empty: no fabrication statement for these devices (''After fabrication, a device could be removed from the
+      wafer'', p.14); authors at NIST and JPL; the WSi fabrication was reported earlier (ref. 17). 16 SNSPDs from four fabrication
+      runs were characterized (p.3); the Fig. 1 values are for the best device. Figs. 3-4 share ISW = 4 uA with Fig. 1; Fig.
+      2 does not name the device and is treated as the same detector system (judgment call; audit check: the Fig. 2(c) markers
+      at 1550 nm read SDEmax about 93.1 % and SDEmin about 79.6 % at IB = 3.8 uA, matching the Fig. 1 best-device values 93.2
+      / 80.5 % at 3 uA, and the Fig. 2 caption lists the same 4.5 nm x 120 nm, 200 nm pitch nanowires). Platform empty: normal-incidence
+      optical stack, not a waveguide (D422, reddy2020 precedent). Not entered (no registry parameter): critical temperature
+      Tc = 3.7 K (p.7), cut-off current Ico = 1.5 uA (inflection of SDE vs IB, p.3), nanowire pitch 200 nm (pitch_um is a
+      channel pitch). Optical-stack layer thicknesses kept in core_material (no role-specific parameter for this stack). Not
+      entered as cited or setup: zirconia-sleeve alignment accuracy +/- 3 um (ref. 19), AR-coated fiber reflectivity below
+      0.3 % (setup fiber). Projections (cold filter, SNAP reset below 10 ns) not entered. System jitter attributed to readout-circuit
+      noise (p.9).'
+    why: 'audit: records the figure evidence for the Fig. 2 device identity (judgment call a); notes only'
+  cmp_lit_padmaraju2012_ring_r6_pin:
+    fab_org_ids: org_cornell_university
+    notes: 'Device of the 10 Gb/s carrier-injection ring modulator thermally stabilized by feedback (p.3). Facility: ''fabricated
+      at the Cornell Nanofabrication Facility'' (p.3; registry alias of org_cornell_nanoscale_facility); fab org_cornell_university:
+      the sentence states the place where this device was fabricated (stated place, D448; ma2020a ''Device fabrication was
+      performed at ... CNF, Cornell'' and riemensberger2012 ''fabricated at the Center for Microfabrication (CMi) at EPFL''
+      precedents: fab = the facility''s parent org, facility = the named facility); borderline (audit judgment call), authors
+      at Columbia and Cornell; further fabrication details in ref. 17 (authors'' earlier work). Modulator and link values
+      not entered (rule 2; EO-atlas candidate): 10 Gb/s NRZ with 1.1 Vpp at 0.4 V bias and pre-emphasis, feedback DC bias
+      swing 0.15-0.50 V, BER power penalties 0.6 / 0.4 / 2.4 dB, error-free operation under 4 K and 8 K, 5 kHz fluctuations.
+      The 18 kHz thermal-modulation bandwidth is the 647 nm heating laser''s (setup). Operating wavelength about 1548.9 nm
+      (Fig. 3(b) axis).'
+    why: 'audit: p.3 ''fabricated at the Cornell Nanofabrication Facility'' names where the device was made, which D448 /
+      Contract v7 treat as a stated place (fab = parent org org_cornell_university, facility kept); the staged precedents
+      sapra2019 / almeida2003 do not apply (sapra2019 fab came from a first-person statement, almeida2003 says only ''performed
+      in part'')'
+  cmp_lit_li2012d_wedge_disk_6mm:
+    notes: 'Fab empty: ''fabricated on a silicon wafer using only lithography and a combination of wet and dry etching'' (p.5)
+      with no org; fabrication details in ref. 10 (the authors'' earlier wedge-resonator paper). Facility empty: the acknowledgment
+      lists the Kavli NanoScience Institute among sources of financial support (program acknowledgment, D80c), not as a place
+      of work. Fiber-taper coupling (p.5). Size printed as ''6 mm'' without the word diameter or radius; read as the diameter
+      (radius_um 3000 derived, audit judgment call): p.7 ties the FSR dispersion to ''the resonator diameter'', and the measured
+      10.8230 GHz FSR would need a group index of about 0.73 for a 6 mm radius (about 1.47 for a 3 mm radius, c / (2 pi R
+      FSR)). The p.4 precision example (''a 6 mm disk resonator with a cavity Q of 200 million'', 10 FSR measurements) does
+      not repeat the wedge angle; Fig. 3(c) uses the same 10.8230 GHz as its FSR reference, with the fundamental mode G at
+      0 MHz offset, so the example is consistent with mode G of this device and is entered on this row (judgment call). Not
+      entered: the Q range ''several hundred million to nearly 1 billion'' (devices of ref. 10, D259 / D408); about 1 MHz
+      FSR difference between neighbouring transverse mode families and the per-mode FSRs of Fig. 3(c) (no per-family parameter,
+      mapping uncertain for orders 4-6); FEM-simulated FSRs for alpha / T = 12.2 deg / 9.7 um, 12.0 / 9.5, 12.0 / 9.7; FSR
+      measurement uncertainty about 100 kHz (method precision).'
+    why: 'audit: size read as the diameter (radius row added) and the mode G cross-check recorded (p.4, p.6 Fig. 3(c), p.7)'
+  cmp_lit_li2012d_wedge_disk_2mm_a20:
+    notes: 'Fab empty: ''fabricated on a silicon wafer using only lithography and a combination of wet and dry etching'' (p.5)
+      with no org; fabrication details in ref. 10 (the authors'' earlier wedge-resonator paper). Facility empty: the acknowledgment
+      lists the Kavli NanoScience Institute among sources of financial support (program acknowledgment, D80c), not as a place
+      of work. Fiber-taper coupling (p.5). One of three 2 mm disks with wedge angles about 10, 20 and 30 deg (Fig. 4(b)-(d));
+      size printed as ''2 mm'', read as the diameter (radius_um 1000 derived, audit judgment call): p.7 ties the FSR dispersion
+      to ''the resonator diameter'', and the 32.9382 GHz FSR of this disk would need a group index of about 0.72 for a 2 mm
+      radius (about 1.45 for 1 mm). Not entered: simulated Delta FSR curves of Fig. 4(b) and the D values of Fig. 4(c) (D
+      in ps/nm/km has no registry parameter). This is the device of Fig. 4(a) (alpha ~ 20 deg, T ~ 8 um) and the abstract''s
+      2 mm disk (FSR 32.9382 GHz, Q 150 million); its Fig. 4(b) 1550 nm marker reads 12.2 kHz, equal to the printed fit, so
+      it is not entered twice. RMS FSR error 180 kHz and relative precision 5.5e-6 are method precision (not entered).'
+    why: 'audit: size read as the diameter, radius row added (judgment call b)'
+  cmp_lit_li2012d_wedge_disk_2mm_a10:
+    notes: 'Fab empty: ''fabricated on a silicon wafer using only lithography and a combination of wet and dry etching'' (p.5)
+      with no org; fabrication details in ref. 10 (the authors'' earlier wedge-resonator paper). Facility empty: the acknowledgment
+      lists the Kavli NanoScience Institute among sources of financial support (program acknowledgment, D80c), not as a place
+      of work. Fiber-taper coupling (p.5). One of three 2 mm disks with wedge angles about 10, 20 and 30 deg (Fig. 4(b)-(d));
+      size printed as ''2 mm'', read as the diameter (radius_um 1000 derived, audit judgment call): p.7 ties the FSR dispersion
+      to ''the resonator diameter'', and the 32.9382 GHz FSR of the alpha 20 deg disk of the same printed size would need
+      a group index of about 0.72 for a 2 mm radius (about 1.45 for 1 mm). Not entered: simulated Delta FSR curves of Fig.
+      4(b) and the D values of Fig. 4(c) (D in ps/nm/km has no registry parameter).'
+    why: 'audit: size read as the diameter, radius row added (judgment call b)'
+  cmp_lit_li2012d_wedge_disk_2mm_a30:
+    notes: 'Fab empty: ''fabricated on a silicon wafer using only lithography and a combination of wet and dry etching'' (p.5)
+      with no org; fabrication details in ref. 10 (the authors'' earlier wedge-resonator paper). Facility empty: the acknowledgment
+      lists the Kavli NanoScience Institute among sources of financial support (program acknowledgment, D80c), not as a place
+      of work. Fiber-taper coupling (p.5). One of three 2 mm disks with wedge angles about 10, 20 and 30 deg (Fig. 4(b)-(d));
+      size printed as ''2 mm'', read as the diameter (radius_um 1000 derived, audit judgment call): p.7 ties the FSR dispersion
+      to ''the resonator diameter'', and the 32.9382 GHz FSR of the alpha 20 deg disk of the same printed size would need
+      a group index of about 0.72 for a 2 mm radius (about 1.45 for 1 mm). Not entered: simulated Delta FSR curves of Fig.
+      4(b) and the D values of Fig. 4(c) (D in ps/nm/km has no registry parameter).'
+    why: 'audit: size read as the diameter, radius row added (judgment call b)'
+metrics:
+  cmp_lit_marsili2013_wsi_snspd-m3:
+    notes: 'Printed in the abstract and conclusion (SDE > 90 %). Only SDEmax exceeds 90 % in Fig. 2(c); pixel-calibrated read
+      of the Fig. 2(c) render (ticks 90 / 80 % at 96 px per 10 %, +/- 0.3 %): the SDEmax end points at 1520 and 1610 nm both
+      read about 89.5 %, the 1525 and 1605 nm points about 90 %, the points between above 90 %; printed bound kept (D417).
+      Temperature not printed for Fig. 2.'
+    why: 'audit: the staged note flagged only the 1520 nm end; the 1610 nm end point also reads about 89.5 % (p.6 Fig. 2(c))'
+add_metrics:
+- metric_id: cmp_lit_li2012d_wedge_disk_6mm-m6
+  component_id: cmp_lit_li2012d_wedge_disk_6mm
+  parameter: radius_um
+  value: '3000'
+  unit: um
+  condition: outer disk radius from the printed disk size (taken as the diameter)
+  basis: derived
+  locator: p.5 Sec. 3; p.6 Fig. 3 caption; p.4 Sec. 2
+  notes: 'Printed ''6 mm'' (size, the word diameter or radius not printed); 6 mm / 2 (derived). Diameter reading: p.7 says
+    the FSR dispersion depends on ''the resonator diameter'', and the measured 10.8230 GHz FSR (p.4) gives a group index of
+    about 1.47 with R = 3 mm and about 0.73 (below 1, impossible) with R = 6 mm.'
+  why: 'miss (judgment call b): the paper''s own FSR excludes the radius reading of the printed size; radius_um derived as
+    half the printed size'
+- metric_id: cmp_lit_li2012d_wedge_disk_2mm_a20-m8
+  component_id: cmp_lit_li2012d_wedge_disk_2mm_a20
+  parameter: radius_um
+  value: '1000'
+  unit: um
+  condition: outer disk radius from the printed disk size (taken as the diameter)
+  basis: derived
+  locator: p.1 Abstract; p.7 Fig. 4 caption; p.8 Sec. 4
+  notes: 'Printed ''2 mm'' (size, the word diameter or radius not printed); 2 mm / 2 (derived). Diameter reading: p.7 says
+    the FSR dispersion depends on ''the resonator diameter'', and the 32.9382 GHz FSR of the alpha 20 deg disk (p.1, Fig.
+    4(a)) gives a group index of about 1.45 with R = 1 mm and about 0.72 (below 1, impossible) with R = 2 mm.'
+  why: 'miss (judgment call b): the paper''s own FSR excludes the radius reading of the printed size; radius_um derived as
+    half the printed size'
+- metric_id: cmp_lit_li2012d_wedge_disk_2mm_a10-m5
+  component_id: cmp_lit_li2012d_wedge_disk_2mm_a10
+  parameter: radius_um
+  value: '1000'
+  unit: um
+  condition: outer disk radius from the printed disk size (taken as the diameter)
+  basis: derived
+  locator: p.1 Abstract; p.7 Fig. 4 caption; p.8 Sec. 4
+  notes: 'Printed ''2 mm'' (size, the word diameter or radius not printed); 2 mm / 2 (derived). Diameter reading: p.7 says
+    the FSR dispersion depends on ''the resonator diameter'', and the 32.9382 GHz FSR of the alpha 20 deg disk (p.1, Fig.
+    4(a)) gives a group index of about 1.45 with R = 1 mm and about 0.72 (below 1, impossible) with R = 2 mm.'
+  why: 'miss (judgment call b): the paper''s own FSR excludes the radius reading of the printed size; radius_um derived as
+    half the printed size'
+- metric_id: cmp_lit_li2012d_wedge_disk_2mm_a30-m5
+  component_id: cmp_lit_li2012d_wedge_disk_2mm_a30
+  parameter: radius_um
+  value: '1000'
+  unit: um
+  condition: outer disk radius from the printed disk size (taken as the diameter)
+  basis: derived
+  locator: p.1 Abstract; p.7 Fig. 4 caption; p.8 Sec. 4
+  notes: 'Printed ''2 mm'' (size, the word diameter or radius not printed); 2 mm / 2 (derived). Diameter reading: p.7 says
+    the FSR dispersion depends on ''the resonator diameter'', and the 32.9382 GHz FSR of the alpha 20 deg disk (p.1, Fig.
+    4(a)) gives a group index of about 1.45 with R = 1 mm and about 0.72 (below 1, impossible) with R = 2 mm.'
+  why: 'miss (judgment call b): the paper''s own FSR excludes the radius reading of the printed size; radius_um derived as
+    half the printed size'

@@ -1,0 +1,142 @@
+# Audit patch lit_409 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_409-audit.md).
+# 65 metrics: 48 ok / 16 imprecise / 1 wrong; 10 components: 9 ok / 1 imprecise / 0 wrong. 0 misses added.
+# After the patch: 10 components, 64 metrics.
+# Fixes: alexander2018 Fig. S3 rib after-PZT 6.3 -> 6.6 dB/cm and O-band sample 1 0.55 -> 0.6 dB/cm (PDF vector-path
+# reads), O-band 'about 1 dB/cm' row at 1310 nm inferred instead of a 1260-1360 nm hold range, wavelength_inferred on
+# confinement, 5-6 dB/cm and ring band rows (rule 8); pernice2012c FSR wavelength 1546 nm inferred; wang2019d unity-gain
+# responsivity 0.75 A/W deleted (cited model input, ref. [5] via ref. [11]), Rs cross-note to lit:wang2019c.
+components:
+  cmp_lit_wang2019d_apd_w4_l10:
+    notes: 'Platform soi from the Fig. 2 schematic (220 nm n+ Si layer on SiO2, waveguide-fed); the text does not name the
+      wafer. Not entered: unity-gain responsivity 0.75 A/W (Table I model input; the authors'' compact-model paper ref. [11]
+      = lit:wang2019c gives it as ''from measurements [5]'', rule 3); DC punch-through voltage about -2 V (p.2, Fig. 4; no
+      registry parameter); Table I circuit-model elements other than Rs (Rp 20.9 ohm, Lp 40 pH, Cp 9.5 fF, Rd, Cd 48.2 / 42.3
+      / 0 fF, Rl, Ca 89.5 / 89.5 / 28 fF, Ra, La at M = 3 / 10 / 17; element values, not a device capacitance), tau_m 0.58
+      ps (computed from the cited 276 GHz GBP), the fitted RIN -137.6 dB/Hz and 6 uA receiver thermal noise (setup), receiver
+      sensitivities (link level, D851; kept in the data-rate conditions), the Sec. IV-V sensitivity and link-energy analyses
+      (assumed laser RIN, modulator ER, TIA, CMOS coefficients; Tables II-III, Figs. 11-13). The 25 GHz MZM, EDFA, tunable
+      filter and instruments are setup (rule 13). Fab empty: the paper states no fabrication place or process (D80b); all
+      authors at Hewlett Packard Labs. The same device was first reported in the authors'' ref. [5] (Optica 2016, lit:huang2016b,
+      fab A*STAR IME there); values this paper attributes to ref. [5] are not entered (D259 / D408): maximum bandwidth 25
+      GHz at gains 5-10, GBP 276 GHz, 25 Gb/s NRZ, the -25 dBm sensitivity at 12.5 Gb/s.'
+    why: 'audit: the Table I unity-gain responsivity row is deleted (cited model input, ref. [5] via ref. [11]); listed under
+      not entered'
+metrics:
+  cmp_lit_alexander2018_pzt_sin_wire_cband-m1:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''have an estimated loss of 5 to 6 dB/cm'' for the PZT-covered wire waveguides (own cutback, rule 4: measured,
+      ''estimated'' quoted). Wavelength 1550 nm from the Fig. S3(a) caption; Fig. S3(c) shows the fitted loss vs wavelength
+      1510-1575 nm (about 4.8-6.6 dB/cm, standard deviation band about +/- 1.5 dB/cm). The 5-6 dB/cm sentence (p.9) states
+      no wavelength: 1550 nm is the Fig. S3(a) cutback caption wavelength, so inferred (rule 8). Fig. S3(a) green fit slope
+      (PDF vector path) 4.9 dB/cm at 1550 nm; Fig. S3(c) red curve 4.8-6.7 dB/cm over 1511-1574 nm.'
+    why: 'p.9 Supp. S2: the printed 5-6 dB/cm carries no wavelength; 1550 nm comes from the Fig. S3(a) caption (rule 8: wavelength_inferred
+      true)'
+  cmp_lit_alexander2018_pzt_sin_wire_cband-m3:
+    wavelength_inferred: 'true'
+    notes: Printed 'approximately 0.23 (for both rib and wire waveguides)'; fraction x 100 (simulated value, D83f). The confinement
+      sentence (p.9) gives no wavelength; 1550 nm is the Fig. S3(a) caption wavelength of the C-band loss sets (inferred,
+      rule 8).
+    why: 'p.9 Supp. S2: simulated confinement printed without a wavelength; 1550 nm inferred from the Fig. S3(a) caption (rule
+      8)'
+  cmp_lit_alexander2018_pzt_sin_rib_cband-m3:
+    wavelength_inferred: 'true'
+    notes: Printed 'approximately 0.23 (for both rib and wire waveguides)'; fraction x 100 (simulated value, D83f). The confinement
+      sentence (p.9) gives no wavelength; 1550 nm is the Fig. S3(a) caption wavelength of the C-band loss sets (inferred,
+      rule 8).
+    why: 'p.9 Supp. S2: simulated confinement printed without a wavelength; 1550 nm inferred from the Fig. S3(a) caption (rule
+      8)'
+  cmp_lit_alexander2018_pzt_sin_wg_oband_cmp-m5:
+    wavelength_inferred: 'true'
+    why: 'p.9 Supp. S2: simulated confinement printed without a wavelength; 1310 nm inferred from the Fig. S3(d) caption,
+      as the row note already says (rule 8)'
+  cmp_lit_alexander2018_pzt_sin_wg_oband_cmp-m1:
+    wavelength_nm: '1310'
+    wavelength_max_nm: ''
+    wavelength_inferred: 'true'
+    notes: Printed 'around 1 dB/cm' (p.2), 'alpha about 1 dB/cm' (abstract), 'down to 1 dB/cm' (p.1), 'below 1 dB/cm' (p.9);
+      no wavelength with any of them. Wavelength inferred (rule 8) from the Fig. S3(d) cutback caption (1310 nm); the paper
+      does not say the value holds over 1260-1360 nm, and the Fig. S3(e) curves span about 0.52-1.69 dB/cm across that range
+      (sample 2 about 1.7 dB/cm near 1269 nm). Per-sample figure readings in m2-m4 (about 0.6-1.4 dB/cm at 1310 nm).
+    why: 'p.2 / p.9: the statement gives no wavelength and no claim that 1 dB/cm holds over 1260-1360 nm (Fig. S3(e) sample
+      2 reaches about 1.7 dB/cm); wavelength = Fig. S3(d) caption 1310 nm, inferred (rule 7, rule 8)'
+  cmp_lit_alexander2018_pzt_sin_rib_cband-m1:
+    value: '6.6'
+    notes: 'Read off the red ''After PZT deposition'' curve of Fig. S3(b) at 1550 nm from the PDF vector path (axis ticks
+      0 / -5 / -10 dB/cm and 1520 / 1540 / 1560 nm): -6.57 dB/cm (+/- 0.05 dB/cm; plotted negative, stored positive); the
+      Fig. S3(a) blue cutback fit gives the same 6.57 dB/cm at 1550 nm. The shaded standard deviation of the fitted slope
+      spans about 5.1-8.0 dB/cm there; the curve runs 7.2 (1510 nm) to 5.7 dB/cm (1570 nm).'
+    why: 'p.9 Fig. S3(b): vector-path read of the red curve at 1550 nm is 6.57 dB/cm (Fig. S3(a) blue fit slope also 6.57
+      dB/cm over 5 cm), not 6.3; std band 5.1-8.0, not 4.8-7.8'
+  cmp_lit_alexander2018_pzt_sin_wg_oband_cmp-m2:
+    value: '0.6'
+    notes: 'Read off the blue ''Sample 1'' curve of Fig. S3(e) at 1310 nm from the PDF vector path (axis ticks 0 / -1 / -2
+      dB/cm, 1260-1360 nm): -0.60 dB/cm (+/- 0.02 dB/cm; plotted negative, stored positive); the Fig. S3(d) blue cutback fit
+      gives 0.60 dB/cm at 1310 nm. The curve varies from about 1.05 (1260 nm) to 0.52 dB/cm (1324 nm) across 1260-1360 nm.'
+    why: 'p.9 Fig. S3(e): vector-path read of the sample 1 curve at 1310 nm is 0.60 dB/cm (Fig. S3(d) blue fit slope 11.5
+      dB over 19 cm = 0.60 dB/cm), not 0.55'
+  cmp_lit_alexander2018_pzt_ring_r100_cband-m1:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''a loaded Q factor of 2230''. Band: the device is described as a C-band (1530-1565 nm) ring; Fig. 1(d)
+      spans about 1540-1552 nm. No wavelength printed with the value (rule 8, inferred).'
+    why: 'p.2-3: the C band is stated for the device, not with the value (rule 8: wavelength_inferred true with the reason
+      in notes)'
+  cmp_lit_alexander2018_pzt_ring_r100_cband-m2:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''free-spectral range about 1.7 nm''. Band: the device is introduced as a C-band (1530-1565 nm) ring (p.2);
+      no wavelength printed with the value (rule 8, inferred).'
+    why: 'p.2-3: the C band is stated for the device, not with the value (rule 8: wavelength_inferred true with the reason
+      in notes)'
+  cmp_lit_alexander2018_pzt_ring_r100_cband-m3:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''about -13.4 pm/V'' (Fig. 1(f) fit label ''-13.4 pm/V''); sign as printed (blue shift with voltage).
+      Linear fit of own data (D80a). EO-atlas candidate. Band: the device is introduced as a C-band (1530-1565 nm) ring (p.2);
+      no wavelength printed with the value (rule 8, inferred).'
+    why: 'p.2-3: the C band is stated for the device, not with the value (rule 8: wavelength_inferred true with the reason
+      in notes)'
+  cmp_lit_alexander2018_pzt_ring_r100_cband-m4:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''decaying towards a stable value of about -13.5 pm/V''; Fig. 2 fit (13.5 + 2.0 exp(-t / 2.26 h)) pm/V
+      plotted as a magnitude. Sign as printed in the text. Band: the device is introduced as a C-band (1530-1565 nm) ring
+      (p.2); no wavelength printed with the value (rule 8, inferred).'
+    why: 'p.2-3: the C band is stated for the device, not with the value (rule 8: wavelength_inferred true with the reason
+      in notes)'
+  cmp_lit_alexander2018_pzt_ring_r40_oband-m1:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''a Q-factor of 1820'' (unqualified Q -> q_loaded). Band: the device is described as an O-band (1260-1360
+      nm) ring. No wavelength printed with the value (rule 8, inferred).'
+    why: 'p.7 Supp. S1: the O band is stated for the device, not with the value (rule 8: wavelength_inferred true with the
+      reason in notes)'
+  cmp_lit_alexander2018_pzt_ring_r40_oband-m2:
+    wavelength_inferred: 'true'
+    notes: 'Band: the device is introduced as an O-band (1260-1360 nm) ring (p.7 Supp. S1); no wavelength printed with the
+      value (rule 8, inferred).'
+    why: 'p.7 Supp. S1: the O band is stated for the device, not with the value (rule 8: wavelength_inferred true with the
+      reason in notes)'
+  cmp_lit_alexander2018_pzt_ring_r40_oband-m3:
+    wavelength_inferred: 'true'
+    notes: 'Printed ''about -10 pm/V'' (Fig. S2(c) linear fit); sign as printed. EO-atlas candidate. Band: the device is introduced
+      as an O-band (1260-1360 nm) ring (p.7 Supp. S1); no wavelength printed with the value (rule 8, inferred).'
+    why: 'p.7 Supp. S1: the O band is stated for the device, not with the value (rule 8: wavelength_inferred true with the
+      reason in notes)'
+  cmp_lit_pernice2012c_gst_sin_ring_r10-m3:
+    wavelength_nm: '1546'
+    wavelength_inferred: 'true'
+    notes: 'See the n_g conflict in the component notes. Wavelength inferred (rule 8): the FSR sentence gives none; 1546 nm
+      is the resonance of Fig. 2(c) (zoom box of Fig. 2(b)), the device being designed for 1550 nm (p.1).'
+    why: 'p.2: FSR printed without a wavelength; the design operates around 1550 nm with the analysed resonance at 1546 nm
+      (Fig. 2(c) caption); rule 8'
+  cmp_lit_wang2019d_apd_w4_l10-m11:
+    notes: S-parameter equivalent-circuit fit of own data (D80a). Table I equals the gain-3 / 10 / 17 columns of the authors'
+      compact-model paper (ref. [11] = lit:wang2019c, Rs = 10 ohm there as well); this paper attributes the model to refs.
+      [11], [12] (p.2) but not the extracted values, so the row stays (D408 reading; coordinator question 5).
+    why: 'p.2 Sec. II / p.4 Table I: cross-note to the identical lit:wang2019c Rs value (same device, same S11 fit); kept
+      under D408'
+delete_metrics:
+- id: cmp_lit_wang2019d_apd_w4_l10-m12
+  why: 'p.4 Table I / p.3 Sec. II: the unity-gain responsivity R is a model input, not a value this paper measures; the authors''
+    compact-model paper that Table I reproduces (ref. [11] = lit:wang2019c, p.3) states ''R = 0.75 A/W from measurements [5]''
+    (ref. [5] = lit:huang2016b, whose 4 x 10 um device has about 59 % QE, about 0.74 A/W). A value cited from earlier work
+    is not entered (rule 3, D259); coordinator question 5'
+delete_components: []
+add_components: []
+add_metrics: []

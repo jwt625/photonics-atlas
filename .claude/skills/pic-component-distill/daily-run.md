@@ -90,7 +90,10 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
    and re-check. Supply: `build_supply_staging.py lit_NN --check-review`, `zip -qr $S/supply_before_lit_NN_$TS.zip
    data/supply`, `--merge`.
 9. After the last merge, Coordinator workflow steps 4 (aggregate, people backup, two byte-identical
-   `build_people.py` runs, `derive_transitions.py`) and 7 (builds and checks), then:
+   `build_people.py` runs, `derive_transitions.py`) and 7 (builds and checks). Any repeat of the people build that
+   day (after a header fix) starts with `git checkout HEAD -- data/people/{people,affiliation_observations,person_xref,person_aliases}.csv`:
+   the builder reads the previous observations from those files, and a rebuild over a same-day pass leaves orphan ids
+   that fail `test_record_less_ids_are_redirected` (day 219, D941). Then:
    - render check: `cd app && npx vite preview --port 4791 --strictPort &` (check the port first), then
      `uv run python $SK/scripts/render_check.py $S <components> <metrics>` (0 console errors on all 8 pages, totals on
      the dashboard; look at `$S/bench.png`), stop the preview;

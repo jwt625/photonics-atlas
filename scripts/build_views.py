@@ -78,12 +78,15 @@ PUB_TYPE = {
 }
 
 # Keys whose values are join ids (may carry a corpus prefix; never rendered by the app).
+# Keys whose values are always free text (a one-word note such as "D402." is still scrubbed).
+TEXT_KEYS = frozenset({"notes"})
 JOIN_KEYS = frozenset({"source_id", "obs_id", "sources", "lin_sources", "datasheet_source_id"})
 CORPUS_ID = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds):[A-Za-z0-9][A-Za-z0-9_.\-/#]*")
 # Internal references stripped from served text: decision ids, extraction-guide rule numbers, contract versions.
-# A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") is kept.
+# A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") or an ASTM
+# designation (ASTM D5470) is kept; a string without a space (a model or part code such as D3186) is not scrubbed.
 _DID = (
-    r"(?<!Eq\. )(?<!Eqs\. )(?<!Eq )(?<!wafer )(?<!device )D\d{2,4}[a-z]?(?:\([a-z]\))?"
+    r"(?<!Eq\. )(?<!Eqs\. )(?<!Eq )(?<!wafer )(?<!device )(?<!sample )(?<!chip )(?<!die )(?<!ASTM )(?<!ASTM-)D\d{2,4}[a-z]?(?:\([a-z]\))?"
     r"(?!\s+(?:photonic|wafers?|devices?|chips?)\b)"
 )
 _DREF = rf"(?:{_DID}|(?:skill\s+)?rule\s+\d{{1,2}}[a-z]?|Contract\s+v\d+)"
@@ -150,10 +153,10 @@ class Pubs:
     def records(self, ids: set[str]) -> dict[str, dict[str, Any]]:
         return {i: self.meta(i) for i in sorted(ids) if i in self.src}
 
-    def scrub(self, s: str) -> str:
+    def scrub(self, s: str, text: bool = False) -> str:
         """Served free text without decision ids, guide rule numbers, contract versions or parenthesized DevLog references and with corpus-prefixed source ids
         replaced by the publication title (curator notes, parameter definitions, showcase rationale; D199i)."""
-        if "D" in s or "rule" in s or "Contract" in s:
+        if (text or " " in s) and ("D" in s or "rule" in s or "Contract" in s):
             s = DREF_PAREN.sub("", s)
             s = DREF_TAIL.sub("", s)
             s = DREF_LEAD.sub("", s)
@@ -167,7 +170,8 @@ class Pubs:
             s = CORPUS_ID.sub(lambda m: self._title_ref(m.group(0)), s)
         if " " in s:  # free text; a bare id or id list (no space) is a join value and stays
             s = self._plain_ids(s)
-        return re.sub(r"\(\s*\)", "", s).replace("  ", " ").strip()
+        s = re.sub(r"\(\s*\)", "", s).replace("  ", " ").strip()
+        return "" if text and not re.search(r"\w", s) else s  # a note that was only a reference ("D402.") becomes empty
 
     def _plain_ids(self, s: str) -> str:
         """Registry org ids, component ids and EO atlas device ids in free text become names and labels (rule 17)."""
@@ -203,7 +207,7 @@ class Pubs:
         if key in JOIN_KEYS:
             return x
         if isinstance(x, str):
-            return self.scrub(x)
+            return self.scrub(x, text=key in TEXT_KEYS)
         if isinstance(x, list):
             return [self.scrub_tree(v, key) for v in x]
         if isinstance(x, dict):

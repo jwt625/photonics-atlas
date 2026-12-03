@@ -1,0 +1,28 @@
+# Audit patch lit_411 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_411-audit.md).
+# 58 metrics: 57 ok / 1 imprecise / 0 wrong; 14 components: 14 ok / 0 imprecise / 0 wrong. 1 miss added.
+# After the patch: 14 components, 59 metrics.
+# Fixes: epping2015a ~9 dB aspheric-lens input coupling loss measured -> author_estimate (setup value, origin not
+# stated; D418 nader2025 / D437 theurer2019, D167 not extended); bahadori2019 two-L-bend U-bend minimum radius added
+# (same optimal L-bends as the 0.305 um-1 maximum curvature, derived).
+metrics:
+  cmp_lit_epping2015a_input_facet_lens-m1:
+    basis: author_estimate
+    notes: printed 'coupling loss of about 9 dB using an aspheric lens' (p.4), a setup statement with no method, structure
+      or data (origin not stated, author_estimate per D418 nader2025 / D437 theurer2019; D167 not extended); input facet
+      only; limits the incoupled pulse energy to 590 pJ (p.5); incoupled energy varies 610 +/- 25 pJ across widths 'due to
+      some variation in coupling losses' (p.6)
+    why: 'audit: the 9 dB is a parenthetical setup value without a stated measurement (p.4 Sec. 3); D418 / D437 keep such
+      coupling losses author_estimate (rule 4, origin not stated)'
+add_metrics:
+- metric_id: cmp_lit_bahadori2019_two_opt_l_u_r5-m5
+  component_id: cmp_lit_bahadori2019_two_opt_l_u_r5
+  parameter: min_bend_radius_um
+  value: '3.28'
+  unit: um
+  condition: minimum radius of curvature of each optimal 90-deg bend (inverse of the printed maximum curvature 0.305 um-1)
+  basis: derived
+  locator: p.5 Sec. III-A; p.6 Sec. IV-A, Fig. 5(g)
+  notes: 1 / 0.305 um-1 = 3.28 um; the U-bend is two cascaded optimal 90-deg bends of R0 5 um (p.6), the same design as
+    cmp_lit_bahadori2019_opt_l_r5 (m3)
+  why: 'miss: the composite U-bend is built from the R0 = 5 um optimal L-bends whose maximum curvature is printed (p.5);
+    min_bend_radius_um entered on the L-bend row but not on the composite (D153 geometry)'

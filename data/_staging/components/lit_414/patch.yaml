@@ -1,0 +1,107 @@
+# Audit patch lit_414 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_414-audit.md).
+# 71 metrics: 68 ok / 2 imprecise / 1 wrong; 8 components: 7 ok / 1 imprecise. 3 misses added.
+# After the patch: 8 components, 73 metrics.
+# Fixes: li2016 duplicate 4 pm linewidth row deleted (same as the 1.28 GHz row); li2016 5 FSR intraband efficiency
+# from the Fig. 3(c) label (-6.8 dB, 20.9 %); li2016 Supp. Fig. S6(b) upconversion efficiencies at 1 / 4 / 7 FSR
+# added; huang2015 two-group inter-group crosstalk band c_band.
+components:
+  cmp_lit_li2016_sin_ring_r40:
+    notes: 'Ring of the four-wave-mixing Bragg-scattering frequency converter; the same physical device carries the converter
+      row cmp_lit_li2016_fwmbs_converter (D396). Cross-section chosen so that the group indices in the 1550 nm and 980 nm
+      bands match (Fig. 2(a), simulated); pulley coupling, the device picked from a gap / coupling-length series as overcoupled
+      in both bands (p.2). Not entered: Fig. 2(b) coupling-Q simulation parameters (820 nm wide access waveguide, 250 nm gap,
+      25 um pulley length): simulation inputs, the fabricated device''s gap and coupling length are not stated (it was selected
+      from a series, p.2); D3/2pi about 0.71 MHz (1550 nm band) and about -0.30 MHz (980 nm band) (p.3 Fig. 2 caption; no
+      registry parameter); mode interaction shifting the 978 nm resonance (mu = -2, Fig. 2(f), p.18; no value); only the fundamental
+      TE family is coupled (p.18). Fab empty: the Methods describe the fabrication with passive verbs and name no org (p.9;
+      D80b); all authors at NIST CNST (one also Maryland NanoCenter, University of Maryland); the UMD / NIST-CNST cooperative
+      agreement is a funding acknowledgement (p.10; D80c), no facility statement (lu2019b precedent). Cached copy: arXiv v1
+      preprint 1510.02527 (dated October 12, 2015; same title and authors) of the Nature Photonics 2016 article in the source
+      row; journal version not read; locators are preprint pages (supplement inside the same text, p.11-21). Signal-resonance
+      linewidth ''2 Delta lambda about 4 pm'' (p.5 Fig. 4 caption; normalization of the simulation detuning axis) is the 980
+      nm band loaded linewidth (1.28 GHz x lambda^2 / c at 974.4 nm = 4.05 pm), already entered as linewidth_mhz; not entered
+      twice.'
+    why: 'audit: the 4 pm linewidth row duplicated the 980 nm band loaded linewidth (-m8); value to notes'
+metrics:
+  cmp_lit_li2016_fwmbs_converter-m3:
+    value: '20.9'
+    statistic: ''
+    condition: on-chip photon-flux conversion efficiency (idler flux at waveguide output / signal flux at waveguide input);
+      980 nm intraband, first-order idler; pumps 1541.5 / 1564.5 nm (5 FSR apart, translation 9.0 nm), about 10 mW per pump;
+      signal 974.4 nm; OSA spectra
+    locator: p.4 Fig. 3(c); p.4
+    notes: 'Fig. 3(c) label ''Conv. eff. about -6.8 dB'' with P_p1 about P_p2 about 10 mW; 100 x 10^(-0.68) = 20.9 %. Text:
+      the 5 FSR optimum is ''similar to the 1 FSR case'' and translation from 1.8 nm (1 FSR) to 9.0 nm (5 FSR) ''with an efficiency
+      as high as 25 % in each first-order idler'' (p.4), a joint statement for both separations, not a 5 FSR value'
+    why: p.4 Fig. 3(c) prints the 5 FSR measurement (-6.8 dB at about 10 mW per pump); the 'as high as 25 %' sentence covers
+      the 1 and 5 FSR cases together
+  cmp_lit_huang2015_mgs_pl_2group-m6:
+    band: c_band
+    why: 'p.7: the transfer-matrix (crosstalk) measurement is ''across the entire C-band'', as on the selectivity rows'
+delete_metrics:
+- id: cmp_lit_li2016_sin_ring_r40-m9
+  why: p.5 Fig. 4 caption '2 Delta lambda about 4 pm' is the same loaded linewidth as -m8 (1.28 GHz at 974.4 nm = 4.05 pm),
+    printed only to normalize simulation axes; duplicate quantity, value in component notes
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_li2016_fwmbs_converter-m11
+  component_id: cmp_lit_li2016_fwmbs_converter
+  parameter: power_conversion_efficiency_pct
+  value: '49.0'
+  unit: '%'
+  qualifier: approx
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  ref_plane: on_chip
+  condition: on-chip photon-flux conversion efficiency (idler flux at waveguide output / signal flux at waveguide input);
+    1550 -> 980 nm upconversion, blue idler i+; signal 1 FSR from the 1564.5 nm pump; pumps 974.4 nm (about 8 mW) and 1564.5
+    nm (about 50 mW)
+  method: direct
+  basis: derived
+  locator: p.19 Supp. Fig. S6(b)
+  notes: Fig. S6(b) label 'Conv. eff. about -3.1 dB' (separation = 1 FSR); 100 x 10^(-0.31) = 49.0 %; signal wavelength not
+    printed (1550 nm band, shorter than the pump)
+  why: 'miss: printed measured upconversion efficiencies at 1 / 4 / 7 FSR signal-pump separation (Supp. Fig. S6(b)), same
+    pump configuration as Fig. 5(b)'
+- metric_id: cmp_lit_li2016_fwmbs_converter-m12
+  component_id: cmp_lit_li2016_fwmbs_converter
+  parameter: power_conversion_efficiency_pct
+  value: '51.3'
+  unit: '%'
+  qualifier: approx
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  ref_plane: on_chip
+  condition: on-chip photon-flux conversion efficiency (idler flux at waveguide output / signal flux at waveguide input);
+    1550 -> 980 nm upconversion, blue idler i+; signal 4 FSR from the 1564.5 nm pump; pumps 974.4 nm (about 8 mW) and 1564.5
+    nm (about 50 mW)
+  method: direct
+  basis: derived
+  locator: p.19 Supp. Fig. S6(b)
+  notes: Fig. S6(b) label 'Conv. eff. about -2.9 dB' (separation = 4 FSR); 100 x 10^(-0.29) = 51.3 %; signal wavelength not
+    printed (1550 nm band, shorter than the pump)
+  why: 'miss: printed measured upconversion efficiencies at 1 / 4 / 7 FSR signal-pump separation (Supp. Fig. S6(b)), same
+    pump configuration as Fig. 5(b)'
+- metric_id: cmp_lit_li2016_fwmbs_converter-m13
+  component_id: cmp_lit_li2016_fwmbs_converter
+  parameter: power_conversion_efficiency_pct
+  value: '55.0'
+  unit: '%'
+  qualifier: approx
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  ref_plane: on_chip
+  condition: on-chip photon-flux conversion efficiency (idler flux at waveguide output / signal flux at waveguide input);
+    1550 -> 980 nm upconversion, blue idler i+; signal 7 FSR from the 1564.5 nm pump; pumps 974.4 nm (about 8 mW) and 1564.5
+    nm (about 50 mW)
+  method: direct
+  basis: derived
+  locator: p.19 Supp. Fig. S6(b)
+  notes: Fig. S6(b) label 'Conv. eff. about -2.6 dB' (separation = 7 FSR); 100 x 10^(-0.26) = 55.0 %; signal wavelength not
+    printed (1550 nm band, shorter than the pump)
+  why: 'miss: printed measured upconversion efficiencies at 1 / 4 / 7 FSR signal-pump separation (Supp. Fig. S6(b)), same
+    pump configuration as Fig. 5(b)'

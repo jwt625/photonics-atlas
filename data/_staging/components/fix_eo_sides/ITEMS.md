@@ -20,7 +20,7 @@ device was made is fab and facility) apply.
 | 10 | hu2026a | dfb_butt, mmi_1x2, mmi_tree_1x8, ssc_sion | process_name PLACE (as on the channel rows) | eo_gf_19 Q8 |
 | 11 | berman2026 | 6 side rows | fab Northwestern University (+ NUFAB per D448 if named as where it was made) | eo_gf_16 |
 | 12 | xu2020 | gc_asi_ln, tops_bias, wg_ln_single_mode | fab Sun Yat-sen University | eo_gf_16 |
-| 13 | khalil2026 | racetrack (metric m1) | q_intrinsic basis measured -> author_estimate (D403) | eo_gf_20 Q4 |
+| 13 | khalil2026 | racetrack (metric m1) | dropped (D1030): q_intrinsic basis measured -> author_estimate (D403) not applied | eo_gf_20 Q4 |
 | 14 | celik2022 | dc_5050, gc_780, ring_r120um | fab Stanford University ('We fabricate the device', p.4) | eo_gf_15 audit |
 | 15 | he2019 | vac_si_ln | fab Sun Yat-sen University; South China Normal University (as the modulator rows) | eo_gf_22 Q1 |
 | 16 | wang2024b | 8 side rows | fab + CMi, IPHYS cleanroom (D448, as the modulator rows) | eo_gf_24 Q1 |
@@ -32,10 +32,9 @@ device was made is fab and facility) apply.
 | 23 | lee2026 | the two waveguide side rows | fab org_john_obrien_nanofabrication_laboratory (as the modulator rows) | eo_gf_09 audit Q4 |
 | 24 | didier2026, others | notes of merged side rows | rewrite notes that carry decision ids in plain words | eo_gf_11 audit Q1 |
 | 21 | tobing2026 | 4 side rows | process_name as on the modulator rows (PHI process) | D1017 |
-
-Org ids not listed above: look them up in data/registry/organizations.csv (never invent one; a missing org is a
-question, not a new row).
 | 25 | wang2024a | lensed_fiber_facet | fab + org_center_of_micronanotechnology;org_epfl_institute_of_physics_cleanroom (as the modulator rows) | eo_gf_12 audit Q4 |
 | 26 | kawahara2025 | tin_heater | process_name 'AIST 300-mm Si-on-insulator process' (as the modulator rows) | eo_gf_12 audit Q4 |
 | 27 | lu2020 | edge_lensed_fiber, y_junctions | fab Kyushu University; Nissan Chemical (same p.9 sentence as the modulator rows) | eo_gf_14 audit Q1 |
 
+Org ids not listed above: look them up in data/registry/organizations.csv (never invent one; a missing org is a
+question, not a new row).

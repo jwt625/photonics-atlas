@@ -1,0 +1,110 @@
+# Audit patch lit_406 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_406-audit.md).
+# 67 metrics: 65 ok / 2 imprecise (notes only) / 0 wrong; 21 components: 18 ok / 3 imprecise (notes only) / 0 wrong.
+# 5 misses added. After the patch: 21 components, 72 metrics.
+# Fixes: yang2015a arm_length_increment_um 144 um on both MZI test structures (selvaraja2009 precedent), class note
+# cites the wdm.cascaded_mzi test-structure precedents; song2016b RSOA gain length 1 mm on both SPECLs (D153, D157);
+# kudelin2024 spiral footprint ~1 cm2 (D157); notes: song2016b 0.5 mW vs the Fig. 8(b) LIV read, kudelin2024 6 nm
+# span vs the Fig. 3(b) spectrum (D417), miniature F-P cavity left out (D411, design of ref. [12]).
+components:
+  cmp_lit_yang2015a_mzi_dl144_strip:
+    notes: 'Fab org_bae_systems: ''the MZIs were fabricated by BAE Systems [26] through an MPW passive run with 248 nm
+      lithography'' (p.6). Wafer: 6-inch SOI from SOITEC (supplier note, D428), 220 nm top Si, 3 um BOX (p.6). Unbalanced
+      MZI test structure (dL = 144 um; 20 nominally identical MZIs per set, 120 um apart; one of five dL groups, 800 MZIs
+      over 8 dies) used to measure fabrication non-uniformity, not a WDM filter; class wdm.cascaded_mzi (single stage,
+      test_structure true) as the merged unbalanced-MZI test structures (selvaraja2009 fabrication-variation MZIs with
+      wavelength_spread_nm and arm_length_increment_um; melati2022, malik2014, bogaerts2010). Arm total lengths 306.2 um
+      for dL 144 um (Appendix, p.11). Contour maps Fig. 6 (p.10).'
+    why: 'audit: judgment call 5 settled by precedent (selvaraja2009 MZIs carry wavelength_spread_nm on wdm.cascaded_mzi);
+      note cites it instead of "judgment call, see report"'
+  cmp_lit_yang2015a_mzi_dl144_rib:
+    notes: 'Fab org_bae_systems: ''the MZIs were fabricated by BAE Systems [26] through an MPW passive run with 248 nm
+      lithography'' (p.6). Wafer: 6-inch SOI from SOITEC (supplier note, D428), 220 nm top Si, 3 um BOX (p.6). Unbalanced
+      MZI test structure (dL = 144 um; 20 nominally identical MZIs per set, 120 um apart; one of five dL groups, 800 MZIs
+      over 8 dies) used to measure fabrication non-uniformity, not a WDM filter; class wdm.cascaded_mzi (single stage,
+      test_structure true) as the merged unbalanced-MZI test structures (selvaraja2009 fabrication-variation MZIs with
+      wavelength_spread_nm and arm_length_increment_um; melati2022, malik2014, bogaerts2010). Arm total lengths 306.2 um
+      for dL 144 um (Appendix, p.11). Contour maps Fig. 6 (p.10).'
+    why: 'audit: judgment call 5 settled by precedent (selvaraja2009 MZIs carry wavelength_spread_nm on wdm.cascaded_mzi);
+      note cites it instead of "judgment call, see report"'
+  cmp_lit_kudelin2024_sil_lasers:
+    notes: 'No fabrication or facility statement for any component (acknowledgments name only illustration / manuscript
+      help, p.8). Each SIL laser is amplified by a commercial EDFA to ~30 mW and PDH-locked to a miniature F-P cavity (p.4;
+      setup items, not entered). Noise reductions by SIL (40 dB) and PDH (up to 60 dB) and the -85 dBc/Hz phase noise cite
+      refs. [14, 15, 16] (not entered, rule 3). Miniature F-P reference cavity not entered: a rigidly held bulk cylindrical
+      cavity of ULE glass mirrors and spacer (6.3 mm long, finesse ~900,000, Q ~5e9, < 9 cm3, p.3) is outside the D411
+      scope (not chip-scale, not a fiber-coupled passive part), and its design is the authors'' ref. [12] (p.2-3).'
+    why: 'audit: records the D411 reason for the F-P reference cavity on the row that uses it (judgment call, report
+      item), so it survives the merge'
+metrics:
+  cmp_lit_song2016b_specl_ring_dbr-m3:
+    notes: Reference plane not stated (spectrum measured through the output fiber grating coupler). Fig. 8(b) LIV (power
+      coupled into the Si waveguide, p.8) reads about 0.52 mW at 48 mA (pixel-calibrated read of the embedded figure,
+      +/- 0.02 mW), consistent with 0.5 mW at the on-chip plane; the paper does not state the plane for this value, so
+      ref_plane stays unspecified.
+    why: 'audit: figure cross-check of the printed 0.5 mW (p.9 Fig. 8(b)); value and ref_plane unchanged'
+  cmp_lit_kudelin2024_dark_soliton_comb-m3:
+    notes: Printed 'A 6 nm broad frequency comb' (Fig. 2 caption). See m2 (D417). Fig. 3(b) (typical comb spectrum after
+      the notch filter and EDFA, p.4) shows comb lines across the whole 1555-1564 nm axis above about -50 dBm (render read),
+      i.e. wider than 6 nm at that floor and closer to the p.2 'nearly 10 nm'; the caption value is kept as printed.
+    why: 'audit: D417 conflict note with the Fig. 3(b) render read (p.4); value unchanged'
+delete_metrics: []
+delete_components: []
+add_metrics:
+- metric_id: cmp_lit_yang2015a_mzi_dl144_strip-m4
+  component_id: cmp_lit_yang2015a_mzi_dl144_strip
+  parameter: arm_length_increment_um
+  value: '144'
+  unit: um
+  condition: dL = L2 - L1 of the unbalanced MZI (strip-waveguide set)
+  basis: design_target
+  locator: p.6 Sec. 3; p.7 Fig. 3 caption; p.10 Fig. 6 caption; p.11 Table 2
+  notes: printed 'dL = 144 um' (design length difference; Table 2 defines dL = L2 - L1)
+  why: 'miss: D153 geometry; arm_length_increment_um (wdm) is the merged form for unbalanced-MZI test structures
+    (selvaraja2009, melati2022, malik2014, gupta2017)'
+- metric_id: cmp_lit_yang2015a_mzi_dl144_rib-m4
+  component_id: cmp_lit_yang2015a_mzi_dl144_rib
+  parameter: arm_length_increment_um
+  value: '144'
+  unit: um
+  condition: dL = L2 - L1 of the unbalanced MZI (rib-waveguide set)
+  basis: design_target
+  locator: p.6 Sec. 3; p.9 Sec. 3; p.10 Fig. 6 caption; p.11 Table 2
+  notes: printed 'dL = 144 um, strip waveguide and rib waveguide' (p.9; design length difference; Table 2 defines dL = L2
+    - L1)
+  why: 'miss: D153 geometry; arm_length_increment_um (wdm) is the merged form for unbalanced-MZI test structures
+    (selvaraja2009, melati2022, malik2014, gupta2017)'
+- metric_id: cmp_lit_song2016b_specl_ring_dbr-m6
+  component_id: cmp_lit_song2016b_specl_ring_dbr
+  parameter: length_um
+  value: '1000'
+  unit: um
+  condition: RSOA gain length L_Gain
+  basis: derived
+  locator: p.7 Sec. 3; p.8 Sec. 3
+  notes: printed 'the RSOA gain length, L_Gain, was 1 mm' for the SPECLs characterized (p.7; also 1 mm for the IV
+    comparison, p.8); mm -> um (D157)
+  why: 'miss: D153 geometry; gain-section length on laser rows is length_um with the section in condition (chen2023,
+    boller2019, cheung2010 precedent)'
+- metric_id: cmp_lit_song2016b_specl_dbr_only-m4
+  component_id: cmp_lit_song2016b_specl_dbr_only
+  parameter: length_um
+  value: '1000'
+  unit: um
+  condition: RSOA gain length L_Gain
+  basis: derived
+  locator: p.7 Sec. 3
+  notes: printed 'For the SPECLs characterized and reported here, the RSOA gain length, L_Gain, was 1 mm' (covers both
+    SPECLs, p.7); mm -> um (D157)
+  why: 'miss: D153 geometry; gain-section length on laser rows is length_um with the section in condition (chen2023,
+    boller2019, cheung2010 precedent)'
+- metric_id: cmp_lit_kudelin2024_spiral-m3
+  component_id: cmp_lit_kudelin2024_spiral
+  parameter: footprint_um2
+  value: '100000000'
+  unit: um2
+  qualifier: approx
+  condition: silicon area occupied by the 1.41 m spiral
+  basis: derived
+  locator: p.3
+  notes: printed 'a spiral with length of 1.41 m that is fabricated on ~1cm2 of silicon'; cm2 -> um2 (D157 / D256)
+  why: 'miss: D153 geometry stated in the spiral sentence (first-person "here we employ", no citation)'

@@ -213,10 +213,11 @@ FORBIDDEN_KEYS = {
 }
 PREFIXED = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds):[A-Za-z0-9]")
 # A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") is not a decision id.
-INTERNAL = re.compile(
-    r"(?<!Eq\. )(?<!wafer )\bD\d{2,3}[a-z]?\b(?!\s+(?:photonic|wafers?|devices?|chips?)\b)"
-    r"|DevLog|eo-atlas:|pk-atlas:|authors_json|batch_\d|_staging|data/_local|Contract v\d"
+# Decision ids are checked in notes and in strings with a space (a bare model code such as LTA-D25.4-F10 is not text).
+DID = re.compile(
+    r"(?<!Eq\. )(?<!wafer )(?<!sample )(?<!chip )(?<!die )(?<!ASTM )(?<!ASTM-)\bD\d{2,4}[a-z]?\b(?!\s+(?:photonic|wafers?|devices?|chips?)\b)"
 )
+INTERNAL = re.compile(r"DevLog|eo-atlas:|pk-atlas:|authors_json|batch_\d|_staging|data/_local|Contract v\d")
 # Registry org ids and component ids are join values; inside free text (a string with a space) they are internal.
 IDS_IN_TEXT = re.compile(r"\borg_[a-z]|\bcmp_[a-z]")
 
@@ -238,7 +239,8 @@ def _viewer_issues(doc: Any, path: str = "") -> list[str]:
         elif isinstance(v, list):
             stack.extend((x, f"{p}[]", key) for x in v)
         elif isinstance(v, str):
-            if INTERNAL.search(v) or (" " in v and IDS_IN_TEXT.search(v)):
+            text = " " in v or key == "notes"
+            if INTERNAL.search(v) or (text and DID.search(v)) or (" " in v and IDS_IN_TEXT.search(v)):
                 out.append(f"{p}: internal text {v[:80]!r}")
             if PREFIXED.search(v) and key not in bv.JOIN_KEYS and not _join_column(p):
                 out.append(f"{p}: prefixed id {v[:80]!r}")
@@ -389,6 +391,8 @@ def test_scrub_keeps_paper_labels_and_rewrites_ids() -> None:
     assert pubs.scrub("x-cut film (wafer D8812)") == "x-cut film (wafer D8812)"
     assert pubs.scrub("contributions say D206 devices (p.8)") == "contributions say D206 devices (p.8)"
     assert pubs.scrub("not one org (D851, rule 12)") == "not one org"
+    assert pubs.scrub("ASTM D5470; heating 1.6 W/mm2") == "ASTM D5470; heating 1.6 W/mm2"
+    assert pubs.scrub("D3186") == "D3186"
     org = next(iter(pubs.org_name))
     assert pubs.scrub(f"Fab {org} (p.3)") == f"Fab {pubs.org_name[org]} (p.3)"
     cid, label = next((k, v) for k, v in pubs.cmp_label.items() if v)

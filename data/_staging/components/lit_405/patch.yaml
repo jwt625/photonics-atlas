@@ -1,0 +1,124 @@
+# Audit patch lit_405 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_405-audit.md).
+# 66 metrics: 65 ok / 1 imprecise / 0 wrong; 12 components: 9 ok / 3 imprecise (notes) / 0 wrong. 2 misses added.
+# After the patch: 12 components, 68 metrics.
+# Fixes: kikuchi2012 DBR linewidth gets c_band inferred (beat with the ~1550 nm DFB LO, Fig. 8(a)); misses: kleijn2013
+# M5 reflectivity ~44 % from Fig. 10, guidry2021 2-FSR soliton-crystal comb span ~183 nm from Fig. S5(a).
+components:
+  cmp_lit_guidry2021_soliton_comb:
+    notes: 'Fab org_stanford_university: first-person ''We demonstrate the fabrication of SiC microresonators'' (p.17 Supp.
+      Sec. III); all authors at Stanford University (R.T. also at the Max-Planck-Institute for Quantum Optics). Facility:
+      ''Part of this work was performed at the Stanford Nanofabrication Facility (SNF) and the Stanford Nano Shared Facilities
+      (SNSF)'' (p.6 Acknowledgments; pre-merger names, D80d). Process only cited (''CMOS-compatible fabrication process is
+      described in'' refs. S5, S6; p.17): process_name empty. Cached text is arXiv 2103.10517v1 with supplement (pages 9-22)
+      of the Nature Photonics paper; journal version unread. Comb function of cmp_lit_guidry2021_sic_ring_r100 (D396). Pumped
+      with a CW laser through inverse-designed vertical couplers (Fig. S2); state locked by feedback on laser wavelength and
+      power. 2-FSR soliton crystal (Fig. 5 / Fig. S5 device, 6.6 mW pump power in the waveguide, p.19): comb span read from
+      Fig. S5(a) (m4). Not entered (no registry parameter or no number): the experimentally observed 2-FSR soliton step width
+      of 150 MHz (p.20, Fig. S6 caption); 7-FSR soliton crystal in a different device (p.21, Fig. S7); threshold proximity
+      0.99896(5) from the g2 fit (p.3, Fig. 3(d)); comb line spacing (equal to the ring FSR, on the resonator row). Single-photon
+      spectrum analyzer (PhotonSpot SNSPDs, monochromators) is setup equipment (rule 13). Supp. Sec. II (p.16): the device
+      is operated at 4 K in a closed-cycle cryostat to reduce the thermo-optic response; not restated per measurement.'
+    why: 'audit: the 2-FSR soliton-crystal comb span (Fig. S5(a), p.19) is added as m4 (miss); the not-entered list is updated'
+  cmp_lit_kikuchi2012_dbr_laser:
+    notes: 'garbled_text_layer flags pages 7-8 (figure labels): Fig. 5-8 read from figures/page_07.png and page_08.png; the
+      values used are in clean body text (p.6) or confirmed on the page_08 render. Single-author paper (The University of
+      Tokyo) that characterizes purchased lasers with an offline digital coherent receiver (1.25 GS/s, 1.25e5 samples unless
+      noted). Vendor, model and wavelength not stated (fab and platform empty, D422); the DBR is measured as a beat with the
+      ~1550 nm DFB LO whose field spectrum is centred within the +/- 40 MHz axis of Fig. 8(a) (p.8 render), so the linewidth
+      row carries c_band inferred. The phase noise of the beat is attributed to the DBR laser because its phase noise is much
+      larger than the DFB LO''s (p.7). Low-frequency FM noise much larger than the DFB''s, most likely from the passive phase-control
+      region (p.8). Not entered: 3-dB width of the measured field spectrum (Fig. 8(a), ''much larger'' than 600 kHz; no number
+      printed, the page render gives only a rough reading of about 10 MHz), BER penalties (about 2 dB at BER 1e-4 for 16-QAM
+      with 41-symbol averaging, p.11; system-level).'
+    why: 'audit: p.8 Fig. 8(a) render places the DBR within tens of MHz of the ~1550 nm DFB LO (beat spectrum on a +/- 40
+      MHz axis); notes record the band inference used on m1'
+  cmp_lit_kleijn2013_mir_m5:
+    notes: 'Fab org_oclaro: ''manufactured in a multiproject wafer run, on an InP platform developed by Oclaro, as part of
+      the European research project PARADIGM'' (p.5 Sec. VII.A; fandino2016 precedent, PARADIGM is a project, not an org).
+      Authors at COBRA Research Institute, Eindhoven University of Technology. Design M5 of Table IV: 2-port, type C (overlapping-image
+      2x2 MMI, mirrors at 3 L_pi / 4), two deep-etched 45 deg TIR mirrors. Optimized for TM; access waveguides 2 um tapered
+      to the standard 1.5 um waveguides; input-side corners cut to reduce internal reflections; 7 deg angled waveguides at
+      the facets, no AR coating (p.5-6). Measured R:T split (normalized reflection R / (R + T), Table V): TE 61:39 +/- 8,
+      TM 62:38 +/- 9; not entered (no registry parameter for a reflector split ratio; registry gap). The text attributes the
+      deviation from 50:50 possibly to a fabrication imperfection in its Mach-Zehnder test structure (p.7). Fig. 10 (p.6):
+      Fabry-Perot structure of two M5 MIRs, estimated reflectivity averaging about 0.44 over 1530-1570 nm (m8; polarization
+      not stated). Loss uncertainties stem mainly from parasitic effects (spurious reflections, 1x2 MMI coupling) in the test
+      structures (p.6-7).'
+    why: 'audit: p.6 Fig. 10 bottom plots the measured reflectivity of M5 (FP structure); added as m8 (miss), noted here'
+metrics:
+  cmp_lit_kikuchi2012_dbr_laser-m1:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: 'Printed ''about 600 kHz'' and ''600-kHz intrinsic linewidth of the Lorentzian spectrum'' (p.10). Attribution of
+      the beat to the DBR laser neglects the ~85 kHz DFB contribution (author''s approximation): author_estimate. Band inferred:
+      no DBR wavelength printed; the beat with the DFB LO (''around 1550 nm'', p.6) is centred within the +/- 40 MHz axis
+      of Fig. 8(a) (p.8 render), so the DBR emits near 1550 nm.'
+    why: 'p.6 Sec. 3 / p.8 Fig. 8(a) render: no wavelength condition was set although the DBR is heterodyned with the ~1550
+      nm DFB LO inside a +/- 40 MHz field-spectrum window; rule 8 (band, wavelength_inferred, reason in notes)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_kleijn2013_mir_m5-m8
+  component_id: cmp_lit_kleijn2013_mir_m5
+  parameter: reflectivity_pct
+  value: '44'
+  value_max: ''
+  unit: '%'
+  qualifier: approx
+  statistic: mean
+  n_samples: ''
+  wavelength_nm: '1530'
+  wavelength_max_nm: '1570'
+  band: ''
+  wavelength_inferred: ''
+  polarization: unspecified
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  condition: power reflectivity of one M5 MIR from the fringe max / min ratio of a Fabry-Perot characterization structure
+    formed from two M5 MIRs (Eq. (9)); 'Average' line over the 1530-1570 nm sweep; example spectrum, polarization not stated
+  method: reference_structure
+  basis: extracted_from_figure
+  locator: p.6 Fig. 10 (bottom); p.6 Sec. VII.B
+  notes: 'Read on the page render (pixel-calibrated, axis 0-1): average line about 0.44; plotted points 0.39-0.49; reading
+    uncertainty about +/- 0.01. Cavity loss G of Eq. (9) not printed. Polarization not stated: the value is closer to the
+    Table V TM row (R:T 62:38 with 1.4 dB loss corresponds to about 0.45) than to TE (61:39 with 2.5 dB, about 0.34).'
+  why: 'miss: p.6 Fig. 10 bottom plots the estimated reflectivity of the M5 MIR with an average line (reflectivity_pct allowed
+    on reflector; merged MIR precedents guzman2019 / lo2017 use it)'
+- metric_id: cmp_lit_guidry2021_soliton_comb-m4
+  component_id: cmp_lit_guidry2021_soliton_comb
+  parameter: comb_span_nm
+  value: '183'
+  value_max: ''
+  unit: nm
+  qualifier: approx
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: '4'
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  condition: 2-FSR soliton crystal state (device of Fig. 5 / Fig. S5), 6.6 mW pump power in the waveguide; lines at 2-FSR
+    spacing clearly above the OSA noise floor from about 1462 to 1645 nm (level not stated)
+  method: ''
+  basis: extracted_from_figure
+  locator: p.19 Fig. S5(a); p.19 Supp. Sec. IV.B
+  notes: 'Read on the page render (x axis ticks 1450-1650 nm), reading uncertainty about +/- 5 nm per edge; window 1462-1645
+    nm -> 183 nm. Weaker spikes at the noise level near 1452 nm and 1665 nm would extend the window to about 210 nm. Pump
+    line near 1560 nm. Pump power: ''corresponding to the experimentally-measured value'' (p.19). Supp. Sec. II (p.16): the
+    device is operated at 4 K in a closed-cycle cryostat to reduce the thermo-optic response; not restated per measurement.'
+  why: 'miss: p.19 Fig. S5(a) OSA spectrum of the 2-FSR soliton crystal studied in main-text Fig. 5; the single-soliton span
+    of Fig. S4(a) was entered (m3), the crystal state was not'

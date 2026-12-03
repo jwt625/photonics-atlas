@@ -97,7 +97,10 @@ def main() -> int:
                 mets.append({c: str(row.get(c, "")) for c in tcols["component_metrics"]})
                 log.event("metrics", "add", id=row["metric_id"], why=row.get("why", ""))
                 n += 1
-        akey = lambda r: (r["component_id"], r["attribute"], str(r["value"]))  # noqa: E731
+
+        def akey(r: dict[str, Any]) -> tuple[str, str, str]:
+            return (r["component_id"], r["attribute"], str(r["value"]))
+
         for key, spec in (patch.get("attributes") or {}).items():
             hit = [a for a in attrs if akey(a) == tuple(key.split("|", 2))]
             if not hit:

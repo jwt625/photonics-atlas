@@ -1,0 +1,20 @@
+# Audit patch lit_403 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_403-audit.md).
+# 38 metrics: 37 ok / 1 imprecise / 0 wrong; 6 components: 6 ok / 0 imprecise / 0 wrong. No misses added.
+# After the patch: 6 components, 38 metrics.
+# Fix: shang2022 126.6 mW double-side output gets a D417 conflict note from the Fig. 6(a) render read (plot peak about
+# 70 mW, one-facet reading; twice that is about 140 mW); WPE 8.6 % note records the consistent figure read.
+metrics:
+  cmp_lit_shang2022_qd_fp_laser_max_power-m1:
+    notes: Printed 'maximum double-side output power of 126.6 mW' (abstract, p.7, p.8). How the two facets were measured is
+      not stated. Fig. 6(a) (the same device, render read, pixel-calibrated on the 0-60 mW right-axis labels, +/- 2 mW) peaks
+      at about 70 mW near 900-950 mA; the axis is not labelled single- or double-side. The double-side WPE 8.6 % at 214 mA
+      matches twice the one-curve WPE read at 214 mA (about 17.6 mW at about 1.85 V, about 4.4 %), so the plotted curve reads
+      as one facet; twice its peak (about 140 mW) does not match the printed 126.6 mW, and the curve itself is not 126.6 mW
+      either. Printed value kept (D417).
+    why: 'audit: p.8 Fig. 6(a) render read; the staged note gave only "peak above 60 mW" and did not record that the printed
+      maximum matches neither a one-facet nor a two-facet reading of the plot (D417 conflict note)'
+  cmp_lit_shang2022_qd_fp_laser_max_power-m4:
+    notes: 'Printed ''highest double-side wall-plug efficiency of 8.6% ... at an injection current of 214 mA'' (p.7). Consistent
+      with Fig. 6(a) read as one facet: about 17.6 mW at about 1.85 V and 214 mA gives about 4.4 % per facet (render read,
+      +/- 0.3 %). Whether the second facet was measured or assumed equal is not stated.'
+    why: 'audit: p.8 Fig. 6(a) render read added for traceability (value unchanged)'
