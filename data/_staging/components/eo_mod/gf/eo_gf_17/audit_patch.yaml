@@ -1,0 +1,135 @@
+# eo_gf_17 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_17-audit.md); applied after patch.yaml
+components:
+  cmp_fukui2025_mod_b:
+    notes: 'Simulated design (2D FDTD for optics, 3D FEM for RC bandwidth), not a measurement: InP HCG with period 760 nm, d 630 nm, w 380 nm, doping 1e19 cm-3, 40x40 um2, r33 200 pm/V assumed. The 1550 nm wavelength and the 0.24 dB insertion loss follow Table S1 (p.22); at the 1547.4 nm operating point (Fig. 2f, p.3) the simulated insertion loss is 0.21 dB (own row). 5 dB reflectance modulation needs delta n_EO 2.2e-3, i.e. about 5.6 Vpp in a parallel-plate model (p.3-4, r33 200 pm/V assumed): a predicted drive, entered as simulated with the simulated 5 dB extinction. Bandwidth: paper says it can exceed 40 GHz; above 100 GHz at 24x24 um2 (Supp. Fig. S7, p.20). The comparison n-Si device is not entered. The 40 um length is the lateral aperture of the free-space device, not an interaction length; the insertion loss is a free-space reflection or excess loss, not a waveguide insertion loss.'
+    why: 'p.3-4: the converted note said the drive row was left empty, but the batch patch adds the predicted 5.6 Vpp (simulated) and the simulated 5 dB extinction; stale sentence replaced, old column names replaced by plain words'
+  cmp_ghavami2023_mod_a:
+    notes: 'Design/simulation only. Bandwidth wording differs: abstract ''up to 300 GHz for a 5 mm-long device'', introduction p.2 ''over 300 GHz'', Sec. 2.1.2 ''exceeding 200 GHz'', conclusion ''over 300 GHz''; Fig. 1(c) shows the equalized response (peak about +6 dB near 50 GHz, zero DC gain) crossing -3 dB near 300 GHz (read from the figure), so 300 approx is entered. Efficiency: ''4.5 V.cm'' in the abstract and the conclusion (entered as VpiL, author estimate) against a single ''half wave voltage of 4.5V'' in the introduction (p.2; 4.5 V cm would give 9 V at 5 mm); no Vpi entered. The conclusion''s ''optical losses below 0.1 dB'' (p.6) is not entered: the body reports no loss result, the scope is undefined and Figure 3 is not in the PDF. Structure: L, R, S, Q regions with same polarity, polarity reversal through a waveguide crossing (Euler bends) and second-layer electrodes connected by hollow vias, then reversed polarity; CPW designed for 50 ohm (p.5). All thicknesses and widths are printed as ''x'' placeholders; the length 5 mm is stated only in the abstract.'
+    why: 'p.1 abstract / p.6 Sec. 3 vs p.2 Sec. 1: the repeated reading (4.5 V cm, abstract and conclusion) is entered against the single contrary mention, conflict kept in notes (repeated-reading rule for source conflicts); note updated'
+  cmp_dong2026_mod_a:
+    notes: Differential-drive device with target differential impedance 75 ohm (design-target row). Vpi is the authors' effective Vpi = VpiL / phase-shifter length, approx 7 V; neither VpiL nor length is stated, and DC versus RF is not stated. Fig. 1 trace dips to about -3.6 dB near 69.5-70 GHz (ripple the authors attribute to setup calibration), last point about -2.9 dB, so >70 GHz is marginal. Rate 420 Gb/s has BER 8e-2 (no FEC-compliant). Baud not stated (PAM4 420 Gb/s is 210 GBd by arithmetic). ER is dynamic, 3.71 dB at 420 Gb/s (4.71 / 4.22 dB at 300 / 360 Gb/s). 70 mW laser; on-chip power, IL, wavelength, length not reported. Receiver PD/TIA limited below 80 GHz.
+    why: 'p.1 Sec. 2: the 75 ohm target is now entered as a design_target z0_ohm row (precedent: design impedances of eltes2023, li2024, boynton2020); stale "left empty" removed'
+  cmp_nelan2022a_mod_a:
+    notes: 'VERSION arXiv v1. Operating wavelength not stated. Electrode: T-segments with W_SIG 50, W_GAP 6, W_TOP 45, W_TGAP 5, W_STEM 34, H_TOP 3, H_BASE 3, H_STEM 3, T_AU 1 um (Fig. 1(c)); W_STEM tuned from 10 to 42 um moves n_RF from 2.3 to 2.1; standard CPW n_RF 1.92. n_RF 2.134 at 120 GHz is the value the design was tuned to (text: chosen experimentally); optical group index 2.138 stated without method. Measured Z_l varies +-10 ohm (about 40-55 ohm, Fig. 3(b)); only the 50 ohm design target is entered. EO response 1-120 GHz sidebands at quadrature, normalised to carrier and RF power, 3 dB point roughly 95 GHz referenced to 1 GHz (Fig. 3(d)); flattening above 70 GHz. Fiber-to-fiber loss about 7.47 dB = 2 x 2.7 dB facet + 2.07 dB propagation of a 30 mm reference waveguide (0.69 dB/cm, Fig. 3(e) label 0.0688 dB/mm); this accounting uses the reference length, not the 10 mm device. UV15 cladding roughly doubles RF loss over 100 GHz versus segmented CPW (Fig. 3(a)). Design map Fig. 2(a) shows VpiL about 3.5-4 V cm at the chosen 6 um gap, 500 nm oxide. VpiL is not printed for the device; the derived row is 3.75 V x 1.0 cm. ER roughly 45 dB in abstract, >45 dB in text (Fig. 2(c)). Same stack as the authors'' earlier UV15-clad device with a 500 nm SiO2 top cladding between waveguide and electrodes. Fabricator not named. Z_l legend colours differ between Fig. 3(a),(c) and Fig. 3(b), so the 40-55 ohm range cannot be attributed to the segmented line with certainty; no measured Z0 entered.'
+    why: 'p.1-3: the derived VpiL (Vpi x interaction length) and the 50 ohm design target are entered in this patch; the note no longer says VpiL is left to a build step or that no Z0 is entered'
+  cmp_vanackere2023_mod_a:
+    notes: "First micro-transfer-printed LN modulator on SiN. VpiL 14.8 V x 0.2 cm = 2.96 V cm (derived row), close to the authors' simulated 3.0 V cm for the push-pull MZM (6.0 V cm per phase section, COMSOL, p.3; simulated row). 3 dB bandwidth is a lower bound (not crossed, equipment limit; piezo-electric feature near 11.8 GHz, p.5); EO S21 calibrated to cables, probe and diode subtracted in post-processing. Electrode GSSG, 100 ohm differential design, 50 ohm terminations on probes. Printed coupons: 27 of 32 transferred successfully; taper tip about 300 nm vs 200 nm design; simulated ideal transition loss 0.25 dB vs 2.7 dB measured. Optical power: 20 mW laser output (not on-chip). Grating couplers about 18 dB combined, EDFA needed. Electrodes slightly misaligned after fabrication (p.4). Fiber-to-fiber loss not stated as a single number. The 2000 um length is the device (coupon) length; the active electrode length is not stated. Z0 about 100 ohm holds from about 10 to about 40 GHz in Fig. 3(a) and rises to about 130-150 ohm by 50-60 GHz; attenuation about 2 dB/mm rising to about 3 dB/mm near 55 GHz."
+    why: 'p.3-4: the note said the simulated values were not entered and VpiL was left for a build step; the batch patch enters the simulated 3.0 V cm and this patch the derived 2.96 V cm (Vpi x length, arithmetic on the paper''s own values)'
+metrics:
+  cmp_fukui2025_mod_a-m4:
+    notes: 20 Vpp at 200 Hz, 1515 nm stated (Fig. 4(c)); DC +/-30 V in Fig. 4(a); the resulting small-signal depths dR/R 3.1 % and dT/T 3.35 % are not an extinction ratio and are not entered
+    why: 'p.3 / Fig. 4(c): decision id removed from the served note (plain words only)'
+  cmp_fukui2025_mod_a-m7:
+    notes: 18 pm/V from the Fano-fitted resonance wavelength vs DC bias (-30 to +30 V); resonance at 1510 nm; magnitude, sign not stated in the text (Supp. Fig. S8c slope is positive with bias, while the Fig. 4(a) inset places the +30 V curves at shorter wavelength)
+    why: 'p.3 / p.21 Supp. Note 7, Fig. S8c (render) and p.12 Fig. 4(a) inset (render): the text prints only "18 pm/V"; the two figures give opposite directions, so the value is a magnitude with sign not stated'
+  cmp_karakida2026_mod_a-m7:
+    notes: 'Authors divide the 6.0 nm resonance shift (Fig. 2(c) curves from -10 V to +10 V; text ''at 10 V'') by the 20 V span; unit converted from the printed 0.30 nm/V (basis of the printed value: measured, the paper''s own result, abstract and Sec. 3); Fig. 2(c) shows the resonance moving to longer wavelength for positive applied voltage; wavelength from the device''s operating wavelength'
+    why: 'p.1 abstract / p.3 Sec. 3 / p.2 Fig. 2(c) render: 0.30 nm/V is printed as the measured result (printed basis measured, not derived); the figure fixes the direction (red shift for positive voltage), consistent with the positive stored value'
+  cmp_nelan2022a_mod_a-m2:
+    condition: referenced to 1 GHz; measured to 120 GHz (sideband sweep 1-120 GHz at quadrature bias)
+    why: 'p.3 Sec. 3 / Fig. 3(d): the sideband sweep runs from 1 to 120 GHz; the condition now names the measured span'
+  cmp_nelan2022a_mod_a-m15:
+    parameter: buffer_oxide_um
+    condition: PECVD SiO2 between the SiNx-loaded waveguide and the Au electrodes (T_SiO2, electrodes on top of it)
+    notes: 'unit converted from 500 nm (basis of the stored value: design_target); the 500 nm SiO2 top cladding lies under the Au electrodes (p.2), over the SiNx strip and the LN film'
+    why: 'p.2 Sec. 2: "500 nm height of the SiO2 top cladding under the Au electrode": the layer between waveguide and electrodes is buffer_oxide_um by its registry definition (the 4.7 um thermal oxide is the buried oxide row m14)'
+  cmp_vanackere2023_mod_a-m6:
+    basis: derived
+    notes: 70 Gb/s NRZ at 1 bit per symbol = 70 GBd (the paper prints the line rate only, 70 Gb/s on p.2-3, p.5-6); 1550 nm laser of the shared optical setup (p.4-5)
+    why: 'p.2-3 / p.5 Sec. IV / p.6 Fig. 5: the paper prints only "70 Gb/s" NRZ (no baud anywhere in the text); the symbol rate is arithmetic on the line rate (rule 4: derived, formula in notes); the data_rate_gbps row m7 carries the printed result'
+delete_metrics:
+add_metrics:
+- metric_id: cmp_dong2026_mod_a-m13
+  component_id: cmp_dong2026_mod_a
+  parameter: z0_ohm
+  value: '75'
+  unit: ohm
+  condition: target differential impedance of the dual-drive differential traveling-wave electrodes
+  basis: design_target
+  locator: p.1 Sec. 2
+  notes: design target; S11 shown low over a broad range (Fig. 1), no measured impedance printed; wavelength not stated
+  why: 'p.1 Sec. 2: "dual-drive differential configuration with a target differential impedance of 75 ohm"; a design impedance is entered as z0_ohm design_target (precedent rows eltes2023, li2024, boynton2020)'
+- metric_id: cmp_ghavami2023_mod_a-m3
+  component_id: cmp_ghavami2023_mod_a
+  parameter: vpi_l_v_cm
+  value: '4.5'
+  unit: V cm
+  condition: frequency not stated; design value of the equalizer MZM, method not stated
+  basis: author_estimate
+  locator: p.1 abstract; p.6 Sec. 3
+  notes: '''efficiency of 4.5 V.cm'' in the abstract and the conclusion; the introduction (p.2) instead says ''half wave voltage of 4.5V'' (single contrary mention); no VpiL computation is shown in the body; design study'
+  why: 'p.1 abstract / p.6 Sec. 3: repeated reading 4.5 V cm against one contrary mention (p.2) -> keep the repeated reading with the conflict in notes; design-stated performance with no stated computation -> author_estimate'
+- metric_id: cmp_ghavami2023_mod_a-m4
+  component_id: cmp_ghavami2023_mod_a
+  parameter: z0_ohm
+  value: '50'
+  unit: ohm
+  condition: CPW of the electrode line in the crossing design; signal width and gap chosen for 50 ohm
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  notes: design target; widths printed as 'x' placeholders; no simulated impedance value printed
+  why: 'p.5 Sec. 2.3: "The signal electrode width and the gap between the two electrodes are considered based on a 50 ohm impedance" -> z0_ohm design_target'
+- metric_id: cmp_nelan2022a_mod_a-m17
+  component_id: cmp_nelan2022a_mod_a
+  parameter: vpi_l_v_cm
+  value: '3.75'
+  unit: V cm
+  qualifier: approx
+  condition: dc; push-pull MZM (vpi convention of the row)
+  basis: derived
+  locator: p.3 Sec. 3; p.1 abstract
+  notes: 'formula: VpiL = Vpi x interaction length = 3.75 V x 1.0 cm (DC Vpi roughly 3.75 V, 10 mm interaction region, p.1-3); the paper prints no device VpiL (Fig. 2(a) is a design map); no operating wavelength stated'
+  why: 'p.1-3: arithmetic on the paper''s own measured Vpi and stated length (rule 4: derived, formula in notes)'
+- metric_id: cmp_nelan2022a_mod_a-m18
+  component_id: cmp_nelan2022a_mod_a
+  parameter: z0_ohm
+  value: '50'
+  unit: ohm
+  condition: design target of the loaded segmented CPW, matched to the 50 ohm source impedance
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: design target (H_STEM, W_SIG, T_AU chosen to match Z_l to 50 ohm); measured Z_l varies by about +/-10 ohm over the sweep (Fig. 3(b)), not entered; no operating wavelength stated
+  why: 'p.3 Sec. 2: dimensions set "to most closely match Zl to the source impedance Z0 = 50 ohm" -> z0_ohm design_target'
+- metric_id: cmp_vanackere2023_mod_a-m20
+  component_id: cmp_vanackere2023_mod_a
+  parameter: vpi_l_v_cm
+  value: '2.96'
+  unit: V cm
+  wavelength_nm: '1550'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: dc or <= 1 GHz; push-pull MZM
+  basis: derived
+  locator: p.4 Sec. IV; p.5 Fig. 2(b)
+  notes: 'formula: VpiL = 14.8 V x 0.2 cm (2 mm device length, p.3-4) = 2.96 V cm; the paper compares the measured 14.8 V over 2 mm with its simulated 3.0 V cm for the push-pull MZM; wavelength from the device''s operating wavelength'
+  why: 'p.4 Sec. IV: arithmetic on the paper''s own measured Vpi and stated length (rule 4: derived, formula in notes); the batch report left it out under the withdrawn no-arithmetic rule'
+- metric_id: cmp_li2024_mod_c-m21
+  component_id: cmp_li2024_mod_c
+  parameter: footprint_um2
+  value: '640000'
+  unit: um2
+  condition: MZM footprint
+  basis: derived
+  locator: p.7 Table II
+  notes: 'formula: Table II prints the MZM footprint 0.4 x 1.6 mm2; 400 um x 1600 um = 640000 um2'
+  why: 'p.7 Table II: printed footprint; the area is arithmetic on the printed sides (rule 4: derived, formula in notes); the batch report left it out under the withdrawn no-arithmetic rule (same table value as the eltes2023 footprint row)'
+- metric_id: cmp_fukui2025_mod_a-m13
+  component_id: cmp_fukui2025_mod_a
+  parameter: footprint_um2
+  value: '1600'
+  unit: um2
+  condition: active metasurface region (free-space aperture)
+  basis: derived
+  locator: p.3
+  notes: 'formula: footprint printed as 40x40 um2; 40 um x 40 um = 1600 um2'
+  why: 'p.3: "The active metasurface region had a footprint of 40x40 um2"; area is arithmetic on the printed sides (rule 4: derived)'
+- metric_id: cmp_fukui2025_mod_b-m12
+  component_id: cmp_fukui2025_mod_b
+  parameter: footprint_um2
+  value: '1600'
+  unit: um2
+  condition: device size assumed in the RC bandwidth simulation
+  basis: derived
+  locator: p.3; Fig. 2(g)
+  notes: 'formula: device size printed as 40x40 um2 (simulation input); 40 um x 40 um = 1600 um2'
+  why: 'p.3 / Fig. 2(g): "When the device size is 40x40 um2"; area is arithmetic on the printed sides (rule 4: derived)'

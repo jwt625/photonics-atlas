@@ -21,7 +21,7 @@ import yaml
 
 from .adapters import ofc, pk
 from .csvio import read_csv, split_list
-from .paths import CROSSWALK, REGISTRY, ROOT, input_path
+from .paths import CROSSWALK, REGISTRY, ROOT, eo_data, eo_references, input_path
 from .textnorm import ascii_fold, strip_emails
 
 # Family names too common for a name match alone: eo-modulator-atlas scripts/build_people.py COMMON (68 names, DevLog-020
@@ -302,8 +302,7 @@ def _eo_slots(
     ofc_dates: dict[str, str],
     notes: Counter[str] | None = None,
 ) -> list[Slot]:
-    root = input_path("eo_atlas")
-    data = root / "data"
+    data = eo_data()
     people = {r["person_id"]: r for r in read_csv(data / "people.csv")}
     papers = {r["paper_id"]: r for r in read_csv(data / "papers.csv")}
     # OFC 2026 papers in EO: the ofc2026 duplicate row gives the session date (D67).
@@ -324,7 +323,7 @@ def _eo_slots(
         p = papers[pid]
         names = split_list(p["authors"])
         cr: list[dict[str, Any]] = []
-        crp = root / "references" / pid / "crossref.json"
+        crp = eo_references() / pid / "crossref.json"
         if crp.exists():
             m = json.loads(crp.read_text())
             cr = (m.get("message", m).get("author") or []) if isinstance(m, dict) else []

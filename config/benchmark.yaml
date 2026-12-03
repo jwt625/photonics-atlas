@@ -153,7 +153,8 @@ private_values:
 foundries:
   - {id: imec, label: imec, orgs: [org_imec]}
   - {id: leti, label: CEA-Leti, orgs: [org_cea_leti]}
-  - {id: amf_ime, label: AMF / IME, orgs: [org_amf, org_astar_ime]}
+  # org_nstic: owner decision 2026-12-02 (DevLog-021 D1038): NSTIC is an A*STAR national platform led by IME; footnoted.
+  - {id: amf_ime, label: AMF / IME, orgs: [org_amf, org_astar_ime, org_nstic]}
   - {id: aim, label: AIM Photonics, orgs: [org_aim_photonics]}
   - {id: gf, label: GlobalFoundries, orgs: [org_globalfoundries]}
   - {id: ant, label: Applied Nanotools, orgs: [org_applied_nanotools]}
@@ -177,7 +178,8 @@ foundries:
   - {id: smart, label: SMART Photonics, orgs: [org_smart_photonics]}
   - {id: hhi, label: Fraunhofer HHI, orgs: [org_fraunhofer_heinrich_hertz_institute]}
 
-# Rows (D902). source: components (classes + parameter) or eo (device_classes + field). better: lower | higher.
+# Rows (D902). source: components (classes + parameter), modulator (classes + parameter; EO rules D903, DevLog-021;
+# eo_field = the former EO column, for device-keyed exclude_values) or eo (device_classes + field, frozen data/eo). better: lower | higher.
 # scopes: allowed `scope` values ([] = any). wavelength: telecom = inside telecom_window_nm / telecom_bands;
 # unknown_wavelength: keep | drop for rows with neither wavelength_nm nor band. exclude_platforms: platforms not
 # entered in this row. fmt: sci for x10^n (default: 3 significant digits). sub: grey sub-label; note: footnote.
@@ -359,10 +361,10 @@ categories:
     rows:
       - id: mzm_vpil
         label: MZM V_pi L
-        source: eo
-        device_classes: [mzm]
-        field: vpil_dc_vcm
-        basis_field: vpi_basis
+        source: modulator
+        classes: [modulator.mzm]
+        parameter: vpi_l_v_cm
+        eo_field: vpil_dc_vcm
         unit: V·cm
         better: lower
         wavelength: telecom
@@ -371,22 +373,24 @@ categories:
         note: "Platform-native effect only (Si plasma dispersion, LN, InP MQW). Push-pull or single-arm convention as the source states it (tooltip)."
       - id: mzm_bw
         label: MZM EO bandwidth
-        source: eo
-        device_classes: [mzm]
-        field: bw3db_ghz
-        basis_field: bw_basis
+        source: modulator
+        classes: [modulator.mzm]
+        parameter: bw3db_ghz
+        eo_field: bw3db_ghz
+        exclude_methods: [photon_lifetime_estimate]  # a photon-lifetime limit is not a measured EO bandwidth (DevLog-021)
         unit: GHz
         better: higher
         wavelength: telecom
         unknown_wavelength: keep
         sub: 3 dB, electro-optic
-        note: "3 dB EO bandwidth (reference level as stated in the EO atlas); platform-native effect only."
+        note: "3 dB EO bandwidth (reference level as stated by the source); platform-native effect only."
       - id: ring_mod_bw
         label: Ring modulator bandwidth
-        source: eo
-        device_classes: [ring]
-        field: bw3db_ghz
-        basis_field: bw_basis
+        source: modulator
+        classes: [modulator.ring]
+        parameter: bw3db_ghz
+        eo_field: bw3db_ghz
+        exclude_methods: [photon_lifetime_estimate]  # a photon-lifetime limit is not a measured EO bandwidth (DevLog-021)
         unit: GHz
         better: higher
         wavelength: telecom
@@ -395,10 +399,11 @@ categories:
         note: "Micro-ring / micro-disk modulators; platform-native effect only."
       - id: eam_bw
         label: EAM bandwidth
-        source: eo
-        device_classes: [eam]
-        field: bw3db_ghz
-        basis_field: bw_basis
+        source: modulator
+        classes: [modulator.eam]
+        parameter: bw3db_ghz
+        eo_field: bw3db_ghz
+        exclude_methods: [photon_lifetime_estimate]  # a photon-lifetime limit is not a measured EO bandwidth (DevLog-021)
         unit: GHz
         better: higher
         wavelength: telecom

@@ -1,4 +1,5 @@
-"""eo-modulator-atlas (read-only): organizations, sites, author affiliations, papers."""
+"""EO modulator atlas tables (data/eo/, frozen import snapshot, DevLog-021): organizations, sites, author affiliations,
+papers, devices."""
 
 from __future__ import annotations
 
@@ -7,7 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from ..csvio import read_csv, split_list
-from ..paths import input_path
+from ..paths import eo_data, eo_references
 
 
 class EoOrg(BaseModel):
@@ -64,7 +65,7 @@ class EoPaper(BaseModel):
 
 
 def _data(root: Path | None) -> Path:
-    return (root or input_path("eo_atlas")) / "data"
+    return root / "data" if root else eo_data()
 
 
 def orgs(root: Path | None = None) -> list[EoOrg]:
@@ -114,5 +115,5 @@ def devices(root: Path | None = None) -> list[EoDevice]:
 
 
 def reference_dir(paper_id: str, root: Path | None = None) -> Path:
-    """references/<paper_id>/ of the EO atlas (text.md + figures; read-only, local-only for restricted sources)."""
-    return (root or input_path("eo_atlas")) / "references" / paper_id
+    """references/eo/<paper_id>/ (text.md + figures; local-only for restricted sources)."""
+    return (root / "references" if root else eo_references()) / paper_id

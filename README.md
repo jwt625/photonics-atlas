@@ -15,7 +15,8 @@ https://outside5sigma.com/photonics-atlas/.
 
 ![Dashboard: counts, publications by year and type, fabricating organizations and vendors](docs/screenshots/dashboard.png)
 
-- **PIC components** (couplers, splitters, resonators, WDM, phase shifters, detectors, lasers, amplifiers, ...):
+- **PIC components** (couplers, splitters, resonators, WDM, phase shifters, electro-optic modulators, detectors, lasers,
+  amplifiers, ...):
   long-format values with conditions, scope, basis and locator, per-class tables, plots and true-scale layouts;
 - **foundry PDK benchmark**: foundry x platform columns, building-block rows, the best published value per cell with
   its provenance on hover; also a self-contained page (`app/static/pdk-benchmark.html`);
@@ -27,19 +28,23 @@ https://outside5sigma.com/photonics-atlas/.
   processes and plots from the original publications.
 
 All of it is one SvelteKit static app (GitHub Pages, built by `.github/workflows/deploy.yml` on every push to `main`).
-The [EO modulator atlas](https://github.com/jwt625/eo-modulator-atlas) and the
-[advanced packaging atlas](https://github.com/jwt625/advanced-packaging-atlas) stay canonical for their own tables;
-this repo reads them through read-only adapters and maps their organizations into the shared registry.
+The [EO modulator atlas](https://github.com/jwt625/eo-modulator-atlas) data now live here as the `modulator` family
+(its tables frozen in `data/eo/`; the EO repo keeps the simulation engine). The
+[advanced packaging atlas](https://github.com/jwt625/advanced-packaging-atlas) stays canonical for its own tables;
+this repo reads it through a read-only adapter and maps its organizations into the shared registry.
 
-## Current state (2026-11-29)
+## Current state (2026-12-02)
 
-- Counts (computed by `scripts/build_views.py` from the tables): 8267 components (101 classes in 20 families, 32
-  platforms) with 54153 values (15165 measured) from 2006 publications, years 1962-2026; 2113 organizations; 10737
-  public people with 21793 published affiliations in 2788 publications; supply: 5254 stated uses, 783 vendors, 2138
-  products, 39 foundry processes, 24 standards, 407 reliability tests; 3103 publications cited in all. Since
+- Counts (computed by `scripts/build_views.py` from the tables): 9654 components (109 classes in 21 families, 33
+  platforms) with 65042 values (18737 measured) from 2299 publications, years 1962-2026; 2193 organizations; 11007
+  public people with 22941 published affiliations in 2954 publications; supply: 5686 stated uses, 807 vendors, 2241
+  products, 39 foundry processes, 24 standards, 407 reliability tests; 3355 publications cited in all. Since
   2026-11-07 (3982 components / 23730 values / 1080 organizations): daily literature rounds, an organization round
   (+999 organizations, +562 aliases), a supply scanner re-run over the grown corpus (+722 products, +1449 uses), and
-  parameter registry additions (+76 parameters) with a back-fill over the merged batches.
+  parameter registry additions (+76 parameters) with a back-fill over the merged batches. On 2026-12-02 the EO
+  modulator atlas was consolidated as the `modulator` family: 522 modulator components from 216 of its 235 papers,
+  each paper re-read for missing values (extinction ratio, operating points, geometry) and audited, with categorical
+  facts in a new attribute table ([DevLog-021](DevLog/DevLog-021-eo-modulator-consolidation.md)).
 - Foundations: shared registry of organizations, org events and source documents
   ([DevLog-001](DevLog/DevLog-001-p0-foundation.md)); component atlas with a per-class parameter registry
   ([DevLog-002](DevLog/DevLog-002-p1-component-atlas.md)); supply chain ([DevLog-003](DevLog/DevLog-003-p2-supply-chain.md));

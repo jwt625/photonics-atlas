@@ -13,7 +13,7 @@ import pytest
 
 from photonics_atlas import people as P
 from photonics_atlas.csvio import read_csv, write_csv
-from photonics_atlas.paths import ROOT, input_path
+from photonics_atlas.paths import ROOT, eo_data, input_path
 from photonics_atlas.schema import columns
 from photonics_atlas.validate import Report, validate
 
@@ -513,7 +513,7 @@ def test_real_people_tables() -> None:
     obs = read_csv(PEOPLE / "affiliation_observations.csv")
     lin = [x for x in xref if x["scheme"] == "lin_id"]
     assert len(lin) == 288 and all(x["person_id"] == x["value"] and x["value"] in people for x in lin)
-    eo_people = read_csv(input_path("eo_atlas") / "data" / "people.csv")
+    eo_people = read_csv(eo_data() / "people.csv")
     assert {x["value"] for x in xref if x["scheme"] == "eo_person_id"} == {r["person_id"] for r in eo_people}
     assert {p["orcid"] for p in people.values() if p["orcid"]} == {r["orcid"] for r in eo_people if r["orcid"]}
     assert not any(pid.removeprefix("person_").startswith("000") for pid in people)

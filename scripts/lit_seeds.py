@@ -39,7 +39,7 @@ from typing import Any
 import yaml
 
 from photonics_atlas import litfetch, litpool
-from photonics_atlas.paths import CACHE, ROOT, inputs_root
+from photonics_atlas.paths import CACHE, ROOT
 from photonics_atlas.runlog import RunLog
 
 LANE = "seeds"
@@ -331,7 +331,7 @@ def local_inputs() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
             seeds.append({**base, "kind": "arxiv", "value": am.group(1)})
         else:
             seeds.append({**base, "kind": "title", "value": r["title"], "hint": r["venue"]})
-    eo_csv = inputs_root() / "eo-modulator-atlas" / "data" / "candidates.csv"
+    eo_csv = ROOT / "data" / "eo" / "candidates.csv"
     with eo_csv.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if not eo_is_component(r["title"]):

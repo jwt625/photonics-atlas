@@ -45,7 +45,7 @@
 	</ul>
 	<h3>Related atlases</h3>
 	<ul>
-		<li><a href="https://outside5sigma.com/eo-modulator-atlas/" target="_blank" rel="noopener">EO modulator atlas</a></li>
+		<li><a href="https://outside5sigma.com/eo-modulator-atlas/" target="_blank" rel="noopener">EO modulator atlas</a>: cross-section simulator; its modulator data moved into this atlas on 2026-12-02</li>
 		<li><a href="https://outside5sigma.com/advanced-packaging-atlas/" target="_blank" rel="noopener">Advanced packaging atlas</a></li>
 	</ul>
 	<p class="muted">Organization identifiers from ROR (CC0).</p>

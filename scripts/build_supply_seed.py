@@ -33,7 +33,7 @@ import yaml
 from photonics_atlas.adapters import eo, pk_metrics
 from photonics_atlas.csvio import read_csv, read_header, split_list, write_csv
 from photonics_atlas.orgmatch import Matcher, load_matcher
-from photonics_atlas.paths import REGISTRY, ROOT, STAGING, input_path
+from photonics_atlas.paths import REGISTRY, ROOT, STAGING, eo_data, input_path
 from photonics_atlas.rules_supply import (
     HUMID_TYPES,
     RANGE_T_TYPES,
@@ -497,7 +497,7 @@ def build_eo(
     m: Matcher, cur: dict[str, Any], orgs: dict[str, Row], sources: set[str], args: argparse.Namespace, log: RunLog
 ) -> tuple[list[Row], list[Row], Requests]:
     papers = {p.paper_id: p for p in eo.papers()}
-    raw = {r["paper_id"]: r for r in read_csv(input_path("eo_atlas") / "data" / "papers.csv")}
+    raw = {r["paper_id"]: r for r in read_csv(eo_data() / "papers.csv")}
     plats: dict[str, set[str]] = defaultdict(set)
     for d in eo.devices():
         plats[d.paper_id].add(d.waveguide_platform)

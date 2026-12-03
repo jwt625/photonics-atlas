@@ -13,8 +13,8 @@ means not reported. Do not use git. No network requests of any kind.
 ## Your batch
 
 The task message names your batch directory `data/_staging/components/<batch>/` and its papers. For each paper the
-text is `../eo-modulator-atlas/references/<paper_id>/text.md` (page markers `<!-- page N -->`) with figure renders in
-`.../figures/page_NN.png` (read-only). The EO device rows are in `../eo-modulator-atlas/data/devices.csv`. Process one
+text is `references/eo/<paper_id>/text.md` (page markers `<!-- page N -->`) with figure renders in
+`.../figures/page_NN.png` (read-only). The EO device rows are in `data/eo/devices.csv` (frozen import, DevLog-021). Process one
 paper completely before the next.
 
 ## Output (only inside your batch directory)
