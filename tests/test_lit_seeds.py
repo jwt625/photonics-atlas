@@ -63,4 +63,5 @@ def test_config_reviews_well_formed() -> None:
     classes = set(yaml.safe_load((ROOT / "data" / "schema" / "component_parameters.yaml").read_text())["classes"])
     for r in cfg["reviews"]:
         assert r["class"] in classes and r["doi"].startswith("10.") and r["how_found"]
-    assert {r["class"] for r in cfg["reviews"]} == classes
+    # modulator rows come from the EO atlas import (DevLog-021), not from lit seeding; no seed review chosen yet
+    assert {r["class"] for r in cfg["reviews"]} == classes - {"modulator"}

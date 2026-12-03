@@ -348,7 +348,7 @@ def test_attr_label() -> None:
 def test_attribute_notes_and_locators_scrubbed(tmp_path: Path) -> None:
     """Attribute notes and locators pass the same scrub as metric notes: decision ids and parenthesized DevLog references
     removed, corpus-prefixed source ids replaced by the publication title."""
-    shutil.copytree(ROOT / "data" / "registry", tmp_path / "data" / "registry")
+    clone_tree(ROOT / "data" / "registry", tmp_path / "data" / "registry")
     d = tmp_path / "data" / "components"
     d.mkdir(parents=True)
     comps = read_csv(ROOT / "data" / "components" / "components.csv")
