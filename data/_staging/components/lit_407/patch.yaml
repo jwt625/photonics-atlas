@@ -1,0 +1,140 @@
+# Audit patch lit_407 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_407-audit.md).
+# 65 metrics: 55 ok / 6 imprecise / 4 wrong; 12 components: 5 ok / 7 imprecise / 0 wrong. 1 miss added.
+# After the patch: 12 components, 64 metrics.
+# Fixes: duprez2015 taper widths 0.68 / 2.16 um as printed (not 0.685 / 2.165), slope 0.24 W/A and DQE 25 % on the
+# both-output in-waveguide scale (on_chip, author_estimate); miller2015a nominal intrinsic Q ~2e6 moved to notes
+# (stated once for both radii, D254 / D552), Fig. 7(b) resonance 1559.1 nm, Fig. 5(e) best loaded Q 3.6e6 at 1537 nm,
+# cladding material not printed; li2012c 2nd-order Stokes threshold about 0.15 mW added.
+components:
+  cmp_lit_duprez2015_taper:
+    core_material: III-V (InP / InGaAsP MQW) over a Si rib in 500 nm SOI, 75 nm SiO2 bonding gap; Si rib widened adiabatically
+      from 0.68 to 2.16 um (shape from the adiabaticity criterion)
+    why: 'audit: p.5 Fig. 3(b) caption and in-plot label print Win = 0.68 um / Wout = 2.16 um (also p.6 text 0.68 um); 0.685
+      / 2.165 are not printed'
+  cmp_lit_miller2015a_dual_ring_200ghz:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    notes: '200 GHz design of Fig. 3(a) (micrograph, p.7; ''the 200 GHz FSR device'', p.6), Fig. 6 (''an as-fabricated 200
+      GHz FSR dual-cavity device'', p.11) and Fig. 7 (''a 200 GHz FSR dual-cavity device'', p.11); the paper does not say
+      the three are one chip (one row per design, rule 9). Same physical device as cmp_lit_miller2015a_comb_200ghz (D396).
+      Fab org_cornell_university: ''We fabricate a dual coupled microresonator in Si3N4'' (p.6), all authors list a Cornell
+      affiliation (one also Vienna). Facilities: ''performed in part at the Cornell Nanoscale Facility'' (p.13) and ''made
+      use of the Cornell Center for Materials Research Shared Facilities'' (p.14). Process ''similar to the one described
+      in [23]'' (cited, not named). Not entered: heater efficiency 1.35e-5 RIU/mW and 7 uW / 7 MHz control resolution (no
+      parameter); mode-crossing shift > 3 nm (2 FSR) for a 0.4 nm ring shift (Fig. 6, no parameter); heater 1.9 um above the
+      waveguide (heater_gap_um not allowed for resonator: registry gap); the 1 dB to 11 dB / about 1 mW tuning example (p.6)
+      is a design calculation for a Q = 2e6 cavity. Intrinsic Q: ''Our fabricated devices have an intrinsic Q-factor of approximately
+      2 x 10^6, and radii of 115 um as well as 75 um'' (p.6), stated once for the devices of both radii, extraction not shown;
+      not entered per device (D254 / D552 / D541 chen2019): the 500 GHz device''s own Fig. 5(e) loaded Q reaches about 3.6e6,
+      above it, so the printed value is a nominal family figure, not a device value.'
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated); audit: approximately 2e6 intrinsic Q is stated once for ''our fabricated
+      devices'' of both radii (p.6) and the 500 GHz device''s Fig. 5(e) loaded Q exceeds it; family statement moved to notes
+      (D254 / D552 / D541, judgment call d); Fig. 3 is on p.7'
+  cmp_lit_miller2015a_dual_ring_500ghz:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    notes: 'Device of Fig. 5 and Fig. 8 (''500 GHz FSR''). Fab org_cornell_university: ''We fabricate a dual coupled microresonator
+      in Si3N4'' (p.6), all authors list a Cornell affiliation (one also Vienna). Facilities: ''performed in part at the Cornell
+      Nanoscale Facility'' (p.13) and ''made use of the Cornell Center for Materials Research Shared Facilities'' (p.14).
+      Process ''similar to the one described in [23]'' (cited, not named). Mode crossings at 1570 / 1585 / 1610 nm (left)
+      and 1560 / 1585 nm (right) noted, no parameter. Comb at 1.5 W pump: no row (see the 200 GHz comb row). Intrinsic Q:
+      ''Our fabricated devices have an intrinsic Q-factor of approximately 2 x 10^6, and radii of 115 um as well as 75 um''
+      (p.6), stated once for the devices of both radii, extraction not shown; not entered per device (D254 / D552 / D541 chen2019):
+      the 500 GHz device''s own Fig. 5(e) loaded Q reaches about 3.6e6, above it, so the printed value is a nominal family
+      figure, not a device value.'
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated); audit: approximately 2e6 intrinsic Q is stated once for ''our fabricated
+      devices'' of both radii (p.6) and the 500 GHz device''s Fig. 5(e) loaded Q exceeds it; family statement moved to notes
+      (D254 / D552 / D541, judgment call d)'
+  cmp_lit_miller2015a_comb_200ghz:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated)'
+  cmp_lit_miller2015a_dual_ring_fig3:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated)'
+  cmp_lit_miller2015a_dual_ring_vernier:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated)'
+  cmp_lit_miller2015a_si3n4_waveguide:
+    cladding: cladding present (heaters 'above the waveguide cladding', p.6); material and thickness not stated
+    why: 'audit: the paper names a waveguide cladding but never its material (p.6 ''Above the waveguide cladding''); SiO2
+      was not printed (cladding only if stated)'
+metrics:
+  cmp_lit_duprez2015_taper-m3:
+    value: '680'
+    locator: p.5 Fig. 3(b) caption; p.6 Sec. 2.3
+    notes: Printed Win = 0.68 um (Fig. 3(b) caption and in-plot label, p.5; p.6 text 'a width of 0.68 um'); x1000 (D157).
+    why: 'p.5 Fig. 3(b): caption and label print 0.68 um, not 0.685 um (render checked); value corrected'
+  cmp_lit_duprez2015_taper-m4:
+    value: '2160'
+    notes: Printed Wout = 2.16 um (Fig. 3(b) caption and in-plot label, p.5); x1000 (D157). Fig. 3(a) output-width axis 2.00-2.30
+      um, cross near 2.16.
+    why: 'p.5 Fig. 3(b): caption and label print 2.16 um, not 2.165 um (render checked); value corrected'
+  cmp_lit_duprez2015_dfb_laser-m21:
+    notes: Printed 0.68 um (D157); the Fig. 3(b) caption prints the same Win = 0.68 um (p.5).
+    why: 'p.5 Fig. 3(b): the note claimed the caption prints 0.685 um; it prints 0.68 um'
+  cmp_lit_duprez2015_dfb_laser-m6:
+    ref_plane: on_chip
+    basis: author_estimate
+    condition: CW L-I slope, room temperature, both outputs together in the Si waveguides (Fig. 8(a) axis 'Output power in
+      silicon waveguide')
+    notes: 'Reference plane not stated in the text. Fig. 8(a) plots the in-waveguide power of both outputs (peak about 22
+      mW = 2 x 11 mW), and the Fig. 7 right axis (0-24 mW) is 8x its one-side fiber axis (0-3 mW: 6 dB grating-coupler loss
+      x 2 outputs); the Fig. 8(a) curve rises about 20 mW from 40 to 140 mA, consistent with 0.24 W/A, while the one-side
+      fiber curve would give about 0.03 W/A. The scale rests on the equal-output assumption of the 22 mW row (only one output
+      measured): author_estimate.'
+    why: 'p.8 Fig. 7 / Fig. 8(a) render: the 0.24 W/A slope is on the both-output in-waveguide scale (x8 of the measured one-side
+      fiber power), so ref_plane on_chip and basis author_estimate as the 22 mW row (rule 4)'
+  cmp_lit_duprez2015_dfb_laser-m7:
+    basis: author_estimate
+    condition: from the 0.24 W/A L-I slope (both outputs, in the Si waveguides) at about 1305 nm, room temperature
+    notes: The paper's conversion of the 0.24 W/A slope (0.24 x 1305.3 / 1239.8 = 0.253); inherits the both-output, equal-output
+      assumption of the slope row (author_estimate, rule 4).
+    why: 'p.8 Sec. 4: the DQE is the conversion of the both-output in-waveguide slope (see -m6), so it rests on the same equal-output
+      assumption; facet count in condition per the parameter definition'
+  cmp_lit_miller2015a_dual_ring_200ghz-m3:
+    condition: resonance extinction with heater H2 = 50 mW (H1 power not stated)
+    why: 'p.12 Fig. 7(a): only H2 = 50 mW is printed; ''H1 off'' was not stated'
+  cmp_lit_miller2015a_dual_ring_200ghz-m4:
+    wavelength_nm: '1559.1'
+    notes: Printed Fig. 7(b) label; the circled resonance sits at about 1559.1 nm (tick-label-calibrated read of the vector
+      figure, about 103.5 pt/nm, +/- 0.03 nm); Fig. 7(a) / (c) circled resonances at about 1559.32 / 1559.36 nm.
+    why: 'p.12 Fig. 7(b): the circled no-heat resonance is at about 1559.11 nm (calibrated on the 1558.8-1559.4 tick labels),
+      not 1559.3 nm'
+  cmp_lit_miller2015a_dual_ring_500ghz-m3:
+    value: '3600000'
+    wavelength_nm: '1537'
+    notes: 'Fig. 5(e) log axis (decade = 25 pt, ticks from the 10^5 / 10^6 labels): highest point about 3.6e6 at about 1537
+      nm, one resonance before the 1540 nm pump line, where the point reads about 3.3e6; reading uncertainty about +/- 10
+      % in Q, +/- 1 nm in wavelength. Exceeds the nominal intrinsic Q of about 2e6 printed for the devices (p.6, D417).'
+    why: 'p.10 Fig. 5(e) (vector render, axis-calibrated): the best point is the resonance near 1537 nm (about 3.6e6), not
+      the pump-line point; statistic best'
+delete_metrics:
+- id: cmp_lit_miller2015a_dual_ring_200ghz-m2
+  why: 'p.6 Sec. 2: approximately 2e6 intrinsic Q is stated once for ''our fabricated devices'' of both radii (p.6) and the
+    500 GHz device''s Fig. 5(e) loaded Q exceeds it; family statement moved to notes (D254 / D552 / D541, judgment call d)'
+- id: cmp_lit_miller2015a_dual_ring_500ghz-m1
+  why: 'p.6 Sec. 2; p.10 Fig. 5(e): approximately 2e6 intrinsic Q is stated once for ''our fabricated devices'' of both radii
+    (p.6) and the 500 GHz device''s Fig. 5(e) loaded Q exceeds it; family statement moved to notes (D254 / D552 / D541, judgment
+    call d)'
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_li2012c_sbl-m6
+  component_id: cmp_lit_li2012c_sbl
+  parameter: pump_threshold_mw
+  value: '0.15'
+  unit: mW
+  qualifier: approx
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 2nd-order Stokes threshold, cascaded operation, fixed taper loading (onset of the 1st-order output clamping);
+    pump reference plane not stated
+  basis: derived
+  locator: p.6 Sec. 3, Fig. 3
+  notes: 'Printed: the 1st-order output ''is clamped for pump power above 150 uW because the 2nd-order SBL begins oscillation''
+    (Fig. 3 caption) and the flattening ''results from the onset of threshold for the 2nd-order Stokes line'' (p.6); 150 uW
+    -> 0.15 mW (D256). Fig. 3(b) 2nd-order points start near 140 uW. C band inferred as for -m1.'
+  why: 'miss: the paper states the 2nd-order Stokes threshold (about 150 uW pump) of the cascaded operation (p.6, Fig. 3 caption)'

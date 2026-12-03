@@ -1,0 +1,185 @@
+# Audit patch lit_418 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_418-audit.md).
+# 115 metrics: 114 ok / 1 imprecise / 0 wrong; 20 components: 15 ok / 5 imprecise / 0 wrong. 11 misses added.
+# After the patch: 20 components, 126 metrics.
+# Fixes: vermeulen2012 L 6 um crosstalk bound basis derived (energy-conservation upper limit, the lossless assumption is
+# not needed for it) with the Fig. 4 span; pavarelli2015 fab notes record the first-person 'our trials'; maegami2015
+# SiON test rows cite the first-person PECVD deposition; D153 geometry misses on carroll2013 E70, maegami2015
+# conventional SSC and Si-SiON transition (transition_bilayer template fields).
+components:
+  cmp_lit_pavarelli2015_fiberflip_vertical:
+    notes: 'Fab empty: the attach tests are described passively (''tests were performed'', p.3) and no org is named for
+      them (D80b); the trials are the authors'' own (''during our trials'', p.2 Sec. III-A; ''our current active alignment
+      process'', p.3), all authors at Tyndall National Institute, but no sentence states who performed the attach (borderline,
+      kept empty, D450 assembly precedent); the Si chip makers thanked in the acknowledgment (IMEC, CEA-Leti) are not tied
+      to this test structure. Platform empty (fiber attach; the GC test chip stack is not described, D422). Values are this
+      paper''s own (Sec. III-A; no earlier paper is cited for them). Not entered: ''up to 95 %'' peak passive and ''better
+      than 95 %'' after fine adjustment (stated for both designs together; the fine-adjusted points include an active step);
+      10 min cycle time (no parameter); generic GC tolerance of about 1 dB over +/-2.5 um (p.1, class statement, no device).'
+    why: 'audit: the staged note called the tests passive only; p.2 ''during our trials'' and p.3 ''our current active alignment
+      process'' are first-person; fab stays empty (no sentence names who attached the fiber), note made complete'
+  cmp_lit_pavarelli2015_fiberflip_planar:
+    notes: 'Fab empty: the attach tests are described passively (''tests were performed'', p.3) and no org is named for
+      them (D80b); the trials are the authors'' own (''during our trials'', p.2 Sec. III-A; ''our current active alignment
+      process'', p.3), all authors at Tyndall National Institute, but no sentence states who performed the attach (borderline,
+      kept empty, D450 assembly precedent); the Si chip makers thanked in the acknowledgment (IMEC, CEA-Leti) are not tied
+      to this test structure. Platform empty (fiber attach; the GC test chip stack is not described, D422). Values are this
+      paper''s own (Sec. III-A; no earlier paper is cited for them). Not entered: ''up to 95 %'' peak passive and ''better
+      than 95 %'' after fine adjustment (stated for both designs together; the fine-adjusted points include an active step);
+      10 min cycle time (no parameter); generic GC tolerance of about 1 dB over +/-2.5 um (p.1, class statement, no device).
+      The planar polished-fiber packaging process itself is the authors'' earlier work (ref. [3]).'
+    why: 'audit: the staged note called the tests passive only; p.2 ''during our trials'' and p.3 ''our current active alignment
+      process'' are first-person; fab stays empty (no sentence names who attached the fiber), note made complete'
+  cmp_lit_maegami2015_sion_facet:
+    notes: 'Fab AIST: first-person ''We fabricated SSCs with and without the SiO2 spacer'' and ''We deposited SiO2 and SiON
+      ... by the PECVD method'' (p.5 Sec. 2.3), all authors at AIST (rule 12). Facility: ''Some of this work was conducted
+      at the AIST Nano-Processing Facility'' (p.9 Acknowledgments) -> org_nano_processing_facility. Fiber-to-SiON part of
+      the spacer-SSC loss breakdown (Table 1), measured on separate 1.2 um square SiON waveguides (D396 cross-note to cmp_lit_maegami2015_ssc_spacer).'
+    why: 'audit: the SiON-only cutback waveguides are not SSCs; the first-person PECVD deposition sentence (p.5) is the fab
+      statement that covers them'
+  cmp_lit_maegami2015_sion_wg:
+    notes: 'Fab AIST: first-person ''We fabricated SSCs with and without the SiO2 spacer'' and ''We deposited SiO2 and SiON
+      ... by the PECVD method'' (p.5 Sec. 2.3), all authors at AIST (rule 12). Facility: ''Some of this work was conducted
+      at the AIST Nano-Processing Facility'' (p.9 Acknowledgments) -> org_nano_processing_facility. Cutback test waveguides
+      of the loss breakdown (p.8).'
+    why: 'audit: the SiON-only cutback waveguides are not SSCs; the first-person PECVD deposition sentence (p.5) is the fab
+      statement that covers them'
+  cmp_lit_vermeulen2012_rotator_l6:
+    notes: 'Fab empty: ''The complete fabrication process is done in a CMOS pilot line with 193 nm DUV lithography'' (p.1
+      Sec. II) names no org (Contract v7, D433); authors at Ghent University-IMEC and IMEC. process_name as printed (flow
+      without a named foundry, D536). Stack (p.1-2): 200 mm SOI, 220 nm c-Si, 2 um BOX, 5 nm thermal SiO2 etch stop, 160
+      nm a-Si overlay annealed to poly-Si; etches: deep overlay + 70 nm, 70 nm shallow, 220 nm waveguide. Pure rotator: polarization.psr
+      (D404). Characterized between a TE GC (period 630 nm) and a TM GC (period 1040 nm), normalized to GC reference measurements
+      (p.2). Overlay fill factor 75 % (overlay width / waveguide width) kept in core_material (fill_factor is defined for
+      gratings). Highest measured PCE (p.2-3). PCE 88.9 % equals T_TE->TM only under the lossless assumption (author_estimate);
+      without it, energy conservation makes 88.9 % a lower bound of PCE and -9.55 dB an upper bound of the TE->TE crosstalk
+      (the crosstalk row is derived).'
+    why: 'audit: records why PCE stays author_estimate while the crosstalk bound is derived (p.2-3 Sec. III)'
+metrics:
+  cmp_lit_vermeulen2012_rotator_l6-m7:
+    basis: derived
+    wavelength_nm: '1490'
+    wavelength_max_nm: '1570'
+    wavelength_inferred: 'true'
+    condition: TE -> TE residual (unconverted) transmission relative to the input, upper limit T_TE->TE < 1 - T_TE->TM from
+      the measured -0.51 dB TE -> TM transmission (linear fit over the measured span)
+    notes: 'printed upper limit -9.55 dB (p.3 Sec. III and Sec. V); 1 - 10^(-0.051) = 0.111 -> -9.55 dB; the inequality holds
+      by energy conservation for a passive device, so the bound does not rest on the lossless assumption that sets PCE = T_TE->TM;
+      span 1490-1570 nm from the Fig. 4 axis, as the -0.51 dB fit it is computed from'
+    why: 'p.2-3 Sec. III: the -9.55 dB is explicit arithmetic on the measured T_TE->TM through T_TE->TE < 1 - T_TE->TM, which
+      needs no assumption (rule 4 / Contract v4: derived); the staged author_estimate applies to the PCE equality only; wavelength
+      span of the parent -0.51 dB fit added (rule 8)'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_carroll2013_pdc_e70-m9
+  component_id: cmp_lit_carroll2013_pdc_e70
+  parameter: cladding_thickness_um
+  value: '0.75'
+  unit: um
+  condition: SiO2 top-oxide layer (TOX) of the simulated stack, used for every campaign design
+  basis: derived
+  locator: p.4 Sec. 2; p.3 Fig. 1 caption; p.7 Sec. 3
+  notes: printed 750 nm (D157); p.7 restates the 750 nm TOX / 2.0 um BOX boundary condition of the campaign
+  why: 'miss (D153): the TOX thickness of the campaign stack holds for the 70 nm etch design as for the optimum (row -m13 there)'
+- metric_id: cmp_lit_carroll2013_pdc_e70-m10
+  component_id: cmp_lit_carroll2013_pdc_e70
+  parameter: grating_length_um
+  value: '11'
+  unit: um
+  condition: photonic-crystal array 11 x 11 um of the simulation set-up (Sec. 2)
+  basis: design_target
+  locator: p.4 Sec. 2
+  why: 'miss (D153): the 11 x 11 um PCA of the Sec. 2 simulation set-up applies to every campaign design (optimum row -m14)'
+- metric_id: cmp_lit_carroll2013_pdc_e70-m11
+  component_id: cmp_lit_carroll2013_pdc_e70
+  parameter: grating_width_um
+  value: '11'
+  unit: um
+  condition: photonic-crystal array 11 x 11 um of the simulation set-up (Sec. 2)
+  basis: design_target
+  locator: p.4 Sec. 2
+  why: 'miss (D153): the 11 x 11 um PCA of the Sec. 2 simulation set-up applies to every campaign design (optimum row -m15)'
+- metric_id: cmp_lit_maegami2015_ssc_conventional-m5
+  component_id: cmp_lit_maegami2015_ssc_conventional
+  parameter: taper_length_um
+  value: '180'
+  unit: um
+  qualifier: approx
+  condition: Si knife-edge taper; 'In the fabricated devices, we employed ... 180-um-long knife-edge taper' (SSCs with and
+    without the spacer)
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  notes: printed 180 um and '~180-um-long'; the FIB-TEM tip width (< 50 nm) was shown for the spacer SSC only, not entered here
+  why: 'miss (D153, edge_taper template): the fabrication paragraph sets the taper length for the SSCs with and without the
+    spacer'
+- metric_id: cmp_lit_maegami2015_ssc_conventional-m6
+  component_id: cmp_lit_maegami2015_ssc_conventional
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: SOI top Si layer
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  why: 'miss (D153 / D402): ''We fabricated SSCs with and without the SiO2 spacer on SOI substrate with 220-nm-thick top Si
+    layer'''
+- metric_id: cmp_lit_maegami2015_ssc_conventional-m7
+  component_id: cmp_lit_maegami2015_ssc_conventional
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  why: 'miss (D153 / D402): same sentence, 3-um-thick BOX for the SSCs with and without the spacer'
+- metric_id: cmp_lit_maegami2015_ssc_conventional-m8
+  component_id: cmp_lit_maegami2015_ssc_conventional
+  parameter: cladding_thickness_um
+  value: '1.5'
+  unit: um
+  condition: SiO2 upper cladding over the SiON waveguide
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  why: 'miss (D153): ''Both fabricated SiON waveguide were covered with a 1.5-um-thick SiO2 layer'''
+- metric_id: cmp_lit_maegami2015_knife_taper_transition-m5
+  component_id: cmp_lit_maegami2015_knife_taper_transition
+  parameter: taper_length_um
+  value: '180'
+  unit: um
+  qualifier: approx
+  condition: Si knife-edge taper under the SiON waveguide (180 um mode-conversion region)
+  basis: design_target
+  locator: p.5 Sec. 2.3; p.8 Sec. 4
+  notes: printed 180 um and '~180-um-long'; p.8 '180-um-long mode conversion region'
+  why: 'miss (D153): taper_length_um is required by the transition_bilayer template; same physical taper as the SSC row'
+- metric_id: cmp_lit_maegami2015_knife_taper_transition-m6
+  component_id: cmp_lit_maegami2015_knife_taper_transition
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si wire (lower layer), SOI top Si layer
+  basis: design_target
+  locator: p.5 Sec. 2.3
+  notes: FIB-TEM height 218 nm in the untapered region (Fig. 3(a)); the knife-edge taper also thins toward the tip
+  why: 'miss (D153 / D402): core_thickness_nm is required by the transition_bilayer template'
+- metric_id: cmp_lit_maegami2015_knife_taper_transition-m7
+  component_id: cmp_lit_maegami2015_knife_taper_transition
+  parameter: layer2_thickness_nm
+  value: '1200'
+  unit: nm
+  condition: SiON secondary waveguide core (1.2 um square, PECVD, n 1.62)
+  basis: derived
+  locator: p.5 Sec. 2.3; p.3-4 Sec. 2.2
+  notes: printed 1.2 um (D157)
+  why: 'miss (D153): layer2_thickness_nm is required by the transition_bilayer template'
+- metric_id: cmp_lit_maegami2015_knife_taper_transition-m8
+  component_id: cmp_lit_maegami2015_knife_taper_transition
+  parameter: lower_tip_width_nm
+  value: '50'
+  unit: nm
+  qualifier: lt
+  condition: Si knife-edge taper tip (lower layer), FIB-TEM very near the tip (bottom width 49 nm, height 72 nm)
+  basis: measured
+  locator: p.6 Sec. 2.3; p.6 Fig. 3(d)
+  notes: printed 'less than 50 nm'; same measurement as cmp_lit_maegami2015_ssc_spacer-m7 (tip_width_nm there, the SSC has
+    one taper)
+  why: 'miss (D153): the lower-layer tip of the transition (transition_bilayer template uses lower_tip_width_nm for it)'

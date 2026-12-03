@@ -1,0 +1,56 @@
+# Audit patch lit_404 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_404-audit.md).
+# 65 metrics: 62 ok / 3 imprecise / 0 wrong; 14 components: 14 ok / 0 imprecise / 0 wrong. 2 misses added.
+# After the patch: 14 components, 67 metrics.
+# Fixes: streshinsky2013a heater P_pi conclusion locator p.6 -> p.7; sayyah2015 SMSR and emission wavelength get the
+# Fig. 4(b) operating point (6.5 mA, 3.2 mW front). Misses: streshinsky2013a thermal tuner 2 pi range (p.4, Fig. 3(b));
+# sayyah2015 about 2.5 mW mean output per VCSEL over the 50 locked VCSELs at 5 mA (p.9).
+metrics:
+  cmp_lit_streshinsky2013a_doped_si_heater-m1:
+    locator: p.5 Sec. 4.1; p.5 Fig. 3(b); p.7 Sec. 7
+    why: 'audit: the conclusion (Sec. 7, ''tuning efficiency 27 mW/pi'') is on p.7 of text.md (page 7 marker precedes
+      it; p.8 holds Table 1), not p.6'
+  cmp_lit_sayyah2015_low_q_vcsel_1064-m2:
+    condition: single-mode emission spectrum of the same VCSEL at 6.5 mA drive current, 3.2 mW front power (Fig. 4(b)
+      label), free running
+    notes: printed 'side-mode suppression ratio (SSR) of 35 dB at an emitting wavelength of 1064.4 nm' (p.5) and the 35 dB
+      arrow of Fig. 4(b); the Fig. 4(b) panel label gives the operating point 6.5 mA, 3.2 mW (front), consistent with the
+      Fig. 4(a) front-power curve at 6.5 mA
+    why: 'audit: the operating point is printed on the Fig. 4(b) panel (p.6 render: ''6.5mA, 3.2mW (front)''); the staged
+      condition omitted it'
+  cmp_lit_sayyah2015_low_q_vcsel_1064-m3:
+    condition: emitting wavelength of the measured VCSEL at 6.5 mA drive current, 3.2 mW front power (Fig. 4(b) label;
+      nominal 1064 nm design), free running
+    why: 'audit: same Fig. 4(b) operating point as the SMSR row (p.6 render); free-running wavelength depends on current
+      (~1 nm/mA, p.7)'
+add_metrics:
+- metric_id: cmp_lit_streshinsky2013a_doped_si_heater-m8
+  component_id: cmp_lit_streshinsky2013a_doped_si_heater
+  parameter: phase_shift_pi
+  value: '2'
+  unit: pi
+  condition: thermal phase range applied with constant DC bias on the n-doped core resistor (null-point shift of the
+    100 um unbalanced MZI); tuner loss variation over this range insignificant relative to the implant loss
+  basis: measured
+  locator: p.4 Sec. 4.1; p.5 Fig. 3(b)
+  notes: printed 'Within a 2 pi phase shift in the thermal tuners' (p.4); Fig. 3(b) highest point about 6.3 rad (+/- 0.1)
+    at about 0.055 W (render read), i.e. about 2.0 pi
+  why: 'miss: the demonstrated thermal phase range is stated (p.4) and plotted (Fig. 3(b)); phase_shift_pi is a phase_shifter
+    parameter'
+- metric_id: cmp_lit_sayyah2015_low_q_vcsel_1064-m11
+  component_id: cmp_lit_sayyah2015_low_q_vcsel_1064
+  parameter: output_power_mw
+  value: '2.5'
+  unit: mW
+  qualifier: approx
+  statistic: mean
+  n_samples: '50'
+  ref_plane: chip
+  condition: mean forward output per VCSEL of the 50 injection-locked VCSELs of the formed-beam measurement, average drive
+    current 5 mA (total emitted 125 mW); locked output equals free-running output
+  basis: measured
+  locator: p.9 Sec. 3
+  notes: printed 'total emitted power of 125 mW (~2.5 mW per VCSEL)' at 5 mA average drive (p.9), consistent with the
+    Fig. 4(a) front power near 5 mA (about 2.3 mW). The 16-pair steering example (40 mW at about 2.5 mA average, p.10)
+    is not entered, because 2.5 mW per VCSEL at 2.5 mA contradicts the Fig. 4(a) curve (about 0.25 mW at 2.5 mA) and
+    the number of emitting VCSELs behind the 40 mW is not stated
+  why: 'miss: printed array-average output power per VCSEL (p.9); the staged notes kept it only on the OPA row'

@@ -1,0 +1,57 @@
+# Audit patch lit_417 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_417-audit.md).
+# 79 metrics: 75 ok / 4 imprecise / 0 wrong; 9 components: 9 ok / 0 imprecise / 0 wrong. 2 misses added.
+# After the patch: 9 components, 81 metrics.
+# Fixes: yang2009 device insertion-loss rows no longer claim a Port 4 readout (output port not stated); watanabe2017 70 nm
+# periodic peak loss loses the approx qualifier ('around' qualifies the wavelength); dai2018 Fig. 14(b) resonance reads
+# corrected; misses: dai2018 Fig. 14(b) out-of-band extinction (figure read), yang2009 Si wire section length 250 um.
+components: {}
+metrics:
+  cmp_lit_yang2009_zgdc_ps-m8:
+    condition: 1.55 um laser, polarization controller, lensed-fiber input at Port 1, optical power meter at the output; output
+      port and output-side collection not stated (the Fig. 3 length series reads Port 4)
+    why: 'p.3 Sec. III: the insertion-loss sentence names no output port; the TE-like light of the 8.8 um device exits Port 3
+      (bar state, p.2 and Fig. 4(a)), so the staged ''Port 1 to Port 4'' readout is not supported'
+  cmp_lit_yang2009_zgdc_ps-m9:
+    condition: 1.55 um laser, polarization controller, lensed-fiber input at Port 1, optical power meter at the output; output
+      port and output-side collection not stated (the Fig. 3 length series reads Port 4)
+    why: 'p.3 Sec. III: condition was ''as m8''; written out with the corrected port statement of m8'
+  cmp_lit_watanabe2017_gc_periodic_70nm-m1:
+    qualifier: ''
+    why: 'p.6 Sec. IV: ''showed a -2.2 dB coupling loss around 1541 nm wavelength'': ''around'' qualifies the wavelength (kept
+      as approx on -m3), the loss is printed as -2.2 dB; abstract prints -2.2 dB without qualifier'
+  cmp_lit_dai2018_mrr3_bentdc_r3um-m1:
+    notes: printed figure label 'FSR ~31nm' and text '~18 to 31 nm' (p.12); Fig. 14(b) resonance peaks read at about 1535
+      and 1566 nm (pixel-calibrated on the page render, +/- 0.5 nm), spacing about 30.7 nm, consistent
+    why: 'p.12 Fig. 14(b) render: peaks at about 1535.1 and 1565.8 nm (16.9 px/nm at 3x), not 1536 / 1567 nm as the staged
+      note said'
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_dai2018_mrr3_bentdc_r3um-m3
+  component_id: cmp_lit_dai2018_mrr3_bentdc_r3um
+  parameter: extinction_db
+  value: '40'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1530'
+  wavelength_max_nm: '1570'
+  condition: out-of-band extinction of the measured drop-port spectrum, resonance peak over the out-of-band floor; floor noise-limited
+  basis: extracted_from_figure
+  locator: p.12 Fig. 14(b)
+  notes: 'Figure read (pixel-calibrated, 9.5 px/dB at 3x): peaks about -7.8 dB (1535 nm) and -5.7 dB (1566 nm), out-of-band
+    floor a noise band from about -45 to -55 dB (mean about -50 dB); contrast about 37-44 dB depending on the floor level taken,
+    entered as about 40 dB (+/- 4 dB). Not printed; the paper calls the same quantity ''out-of-band ER'' for the Fig. 14(a)
+    filter of ref. [36] (not entered). Span = the Fig. 14(b) axis.'
+  why: 'miss: Fig. 14(b) shows the measured drop response of this un-cited three-ring filter; the out-of-band extinction is
+    readable (extinction_db, drop-port peak over the out-of-band floor, hiraki2017 precedent)'
+- metric_id: cmp_lit_yang2009_si_wire-m5
+  component_id: cmp_lit_yang2009_si_wire
+  parameter: length_um
+  value: '250'
+  unit: um
+  condition: total silicon photonic wire section length of the PS chip (input / output wires incl. the PS)
+  basis: design_target
+  locator: p.3 Sec. III
+  notes: printed 'the silicon photonic wire section of 250 um'; the length over which the 5.8 / 8.6 dB/mm losses apply
+  why: 'miss (D153 geometry): the printed Si wire section length of this row'

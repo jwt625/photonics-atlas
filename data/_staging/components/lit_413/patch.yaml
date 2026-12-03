@@ -1,0 +1,107 @@
+# Audit patch lit_413 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_413-audit.md).
+# 52 metrics: 46 ok / 5 imprecise / 1 wrong; 10 components: 9 ok / 1 imprecise. 3 misses added.
+# After the patch: 10 components, 54 metrics.
+# Fixes: burla2013 notch wavelength 1541.38 nm (c / f); ong2013 passband-to-stopband contrast 50 / 100 dB
+# crosstalk_db -> extinction_db; ong2013 GHz -> pm tuning rows wavelength_inferred; ong2013 2 um heater distance to
+# notes (reference not stated); azzini2012 three Fig. 1 notch depths added (extracted_from_figure).
+components:
+  cmp_lit_ong2013_5ring_filter:
+    notes: 'Fab org_astar_ime: ''fabricated using complementary metal-oxide-semiconductor compatible processes on silicon-on-insulator
+      wafers at the Institute of Microelectronics (Singapore)'' (p.1 Sec. II); IME staff also thanked for help with device
+      fabrication (p.4). process_name empty (no named process or PDK). Not entered: edge-to-edge passband width 1.69 nm at
+      1531 nm to 2.39 nm near 1606 nm (level not defined) and |kappa| 0.366-0.464 (field inter-ring coupling, model-derived);
+      per-element IL 0.28 dB (Table I, 1.4 / 5); FSR 0.9 THz (Table I, same as 7.3 nm); average heater resistance 20 kOhm,
+      std 4.3 kOhm on one chip (heater_resistance_ohm not allowed on wdm; registry gap); >100 GHz tuning by heating the whole
+      chip with a thermo-electric module (not a device actuator); Table I rows of other works (rule 3). Ring waveguide width
+      not stated separately from the 0.55 um single-mode waveguide (on cmp_lit_ong2013_rib_wg). Heater position: doped-Si
+      zig-zag heater ''situated about 2 um from the silicon waveguide forming the ring'' (p.1 Sec. II); the reference (heater
+      edge or centre to waveguide edge or centre) is not stated, so no heater_offset_um row (centre-to-centre definition;
+      with an edge-to-edge reading the centre offset would be about 2.5 um; heater_gap_um is phase_shifter only).'
+    why: 'audit: the about 2 um heater distance moves from heater_offset_um to notes (reference not stated); p.1 Sec. II'
+metrics:
+  cmp_lit_burla2013_dps_wbg-m1:
+    wavelength_nm: '1541.38'
+    notes: printed 'a notch of approximately 2.3 dB at 194.496 THz' (p.17) and 'the optical insertion loss in band is limited
+      to 2.3 dB' (p.16); wavelength c / f from 194.496 THz = 1541.38 nm (vacuum); 21.1 C printed
+    why: 'arithmetic: 299792.458 / 194.496 = 1541.381 nm, not 1541.39 (p.17 Sec. 5.2)'
+  cmp_lit_ong2013_5ring_filter-m5:
+    parameter: extinction_db
+    condition: passband-to-stopband contrast of one 5-ring stage, drop port
+    notes: printed 'One filter stage achieved 50 dB contrast' (Fig. 1) and '50 dB' in the Table I contrast column; the paper
+      defines contrast as pass-band to stop-band (abstract, p.1); extinction_db covers 'stopband contrast' (wdm passband-stopband
+      precedents zhuang2016, jiang2018a, zhang2026d); band from the 1530-1610 nm measurement
+    why: 'p.1 Abstract / Fig. 1 caption, p.3 Table I: a pass-band to stop-band contrast of the same port is the extinction_db
+      ''stopband contrast'', not inter-channel crosstalk (dong2010c printed ''out-of-band rejection''); judgment call 5'
+  cmp_lit_ong2013_10ring_cascade-m1:
+    parameter: extinction_db
+    condition: passband-to-stopband contrast relative to the 50 pm moving-window-smoothed transmission floor (drop port, two
+      cascaded 5-ring stages)
+    why: 'p.1 Abstract, p.2 Sec. III-B: ''pass-band to stop-band contrast'' is the extinction_db ''stopband contrast'' (as
+      -m5 of the single stage); judgment call 5'
+  cmp_lit_ong2013_5ring_filter-m6:
+    wavelength_inferred: 'true'
+    notes: 'printed 1.25 GHz/mW; converted at 1550 nm (lambda^2 / c: 8.01 pm per GHz): 1.25 x 8.01 = 10.0 pm/mW; the wavelength
+      of the tuning measurement is not stated (Fig. 4(a) has a relative axis), 1550 nm assumed (1530-1610 nm gives 9.8-10.8
+      pm/mW); Fig. 4(a) heater powers 0 / 9.3 / 15 / 22 mW'
+    why: 'p.2 Sec. III-C, p.3 Fig. 4(a): the conversion wavelength is assumed, not stated for the tuning experiment'
+  cmp_lit_ong2013_5ring_filter-m7:
+    wavelength_inferred: 'true'
+    notes: 'printed ''approx. 50 GHz''; converted at 1550 nm: 50 x 8.01 pm = 0.40 nm; wavelength of the tuning measurement
+      not stated (1530-1610 nm gives 0.39-0.43 nm)'
+    why: 'p.2 Sec. III-C: the conversion wavelength is assumed, not stated for the tuning experiment'
+delete_metrics:
+- id: cmp_lit_ong2013_5ring_filter-m14
+  why: 'p.1 Sec. II ''situated about 2 um from the silicon waveguide forming the ring'': edge or centre reference not stated,
+    heater_offset_um is centre-to-centre (layout parameter, never guessed); value in component notes; judgment call 6'
+delete_components: []
+add_components: []
+add_metrics:
+- metric_id: cmp_lit_azzini2012_ring_r5um-m10
+  component_id: cmp_lit_azzini2012_ring_r5um
+  parameter: extinction_db
+  value: '25'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1558.35'
+  condition: notch depth of the idler resonance in the linear bus transmission (5 pm resolution), relative to the off-resonance
+    level of the normalized spectrum
+  method: direct
+  basis: extracted_from_figure
+  locator: p.4 Fig. 1
+  notes: 'no value printed; Fig. 1 log-axis read on the page render (137 px per decade): minimum about 2.9e-3 vs off-resonance
+    about 1.0 (about 25.4 dB); reading uncertainty about +/- 1.5 dB (narrow dip, the plotted trace may not resolve the minimum)'
+  why: 'miss: the measured transmission spectrum (p.4 Fig. 1) shows the three resonance depths; extinction of a resonator
+    is entered from the figure when not printed'
+- metric_id: cmp_lit_azzini2012_ring_r5um-m11
+  component_id: cmp_lit_azzini2012_ring_r5um
+  parameter: extinction_db
+  value: '14'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1540.5'
+  condition: notch depth of the pump resonance in the linear bus transmission (5 pm resolution), relative to the off-resonance
+    level of the normalized spectrum
+  method: direct
+  basis: extracted_from_figure
+  locator: p.4 Fig. 1
+  notes: 'no value printed; Fig. 1 log-axis read on the page render (137 px per decade): minimum about 4.1e-2 vs off-resonance
+    about 1.0 (about 13.9 dB); reading uncertainty about +/- 1.5 dB (narrow dip, the plotted trace may not resolve the minimum)'
+  why: 'miss: the measured transmission spectrum (p.4 Fig. 1) shows the three resonance depths; extinction of a resonator
+    is entered from the figure when not printed'
+- metric_id: cmp_lit_azzini2012_ring_r5um-m12
+  component_id: cmp_lit_azzini2012_ring_r5um
+  parameter: extinction_db
+  value: '11'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1523'
+  condition: notch depth of the signal resonance (split doublet 1523 / 1523.3 nm) in the linear bus transmission (5 pm resolution),
+    relative to the off-resonance level of the normalized spectrum
+  method: direct
+  basis: extracted_from_figure
+  locator: p.4 Fig. 1
+  notes: 'no value printed; Fig. 1 log-axis read on the page render (137 px per decade): deeper branch of the split doublet,
+    minimum about 8.3e-2 vs about 1.0 (about 10.8 dB); reading uncertainty about +/- 1.5 dB (narrow dip, the plotted trace
+    may not resolve the minimum)'
+  why: 'miss: the measured transmission spectrum (p.4 Fig. 1) shows the three resonance depths; extinction of a resonator
+    is entered from the figure when not printed'

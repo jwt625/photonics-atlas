@@ -1,0 +1,36 @@
+# Audit patch lit_401 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_401-audit.md).
+# 4 metrics: 4 ok / 0 imprecise / 0 wrong; 2 components: 1 ok / 1 imprecise (notes) / 0 wrong. 1 miss added.
+# After the patch: 2 components, 5 metrics.
+# Fix: shen2016a mechanical Q 88.5 MHz / 22 kHz added as mech_q derived (the printed mechanical linewidth has no other
+# parameter); component note updated. alibart2016 unchanged (le qualifier, home-made fab and empty platform agreed).
+components:
+  cmp_lit_shen2016a_silica_microsphere_d36:
+    notes: 'In scope as a fiber-coupled amorphous silica WGM resonator (D411 / D633; dong2015, kim2015, ilchenko1999 precedents).
+      Cached text is the arXiv v1 preprint 1604.02297 (2016-04-08) of the Nature Photonics article in the source row; same
+      title, values from the preprint only; the Supplementary information (set-up details) is not in the cached file. Radial
+      breathing mechanical mode (m_b = 0) dispersively coupled to the CW / CCW WGMs; 18 us drive and signal pulses to avoid
+      thermal instability (p.3). Non-reciprocity: the co-propagating signal shows optomechanically induced transparency (red-detuned
+      drive, 10 mW) or amplification (blue-detuned drive, 5.5 mW), the counter-propagating signal does not (Fig. 2(c)-(f),
+      Fig. 3); the non-reciprocal phase shift reaches ''approximately 40 degrees'' (p.4, Fig. 3(d)). No isolation or insertion-loss
+      number is printed, and the registry has no non-reciprocal phase-shift parameter, so no nonreciprocal row (registry gap
+      reported). Mechanical linewidth gamma_m/2pi = 22 kHz (p.3) has no parameter of its own; it enters as the derived mechanical
+      Q 88.5 MHz / 22 kHz = 4023 (mech_q, method linewidth, shao2019 racetrack precedent; mechanical Q not printed).
+      Not entered: cooperativities (printed C_cw -0.8 to 1.9) and C_ccw (operating points, Figs. 2-4); reflected-light bandwidth
+      ''smaller than 100 kHz'' in the two-drive mode-conversion experiment (p.4, level not stated); optical Q not printed.
+      Fab empty: the main text has no fabrication statement for the sphere (D80b); no facility acknowledged (p.4-5: thanks
+      for discussions and grants only).'
+    why: 'audit: the mechanical linewidth now enters as a derived mech_q row (miss added); note says so'
+add_metrics:
+- metric_id: cmp_lit_shen2016a_silica_microsphere_d36-m4
+  component_id: cmp_lit_shen2016a_silica_microsphere_d36
+  parameter: mech_q
+  value: '4023'
+  unit: '1'
+  condition: 'radial breathing mechanical mode (m_b = 0) of the sphere; method: frequency over linewidth (omega_m / gamma_m)'
+  basis: derived
+  locator: p.3
+  notes: Not printed; 88.5 MHz / 22 kHz = 4023 from the printed omega_m/2pi = 88.5 MHz and gamma_m/2pi = 22 kHz (p.3; the
+    Fig. 2 calculations use 88.54 MHz and 22 kHz). How the frequency and linewidth were measured is not described.
+  why: 'miss: mech_q (resonator; method linewidth per the registry definition) holds the printed mechanical linewidth as Q
+    = f / gamma, arithmetic on two printed own values (rule 4 derived; shao2019 racetrack precedent). kim2015 left it out;
+    coordinator question 3'

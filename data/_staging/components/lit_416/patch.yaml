@@ -1,0 +1,71 @@
+# Audit patch lit_416 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_416-audit.md).
+# 153 metrics: 151 ok / 2 imprecise / 0 wrong; 15 components: 14 ok / 1 imprecise / 0 wrong. 2 misses added.
+# After the patch: 15 components, 155 metrics.
+# Fixes: xue2016 ring Q polarization / mode cleared (not stated with the value); rabiei2013 2.7 GHz linewidth condition
+# no longer asserts "loaded" (the value matches the unloaded Q and the unloaded finesse, not the loaded Q); misses:
+# griffith2012 SEM-labelled 500 nm core height, rabiei2013 FSR read off Fig. 5(a).
+components:
+  cmp_lit_griffith2012_etchless_si_racetrack_r50:
+    notes: 'Waveguide multimode (six modes per polarization, simulated, p.3); ring designed for the fundamental TM mode; effective
+      radius 51.5 um (circumference / 2 pi) used for the loss (p.4). Core height 500 nm entered from the Fig. 3(b) SEM label (double
+      arrow on the waveguide hump in the coupling-region cross-section; the Si under the Si3N4 mask keeps the 500 nm SOI thickness,
+      the 140 nm slab is the oxidized gap region); the 300 nm bar in Fig. 3(b) is a scale bar. Not entered: Si3N4 mask width 1 um
+      (mask width, not the oxidized core width, so not width_nm; final core width not printed); Fig. 4(a) extinctions up to
+      about 12 dB of other TM0 resonances. Input / output silicon nanotapers (Si3N4 mask width 200 nm, ref. [14]) have no reported
+      performance (geometry only, rule 9). Fab org_cornell_university: first-person ''We fabricated a 50 um bending radius racetrack
+      resonator'' (p.1 abstract) with the first-person process account (p.2 Sec. 2: ''We used LPCVD ...''), all four authors at
+      Cornell University (p.1) (rule 12, D72). Facility org_cornell_nanoscale_facility: ''This work was performed in part at
+      the Cornell Nanoscale Facility'' (p.5 Acknowledgments). SOI wafer vendor not named.'
+    why: 'p.4 Fig. 3(b): the SEM labels the core height 500 nm (double arrow), so the staged note ''final core thickness not printed
+      / thinned by oxidation'' is wrong for the masked core; note rewritten, value added as a miss (-m15)'
+metrics:
+  cmp_lit_xue2016_sin_ring_r100-m1:
+    polarization: ''
+    mode: ''
+    notes: printed 'The loaded quality factor (Q) is 7.7 x 10^5'; wavelength not printed with the value, C band inferred (pump
+      1549-1550.4 nm, resonance ~193.5 THz, p.4 / Table 1). Mode and polarization not stated with the value (the fundamental
+      TE mode is the one pumped, p.4; not assumed here).
+    why: 'p.4 Sec. 2: the Q sentence names no mode or polarization; the staged te / TE fundamental was an inference (rule 1,
+      empty = not reported), kept in notes'
+  cmp_lit_rabiei2013_ta2o5_ln_ring_r150-m5:
+    condition: resonance linewidth of the Fig. 5(a) device as printed ('The resonance linewidth is 2.7 GHz'); loaded vs intrinsic
+      not stated
+    notes: 'printed ''The resonance linewidth is 2.7 GHz'' (Fig. 5(a) caption); GHz -> MHz (D256). Type not stated and inconsistent
+      with the printed loaded Q: 193.4 THz / 2.7 GHz = 7.2e4 (the unloaded Q, p.7), while Q_L 4.5e4 would give about 4.3 GHz; the
+      unloaded finesse 50 is also about FSR / 2.7 GHz (Fig. 5(a) FSR about 1.15 nm = 144 GHz -> 53). Kept as printed (unqualified
+      width, as for an unqualified Q) with this flag (D417).'
+    why: 'p.8 Fig. 5(a) caption / p.7 Sec. 4: the staged condition asserted a loaded linewidth, but the caption does not say
+      so and the number matches the unloaded Q and finesse, not the loaded Q 4.5e4'
+delete_metrics: []
+delete_components: []
+add_metrics:
+- metric_id: cmp_lit_griffith2012_etchless_si_racetrack_r50-m15
+  component_id: cmp_lit_griffith2012_etchless_si_racetrack_r50
+  parameter: core_thickness_nm
+  value: '500'
+  unit: nm
+  condition: Si core height under the Si3N4 mask in the coupling-region SEM cross-section (bus / ring hump); the gap region
+    between the guides is a 140 nm slab
+  basis: measured
+  locator: p.4 Fig. 3(b); p.2 Sec. 2
+  notes: SEM label '500 nm' with a double arrow on the waveguide hump (Fig. 3(b)); equals the stated 500 nm SOI top layer (p.2),
+    i.e. the masked Si is not thinned by the selective oxidation. Core width not printed.
+  why: 'miss: p.4 Fig. 3(b) SEM labels the core height; the staged report left it out as the unoxidized starting layer, but
+    the label is on the fabricated core'
+- metric_id: cmp_lit_rabiei2013_ta2o5_ln_ring_r150-m8
+  component_id: cmp_lit_rabiei2013_ta2o5_ln_ring_r150
+  parameter: fsr_nm
+  value: '1.15'
+  unit: nm
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE
+  condition: spacing of the four ring resonances in the Fig. 5(a) transmission spectrum (TE, around 1550 nm)
+  basis: extracted_from_figure
+  locator: p.8 Fig. 5(a)
+  notes: 'Fig. 5(a) dips at about -2.10 / -0.93 / +0.22 / +1.35 nm detuning (embedded raster, pixel-calibrated on the -2..2 nm
+    ticks, 86.5 px/nm); spacings 1.17 / 1.15 / 1.13 nm, mean 1.15 nm (+/- 0.02 nm). Not printed. The fine ripple (about 0.1 nm
+    period) is a chip Fabry-Perot, not the ring.'
+  why: 'miss: the ring FSR is readable off Fig. 5(a) (four resonances, labelled detuning axis); consistent with the printed
+    unloaded finesse 50 and 2.7 GHz linewidth'

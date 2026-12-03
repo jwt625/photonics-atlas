@@ -1,0 +1,129 @@
+# Audit patch lit_419 (fresh-context audit 2026-12-02, DevLog/audits/2026-12-02-lit_419-audit.md).
+# 181 metrics: 174 ok / 6 imprecise / 1 wrong; 25 components: 24 ok / 1 imprecise / 0 wrong. 4 misses added.
+# After the patch: 25 components, 185 metrics.
+# Fixes: poon2009 six '~' qualifiers the text layer dropped (p.17 render), ring tuning range 0.56 nm added;
+# suzuki2019 Fig. 5(a) 0.215 um label is the Si width along the coupling section, not the tip; fiber-to-fiber
+# mean / minimum read off Fig. 7 added; seok2015 measured ON-state through-port crosstalk read off Fig. 9 added;
+# janz2004 uniform-coating variant core_material no longer claims facet-selective coating and the compensator.
+components:
+  cmp_lit_janz2004_eg_uniform_metal:
+    core_material: phosphorus-doped silica core 5 um (core-cladding index step 0.012) with PECVD silica upper / lower
+      cladding on Si; 10 um deep ICP-etched grating trench through the core; uniform Al coating on reflecting and
+      non-reflecting grating facets (compensator not described for this variant)
+    why: 'p.2 Sec. II: this variant is the uniform-metal-coating grating (metal later removed from the non-reflecting
+      facets on the improved devices); the staged core_material copied the improved devices (Al on reflecting facets only,
+      SiN-capped compensator), which the paper does not state for this variant'
+metrics:
+  cmp_lit_poon2009_ring_switch_element-m1:
+    qualifier: approx
+    notes: 'Printed ''~1.3 ns'' (the text layer drops the tilde; p.17 render). Text: measured at the drop port; Fig. 9(c)
+      caption: throughput-port transmissions (D417).'
+    why: p.17 Sec. V-B render prints '~1.3 and ~1.2 ns' (rule 7)
+  cmp_lit_poon2009_ring_switch_element-m2:
+    qualifier: approx
+    notes: Printed '~1.2 ns' (the text layer drops the tilde; p.17 render).
+    why: p.17 Sec. V-B render prints '~1.2 ns' (rule 7)
+  cmp_lit_poon2009_ring_switch_element-m3:
+    qualifier: approx
+    notes: Printed '~600 uW' (V x I by the authors, unit conversion; 0.95 V x 610 uA = 580 uW); the text layer drops the
+      tilde (p.17 render).
+    why: p.17 Sec. V-B render prints 'a dc power consumption of ~600 uW' (rule 7)
+  cmp_lit_poon2009_ring_switch_element_ring-m1:
+    qualifier: approx
+    notes: Printed 'resonance Q value of ~3500' (tilde dropped by the text layer; p.17 render); unqualified Q taken as loaded.
+    why: p.17 Sec. V-B render prints '~3500' (rule 7)
+  cmp_lit_poon2009_matrix_2x2_rings-m1:
+    qualifier: approx
+    notes: Printed 'The typical measured Q is ~4500' (tilde dropped by the text layer; p.17 render); unqualified Q taken
+      as loaded; wavelength span of Fig. 10(c)-(d).
+    why: p.17 Sec. V-C render prints '~4500' (rule 7)
+  cmp_lit_poon2009_matrix_2x2_rings-m4:
+    qualifier: approx
+    notes: Printed '~0.3 nm' (tilde dropped by the text layer; p.17 render); Fig. 10(d) label '~0.3nm'.
+    why: p.17 Sec. V-C render and Fig. 10(d) label print '~0.3' (rule 7)
+  cmp_lit_suzuki2019_sin_si_transfer_coupler-m4:
+    parameter: lower_width_nm
+    condition: Si core width along the 600 um coupling section under the SiN taper (narrowed from the 0.43 um Si waveguide
+      by a short taper; the Si tip at the far end of the section is not labelled)
+    basis: derived
+    notes: Figure label 0.215 um; in Fig. 5(a) the label arrow spans the narrow Si core between the 0.474 um and 0.875 um
+      SiN width markers (a constant-width band), not the end of the Si taper.
+    why: 'p.4 Fig. 5(a) render (3x crop): the 0.215 um arrow sits mid-section on the constant-width Si band; the Si then
+      tapers further to an unlabelled tip beyond the 0.875 um marker, so lower_tip_width_nm misplaces the value (rule
+      Contract v5: a drawing must not guess which width is which)'
+add_metrics:
+- metric_id: cmp_lit_poon2009_ring_switch_element_ring-m10
+  component_id: cmp_lit_poon2009_ring_switch_element_ring
+  parameter: tuning_range_nm
+  value: '0.56'
+  unit: nm
+  qualifier: approx
+  wavelength_nm: '1544.24'
+  polarization: te
+  bias_v: '0.95'
+  condition: carrier-injection resonance blue-shift of the lateral p-i-n ring at 0.95 V forward bias (610 uA) from the
+    0 V resonance near 1544.24 nm
+  method: direct
+  basis: measured
+  locator: p.17 Sec. V-B; p.16 Fig. 9(b)
+  notes: Printed '~0.56 nm (exceeding the linewidth) upon 0.95-V forward-bias' (tilde from the p.17 render); Fig. 9(b)
+    label 0.56 nm. One bias point, not a full tuning span (shi2013 precedent for a carrier-injection shift at one current).
+  why: 'miss: tuning_range_nm is allowed on resonator; the staged report said no parameter for a carrier-injection ring shift'
+- metric_id: cmp_lit_suzuki2019_pd_piloss_32x32-m10
+  component_id: cmp_lit_suzuki2019_pd_piloss_32x32
+  parameter: insertion_loss_db
+  value: '55'
+  unit: dB
+  qualifier: approx
+  statistic: mean
+  n_samples: '32'
+  wavelength_nm: '1547'
+  scope: fiber_to_fiber
+  includes: two edge-coupler facets to the 74-port high-Delta fiber array
+  condition: fiber-to-fiber insertion loss of 32 sampled paths i -> i' (1-1' ... 32-32'), dashed average line of Fig. 7
+    (Pout,Max and Pout,Min points while scanning the input polarization)
+  method: direct
+  basis: extracted_from_figure
+  locator: p.4 Fig. 7; p.4 Fig. 6
+  notes: Not printed in the text; the Fig. 7 dashed average line reads about 54.5 dB (pixel calibration on a 2.5x crop of
+    the page render, +/- 1 dB), consistent with the printed ~35 dB average on-chip loss plus the 2 x 10 dB coupling band
+    drawn in the figure. Which polarization extreme(s) the average covers is not stated. Wavelength 1547 nm from the Fig. 6
+    setup label.
+  why: 'miss: the measured fiber-to-fiber loss is the directly measured quantity behind the author_estimate on-chip rows
+    (-m1 / -m2); Fig. 7 plots and annotates it'
+- metric_id: cmp_lit_suzuki2019_pd_piloss_32x32-m11
+  component_id: cmp_lit_suzuki2019_pd_piloss_32x32
+  parameter: insertion_loss_db
+  value: '47'
+  unit: dB
+  qualifier: approx
+  statistic: best
+  n_samples: '32'
+  wavelength_nm: '1547'
+  scope: fiber_to_fiber
+  includes: two edge-coupler facets to the 74-port high-Delta fiber array
+  condition: lowest fiber-to-fiber insertion loss of the 32 sampled paths (Pout,Max point of input port 9, Fig. 7)
+  method: direct
+  basis: extracted_from_figure
+  locator: p.4 Fig. 7; p.4 Fig. 6
+  notes: Not printed in the text; the top of the Fig. 7 '27 dB (Min.)' arrow and the lowest Pout,Max point read about
+    47.3 dB (pixel calibration, +/- 1 dB) = 27 dB on-chip + 20 dB coupling as drawn.
+  why: 'miss: measured fiber-to-fiber minimum behind the author_estimate 27 dB on-chip row (-m2), annotated in Fig. 7'
+- metric_id: cmp_lit_seok2015_mems_switch_cell-m11
+  component_id: cmp_lit_seok2015_mems_switch_cell
+  parameter: crosstalk_db
+  value: '19.7'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1525'
+  wavelength_max_nm: '1610'
+  polarization: te
+  condition: ON-state through-port residual transmission of a representative switching cell, worst (highest) level over
+    the 1525-1610 nm laser range, near 1540 nm; about 25 dB near 1610 nm
+  method: direct
+  basis: extracted_from_figure
+  locator: p.5 Fig. 9
+  notes: 'Read off the Fig. 9 Through trace (pixel calibration on a 3x crop of the page render, +/- 0.3 dB): highest level
+    about -19.7 dB near 1540 nm, -20 to -25 dB elsewhere; the Drop trace sits at about -0.5 to -2.5 dB. Trace normalization
+    not stated. Measured counterpart of the simulated -32 dB through-port crosstalk at the 125 nm gap (-m8).'
+  why: 'miss: Fig. 9 plots the measured ON-state through-port crosstalk over 85 nm; only the simulated value was staged'
