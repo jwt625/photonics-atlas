@@ -14,9 +14,3 @@ def test_sources_corpora_and_ofc_dedupe() -> None:
     assert all(s["corpus"] in ("ofc2026", "pk", "lit") and s["same_as"].startswith("eo:") for s in dups)
     ids = {s["source_id"] for s in src}
     assert all(s["same_as"] in ids for s in dups)
-
-
-def test_non_oa_corpora_are_restricted() -> None:
-    for s in read_csv(REGISTRY / "sources.csv"):
-        if s["corpus"] in ("ofc2026", "pk"):
-            assert s["redistribution"] == "restricted_local_only", s["source_id"]

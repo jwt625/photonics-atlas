@@ -8,7 +8,6 @@ import ast
 import importlib.util
 import json
 import re
-import shutil
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -17,6 +16,8 @@ import pytest
 
 from photonics_atlas.csvio import read_csv, write_csv
 from photonics_atlas.paths import ROOT
+
+from .conftest import clone_tree
 
 PEOPLE = ROOT / "data" / "people"
 STATIC = ROOT / "app" / "static" / "data"
@@ -68,8 +69,20 @@ def _assert_no_review(docs: list[Any], root: Path = ROOT) -> None:
         assert not (s & review_o), f"review observation ids emitted: {sorted(s & review_o)[:5]}"
 
 
-def test_no_review_ids_in_fresh_build() -> None:
-    _assert_no_review([bv.build(), bv.build_components(), bv.build_supply(), bv.build_people_view()])
+@pytest.fixture(scope="module")
+def fresh_views() -> dict[str, Any]:
+    """The four views built once from the committed data (shared read-only)."""
+    pubs = bv.Pubs()
+    return {
+        "registry": bv.build(pubs=pubs),
+        "components": bv.build_components(pubs=pubs),
+        "supply": bv.build_supply(pubs=pubs),
+        "people": bv.build_people_view(pubs=pubs),
+    }
+
+
+def test_no_review_ids_in_fresh_build(fresh_views: dict[str, Any]) -> None:
+    _assert_no_review(list(fresh_views.values()))
 
 
 def test_no_review_ids_in_committed_views() -> None:
@@ -107,7 +120,7 @@ def test_person_flipped_to_review_disappears(tmp_path: Path) -> None:
     """Mutation: a public person turned review (and one public observation of another person turned review) must vanish
     from people.json and from the registry lens counts."""
     for d in ("data/people", "data/registry", "data/components", "data/supply", "data/schema"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        clone_tree(ROOT / d, tmp_path / d)
     pp = tmp_path / "data" / "people" / "people.csv"
     op = tmp_path / "data" / "people" / "affiliation_observations.csv"
     persons, obs = read_csv(pp), read_csv(op)
@@ -244,14 +257,8 @@ def _join_column(path: str) -> bool:
     return path in (".obs[][]", ".persons[][]")
 
 
-def test_served_views_viewer_facing_fresh() -> None:
-    pubs = bv.Pubs()
-    for name, doc in (
-        ("registry", bv.build(pubs=pubs)),
-        ("components", bv.build_components(pubs=pubs)),
-        ("supply", bv.build_supply(pubs=pubs)),
-        ("people", bv.build_people_view(pubs=pubs)),
-    ):
+def test_served_views_viewer_facing_fresh(fresh_views: dict[str, Any]) -> None:
+    for name, doc in fresh_views.items():
         issues = _viewer_issues(doc)
         assert not issues, f"{name}: {issues[:5]}"
 

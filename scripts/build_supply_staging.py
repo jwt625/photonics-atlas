@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import shutil
 import sys
 import tempfile
 from collections import Counter
@@ -29,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from photonics_atlas.csvio import read_csv, read_header, split_list, write_csv
+from photonics_atlas.fsclone import clone_tree
 from photonics_atlas.orgmatch import load_matcher
 from photonics_atlas.paths import REGISTRY, ROOT, STAGING
 from photonics_atlas.rules_supply import (
@@ -552,7 +552,7 @@ def main() -> int:
         # Validate data/ + staged rows on a temporary copy; only errors the batch introduces fail the build.
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            shutil.copytree(ROOT / "data", tmp / "data")
+            clone_tree(ROOT / "data", tmp / "data")  # copy-on-write where the volume supports it
             write_csv(tmp / "data/supply/products.csv", pcols, [*read_csv(SUPPLY / "products.csv"), *prods])
             write_csv(tmp / "data/supply/product_usage.csv", ucols, [*read_csv(SUPPLY / "product_usage.csv"), *usage])
             rep = validate(tmp)

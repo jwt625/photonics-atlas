@@ -4,7 +4,6 @@ validator mutations for scan_review rows."""
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -25,7 +24,9 @@ from photonics_atlas.supply_scan import (
     regions,
     scan_text,
 )
-from photonics_atlas.validate import validate
+from photonics_atlas.validate import Report, validate
+
+from .conftest import clone_tree
 
 
 def _load_build() -> ModuleType:
@@ -224,7 +225,10 @@ def test_pilot_batches_merged() -> None:
 
 @pytest.fixture()
 def staged(tmp_path: Path) -> Path:
-    shutil.copytree(ROOT / "data", tmp_path / "data")  # pilot rows are merged into data/supply (D299)
+    """Pilot rows are merged into data/supply (D299). The supply rules read only registry + supply (as test_supply's
+    `reg`); without people tables the people rules stop early."""
+    for d in ("data/registry", "data/crosswalk", "data/supply"):
+        clone_tree(ROOT / d, tmp_path / d)
     return tmp_path
 
 
@@ -246,17 +250,9 @@ def test_mutation_scan_review_locators(staged: Path) -> None:
     pk = next(u for u in read_csv(PILOT / "product_usage.csv") if u["source_id"].startswith("pk:"))
     errs = _mutate(staged, "product_usage", pk["usage_id"], locator="p.~2")
     assert any("pk: page locators are p.N" in e for e in errs)
-    lit = next(u for u in read_csv(PILOT / "product_usage.csv") if u["source_id"].startswith("lit:"))
-    errs = _mutate(staged, "product_usage", lit["usage_id"], locator=f"eo-atlas:papers.csv#{lit['source_id']}/x")
-    assert any("need a page locator" in e or "page locators are p.N" in e for e in errs)
-
-
-def test_mutation_scan_review_quotes_and_category(staged: Path) -> None:
-    restricted = next(u for u in read_csv(PILOT / "product_usage.csv") if u["source_id"] == "eo:valdez2023a")
-    errs = _mutate(staged, "product_usage", restricted["usage_id"], stated_spec='"verbatim text"')
-    assert any("quotation marks" in e for e in errs)
-    errs = _mutate(staged, "product_usage", restricted["usage_id"], stated_spec="x", category_id="G1")
-    assert any("product" in e and "category" in e for e in errs)
+    # An atlas anchor on a non-import row ("need a page locator"), quotes in a restricted row and usage vs product
+    # category take the same rules_supply branches for scan_review rows: test_supply.py test_mutation_evidence_consistency,
+    # test_mutation_rights_and_length, test_mutation_facility_wafer_and_quotes, test_mutation_product_binding.
 
 
 # --------------------------------------------------------------------------- audit fixes (D292-D295)
@@ -449,7 +445,9 @@ def test_d326_rules() -> None:
     assert any(k == "coi" and "Lumiphase" in t[s:e] for s, e, k in regions(t))
 
 
-def test_check_review_v2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+def test_check_review_v2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], real_report: Report
+) -> None:
     """D328: review-only check of a v2 review.csv (verdicts from review.csv alone); writes nothing outside tmp_path."""
     src = PILOT.parent / "pilot_02"
     b = tmp_path / "t_02"
@@ -471,6 +469,8 @@ def test_check_review_v2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
         )
     write_csv(b / "review.csv", BUILD.REVIEW_COLUMNS_V2, rows)
     monkeypatch.setattr(BUILD, "BATCHES", tmp_path)
+    # the script's baseline validate(ROOT) comes from the session report; data + staged rows are validated for real
+    monkeypatch.setattr(BUILD, "validate", lambda root=ROOT: real_report if root == ROOT else validate(root))
     monkeypatch.setattr(sys, "argv", ["build_supply_staging.py", "t_02", "--check-review"])
     before = sorted(p.name for p in (ROOT / "logs").glob("build_supply_staging_*")) if (ROOT / "logs").exists() else []
     assert BUILD.main() == 0

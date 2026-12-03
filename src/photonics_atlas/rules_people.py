@@ -24,6 +24,7 @@ from typing import Any
 from .csvio import read_csv, split_list
 from .paths import ROOT
 from .people import (
+    AT_HINT_RE,
     HEADER_GRADE_B,
     HEADER_ID_RE,
     SLOT_OF_OBS_RE,
@@ -108,7 +109,7 @@ def rules(
             for c, v in r.items():
                 if not v:
                     continue
-                if EMAIL_RE.search(v) or SPELLED_EMAIL_RE.search(v):
+                if AT_HINT_RE.search(v) and (EMAIL_RE.search(v) or SPELLED_EMAIL_RE.search(v)):
                     rep.err(f"{name} line {i}: {c} contains an e-mail address (p5)")
                 if PHONE_RE.search(v):
                     rep.err(f"{name} line {i}: {c} contains a phone number (p5)")

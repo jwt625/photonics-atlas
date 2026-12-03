@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -11,19 +10,21 @@ import pytest
 from photonics_atlas.csvio import read_csv, write_csv
 from photonics_atlas.paths import ROOT
 from photonics_atlas.schema import columns
-from photonics_atlas.validate import pdate_hi, pdate_ok, validate
+from photonics_atlas.validate import Report, pdate_hi, pdate_ok, validate
+
+from .conftest import clone_tree
 
 Rows = list[dict[str, str]]
 
 
-def test_real_registry_has_no_errors() -> None:
-    assert validate().errors == []
+def test_real_registry_has_no_errors(real_report: Report) -> None:
+    assert real_report.errors == []  # validate(ROOT), cached per session (conftest.py)
 
 
 @pytest.fixture()
 def reg(tmp_path: Path) -> Path:
     for d in ("data/registry", "data/crosswalk"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        clone_tree(ROOT / d, tmp_path / d)
     return tmp_path
 
 

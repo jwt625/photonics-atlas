@@ -50,6 +50,9 @@ _DOT = r"(?:\s+dot\s+|\s*\[\s*dot\s*\]\s*|\s*\(\s*dot\s*\)\s*|\s*<\s*dot\s*>\s*|
 # Spelled-out or full-width e-mail addresses ("x at y dot edu", "x [at] y.edu", "x at y.edu", full-width at sign),
 # beyond textnorm.EMAIL_RE (C2, D97).
 SPELLED_EMAIL_RE = re.compile(rf"[\w.+-]+{_AT}[\w-]+(?:{_DOT}[\w-]+)*{_DOT}[a-z]{{2,24}}\b", re.IGNORECASE)
+# Cheap pre-check: a superset of every at-token EMAIL_RE and SPELLED_EMAIL_RE accept (@, full-width at, " at ",
+# [at], (at), <at>). Both e-mail regexes scan word runs at every position; only text this matches can hold an address.
+AT_HINT_RE = re.compile(r"[@\uff20]|\bat\b|[\[(<]\s*at\s*[\])>]", re.IGNORECASE)
 BASIS_RANK = {"origin": 0, "orcid": 1, "exact_name_shared_org": 2, "compatible_name_shared_org_coauthor": 3}
 UNI_TYPES = {"university", "academic_lab"}
 
@@ -288,6 +291,8 @@ def _crosswalk() -> dict[tuple[str, str], list[str]]:
 
 
 def clean_text(s: str) -> str:
+    if not AT_HINT_RE.search(s or ""):  # no at-token: neither e-mail regex can match
+        return " ".join((s or "").split())
     return " ".join(SPELLED_EMAIL_RE.sub(" ", strip_emails(s or "")).split())
 
 

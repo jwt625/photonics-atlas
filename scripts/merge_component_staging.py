@@ -13,13 +13,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 from photonics_atlas.adapters import eo
 from photonics_atlas.csvio import read_csv, read_header, split_list, write_csv
+from photonics_atlas.fsclone import clone_tree
 from photonics_atlas.paths import ROOT
 from photonics_atlas.runlog import RunLog
 from photonics_atlas.schema import columns
@@ -63,7 +63,7 @@ def main() -> int:
         merged["component_metrics"].sort(key=lambda r: (r["component_id"], int(r["metric_id"].rsplit("-m", 1)[1])))
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
-            shutil.copytree(ROOT / "data", tmp / "data")
+            clone_tree(ROOT / "data", tmp / "data")  # copy-on-write where the volume supports it
             for t in TABLES:
                 write_csv(tmp / "data" / "components" / f"{t}.csv", columns(t), merged[t])
             rep = validate(tmp)

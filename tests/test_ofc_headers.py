@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 import yaml
 
+from photonics_atlas.orgmatch import Matcher
 from photonics_atlas.paths import ROOT, input_path
 
 from .conftest import needs_inputs
@@ -35,10 +36,9 @@ def _load() -> ModuleType:
 
 
 @pytest.fixture(scope="module")
-def env() -> dict[str, Any]:
+def env(matcher: Matcher) -> dict[str, Any]:
     from photonics_atlas.adapters import ofc
     from photonics_atlas.csvio import read_csv, split_list
-    from photonics_atlas.orgmatch import load_matcher
     from photonics_atlas.paths import CROSSWALK, REGISTRY
 
     oh = _load()
@@ -48,7 +48,7 @@ def env() -> dict[str, Any]:
         "texts": oh.text_files(),
         "pdfs": oh.pdf_files(),
         "eo": oh.eo_duplicates(),
-        "m": load_matcher(),
+        "m": matcher,  # session fixture (conftest.py), read-only
         "orgs": {r["org_id"]: r for r in read_csv(REGISTRY / "organizations.csv")},
         "xw": {
             (r["corpus"], r["printed"]): split_list(r["org_ids"]) for r in read_csv(CROSSWALK / "org_crosswalk.csv")
@@ -94,69 +94,103 @@ def _au(data: list[dict[str, Any]], code: str, i: int) -> dict[str, Any]:
     return _p(data, code)["authors"][i]  # type: ignore[no-any-return]
 
 
+@pytest.fixture(scope="module")
+def clean_pilot(env: dict[str, Any], tmp_path_factory: pytest.TempPathFactory) -> tuple[list[str], Path]:
+    """One checker run of the unchanged pilot, shared read-only by the tests below (a test that edits copies it)."""
+    return _run(env, tmp_path_factory.mktemp("clean_pilot"), None)
+
+
 @needs_inputs
 @needs_text
-def test_pilot_is_clean_and_stamped(env: dict[str, Any], tmp_path: Path) -> None:
-    errors, d = _run(env, tmp_path, None)
+def test_pilot_is_clean_and_stamped(env: dict[str, Any], clean_pilot: tuple[list[str], Path]) -> None:
+    errors, d = clean_pilot
     assert errors == []
     assert env["oh"].stamp_ok(d)
 
 
-MUTATIONS: dict[str, tuple[Mut, str]] = {
+# name -> (paper the mutation edits, checked alone with only=; "" = whole batch, mutation, expected error)
+MUTATIONS: dict[str, tuple[str, Mut, str]] = {
     # first round (DevLog-008 22:10)
-    "invented author": (lambda d: _p(d, "M1A.3")["authors"].append({"name": "Ada Example", "markers": ["1"]}), "D246"),
-    "undefined marker": (lambda d: _au(d, "M1A.3", 0).update(markers=["3"]), "has no block"),
-    "unused block": (lambda d: _au(d, "Th1A.2", 1).update(markers=["1"]), "used by no author"),
-    "address in note": (lambda d: _p(d, "M1A.3").update(note="ada@example.org"), "at sign"),
-    "spelled address": (lambda d: _p(d, "M1A.3").update(note="ada at example dot org"), "spelled e-mail"),
-    "phone": (lambda d: _p(d, "M1A.3").update(note="Tel: +81 46 859 1234"), "phone"),
-    "missing slot": (lambda d: _p(d, "M1A.3")["authors"].pop(), "unmatched"),
-    "listing order": (lambda d: _au(d, "M1A.1", 2).update(markers=["2", "7"]), "listing_order needs"),
-    "locator": (lambda d: _aff(d, "M1A.3", 0).update(locator="page 1"), "locator"),
-    "marker in name": (lambda d: _au(d, "M1A.3", 0).update(name="Sae Kojima1"), "carries a marker"),
-    "unreadable with rows": (lambda d: _p(d, "M1A.3").update(status="unreadable"), "must carry no"),
-    "pdf basis without pdf": (lambda d: _aff(d, "M1A.3", 0).update(basis="pdf"), "without a local PDF"),
+    "invented author": (
+        "M1A.3",
+        lambda d: _p(d, "M1A.3")["authors"].append({"name": "Ada Example", "markers": ["1"]}),
+        "D246",
+    ),
+    "undefined marker": ("M1A.3", lambda d: _au(d, "M1A.3", 0).update(markers=["3"]), "has no block"),
+    "unused block": ("Th1A.2", lambda d: _au(d, "Th1A.2", 1).update(markers=["1"]), "used by no author"),
+    "address in note": ("M1A.3", lambda d: _p(d, "M1A.3").update(note="ada@example.org"), "at sign"),
+    "spelled address": ("M1A.3", lambda d: _p(d, "M1A.3").update(note="ada at example dot org"), "spelled e-mail"),
+    "phone": ("M1A.3", lambda d: _p(d, "M1A.3").update(note="Tel: +81 46 859 1234"), "phone"),
+    "missing slot": ("M1A.3", lambda d: _p(d, "M1A.3")["authors"].pop(), "unmatched"),
+    "listing order": ("M1A.1", lambda d: _au(d, "M1A.1", 2).update(markers=["2", "7"]), "listing_order needs"),
+    "locator": ("M1A.3", lambda d: _aff(d, "M1A.3", 0).update(locator="page 1"), "locator"),
+    "marker in name": ("M1A.3", lambda d: _au(d, "M1A.3", 0).update(name="Sae Kojima1"), "carries a marker"),
+    "unreadable with rows": ("M1A.3", lambda d: _p(d, "M1A.3").update(status="unreadable"), "must carry no"),
+    "pdf basis without pdf": ("M1A.3", lambda d: _aff(d, "M1A.3", 0).update(basis="pdf"), "without a local PDF"),
     "paper not in batch": (
+        "",
         lambda d: d.append({"source_id": "ofc2026:M1C.1", "status": "unreadable", "note": "x"}),
         "not in this batch",
     ),
-    "locality beyond the city": (lambda d: _aff(d, "M1A.1", 0).update(locality="Nagoya, Aichi"), "city only"),
-    "postal code": (lambda d: _aff(d, "M1A.1", 0).update(locality="Nagoya 464-8601"), "postal code"),
-    "verbatim block field": (lambda d: _aff(d, "M1A.3", 0).update(text="NTT, Inc."), "Extra inputs are not permitted"),
+    "locality beyond the city": ("M1A.1", lambda d: _aff(d, "M1A.1", 0).update(locality="Nagoya, Aichi"), "city only"),
+    "postal code": ("M1A.1", lambda d: _aff(d, "M1A.1", 0).update(locality="Nagoya 464-8601"), "postal code"),
+    "verbatim block field": (
+        "M1A.3",
+        lambda d: _aff(d, "M1A.3", 0).update(text="NTT, Inc."),
+        "Extra inputs are not permitted",
+    ),
     # audit 2026-10-22, mutations 1-18 (19 below)
-    "a1 invented country": (lambda d: _aff(d, "W3E.7", 1).update(country="US"), "not printed in this block"),
-    "a2 wrong country": (lambda d: _aff(d, "M1F.7", 3).update(country="FR"), "not printed in this block"),
-    "a3 cross-block locality": (lambda d: _aff(d, "M1A.3", 0).update(locality="Dublin"), "D246"),
-    "a4 marker reassigned": (lambda d: _au(d, "Th1D.1", 19).update(markers=["3"]), "printed markers differ"),
+    "a1 invented country": ("W3E.7", lambda d: _aff(d, "W3E.7", 1).update(country="US"), "not printed in this block"),
+    "a2 wrong country": ("M1F.7", lambda d: _aff(d, "M1F.7", 3).update(country="FR"), "not printed in this block"),
+    "a3 cross-block locality": ("M1A.3", lambda d: _aff(d, "M1A.3", 0).update(locality="Dublin"), "D246"),
+    "a4 marker reassigned": ("Th1D.1", lambda d: _au(d, "Th1D.1", 19).update(markers=["3"]), "printed markers differ"),
     "a5 grade inflation": (
+        "M1A.1",
         lambda d: [a.update(basis="printed") for a in _p(d, "M1A.1")["affiliations"]],
         "marker + first field",
     ),
     "a6 org from the title": (
+        "M1B.2",
         lambda d: _aff(d, "M1B.2", 3).update(org="Silicon Photonic Microring Transmitter"),
         "not printed after the author line",
     ),
     "a7 joint org from another block": (
+        "M4E.6",
         lambda d: _aff(d, "M4E.6", 0).update(
             more_orgs=["National Institute of Information and Communications Technology"]
         ),
         "D246",
     ),
-    "a8 present address relabelled": (lambda d: _aff(d, "M3F.4", 2).update(role="affiliation"), "present-address cue"),
-    "a9 street name as unit": (lambda d: _aff(d, "Th4A.1", 0).update(unit="Morinosato Wakamiya"), "D246"),
-    "a10 NL postal code": (lambda d: _p(d, "M1A.3").update(note="printed with 5612 AZ Eindhoven"), "postal code"),
-    "a11 CA postal code": (lambda d: _p(d, "M1A.3").update(note="printed with K1A 0R6"), "postal code"),
-    "a12 truncated name": (lambda d: _au(d, "M4B.3", 0).update(name="Anand"), "matches 0 metadata slots"),
+    "a8 present address relabelled": (
+        "M3F.4",
+        lambda d: _aff(d, "M3F.4", 2).update(role="affiliation"),
+        "present-address cue",
+    ),
+    "a9 street name as unit": ("Th4A.1", lambda d: _aff(d, "Th4A.1", 0).update(unit="Morinosato Wakamiya"), "D246"),
+    "a10 NL postal code": (
+        "M1A.3",
+        lambda d: _p(d, "M1A.3").update(note="printed with 5612 AZ Eindhoven"),
+        "postal code",
+    ),
+    "a11 CA postal code": ("M1A.3", lambda d: _p(d, "M1A.3").update(note="printed with K1A 0R6"), "postal code"),
+    "a12 truncated name": ("M4B.3", lambda d: _au(d, "M4B.3", 0).update(name="Anand"), "matches 0 metadata slots"),
     "a13 swapped markers": (
+        "W1E.3",
         lambda d: (_au(d, "W1E.3", 2).update(markers=["1", "3"]), _au(d, "W1E.3", 3).update(markers=["2"])),
         "printed markers differ",
     ),
     "a14 layout without note": (
+        "Th1A.2",
         lambda d: [a.update(basis="layout") for a in _p(d, "Th1A.2")["affiliations"]],
         "layout needs a paper note",
     ),
-    "a15 partial without unreadable": (lambda d: _p(d, "M1A.3").update(status="partial"), "status partial needs"),
+    "a15 partial without unreadable": (
+        "M1A.3",
+        lambda d: _p(d, "M1A.3").update(status="partial"),
+        "status partial needs",
+    ),
     "a16 non-org footnote block": (
+        "Th1A.2",
         lambda d: (
             _p(d, "Th1A.2")["affiliations"].append(
                 {"marker": "3", "basis": "printed", "role": "present_address", "org": "Optical Systems Division"}
@@ -165,11 +199,15 @@ MUTATIONS: dict[str, tuple[Mut, str]] = {
         ),
         "D246",
     ),
-    "a17 house number after street": (lambda d: _aff(d, "M1A.3", 0).update(unit="Kapeldreef 75"), "street"),
-    "a18 building number": (lambda d: _aff(d, "Th1D.1", 0).update(unit="Kinesis #09-11"), "street number"),
+    "a17 house number after street": ("M1A.3", lambda d: _aff(d, "M1A.3", 0).update(unit="Kapeldreef 75"), "street"),
+    "a18 building number": ("Th1D.1", lambda d: _aff(d, "Th1D.1", 0).update(unit="Kinesis #09-11"), "street number"),
     # D249 extras
-    "status footnote as org": (lambda d: _aff(d, "Th1A.2", 1).update(org="no longer affiliated"), "status footnote"),
-    "ok with unreadable author": (lambda d: _au(d, "M1A.3", 0).update(unreadable=True), "use partial"),
+    "status footnote as org": (
+        "Th1A.2",
+        lambda d: _aff(d, "Th1A.2", 1).update(org="no longer affiliated"),
+        "status footnote",
+    ),
+    "ok with unreadable author": ("M1A.3", lambda d: _au(d, "M1A.3", 0).update(unreadable=True), "use partial"),
 }
 
 
@@ -177,8 +215,8 @@ MUTATIONS: dict[str, tuple[Mut, str]] = {
 @needs_text
 @pytest.mark.parametrize("name", sorted(MUTATIONS))
 def test_mutation_is_caught(env: dict[str, Any], tmp_path: Path, name: str) -> None:
-    mutate, expect = MUTATIONS[name]
-    errors, d = _run(env, tmp_path, mutate)
+    code, mutate, expect = MUTATIONS[name]
+    errors, d = _run(env, tmp_path, mutate, only=code)
     assert any(expect in e for e in errors), (name, errors)
     assert not (d / "header_rows.csv").exists()  # D248: no derived files on errors
 
@@ -187,17 +225,18 @@ def test_mutation_is_caught(env: dict[str, Any], tmp_path: Path, name: str) -> N
 @needs_text
 def test_a19_unquoted_norway_is_a_string(env: dict[str, Any], tmp_path: Path) -> None:
     """Audit mutation 19: `country: NO` stays the string NO (no YAML 1.1 boolean); in a UK block it is wrong."""
-    errors, _ = _run(env, tmp_path, None, raw=lambda t: t.replace("country: GB", "country: NO", 1))
+    # M4E.6 holds the pilot's first `country: GB` (same block as in the whole-batch run)
+    errors, _ = _run(env, tmp_path, None, raw=lambda t: t.replace("country: GB", "country: NO", 1), only="M4E.6")
     assert any("country 'NO' is not printed" in e for e in errors), errors
 
 
 @needs_inputs
 @needs_text
-def test_grades_by_basis(env: dict[str, Any], tmp_path: Path) -> None:
+def test_grades_by_basis(clean_pilot: tuple[list[str], Path]) -> None:
     """D240 / D246: listing_order and layout rows grade B with a note; printed / single / pdf grade A."""
     from photonics_atlas.csvio import read_csv
 
-    errors, d = _run(env, tmp_path, None)
+    errors, d = clean_pilot
     assert errors == []
     rows = read_csv(d / "header_rows.csv")
     assert "aff_text" not in rows[0]  # D244
@@ -210,11 +249,14 @@ def test_grades_by_basis(env: dict[str, Any], tmp_path: Path) -> None:
 
 @needs_inputs
 @needs_text
-def test_aggregate_skips_stale_batches(env: dict[str, Any], tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_aggregate_skips_stale_batches(
+    env: dict[str, Any], clean_pilot: tuple[list[str], Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """D248: aggregates come only from batches whose derived files match the current YAML."""
     oh = env["oh"]
-    errors, d = _run(env, tmp_path, None)
+    errors, src = clean_pilot
     assert errors == []
+    d = Path(shutil.copytree(src, tmp_path / src.name))  # this test edits headers.yaml
     monkeypatch.setattr(oh, "BASE", tmp_path)
     monkeypatch.setattr(oh, "LOCAL", tmp_path / "_local")
     log = oh.RunLog("ofc_headers_test_agg", True, log_dir=tmp_path / "logs")
@@ -288,7 +330,7 @@ def test_unreadable_author_needs_slot_not_name(env: dict[str, Any], tmp_path: Pa
         _p(d, "M1A.3").update(status="partial")
         _au(d, "M1A.3", 0).update(name="Sae Kojimx", markers=[], unreadable=True, slot=1)
 
-    errors, _ = _run(env, tmp_path, garble)
+    errors, _ = _run(env, tmp_path, garble, only="M1A.3")
     assert errors == []
 
     def no_slot(d: list[dict[str, Any]]) -> None:
@@ -296,7 +338,7 @@ def test_unreadable_author_needs_slot_not_name(env: dict[str, Any], tmp_path: Pa
         _au(d, "M1A.3", 0).update(name="Ada Example", markers=[], unreadable=True)
 
     (tmp_path / "b").mkdir()
-    errors, _ = _run(env, tmp_path / "b", no_slot)
+    errors, _ = _run(env, tmp_path / "b", no_slot, only="M1A.3")
     assert any("matches 0 metadata slots" in e for e in errors), errors
 
 
@@ -462,7 +504,8 @@ def test_org_requests_carry_place(env: dict[str, Any], tmp_path: Path, monkeypat
     oh = env["oh"]
     # Org round 6 (DevLog-001 D336) gave the lab its own org, so the pilot string maps; the matcher copy without it
     # keeps the request path (place columns, D305 note) under test.
-    m = copy.deepcopy(env["m"])
+    m = copy.copy(env["m"])  # shallow: the shared ROR index is only read; by_name gets its own dict
+    m.by_name = dict(m.by_name)
     m.by_name.pop(norm_key("State Key Laboratory of Optical Fiber and Cable Manufacture Technology"), None)
     errors, _ = _run({**env, "m": m}, tmp_path, None)
     assert errors == []

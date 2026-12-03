@@ -1,5 +1,5 @@
 """People atlas (DevLog-004): merge rules on synthetic slots, the real people tables, and one mutation test per
-rules_people rule on a temp copy of the data (as tests/test_validate.py)."""
+rules_people rule on an in-memory copy of the committed tables (validated as validate() would on a changed copy)."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ from photonics_atlas import people as P
 from photonics_atlas.csvio import read_csv, write_csv
 from photonics_atlas.paths import ROOT, input_path
 from photonics_atlas.schema import columns
-from photonics_atlas.validate import validate
+from photonics_atlas.validate import Report, validate
 
-from .conftest import needs_inputs
+from .conftest import Checked, clone_tree, needs_inputs
 
 Rows = list[dict[str, str]]
 PEOPLE = ROOT / "data" / "people"
@@ -655,60 +655,77 @@ def test_build_is_in_sync_with_inputs() -> None:
 # ---------------------------------------------------------------- mutation tests
 
 
+class PeopleData:
+    """Mutation copy of the committed tables, held in memory (no table file is written). `root` holds only what the
+    people rules read from the validate root (D97): the data/people file listing (empty placeholders) and the staged
+    header batches (copy-on-write clones, D214 / D370); no local review queue."""
+
+    def __init__(self, root: Path, base: Checked) -> None:
+        self.root, self.base = root, base
+        self.tables: dict[str, Rows] = {}
+
+    def rows(self, table: str) -> Rows:
+        """A copy of the table's current rows."""
+        return [dict(r) for r in self.tables.get(table, self.base.checks[table].rows)]
+
+    def edit(self, table: str, fn: Callable[[Rows], None]) -> None:
+        rows = self.rows(table)
+        fn(rows)
+        cols = columns(table)
+        self.tables[table] = [{c: r.get(c, "") for c in cols} for r in rows]  # as write_csv + read_csv
+
+    def report(self) -> Report:
+        return self.base.report(self.root, self.tables)
+
+    def errors(self) -> list[str]:
+        return self.report().errors
+
+
 @pytest.fixture()
-def data(tmp_path: Path) -> Path:
-    """Temp copy without the local queue; rules_people derives its paths from the validate root (D97)."""
-    shutil.copytree(ROOT / "data", tmp_path / "data", ignore=shutil.ignore_patterns("_local", "_staging"))
-    for rel in P.HEADER_DIRS_REL:  # D214 / D370: the validator checks header observations against the staged rows
+def data(tmp_path: Path, real_checks: Checked) -> PeopleData:
+    (tmp_path / "data" / "people").mkdir(parents=True)
+    for f in PEOPLE.iterdir():  # the unknown-file rule lists the directory; the tables come from memory
+        (tmp_path / "data" / "people" / f.name).touch()
+    for rel in P.HEADER_DIRS_REL:
         if (ROOT / rel).exists():
-            shutil.copytree(ROOT / rel, tmp_path / rel)
-    return tmp_path
+            clone_tree(ROOT / rel, tmp_path / rel)
+    return PeopleData(tmp_path, real_checks)
 
 
 @pytest.fixture()
-def data_q(data: Path) -> Path:
-    """Temp copy with the real local review queue."""
+def data_q(data: PeopleData) -> PeopleData:
+    """With the real local review queue."""
     q = ROOT / "data" / "_local" / "people" / "review_queue.csv"
     if not q.exists():
         pytest.skip("local review queue not built")
-    (data / "data" / "_local" / "people").mkdir(parents=True)
-    shutil.copy(q, data / "data" / "_local" / "people" / "review_queue.csv")
+    (data.root / "data" / "_local" / "people").mkdir(parents=True)
+    shutil.copy(q, data.root / "data" / "_local" / "people" / "review_queue.csv")
     return data
-
-
-def _edit(root: Path, table: str, fn: Callable[[Rows], None]) -> None:
-    path = root / "data" / "people" / f"{table}.csv"
-    rows = read_csv(path)
-    fn(rows)
-    write_csv(path, columns(table), rows)
 
 
 def _row(rows: Rows, **match: str) -> dict[str, str]:
     return next(r for r in rows if all(r[k] == v for k, v in match.items()))
 
 
-def _errors(root: Path) -> list[str]:
-    return validate(root).errors
+def test_copy_is_clean(data: PeopleData) -> None:
+    rep = data.report()
+    assert rep.errors == []
+    assert any("local review queue) absent" in w for w in rep.warnings)  # C2: warn, not skip
 
 
-def test_copy_is_clean(data: Path) -> None:
-    assert _errors(data) == []
-    assert any("local review queue) absent" in w for w in validate(data).warnings)  # C2: warn, not skip
-
-
-def test_grade_vs_kind_and_visibility(data: Path) -> None:
+def test_grade_vs_kind_and_visibility(data: PeopleData) -> None:
     def bad(rows: Rows) -> None:
         _row(rows, kind="conference").update(evidence_grade="A")
         _row(rows, kind="publication").update(evidence_grade="C")
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert any("kind conference is grade B" in e for e in errs)
     assert any("public visibility needs grade A/B" in e for e in errs)
 
 
-def test_duplicate_source_and_corpus_kind(data: Path) -> None:
-    srcs = read_csv(data / "data" / "registry" / "sources.csv")
+def test_duplicate_source_and_corpus_kind(data: PeopleData) -> None:
+    srcs = data.rows("sources")
     dup = next(s["source_id"] for s in srcs if s["corpus"] == "ofc2026" and s["same_as"])
 
     def bad(rows: Rows) -> None:
@@ -716,97 +733,88 @@ def test_duplicate_source_and_corpus_kind(data: Path) -> None:
         r.update(source_id=dup, obs_id=f"{dup}#a1.1")
         _row(rows, kind="publication").update(kind="conference", evidence_grade="B")
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert any("cites duplicate" in e for e in errs)
     assert any("gives kind publication, not conference" in e for e in errs)
 
 
-def test_obs_id_date_and_orphans(data: Path) -> None:
+def test_obs_id_date_and_orphans(data: PeopleData) -> None:
     def bad(rows: Rows) -> None:
         rows[0].update(obs_id="eo:not_this_source#a1.1")
         rows[1].update(active_on="1999")
         rows[2].update(person_id="person_does_not_exist")
         rows[3].update(org_id="org_does_not_exist")
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert any("does not start with its source_id" in e for e in errs)
     assert any("not in the source year" in e for e in errs)
     assert sum("orphan" in e for e in errs) == 2
 
 
-def test_xref_rules(data: Path) -> None:
+def test_xref_rules(data: PeopleData) -> None:
     def bad(rows: Rows) -> None:
         _row(rows, scheme="lin_id").update(value="person_someone_else")
         _row(rows, basis="exact_name_shared_org").update(grade="A")
         _row(rows, scheme="ofc_name", basis="origin").update(basis="manual", reviewed_on="")
         _row(rows, scheme="pk_name_key", basis="origin").update(grade="B")
 
-    _edit(data, "person_xref", bad)
-    errs = _errors(data)
+    data.edit("person_xref", bad)
+    errs = data.errors()
     assert any("reused verbatim" in e for e in errs)
     assert any("is an inference, grade X" in e for e in errs)
     assert any("basis manual needs reviewed_on" in e for e in errs)
     assert any("origin pk_name_key is grade A" in e for e in errs)
 
 
-def test_orcid_field_needs_xref(data: Path) -> None:
-    _edit(data, "person_xref", lambda rows: rows.remove(_row(rows, scheme="orcid")))
-    assert any("without an orcid xref" in e for e in _errors(data))
+def test_orcid_field_needs_xref(data: PeopleData) -> None:
+    data.edit("person_xref", lambda rows: rows.remove(_row(rows, scheme="orcid")))
+    assert any("without an orcid xref" in e for e in data.errors())
 
 
-def test_email_is_rejected(data: Path) -> None:
-    _edit(data, "affiliation_observations", lambda rows: rows[0].update(printed_org="Lab, someone@example.edu"))
-    assert any("e-mail address" in e for e in _errors(data))
-
-
-def test_review_queue_person_must_not_be_public(data: Path) -> None:
-    obs = read_csv(data / "data" / "people" / "affiliation_observations.csv")
+def test_review_queue_person_must_not_be_public(data: PeopleData) -> None:
+    obs = data.rows("affiliation_observations")
     pub = next(o["person_id"] for o in obs if o["visibility"] == "public")
-    q = data / "data" / "_local" / "people" / "review_queue.csv"
+    q = data.root / "data" / "_local" / "people" / "review_queue.csv"
     write_csv(
         q, ["person_id_a", "person_id_b", "reason"], [{"person_id_a": pub, "person_id_b": pub, "reason": "name_only"}]
     )
-    assert any("is in the review queue with a partner that has observations" in e for e in _errors(data))
+    assert any("is in the review queue with a partner that has observations" in e for e in data.errors())
 
 
-def test_copy_with_queue_is_clean(data_q: Path) -> None:
-    assert _errors(data_q) == []
-
-
-def test_queue_rulings_and_eo_split(data_q: Path) -> None:
-    q = data_q / "data" / "_local" / "people" / "review_queue.csv"
+def test_queue_rulings_and_eo_split(data_q: PeopleData) -> None:
+    q = data_q.root / "data" / "_local" / "people" / "review_queue.csv"
     queue = read_csv(q)
     split = next(r for r in queue if r["reason"] == "eo_person_split")
     queue.remove(split)
-    obs = read_csv(data_q / "data" / "people" / "affiliation_observations.csv")
+    obs = data_q.rows("affiliation_observations")
     pub = next(o["person_id"] for o in obs if o["visibility"] == "public")
-    people = read_csv(data_q / "data" / "people" / "people.csv")
+    people = data_q.rows("people")
     with_obs = {o["person_id"] for o in obs}
     no_obs = next(r["person_id"] for r in people if r["person_id"] not in with_obs)
     queue.append({"person_id_a": pub, "person_id_b": no_obs, "reason": "name_only"})  # partner without observations
     write_csv(q, list(queue[0].keys()), queue)
-    errs = _errors(data_q)
+    errs = data_q.errors()
     assert any("but the pair is not in the review queue" in e for e in errs)
     assert not any(f"person {pub} is in the review queue" in e for e in errs)  # D64 ruling: no demotion
 
 
-def test_orcid_held_by_two_persons(data: Path) -> None:
-    people = read_csv(data / "data" / "people" / "people.csv")
+def test_orcid_held_by_two_persons(data: PeopleData) -> None:
+    people = data.rows("people")
     o = next(r["orcid"] for r in people if r["orcid"])
     other = next(r["person_id"] for r in people if not r["orcid"])
 
     def bad(rows: Rows) -> None:
         rows.append({"person_id": other, "scheme": "orcid", "value": o, "basis": "orcid", "grade": "A"})
 
-    _edit(data, "person_xref", bad)
-    assert any(f"ORCID {o} held by 2 persons" in e for e in _errors(data))
+    data.edit("person_xref", bad)
+    assert any(f"ORCID {o} held by 2 persons" in e for e in data.errors())
 
 
-def test_phone_spelled_email_and_status_words(data: Path) -> None:
+def test_phone_spelled_email_and_status_words(data: PeopleData) -> None:
     def bad_obs(rows: Rows) -> None:
-        rows[0].update(unit="Tel: +1 650 555 0100")
+        rows[0].update(unit="Tel: +1 650 555 0100", printed_org="Lab, someone@example.edu")  # plain address
         rows[1].update(printed_org="Lab, jane at example.edu")
         rows[2].update(printed_org="Lab, jane\uff20example.com")
         pa = next(r for r in rows if r["aff_role"] == "present_address")
@@ -816,55 +824,54 @@ def test_phone_spelled_email_and_status_words(data: Path) -> None:
         rows[0].update(notes="currently at Example Labs")
         rows[1].update(notes="hired 2024")
 
-    _edit(data, "affiliation_observations", bad_obs)
-    _edit(data, "people", bad_people)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad_obs)
+    data.edit("people", bad_people)
+    errs = data.errors()
     assert any("contains a phone number" in e for e in errs)
-    assert sum("contains an e-mail address" in e for e in errs) >= 2
+    assert sum("contains an e-mail address" in e for e in errs) >= 3  # one error per cell: all three forms
     assert sum("has status wording" in e for e in errs) == 2
     assert not any("present address" in e.lower() and "unit" in e for e in errs)
 
 
-def test_text_scans(data: Path) -> None:
+def test_text_scans(data: PeopleData) -> None:
     def bad(rows: Rows) -> None:
         rows[0].update(printed_org="Lab, jane at example dot edu")
         rows[1].update(unit="see linkedin profile")
         rows[2].update(unit="formerly at Example Labs")
 
-    _edit(data, "affiliation_observations", bad)
-    _edit(data, "people", lambda rows: rows[0].update(disambiguator="Example Corp co-founder"))
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    data.edit("people", lambda rows: rows[0].update(disambiguator="Example Corp co-founder"))
+    errs = data.errors()
     assert any("contains an e-mail address" in e for e in errs)
     assert any("mentions LinkedIn" in e for e in errs)
     assert any("move wording" in e for e in errs)
     assert any("role wording" in e for e in errs)
 
 
-def test_unknown_file_and_empty_table(data: Path) -> None:
-    (data / "data" / "people" / "extra.csv").write_text("a\n1\n")
-    assert any("unknown file" in e for e in _errors(data))
-    (data / "data" / "people" / "extra.csv").unlink()
-    _edit(data, "people", lambda rows: rows.clear())
-    assert any("people tables empty" in e for e in _errors(data))
+def test_unknown_file_and_empty_table(data: PeopleData) -> None:
+    (data.root / "data" / "people" / "extra.csv").write_text("a\n1\n")
+    assert any("unknown file" in e for e in data.errors())
+    data.edit("people", lambda rows: rows.clear())
+    assert any("people tables empty" in e for e in data.errors())
 
 
-def test_xref_grades(data: Path) -> None:
+def test_xref_grades(data: PeopleData) -> None:
     def bad(rows: Rows) -> None:
         _row(rows, scheme="orcid").update(grade="X")
         c_only = next(r for r in rows if r["scheme"] == "lin_id" and r["grade"] == "C")
         c_only.update(grade="A")
         _row(rows, scheme="lin_id", grade="A").update(notes="")
 
-    _edit(data, "person_xref", bad)
-    errs = _errors(data)
+    data.edit("person_xref", bad)
+    errs = data.errors()
     assert any("an ORCID xref is grade A" in e for e in errs)
     assert any("best grade of its LIN sources, C, not A" in e for e in errs)
     assert any("needs notes 'lin sources" in e for e in errs)
 
 
-def test_observation_consistency(data: Path) -> None:
-    obs = read_csv(data / "data" / "people" / "affiliation_observations.csv")
-    srcs = {r["source_id"]: r for r in read_csv(data / "data" / "registry" / "sources.csv")}
+def test_observation_consistency(data: PeopleData) -> None:
+    obs = data.rows("affiliation_observations")
+    srcs = {r["source_id"]: r for r in data.rows("sources")}
     other = next(o for o in obs if o["org_id"])["org_id"]
 
     def bad(rows: Rows) -> None:
@@ -877,15 +884,15 @@ def test_observation_consistency(data: Path) -> None:
         r2 = next(x for x in rows if x["person_id"] != rows[0]["person_id"])
         r2.update(printed_name=rows[0]["printed_name"] + " Other")
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert sum("!= source date" in e for e in errs) >= 2
     assert any("contradicts the crosswalk" in e for e in errs)
     assert any("is not a name of" in e for e in errs)
 
 
-def test_person_status_and_visibility(data: Path) -> None:
-    xref = read_csv(data / "data" / "people" / "person_xref.csv")
+def test_person_status_and_visibility(data: PeopleData) -> None:
+    xref = data.rows("person_xref")
     lin = {x["person_id"] for x in xref if x["scheme"] == "lin_id"}
     c_only = {x["person_id"] for x in xref if x["scheme"] == "lin_id" and x["grade"] == "C"}
 
@@ -894,8 +901,8 @@ def test_person_status_and_visibility(data: Path) -> None:
         next(r for r in rows if r["person_id"] in c_only).update(visibility="public")
         next(r for r in rows if r["visibility"] == "public" and r["person_id"] not in lin).update(visibility="review")
 
-    _edit(data, "people", bad)
-    errs = _errors(data)
+    data.edit("people", bad)
+    errs = data.errors()
     assert any("validated is a LIN status" in e for e in errs)
     assert any("public needs >= 1 public observation" in e for e in errs)
     assert any("review person with" in e for e in errs)
@@ -911,8 +918,8 @@ def test_record_less_ids_are_redirected() -> None:
     assert all(people[r["same_as"]]["same_as"] == "" and r["same_as"] in held for r in people.values() if r["same_as"])
 
 
-def test_same_as_rules(data: Path) -> None:
-    redirected = [r["person_id"] for r in read_csv(data / "data" / "people" / "people.csv") if r["same_as"]]
+def test_same_as_rules(data: PeopleData) -> None:
+    redirected = [r["person_id"] for r in data.rows("people") if r["same_as"]]
     if len(redirected) < 2:
         pytest.skip("fixture: needs two redirected ids")
     a, b = redirected[:2]
@@ -923,24 +930,33 @@ def test_same_as_rules(data: Path) -> None:
         held = next(r for r in rows if not r["same_as"] and r["visibility"] == "public")
         held.update(same_as=held["person_id"])  # self redirect on a person with records
 
-    _edit(data, "people", bad)
-    errs = _errors(data)
+    data.edit("people", bad)
+    errs = data.errors()
     assert any(f"same_as {b} is itself redirected" in e for e in errs)
     assert any(f"people {b}: redirected" in e and "visibility review" in e for e in errs)
     assert any("is not another person in people.csv" in e for e in errs)
     assert any("still holds person_xref rows" in e for e in errs)
 
 
-@needs_inputs
-def test_ofc_header_rules(data: Path) -> None:
+def test_ofc_header_rules(data: PeopleData) -> None:
     """D214-D216 validator rules on a copy (staged header rows copied by the fixture)."""
-    inp = P.load_inputs()
-    conflict = next(f"{s.source_id}#a{s.index}" for s in inp.slots if s.hdr_status == "conflict")
-    hdr_path = next((data / P.HEADERS_REL).glob("*/header_rows.csv"))
+    by_slot: dict[str, Rows] = defaultdict(list)
+    for o in data.rows("affiliation_observations"):
+        if o["obs_id"].startswith("ofc2026:"):
+            by_slot[_slot_of(o["obs_id"])].append(o)
+    # D216 conflict slot: header and metadata rows side by side, all review (as test_local_review_queue_hides_its_people)
+    conflict = next(
+        k
+        for k, os_ in sorted(by_slot.items())
+        if any(P.HEADER_ID_RE.search(o["obs_id"]) for o in os_)
+        and not all(P.HEADER_ID_RE.search(o["obs_id"]) for o in os_)
+        and all(o["visibility"] == "review" for o in os_)
+    )
+    hdr_path = next((data.root / P.HEADERS_REL).glob("*/header_rows.csv"))
     staged = read_csv(hdr_path)
     gone = P.header_obs_id(staged[0])
     write_csv(hdr_path, list(staged[0]), staged[1:])
-    obs = read_csv(data / "data" / "people" / "affiliation_observations.csv")
+    obs = data.rows("affiliation_observations")
     hdr = [  # OFC header rows only (lit header rows have their own rules, D370-D377)
         o
         for o in obs
@@ -980,8 +996,8 @@ def test_ofc_header_rules(data: Path) -> None:
         )
         rows.sort(key=lambda r: r["obs_id"])
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert any(a_row["obs_id"] in e and "is grade A, not B" in e for e in errs)
     assert any(other["obs_id"] in e and "org_id" in e and "!= header row" in e for e in errs)
     assert any(third["obs_id"] in e and "paper-header row" in e for e in errs)
@@ -990,9 +1006,9 @@ def test_ofc_header_rules(data: Path) -> None:
     assert any(gone in e and "no staged OFC header row" in e for e in errs)
 
 
-def test_lit_observation_rules(data: Path) -> None:
+def test_lit_observation_rules(data: PeopleData) -> None:
     """D370 / D372 validator rules on a copy: a lit observation is a paper-header row of a non-duplicate source."""
-    obs = read_csv(data / "data" / "people" / "affiliation_observations.csv")
+    obs = data.rows("affiliation_observations")
     lit = [o for o in obs if o["source_id"].startswith("lit:")]
     if len(lit) < 2:
         pytest.skip("no lit observations in the committed tables yet")
@@ -1003,14 +1019,17 @@ def test_lit_observation_rules(data: Path) -> None:
         _row(rows, obs_id=b["obs_id"]).update(kind="conference", evidence_grade="B")
         rows.sort(key=lambda r: r["obs_id"])
 
-    _edit(data, "affiliation_observations", bad)
-    errs = _errors(data)
+    data.edit("affiliation_observations", bad)
+    errs = data.errors()
     assert any("a lit observation is a paper-header row" in e for e in errs)
     assert any(b["obs_id"] in e and "gives kind publication, not conference" in e for e in errs)
 
 
-def test_rules_people_import_failure_is_an_error(data: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_rules_people_import_failure_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     import importlib
+
+    for d in ("data/registry", "data/crosswalk"):  # nothing is written: a narrow root is enough
+        clone_tree(ROOT / d, tmp_path / d)
 
     real = importlib.import_module
 
@@ -1020,7 +1039,7 @@ def test_rules_people_import_failure_is_an_error(data: Path, monkeypatch: pytest
         return real(name, package)
 
     monkeypatch.setattr(importlib, "import_module", fake)
-    assert any("rules_people not importable" in e for e in _errors(data))
+    assert any("rules_people not importable" in e for e in validate(tmp_path).errors)
 
 
 def test_dense_keys_need_region_and_ambiguity() -> None:

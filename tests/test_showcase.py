@@ -2,27 +2,34 @@
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
-from photonics_atlas.csvio import read_csv, write_csv
+import pytest
+
+from photonics_atlas.csvio import read_csv
 from photonics_atlas.paths import ROOT
 from photonics_atlas.schema import columns, load_layouts
-from photonics_atlas.validate import validate
+
+from .conftest import Checked, check_all, clone_tree
+
+Base = tuple[Path, Checked]
 
 
-def _copy(tmp: Path) -> Path:
+@pytest.fixture(scope="module")
+def base(tmp_path_factory: pytest.TempPathFactory) -> Base:
+    """Copy of registry, crosswalk and components, read and cell-checked once (shared read-only)."""
+    root = tmp_path_factory.mktemp("showcase")
     for d in ("data/registry", "data/crosswalk", "data/components"):
-        shutil.copytree(ROOT / d, tmp / d)
-    return tmp
+        clone_tree(ROOT / d, root / d)
+    return root, check_all(root)
 
 
-def _with_row(root: Path, **row: str) -> list[str]:
-    path = root / "data" / "components" / "component_showcase.csv"
-    rows = read_csv(path)
+def _with_row(base: Base, **row: str) -> list[str]:
+    """validate() of the copy with one showcase row appended (the table replaced in memory)."""
+    root, checked = base
+    rows = [dict(r) for r in checked.checks["component_showcase"].rows]
     rows.append({c: row.get(c, "") for c in columns("component_showcase")})
-    write_csv(path, columns("component_showcase"), rows)
-    return [e for e in validate(root).errors if e.startswith("component_showcase")]
+    return [e for e in checked.report(root, {"component_showcase": rows}).errors if e.startswith("component_showcase")]
 
 
 def _component(cls: str) -> str:
@@ -47,24 +54,20 @@ def test_templates_reference_registry_parameters() -> None:
             assert prim["parameter"] in params, (tid, cls)
 
 
-def test_valid_row_passes(tmp_path: Path) -> None:
-    root = _copy(tmp_path)
-    assert _with_row(root, component_id=_component("splitter.mmi"), template="mmi", **BASE) == []
+def test_valid_row_passes(base: Base) -> None:
+    assert _with_row(base, component_id=_component("splitter.mmi"), template="mmi", **BASE) == []
 
 
-def test_unknown_template(tmp_path: Path) -> None:
-    root = _copy(tmp_path)
-    errs = _with_row(root, component_id=_component("splitter.mmi"), template="no_such_template", **BASE)
+def test_unknown_template(base: Base) -> None:
+    errs = _with_row(base, component_id=_component("splitter.mmi"), template="no_such_template", **BASE)
     assert any("unknown template" in e for e in errs)
 
 
-def test_class_not_served(tmp_path: Path) -> None:
-    root = _copy(tmp_path)
-    errs = _with_row(root, component_id=_component("resonator.ring"), template="mmi", **BASE)
+def test_class_not_served(base: Base) -> None:
+    errs = _with_row(base, component_id=_component("resonator.ring"), template="mmi", **BASE)
     assert any("not served by template" in e for e in errs)
 
 
-def test_bad_role(tmp_path: Path) -> None:
-    root = _copy(tmp_path)
-    errs = _with_row(root, component_id=_component("splitter.mmi"), template="mmi", **{**BASE, "role": "best"})
+def test_bad_role(base: Base) -> None:
+    errs = _with_row(base, component_id=_component("splitter.mmi"), template="mmi", **{**BASE, "role": "best"})
     assert any("role" in e for e in errs)

@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -145,43 +146,79 @@ def _cell_error(col: dict[str, Any], cell: str, schema: dict[str, Any], countrie
     return None
 
 
-def validate(root: Path = ROOT) -> Report:
-    schema = load_schema()
-    countries = _country_codes()
+@dataclass
+class TableCheck:
+    """One table read and cell-checked (validate phase 1); `count` is None when the table was not read."""
+
+    rows: list[dict[str, str]]
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    count: int | None = None
+    bad: set[int] = field(default_factory=set)  # row indexes with cell errors: rule checks skip them
+
+
+def check_table(
+    name: str,
+    schema: dict[str, Any],
+    countries: set[str],
+    root: Path = ROOT,
+    rows: list[dict[str, str]] | None = None,
+) -> TableCheck:
+    """Read root / spec path (or take `rows`, all schema columns present) and run the header, key and cell checks."""
+    spec = schema["tables"][name]
     rep = Report()
-    tables: dict[str, list[dict[str, str]]] = {}
-    bad: dict[str, set[int]] = defaultdict(set)  # row indexes with cell errors: rule checks skip them
-    for name, spec in schema["tables"].items():
+    if rows is None:
         path = root / spec["path"]
         if not path.exists():
             (rep.err if spec.get("built") else rep.warn)(f"{spec['path']}: missing (table {name})")
-            tables[name] = []
-            continue
+            return TableCheck([], rep.errors, rep.warnings)
         want = [c["name"] for c in spec["columns"]]
         have = read_header(path)
         if have != want:
             rep.err(f"{spec['path']}: header {have} != schema {want}")
-            tables[name] = []
-            continue
+            return TableCheck([], rep.errors, rep.warnings)
         rows = read_csv(path)
-        tables[name] = rows
-        rep.counts[name] = len(rows)
-        keyc = Counter(tuple(r[k] for k in spec["key"]) for r in rows)
-        for k, n in keyc.items():
-            if n > 1:
-                rep.err(f"{name}: duplicate key {k} ({n} rows)")
-        for i, r in enumerate(rows):
-            for col in spec["columns"]:
-                cell = r[col["name"]]
-                if cell == "":
-                    if col.get("required"):
-                        rep.err(f"{name} line {i + 2}: {col['name']} required")
-                        bad[name].add(i)
-                    continue
-                e = _cell_error(col, cell, schema, countries)
-                if e:
-                    rep.err(f"{name} line {i + 2}: {col['name']}: {e}")
-                    bad[name].add(i)
+    out = TableCheck(rows, rep.errors, rep.warnings, len(rows))
+    keyc = Counter(tuple(r[k] for k in spec["key"]) for r in rows)
+    for k, n in keyc.items():
+        if n > 1:
+            rep.err(f"{name}: duplicate key {k} ({n} rows)")
+    for i, r in enumerate(rows):
+        for col in spec["columns"]:
+            cell = r[col["name"]]
+            if cell == "":
+                if col.get("required"):
+                    rep.err(f"{name} line {i + 2}: {col['name']} required")
+                    out.bad.add(i)
+                continue
+            e = _cell_error(col, cell, schema, countries)
+            if e:
+                rep.err(f"{name} line {i + 2}: {col['name']}: {e}")
+                out.bad.add(i)
+    return out
+
+
+def validate(root: Path = ROOT) -> Report:
+    schema = load_schema()
+    countries = _country_codes()
+    checks = {name: check_table(name, schema, countries, root) for name in schema["tables"]}
+    return check_rules(schema, checks, root)
+
+
+def check_rules(schema: dict[str, Any], checks: Mapping[str, TableCheck], root: Path = ROOT) -> Report:
+    """Phases 2-3 of validate on checked tables (not modified): foreign keys, then the rule families. The report
+    starts with each table's own errors, warnings and row count, in schema order."""
+    rep = Report()
+    tables: dict[str, list[dict[str, str]]] = {}
+    bad: dict[str, set[int]] = defaultdict(set)
+    for name in schema["tables"]:
+        c = checks[name]
+        rep.errors += c.errors
+        rep.warnings += c.warnings
+        if c.count is not None:
+            rep.counts[name] = c.count
+        tables[name] = c.rows
+        bad[name] = set(c.bad)
 
     # Foreign keys (orphans).
     keysets: dict[str, set[str]] = {}

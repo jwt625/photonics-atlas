@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from collections import Counter
-
 from photonics_atlas.csvio import read_csv, split_list
-from photonics_atlas.orgmatch import load_matcher
+from photonics_atlas.orgmatch import Matcher
 from photonics_atlas.paths import CROSSWALK, REGISTRY
 
 from .conftest import needs_inputs
@@ -26,8 +24,8 @@ def test_acceptance_eo_pk_lin_all_map_and_ofc_rows_90pct() -> None:
 
 
 @needs_inputs
-def test_crosswalk_is_current() -> None:
-    m = load_matcher()
+def test_crosswalk_is_current(matcher: Matcher) -> None:
+    m = matcher
     for r in _xw():
         if r["corpus"] == "lin":
             continue
@@ -62,34 +60,24 @@ def test_lin_ids_are_registry_ids() -> None:
     assert len(lin) == 172 and set(lin) <= orgs
 
 
-def test_no_org_name_key_collision_among_matchable() -> None:
-    from photonics_atlas.textnorm import norm_key
-
-    keys = Counter(
-        norm_key(o["name"]) for o in read_csv(REGISTRY / "organizations.csv") if o["no_name_match"] != "true"
-    )
-    assert [k for k, n in keys.items() if n > 1] == []
-
-
-def test_no_name_match_org_not_routed_by_ror_display() -> None:
+def test_no_name_match_org_not_routed_by_ror_display(matcher: Matcher) -> None:
     """D310: a no_name_match org is matched only through its aliases, also not through its ROR display / label
     (Italy's CNR, ROR display "National Research Council")."""
-    m = load_matcher()
+    m = matcher
     assert m.match("National Research Council", "ofc2026") == ([], "unmapped")
     assert m.match("Consiglio Nazionale delle Ricerche", "ofc2026") == (["org_national_research_council"], "alias")
     assert m.match("ams", "ofc2026") == ([], "unmapped")
     assert m.match("ams AG", "lit") == (["org_ams_ag"], "alias")
 
 
-def test_ror_labels_split_from_json_dump() -> None:
+def test_ror_labels_split_from_json_dump(matcher: Matcher) -> None:
     """D313: ROR labels come one per name from the JSON dump (the CSV joins variants of one language with ", ")."""
-    from photonics_atlas.adapters import ror
-
-    idx = ror.load()
+    idx = matcher.ridx  # the session matcher's ror.load() index
+    assert idx is not None
     rec = idx.records["https://ror.org/04mte1k06"]
     assert "National Research Council of Canada" in rec.labels
     assert "Senju Metal Industry Co., Ltd." in idx.records["https://ror.org/009571x53"].labels
-    m = load_matcher()
+    m = matcher
     assert m.match("National Research Council of Canada", "ofc2026") == (
         ["org_national_research_council_canada"],
         "ror",

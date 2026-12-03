@@ -16,6 +16,7 @@ from typing import Any
 import pytest
 import yaml
 
+from photonics_atlas.orgmatch import Matcher
 from photonics_atlas.paths import ROOT
 
 PILOT = ROOT / "data" / "_staging" / "people" / "lit_headers" / "pilot"
@@ -36,9 +37,8 @@ def _load() -> ModuleType:
 
 
 @pytest.fixture(scope="module")
-def env() -> dict[str, Any]:
+def env(matcher: Matcher) -> dict[str, Any]:
     from photonics_atlas.csvio import read_csv
-    from photonics_atlas.orgmatch import load_matcher
     from photonics_atlas.paths import REGISTRY
 
     oh = _load()
@@ -46,7 +46,7 @@ def env() -> dict[str, Any]:
         "oh": oh,
         "meta": oh.lit_papers(),
         "dup": oh.lit_duplicates(),
-        "m": load_matcher(),
+        "m": matcher,  # session fixture (conftest.py), read-only
         "orgs": {r["org_id"]: r for r in read_csv(REGISTRY / "organizations.csv")},
     }
 
@@ -83,9 +83,15 @@ def _au(data: list[dict[str, Any]], code: str, i: int) -> dict[str, Any]:
     return _p(data, code)["authors"][i]  # type: ignore[no-any-return]
 
 
+@pytest.fixture(scope="module")
+def clean_pilot(env: dict[str, Any], tmp_path_factory: pytest.TempPathFactory) -> tuple[list[str], Path]:
+    """One checker run of the unchanged lit pilot, shared read-only by the clean and rows tests."""
+    return _run(env, tmp_path_factory.mktemp("clean_lit_pilot"), None)
+
+
 @needs_cache
-def test_lit_pilot_is_clean(env: dict[str, Any], tmp_path: Path) -> None:
-    errors, d = _run(env, tmp_path, None)
+def test_lit_pilot_is_clean(env: dict[str, Any], clean_pilot: tuple[list[str], Path]) -> None:
+    errors, d = clean_pilot
     assert errors == []
     assert env["oh"].stamp_ok(d)
 
@@ -169,11 +175,11 @@ def test_lit_mutation_is_caught(env: dict[str, Any], tmp_path: Path, name: str) 
 
 
 @needs_cache
-def test_lit_rows(env: dict[str, Any], tmp_path: Path) -> None:
+def test_lit_rows(clean_pilot: tuple[list[str], Path]) -> None:
     """Grades, slots and the campus rule in the derived rows."""
     from photonics_atlas.csvio import read_csv
 
-    errors, d = _run(env, tmp_path, None)
+    errors, d = clean_pilot
     assert errors == []
     rows = read_csv(d / "header_rows.csv")
     assert {r["evidence_grade"] for r in rows} == {"A"}

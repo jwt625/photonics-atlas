@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import shutil
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -13,11 +12,12 @@ import pytest
 
 from photonics_atlas import rules_supply
 from photonics_atlas.csvio import read_csv, write_csv
+from photonics_atlas.orgmatch import Matcher
 from photonics_atlas.paths import ROOT
 from photonics_atlas.schema import columns
-from photonics_atlas.validate import validate
+from photonics_atlas.validate import Report, validate
 
-from .conftest import needs_inputs
+from .conftest import clone_tree, needs_inputs
 
 Rows = list[dict[str, str]]
 SUPPLY_TABLES = ("products", "product_usage", "product_specs", "foundry_processes", "standards", "reliability_tests")
@@ -43,8 +43,8 @@ def _supply_errors(errors: list[str]) -> list[str]:
 # --------------------------------------------------------------------------- real data
 
 
-def test_real_supply_tables_have_no_errors() -> None:
-    rep = validate()
+def test_real_supply_tables_have_no_errors(real_report: Report) -> None:
+    rep = real_report  # validate(ROOT), cached per session (conftest.py)
     assert _supply_errors(rep.errors) == []
     assert rep.counts["product_usage"] > 0 and rep.counts["reliability_tests"] > 0
 
@@ -72,18 +72,16 @@ def test_usage_rows_are_atlas_imports_with_anchors() -> None:
 
 
 @needs_inputs
-def test_rebuild_reproduces_tables() -> None:
+def test_rebuild_reproduces_tables(matcher: Matcher) -> None:
     """The seed script rebuilt from the inputs gives exactly the rows on disk (append-only data stays reproducible)."""
     import argparse
 
     import yaml
 
-    from photonics_atlas.orgmatch import load_matcher
-
     cur = yaml.safe_load((ROOT / "data" / "supply" / "curation.yaml").read_text())
     orgs = {r["org_id"]: r for r in read_csv(ROOT / "data" / "registry" / "organizations.csv")}
     sources = {r["source_id"] for r in read_csv(ROOT / "data" / "registry" / "sources.csv")}
-    m = load_matcher()
+    m = matcher
     args = argparse.Namespace(only=set(), limit=None)
 
     class _Log:
@@ -107,7 +105,8 @@ def test_rebuild_reproduces_tables() -> None:
             for r in read_csv(ROOT / "data" / "supply" / f"{table}.csv")
             if r.get("extraction") != "scan_review"
         }
-        built = {r[key]: {c: r.get(c, "") for c in columns(table)} for r in rows}
+        cols = columns(table)  # once per table: columns() re-parses the schema YAML
+        built = {r[key]: {c: r.get(c, "") for c in cols} for r in rows}
         assert built == disk, table
 
 
@@ -300,7 +299,7 @@ def test_ids() -> None:
 @pytest.fixture()
 def reg(tmp_path: Path) -> Path:
     for d in ("data/registry", "data/crosswalk", "data/supply"):
-        shutil.copytree(ROOT / d, tmp_path / d)
+        clone_tree(ROOT / d, tmp_path / d)
     return tmp_path
 
 
@@ -335,9 +334,10 @@ def test_mutation_role_category(reg: Path) -> None:
         _row(rows, role="wafer_supply").update(category_id="H5")
 
     _edit(reg, "product_usage", bad)
-    assert _has(reg, "facility_use rows are category B7")
-    assert _has(reg, "needs role facility_use")
-    assert _has(reg, "does not allow category H5")
+    errs = _errs(reg)
+    assert any("facility_use rows are category B7" in e for e in errs)
+    assert any("needs role facility_use" in e for e in errs)
+    assert any("does not allow category H5" in e for e in errs)
 
 
 def test_mutation_facility_org_type(reg: Path) -> None:
@@ -376,8 +376,9 @@ def test_mutation_rights_and_length(reg: Path) -> None:
         rows[0].update(stated_spec="x" * 121)
 
     _edit(reg, "product_usage", bad)
-    assert _has(reg, "quotation marks in a restricted source's row")
-    assert _has(reg, "stated_spec longer than")
+    errs = _errs(reg)
+    assert any("quotation marks in a restricted source's row" in e for e in errs)
+    assert any("stated_spec longer than" in e for e in errs)
 
 
 def test_mutation_duplicate_fact(reg: Path) -> None:
