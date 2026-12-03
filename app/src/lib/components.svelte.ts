@@ -27,6 +27,23 @@ export interface Metric {
 	locator: string;
 	notes?: string;
 }
+/** One row of component_attributes.csv (DevLog-021 D1002): a categorical or text fact; one row per value. */
+export interface Attr {
+	attribute: string;
+	value: string;
+	basis?: string;
+	locator?: string;
+	notes?: string;
+}
+/** Registry entry of an attribute (component_parameters.yaml `attributes:`). */
+export interface AttrDef {
+	label: string;
+	kind: 'enum' | 'text';
+	def: string;
+	classes: string[];
+	/** enum values in registry order */
+	values?: string[];
+}
 export interface Component {
 	component_id: string;
 	source_id: string;
@@ -45,6 +62,8 @@ export interface Component {
 	facility_org_ids?: string;
 	source: Pub;
 	metrics: Metric[];
+	/** present only on components with attribute rows */
+	attributes?: Attr[];
 }
 /** Primary metric spec of a layout template (D107). */
 export interface PrimarySpec {
@@ -77,6 +96,8 @@ export interface ComponentsView {
 	generated_on: string;
 	classes: Record<string, { label: string; subtypes: Record<string, string> }>;
 	parameters: Record<string, { unit: string; kind: string; def: string }>;
+	/** attribute registry; absent in views built before the attribute table */
+	attributes?: Record<string, AttrDef>;
 	layouts?: Record<string, LayoutTemplate>;
 	showcase?: ShowcaseRow[];
 	components: Component[];

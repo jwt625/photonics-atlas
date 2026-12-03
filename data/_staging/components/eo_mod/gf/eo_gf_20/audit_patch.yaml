@@ -1,0 +1,42 @@
+# eo_gf_20 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_20-audit.md); applied after patch.yaml
+components:
+  cmp_datta2024_mod_c:
+    notes: 'Headline device of the abstract. V_pi/2 L_pi/2 = 0.045 V cm is a half-wave product, not entered. IL 2.96 +/- 0.34 dB (Delta T 1.73 +/- 0.20 dB, 0.50 +/- 0.05 pi, p.5-6, Fig. 2(a)), scope undefined. IL_pi/2 = 4.7 dB (abstract, p.7, Fig. 4) is entered as its own insertion-loss row; numerically it equals 2.96 + 1.73 dB, but its definition is in Supplementary section XI, which is not cached. Ring-bus gap 450 nm, breakdown 30 V, critical coupling at 8.5 V; Delta n_eff -6.0e-4 and Delta k_eff -7.8e-4 at 30 V (p.6). Bandwidth not measured on this device.'
+    why: 'p.1 abstract / p.7: the converted note said IL_pi/2 4.7 dB was not entered, but patch.yaml adds it as cmp_datta2024_mod_c-m10; the note now matches the rows and drops the reviewer wording'
+metrics:
+  cmp_li2022b_mod_a-m24:
+    parameter: buffer_oxide_um
+    condition: SiO2 layer between the LN rib waveguide and the Au traveling-wave electrodes (electrodes sit on this layer, Fig. 4(a))
+    notes: 'practically measured thickness 315 nm of the SiO2 layer the authors added between the optical waveguides and the electrodes to reduce electrode absorption (design 300 nm, p.2 / p.4); measurement method not named'
+    why: 'p.6 Sec. 3: "adding a SiO2 layer between the optical waveguides and electrodes ... we implemented SiO2 layers with a practically measured thickness of 315 nm"; p.5 Fig. 4(a): the electrodes sit on top of this layer (h_upsio2). The layer between waveguide and electrodes is buffer_oxide_um, not cladding_thickness_um'
+  cmp_khalil2026_mod_a-m1:
+    notes: '+- 0.084 V cm as printed (abstract p.1, p.7, Table S1); the supplement "calculates" the drive and "extracts" the VpiL: VpiL = FSR Vp L / delta lambda (Eq. S31) with the measured 8.4 pm shift and 0.781 nm FSR; Vp = 0.235 V is calculated from the S11-delivered power (Eq. S30) and the IDT impedance, which is itself extracted from the measured S11 (p.17 Eq. S1), not a probe measurement; 1550.1 nm in Table S1'
+    why: 'p.26 Supp. 2.1 / p.17 Supp. 1.1: wording checked; every input of the VpiL is the authors'' own measurement (resonance shift, FSR, S11, S11-extracted impedance), so measured stands; note quotes the verbs and the impedance origin'
+  cmp_rakowski2026_mod_a-m1:
+    notes: '55 GHz at ER 3.5 dB read by the authors from the regression trend of their wafer-level S21 bandwidths versus static ER (Fig. 3(a)), a fit inside the measured range (nearest measured trace 53.4 GHz at 1314.305 nm, Fig. 2(c)); electrical RC estimate about 80 GHz (S11 fit) is not this value; wavelength from the device''s operating wavelength'
+    why: 'notes carry no decision ids; content unchanged (p.2 Sec. 3, Table 1, Fig. 3(a))'
+  cmp_rakowski2026_mod_b-m1:
+    notes: '70 GHz read by the authors from the regression trend of Fig. 3(b); the S21 was measured only to 67 GHz (p.2) and the Fig. 2(c) legend lists per-trace bandwidths up to 73.5 GHz, so the trend rests on bandwidths extrapolated past the instrument range (fit beyond the data); abstract and conclusion repeat 70 GHz; wavelength from the device''s operating wavelength'
+    why: 'p.2 Sec. 3 (67 GHz LCA), p.2 Fig. 2(c) legend (BW 72.3G, 73.5G), Fig. 3(b): author_estimate confirmed; notes carry no decision ids'
+  cmp_yang2026_mod_a-m7:
+    notes: 'text, intro and conclusion say 400 Gbps (repeated reading kept); the Fig. 3(f) label reads 405 Gbps (135 GBd x 3 bit)'
+    why: 'p.1-3: notes carry no decision ids; content unchanged'
+  cmp_multani2025_racetrack-m1:
+    notes: 'printed as 0.201 GHz (GHz to MHz prefix conversion, basis derived); value from the authors'' fit of their own heterodyne data'
+    why: 'p.22 Extended Data Table 1: notes carry no decision ids; content unchanged'
+  cmp_multani2025_racetrack-m3:
+    notes: 'printed as 0.210 GHz (GHz to MHz prefix conversion, basis derived); this linewidth sets the 3 dB transduction bandwidth (about 2 pi x 210 MHz, p.6)'
+    why: 'p.22 Extended Data Table 1: notes carry no decision ids; content unchanged'
+  cmp_multani2025_racetrack-m5:
+    notes: 'printed as 0.199 GHz (GHz to MHz prefix conversion, basis derived)'
+    why: 'p.22 Extended Data Table 1: notes carry no decision ids; content unchanged'
+  cmp_singer2025_mod_a-m8:
+    notes: 'unit converted from 1 V mm as printed ("corresponding to" the measured 1 V Vpi of the 1 mm device, p.7; the printed value would be measured); wavelength from the device''s operating wavelength'
+    why: 'p.7: the old note said "measured" while the basis is derived (V mm to V cm unit conversion) and carried a decision id; basis derived kept for the unit conversion'
+delete_metrics:
+- id: cmp_li2022b_mod_a-m21
+  why: 'p.4 / p.5 Fig. 4(f): "calculated modulation response is beyond 66 GHz" is the traveling-wave model response computed from the simulated RF index, RF loss and impedance (velocity mismatch and RF loss), a calculated electrical limit; such limits stay in notes, never bw3db_ghz. The component notes already hold it'
+- id: cmp_li2026ba_mod_a-m18
+  why: 'p.2 Fig. 1(e) / p.3-4: the paper states no waveguide width; 2 um was measured off the SEM scale bar and taken from another paper (OFC version). Figure dimensions only when labelled, never from a scale bar, and never from another version of the paper'
+- id: cmp_li2026ba_mod_b-m8
+  why: 'p.2 Fig. 1(e) / p.3-4: same as cmp_li2026ba_mod_a-m18 (width not stated; scale-bar reading and another paper''s value)'

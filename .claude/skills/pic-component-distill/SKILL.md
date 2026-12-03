@@ -1,6 +1,6 @@
 ---
 name: pic-component-distill
-description: Distill photonic integrated circuit component data (couplers, splitters, resonators, WDM filters, reflectors, polarization devices, phase shifters, photodetectors, lasers, amplifiers, isolators, waveguide loss and inter-layer transitions) from a paper into component rows and long-format metric rows with conditions, scope, basis and locator. Use when adding or auditing component data in this repo, and for the daily literature caching and ingestion run ("run today's caching and ingestion").
+description: Distill photonic integrated circuit component data (couplers, splitters, resonators, WDM filters, reflectors, polarization devices, phase shifters, modulators, photodetectors, lasers, amplifiers, isolators, waveguide loss and inter-layer transitions) from a paper into component rows and long-format metric rows with conditions, scope, basis and locator. Use when adding or auditing component data in this repo, and for the daily literature caching and ingestion run ("run today's caching and ingestion").
 ---
 
 ## Daily caching and ingestion run
@@ -31,21 +31,20 @@ The component rows also feed other views: the fab / facility orgs and `process_n
 - `data/components/`: merged component tables. Read-only for you; write only in your staging directory.
 - `lit` inputs (this repo, read-only): `references/<paper_id>/text.md`, `figures/page_NN.png`, `source.json` (see
   Contract v6).
-- EO atlas inputs (sibling repo `../eo-modulator-atlas`, read-only): `references/<paper_id>/text.md` (page-delimited by
-  `<!-- page N -->`), `references/<paper_id>/figures/page_NN.png` and `img_pNN_k.png`, `data/devices.csv` (EO device
-  rows: device_id, physical_device_id, waveguide_platform, wavelength_nm and loss / Q / geometry columns).
+- EO paper inputs (moved in 2026-12-02, DevLog-021; read-only): `references/eo/<paper_id>/text.md` (page-delimited by
+  `<!-- page N -->`), `references/eo/<paper_id>/figures/page_NN.png` and `img_pNN_k.png`, the frozen EO tables in
+  `data/eo/` (`devices.csv`, `evidence/<paper_id>.yaml`, `papers.csv`, `candidates.csv`).
 
 ## Hard rules
 
 1. Empty = not reported. Never estimate, never use memory, a review, another paper's table or another version of the
    paper. A value comes from this source's text, table or figure, with a locator, or it is not entered.
-2. Do not duplicate the EO atlas. Modulator metrics (Vpi, EO bandwidth, modulator IL/ER, VpiL) stay there. Enter the
-   other components the paper characterizes and list the EO device rows they belong to in `host_device_ids` (all of
-   them when one component serves several rows, e.g. every row of one `physical_device_id`). A value the linked EO row
-   already holds in a column with the same meaning (`prop_loss_db_per_cm`, `q_loaded`, `fsr_nm`, `il_onchip_db`,
-   `il_fiber_to_fiber_db`, `optical_power_handling_dbm`, `capacitance_ff`, and geometry columns such as film
-   thickness, rib width, etch depth) is not re-entered unless the component's value differs. Values the EO row holds
-   only in its `notes` are entered.
+2. Modulators are in scope (DevLog-021, 2026-12-02; supersedes the old rule that kept them in the EO atlas):
+   family `modulator` (mzm, iq_mzm, ring, cavity, eam, phase, free_space, other), parameters and categorical
+   attributes (`component_attributes.csv`) as in `eo-gapfill.md` "Modulator rules". One modulator row per drive
+   configuration (Vpi convention); other operating points are metric conditions. Side components of an EO paper list
+   the EO device rows they serve in `host_device_ids` (the modulator rows carry their own EO device id there). EO
+   papers are re-ingested in `eo_gf_NN` batches (`eo-gapfill.md`).
 3. Values cited from earlier work (reference number, "previously reported") are not entered, and neither are values
    computed from them.
 4. Basis by how the number was obtained, not by the paper's verb:
@@ -95,11 +94,15 @@ The component rows also feed other views: the fab / facility orgs and `process_n
     "support for the fabrication"); thanks to staff, operations teams or for training are not entered. Use registry org ids; an org missing from
     the registry goes in the report (name as printed + locator).
 13. Measurement equipment (lasers, detectors, amplifiers of the setup) is not a component row.
-14. Locators: `p.N` = page of the EO `text.md` (packaging atlas texts the same), plus `Fig. 3(b)` / `Table I` /
+14. Locators: `p.N` = page of the EO `text.md` (`references/eo/<paper_id>/text.md`) (packaging atlas texts the same), plus `Fig. 3(b)` / `Table I` /
     `Sec. 2`; OFC extracted text has no page markers: `p.~N` (nearest preceding `_page_K_` image reference, N = K + 1)
     or `pNA` before the first one, always followed by the section / figure (D4). Rights: most sources are not
     open-licence: facts and locators only, no quotes beyond a few words in notes, never figures or text. Never copy
     e-mail addresses. No emoji. ISO dates. No network requests.
+15. Notes are read by atlas users: give the reason in plain words ("not one org: authors at Southampton and Tianjin",
+    "measured: the paper prints it as its own result"). Never cite this guide or the repo's bookkeeping in notes or
+    `why` text that ends up in notes: no rule numbers ("rule 12"), contract versions ("Contract v7"), decision ids
+    ("D851"), batch or audit ids, EO lettered conventions or component / metric ids. These go in the batch report.
 
 ## Contract v4 additions (D80-D82, 2026-10-20)
 
@@ -214,6 +217,8 @@ DevLog-014 / DevLog-015) and the org hub; a wrong or guessed fab moves a value i
   `delete_components`, `delete_metrics`, `add_metrics`; every op with `why` + locator).
 - Validate on a scratchpad copy only: `patch_component_staging.py <copy> <batch>/patch.yaml`, re-run (0 changes),
   `merge_component_staging.py <copy> --dry-run` (0 errors). Privacy grep of the outputs before finishing.
+- Grep every note in the batch for internal references (rule numbers, "Contract v", decision ids, batch / audit ids,
+  component ids) and rewrite any hit in plain words (hard rule 15).
 
 ## Coordinator workflow (D390, D391, D415, D421, D457, D512, D530, D531)
 
@@ -268,7 +273,8 @@ to DevLog-013; `grep -ho '^| D5[0-9]*' DevLog/*.md | sort -V | tail -1`).
    `host_device_ids`, `fab_org_ids`, `facility_org_ids`, `process_name` (Contract v7).
 4. Metric rows: parameter (exact registry name), value, unit (exact registry unit), conditions (wavelength_nm or band,
    wavelength_inferred, polarization, temperature_k, bias_v, ref_plane, condition text incl. test fiber), scope /
-   includes / excludes, statistic + n_samples, method, basis, locator, notes.
+   includes / excludes, statistic + n_samples, method, basis, locator, notes. `bias_v` is the junction voltage with
+   reverse bias negative (a source that prints a reverse-bias magnitude is entered negative, its wording quoted in notes).
 5. Ids: `component_id = cmp_<paper_id>_<short_label_slug>` for EO and packaging sources and
    `cmp_<corpus>_<native id slug>_<label>` for other corpora (e.g. `cmp_ofc2026_w1b3_tosa`), lowercase ascii, `_`;
    `metric_id = <component_id>-m1, -m2, ...`. A value you compute (radius from a diameter, dB from %) is `derived`. `verified_on` = today (ISO).

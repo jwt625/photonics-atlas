@@ -9,6 +9,7 @@
 	import LayoutViews from '../../lib/layout/LayoutViews.svelte';
 	import { templateFor } from '../../lib/layout/resolve';
 	import { pubTip, venueYear } from '../../lib/pub';
+	import { attrRows, attrRowTip, attrText, attrValueLabel, attrValues, defaultAttrs, rankAttrs } from '../../lib/attributes';
 	import Chips from '../../lib/table/Chips.svelte';
 	import ColumnChooser from '../../lib/table/ColumnChooser.svelte';
 	import DataTable from '../../lib/table/DataTable.svelte';
@@ -72,6 +73,7 @@
 	const view = $derived(comp.view ?? comp.partial);
 	const reg = $derived(view ?? comp.early);
 	const params = $derived(reg?.parameters ?? {});
+	const attrDefs = $derived(reg?.attributes ?? {});
 	const inSel = (c: { class: string }, k: string) => !k || c.class === k || c.class.startsWith(k + '.');
 	// real first rows until part 0 is in (same order, so nothing moves)
 	const headComps = $derived(head.rows.map((r) => ({ metrics: [], source_id: '', row_kind: '', fab_orgs: [], source: {}, ...r }) as unknown as Component & { nv?: number }));
@@ -81,6 +83,7 @@
 	const searched = $derived(q ? selComps.filter((c) => match(c, q.toLowerCase())) : selComps);
 	const rows = $derived<PivotRow[]>(pivot(searched, rowFilters, params));
 	const ranked = $derived(cls ? rankParams(selComps, params) : []);
+	const rankedAttrs = $derived(cls ? rankAttrs(selComps, attrDefs) : []);
 
 	const subtypes = $derived(new Set(selComps.map((c) => c.class)).size);
 	const subName = (c: Component) => c.class.split('.').slice(1).join('.').replace(/_/g, ' ');
@@ -143,25 +146,38 @@
 			};
 		})
 	);
-	const columns = $derived<Col<PivotRow>[]>(cls ? [nameCol, subCol, ...metaCols.slice(0, 1), ...paramCols, ...metaCols.slice(1), ...extraCols] : [nameCol, classCol, ...metaCols, ...extraCols]);
+	// one column per attribute reported in the selection (DevLog-021 D1002): multi-select for enum attributes, contains for
+	// text; values in plain words, basis / locator / notes on hover
+	const attrCols = $derived(
+		rankedAttrs.map((ra): Col<PivotRow> => {
+			const def = attrDefs[ra.name];
+			const tip = (r: PivotRow) => attrRows(r.c, ra.name).map((a) => attrRowTip(a, def)).join('\n\n') || undefined;
+			if (def.kind === 'enum')
+				return { key: 'a:' + ra.name, label: def.label, kind: 'enum', cls: 'clip', tip: def.def, get: (r) => attrValues(r.c, ra.name), enumLabel: attrValueLabel, sort: (r) => attrText(r.c, ra.name, def), cellTip: tip };
+			return { key: 'a:' + ra.name, label: def.label, kind: 'text', cls: 'clip', tip: def.def, get: (r) => attrText(r.c, ra.name, def), cellTip: tip };
+		})
+	);
+	const columns = $derived<Col<PivotRow>[]>(cls ? [nameCol, subCol, ...metaCols.slice(0, 1), ...attrCols, ...paramCols, ...metaCols.slice(1), ...extraCols] : [nameCol, classCol, ...metaCols, ...extraCols]);
 	const defaults = $derived.by(() => {
 		if (!cls) return ['label', 'class', 'platform', 'core', 'fab', 'year', 'pub', 'values'];
-		return ['label', ...(subtypes > 1 ? ['sub'] : []), 'platform', ...defaultParams(ranked, selComps.length).map((k) => 'p:' + k), 'core', 'fab', 'year', 'pub'];
+		return ['label', ...(subtypes > 1 ? ['sub'] : []), 'platform', ...defaultAttrs(rankedAttrs, selComps.length).map((k) => 'a:' + k), ...defaultParams(ranked, selComps.length).map((k) => 'p:' + k), 'core', 'fab', 'year', 'pub'];
 	});
 	const visible = $derived(chosen[cls] ?? defaults);
 	const rankedBy = $derived(new Map(ranked.map((r) => ['p:' + r.key, r])));
+	const attrBy = $derived(new Map(rankedAttrs.map((r) => ['a:' + r.name, r])));
 	const choices = $derived<Choice[]>(
 		columns
 			.filter((c) => c.key !== 'label')
 			.map((c) => {
 				const rp = rankedBy.get(c.key);
+				const ra = attrBy.get(c.key);
 				return {
 					key: c.key,
 					label: c.label,
 					unit: c.unit,
 					tip: rp ? [rp.param, params[rp.param]?.def].filter(Boolean).join('\n') : c.tip,
-					n: rp?.n,
-					group: rp ? (rp.kind === 'geometry' ? 'Geometry' : 'Performance') : 'Component'
+					n: rp?.n ?? ra?.n,
+					group: rp ? (rp.kind === 'geometry' ? 'Geometry' : 'Performance') : ra ? 'Attributes' : 'Component'
 				};
 			})
 			.sort((a, b) => (a.group === 'Component' ? 1 : 0) - (b.group === 'Component' ? 1 : 0))
@@ -189,9 +205,9 @@
 
 	function setCls(k: string) {
 		cls = k;
-		if (sort && (sort.key.startsWith('p:') || sort.key === 'sub' || sort.key === 'class')) sort = null;
-		// common columns keep their filters; parameter columns belong to the previous selection
-		filters = Object.fromEntries(Object.entries(filters).filter(([f]) => !f.startsWith('p:') && f !== 'sub' && (k === '' || f !== 'class')));
+		if (sort && (sort.key.startsWith('p:') || sort.key.startsWith('a:') || sort.key === 'sub' || sort.key === 'class')) sort = null;
+		// common columns keep their filters; parameter and attribute columns belong to the previous selection
+		filters = Object.fromEntries(Object.entries(filters).filter(([f]) => !f.startsWith('p:') && !f.startsWith('a:') && f !== 'sub' && (k === '' || f !== 'class')));
 	}
 	function pickFamily(k: string) {
 		setCls(k);
@@ -228,6 +244,11 @@
 		} else setRow(key, null);
 	}
 	const sel = $derived(view?.components.find((c) => c.component_id === selId));
+	// attribute names of the selected component, registry order
+	const selAttrs = $derived.by(() => {
+		const have = new Set((sel?.attributes ?? []).map((a) => a.attribute));
+		return [...Object.keys(attrDefs).filter((k) => have.has(k)), ...[...have].filter((k) => !attrDefs[k])];
+	});
 	const valueCols: Col<Metric>[] = [
 		{ key: 'parameter', label: 'parameter', kind: 'enum', w: 124, tip: 'Registry parameter', get: (m) => m.parameter },
 		{ key: 'value', label: 'value', kind: 'num', w: 72, right: true, get: (m) => {
@@ -294,6 +315,16 @@
 					<dt>publication</dt><dd data-tip={pubTip(sel.source)}>{#if sel.source.url}<a href={sel.source.url} target="_blank" rel="noopener">{sel.source.title}</a>{:else}{sel.source.title}{/if} <span class="muted">{[venueYear(sel.source), sel.source.type].filter(Boolean).join('; ')}</span>{#if sel.source.atlas} <a href={sel.source.atlas[1]} target="_blank" rel="noopener">{sel.source.atlas[0]}</a>{/if}</dd>
 				</dl>
 				{#if sel.notes}<p class="muted">{sel.notes}</p>{/if}
+				{#if selAttrs.length}
+					<h3>Attributes</h3>
+					<dl class="at">
+						{#each selAttrs as name (name)}
+							{@const def = attrDefs[name]}
+							<dt data-tip={def?.def}>{def?.label ?? name.replace(/_/g, ' ')}</dt>
+							<dd data-tip={attrRows(sel, name).map((a) => attrRowTip(a, def)).join('\n\n')}>{attrText(sel, name, def)}</dd>
+						{/each}
+					</dl>
+				{/if}
 				{#if templateFor(sel.class, view.layouts)}
 					<h3 class="lay">Layout <a href={link('/layout') + '?id=' + encodeURIComponent(sel.component_id)} data-tip="Full-size top view, cross-section and dimension table">full view</a></h3>
 					<LayoutViews comp={sel} {view} compact />
@@ -333,6 +364,7 @@
 	h3.lay a { text-transform: none; letter-spacing: 0; font-weight: 400; }
 	h3 { margin: 10px 0 4px; font-size: 11px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 	dl { display: grid; grid-template-columns: 80px 1fr; gap: 2px 8px; margin: 0; }
+	dl.at { grid-template-columns: 120px 1fr; }
 	dt { color: var(--ink-3); }
 	dd { margin: 0; overflow-wrap: anywhere; }
 	.err { padding: 12px; color: var(--crit); }

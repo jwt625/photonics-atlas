@@ -9,7 +9,7 @@ Input: cache/literature/refgraph/<run>/missing.csv + refs.jsonl (scripts/lit_ref
 All network traffic goes through photonics_atlas.litfetch (generic User-Agent, per-host spacing, breakers); results
 are cached and resumable: cache/literature/refgraph/resolve_cache.jsonl (by cluster root), openalex_cache.jsonl.
 Then: dedup by DOI / arXiv id against sources.csv, cache_list.csv, the retrieval queue and the EO atlas
-(../eo-modulator-atlas/data/papers.csv); books / chapters / theses flagged; class hint = most frequent primary class
+(data/eo/papers.csv); books / chapters / theses flagged; class hint = most frequent primary class
 of the citing papers; access tier (bench_curate.tier_of) and route (bench_prepare.route_of).
 Output: data/_staging/literature/refgraph_cache_list.csv (not queued), log logs/refgraph_prepare_<ts>.log.
 
@@ -44,7 +44,7 @@ RESOLVE_CACHE = RG / "resolve_cache.jsonl"
 OA_CACHE = RG / "openalex_cache.jsonl"
 LITS = ROOT / "data" / "_staging" / "literature"
 OUT = LITS / "refgraph_cache_list.csv"
-EO_PAPERS = ROOT.parent / "eo-modulator-atlas" / "data" / "papers.csv"
+EO_PAPERS = ROOT / "data" / "eo" / "papers.csv"
 NOT_PAPER = {"book", "book-chapter", "monograph", "dissertation", "edited-book", "reference-book", "book-review"}
 POOL_KEYS = (
     "uid",

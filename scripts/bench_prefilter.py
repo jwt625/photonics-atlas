@@ -315,7 +315,7 @@ def iter_papers(corpora: set[str]) -> list[Paper]:
             if t.exists():
                 papers.append(Paper("lit", pid, t, ROOT / "references" / pid / "figures"))
     if "eo" in corpora:
-        for d in sorted((GH / "eo-modulator-atlas" / "references").iterdir()):
+        for d in sorted((ROOT / "references" / "eo").iterdir()):
             t = d / "text.md"
             if t.exists():
                 papers.append(Paper("eo", d.name, t, d / "figures"))

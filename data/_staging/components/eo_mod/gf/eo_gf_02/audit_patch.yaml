@@ -1,0 +1,286 @@
+# eo_gf_02 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_02-audit.md); applied after patch.yaml
+components:
+  cmp_tiberi2026_mod_c:
+    platform: soi_strip
+    notes: 'O-band 40 um DSLG EAM. Static ER about 2 dB at 1310 nm (p.1, Fig. 2(a)) and the simulated maximum static ER are entered. The 40 Gb/s O-band eye of the 40 um device (Table 1, Fig. 3(a)) is not entered: tiberi2025 already reports a 40 um O-band EAM on the same chip at 32 and 40 Gb/s (tiberi2025 p.15, Fig. 9(c)), and the C-band rows of the same Table 1 equal tiberi2025 Table IV (filtered columns) digit for digit (D259 / D408, eo_gf_02 audit).'
+    why: 'p.2 Fig. 1(a): fully etched rectangular Si core (400 nm wide, 220 nm SOI) with no slab, so a strip, not a rib; notes updated for the D259 removal of the 40 Gb/s rows (audit, coordinator item D1012)'
+  cmp_tiberi2026_mod_d:
+    platform: soi_strip
+    why: 'p.2 Fig. 1(a): fully etched rectangular Si core (400 nm wide, 220 nm SOI) with no slab, so a strip, not a rib'
+metrics:
+  cmp_tiberi2026_mod_c-m3:
+    condition: strip width (fully etched Si core)
+    why: 'p.2 Fig. 1(a): the 400 nm label is the width of a fully etched strip core, not a rib top width'
+  cmp_tiberi2026_mod_d-m4:
+    condition: strip width (fully etched Si core)
+    why: 'p.2 Fig. 1(a): the 400 nm label is the width of a fully etched strip core, not a rib top width'
+  cmp_kieninger2020_mod_best_dc-m4:
+    basis: design_target
+    notes: 'Caption specifies approximately 70 nm; a stated device dimension, not measured (rule 4, D402)'
+    why: 'p.3 Fig. 1(b) caption: slab height approximately 70 nm is a design dimension with no stated measurement; author_estimate was wrong (rule 4, D402)'
+  cmp_horst2025_mod_d1-m1:
+    wavelength_nm: '1550'
+    why: 'p.2 Fig. 1 caption: optical carrier about 1550 nm stated for the THz experiment (D393: an approximate stated wavelength is a stated wavelength)'
+  cmp_horst2025_mod_d2-m1:
+    wavelength_nm: '1550'
+    why: 'p.2 Fig. 1 caption: optical carrier about 1550 nm stated for the THz experiment (D393: an approximate stated wavelength is a stated wavelength)'
+delete_metrics:
+- id: cmp_tiberi2026_mod_c-m4
+  why: 'p.3 Table 1 O-band 40 um row / Fig. 3(a): eye ER of the 40 Gb/s O-band eye of the 40 um device, which tiberi2025 already reports (p.15, Fig. 9(c): 40 um O-band EAM on the same chip, 32 and 40 Gb/s, SOA instead of EDFA); Table 1 C-band rows are tiberi2025 Table IV filtered values; a value extracted from a reproduced eye is not entered (rule 3, D259 / D408; coordinator item D1012)'
+- id: cmp_tiberi2026_mod_c-m5
+  why: 'p.3 Table 1 / Fig. 3(a): 40 Gb/s O-band result of the 40 um device is the authors'' earlier tiberi2025 result (p.15, Fig. 9(c)); Table 1 reuses tiberi2025 Table IV values for its C-band rows (D259 / D408; coordinator item D1012)'
+- id: cmp_tiberi2026_mod_c-m6
+  why: 'p.3 Table 1 / Fig. 3(a): 40 GBd NRZ symbol rate of the same reproduced 40 Gb/s O-band result (tiberi2025 p.15, Fig. 9(c); D259 / D408; coordinator item D1012)'
+add_components:
+- component_id: cmp_kieninger2020_mod_pop16
+  source_id: eo:kieninger2020
+  class: modulator.mzm
+  label: 280 um SOH MZM, population of 16 nominally identical devices (Dies 1-4, four MZM each)
+  row_kind: fabricated
+  host_device_ids: kieninger2020-die1-mzm1;kieninger2020-die1-mzm2;kieninger2020-die1-mzm3;kieninger2020-die1-mzm4;kieninger2020-die2-mzm1;kieninger2020-die2-mzm2;kieninger2020-die2-mzm3;kieninger2020-die2-mzm4;kieninger2020-die3-mzm1;kieninger2020-die3-mzm2;kieninger2020-die3-mzm3;kieninger2020-die3-mzm4;kieninger2020-die4-mzm1;kieninger2020-die4-mzm2;kieninger2020-die4-mzm3;kieninger2020-die4-mzm4
+  platform: soi_slot
+  core_material: Silicon rails approximately 240 nm wide and 220 nm high; optical slot approximately 130 nm; 2 um buried oxide; 3 um top oxide locally opened for JRD1
+  cladding: JRD1 organic electro-optic material
+  fab_org_ids: org_astar_ime
+  facility_org_ids: ''
+  process_name: ''
+  test_structure: ''
+  tags: soh;poled;population_statistics;numbers_from_arxiv_v1
+  verified_on: '2026-12-02'
+  notes: 'Population row for the statistics the paper states over the 16 Table 1 devices (histogram Fig. 3(b), p.6) and the figures of merit the authors derive from them (gated loss estimate, loss per length, aUpiL). The single devices stay on the die*_mzm* rows. Fab: p.2 fabricated at A*Star IME; OEO dispensing and poling by the authors (p.2-3), no second fab (D1012).'
+  why: 'coordinator item D1012 (population statistics as mean + n_samples + std row); p.6 Sec. 4 and Fig. 3(b) state a mean and standard deviation over 16 devices that belong to no single EO row'
+add_metrics:
+- metric_id: cmp_kieninger2020_mod_pop16-m1
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: insertion_loss_db
+  value: '0.6'
+  unit: dB
+  statistic: mean
+  n_samples: '16'
+  wavelength_nm: '1510'
+  wavelength_max_nm: '1580'
+  ref_plane: on_chip
+  scope: per_component
+  includes: active slot-waveguide phase-shifter section only
+  excludes: grating couplers; access strip waveguides; MMI splitters/combiners; strip-slot converters
+  condition: phase section only, ungated; mean over 16 devices of the wavelength-averaged phase-shifter loss
+  method: reference_structure
+  basis: derived
+  locator: p.6, Sec. 4; Fig. 3(b)
+  notes: 'Histogram mean over 16 nominally identical devices from four dies (p.6, Fig. 3(b) caption); each device value de-embedded by the authors with Eq. (1) and averaged over the constructive-interference wavelengths of the 1510-1580 nm sweep; the 16 Table 1 values (p.10) average 0.62 dB'
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4: mean phase-shifter loss 0.6 dB over the 16 devices of the histogram (coordinator item D1012)'
+- metric_id: cmp_kieninger2020_mod_pop16-m2
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: insertion_loss_db
+  value: '0.5'
+  unit: dB
+  statistic: std
+  n_samples: '16'
+  wavelength_nm: '1510'
+  wavelength_max_nm: '1580'
+  ref_plane: on_chip
+  scope: per_component
+  includes: active slot-waveguide phase-shifter section only
+  excludes: grating couplers; access strip waveguides; MMI splitters/combiners; strip-slot converters
+  condition: phase section only, ungated; standard deviation over 16 devices of the wavelength-averaged phase-shifter loss
+  method: reference_structure
+  basis: derived
+  locator: p.6, Sec. 4; Fig. 3(b)
+  notes: 'Standard deviation 0.5 dB over the 16 devices, dominated by two outliers attributed to manual OEO dispensing (p.6); spread row of pop16-m1'
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4: standard deviation 0.5 dB of the 16-device histogram (coordinator item D1012)'
+- metric_id: cmp_kieninger2020_mod_pop16-m3
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: insertion_loss_db
+  value: '0.7'
+  unit: dB
+  qualifier: approx
+  statistic: mean
+  n_samples: '16'
+  wavelength_nm: '1510'
+  wavelength_max_nm: '1580'
+  ref_plane: on_chip
+  scope: per_component
+  includes: active slot-waveguide phase-shifter section only
+  excludes: grating couplers; access strip waveguides; MMI splitters/combiners; strip-slot converters
+  condition: phase section only, with the 0.1 V/nm gate field of the data experiment
+  basis: author_estimate
+  locator: p.6, Sec. 4; p.1 abstract
+  notes: 'Printed as around (0.7 +/- 0.5) dB: the 0.6 dB population mean plus about 0.14 dB gate-induced increase, which the authors split from the 0.8 dB total gate-induced loss by assuming equal carrier-induced loss per length in the 280 um phase shifter and the 1.3 mm access waveguides (assumed input); the headline 0.7 dB phase-shifter loss of the abstract'
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4 and p.1 abstract: gated phase-shifter loss estimate around 0.7 dB (headline IL result; author_estimate because the 0.14 dB split rests on an assumption, rule 4)'
+- metric_id: cmp_kieninger2020_mod_pop16-m4
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: prop_loss_db_per_cm
+  value: '25'
+  unit: dB/cm
+  wavelength_nm: '1510'
+  wavelength_max_nm: '1580'
+  condition: slot-waveguide phase section with the 0.1 V/nm gate field
+  basis: derived
+  locator: p.6, Sec. 4
+  notes: 'unit converted from 2.5 dB/mm printed on p.6 (basis of the stated value: author_estimate; the authors divide the 0.7 dB gated loss estimate by the 280 um length)'
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4: propagation loss coefficient 2.5 dB/mm, the paper''s own figure from its own loss estimate (coordinator item D1012)'
+- metric_id: cmp_kieninger2020_mod_pop16-m5
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: vpi_l_alpha_v_db
+  value: '1.0'
+  unit: V dB
+  basis: author_estimate
+  locator: p.6, Sec. 4; p.1 abstract
+  notes: 'aUpiL = 2.5 dB/mm x 0.41 V mm as printed by the authors; combines the population loss estimate (pop16-m4, gated) with the best measured UpiL (best_dc-m2, 1.48 V, ungated low-frequency drive)'
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4 and p.1 abstract: loss-efficiency product aUpiL = 1.0 V dB (registry parameter added in D1013; was registry gap R6 in the batch report)'
+- metric_id: cmp_kieninger2020_mod_pop16-m6
+  component_id: cmp_kieninger2020_mod_pop16
+  parameter: length_um
+  value: '280'
+  unit: um
+  basis: design_target
+  locator: p.6, Sec. 4; p.8 Appendix
+  notes: 280 um-long phase shifters of all 16 devices (p.6; Appendix p.8)
+  verified_on: '2026-12-02'
+  why: 'p.6 Sec. 4: each die contains four nominally identical SOH MZM with 280 um-long phase shifters'
+- metric_id: cmp_kieninger2020_mod_best_dc-m6
+  component_id: cmp_kieninger2020_mod_best_dc
+  parameter: slot_width_nm
+  value: '130'
+  unit: nm
+  qualifier: approx
+  basis: design_target
+  locator: p.2, Sec. 2; p.4, Sec. 3
+  notes: 'slot width approximately 130 nm (p.2; Fig. 1(b) caption); the 1.48 V / 0.41 V mm result is stated for this slot width (p.4)'
+  verified_on: '2026-12-02'
+  why: 'p.2 Sec. 2 and p.4 Sec. 3: slot width about 130 nm (slot_width_nm allowed for modulators since D1013; was registry gap R3)'
+- metric_id: cmp_kieninger2020_mod_best_dc-m7
+  component_id: cmp_kieninger2020_mod_best_dc
+  parameter: width_nm
+  value: '240'
+  unit: nm
+  qualifier: approx
+  condition: Si rail width (each of the two slot rails)
+  basis: design_target
+  locator: p.2, Sec. 2; p.3, Fig. 1(b)
+  notes: rail width approximately 240 nm (p.2; Fig. 1(b) caption)
+  verified_on: '2026-12-02'
+  why: 'p.2 Sec. 2: rail width about 240 nm (stated geometry, was registry gap R3)'
+- metric_id: cmp_kieninger2020_mod_best_dc-m8
+  component_id: cmp_kieninger2020_mod_best_dc
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  qualifier: approx
+  basis: design_target
+  locator: p.2, Sec. 2; p.3, Fig. 1(b)
+  notes: Si rail height approximately 220 nm (p.2; Fig. 1(b) caption)
+  verified_on: '2026-12-02'
+  why: 'p.2 Sec. 2: rail height about 220 nm (stated geometry)'
+- metric_id: cmp_hu2023_mod_a-m13
+  component_id: cmp_hu2023_mod_a
+  parameter: radius_um
+  value: '8'
+  unit: um
+  basis: design_target
+  locator: p.3, Design of the Si-MRM
+  notes: racetrack ring radius 8 um; 5 um straight coupling section (coupling_length_um has no modulator class)
+  verified_on: '2026-12-02'
+  why: 'p.3: ring radius 8 um (radius_um allowed for modulators since D1013; was registry gap R2)'
+- metric_id: cmp_hu2023_mod_a-m14
+  component_id: cmp_hu2023_mod_a
+  parameter: gap_nm
+  value: '280'
+  unit: nm
+  basis: design_target
+  locator: p.3, Design of the Si-MRM
+  notes: ring-bus coupling gap 280 nm
+  verified_on: '2026-12-02'
+  why: 'p.3: gap of 280 nm between ring and bus waveguide (gap_nm allowed for modulators since D1013; was registry gap R2)'
+- metric_id: cmp_taki2024_mod_a-m6
+  component_id: cmp_taki2024_mod_a
+  parameter: delta_neff
+  value: '1.5e-4'
+  unit: '1'
+  qualifier: approx
+  wavelength_nm: '1480'
+  wavelength_max_nm: '1580'
+  condition: 'pristine HZO device -> state retained at 0 V after the first sweep to 210 V (voltage on the shorter AMZI arm); sign negative as printed; retention flat to 1e4 s after 120 V or 160 V (Fig. 3(d))'
+  basis: measured
+  locator: p.7; Fig. 3(c)
+  notes: 'printed as approximately -1.5e-4 at 0 V (magnitude entered per the registry definition); from the AMZI resonance shift of the 4.5 mm phase shifter; 1480-1580 nm is the laser sweep range (p.6); occurs once, later sweeps show only a small Kerr-type change'
+  verified_on: '2026-12-02'
+  why: 'p.7: non-volatile effective-index change about -1.5e-4 retained at 0 V (delta_neff allowed for modulators since D1013; was registry gap R4)'
+- metric_id: cmp_taki2024_mod_a-m7
+  component_id: cmp_taki2024_mod_a
+  parameter: core_thickness_nm
+  value: '330'
+  unit: nm
+  basis: design_target
+  locator: p.11, Methods
+  notes: 330 nm PECVD SiN waveguide layer (deposited film thickness, D402)
+  verified_on: '2026-12-02'
+  why: 'p.11 Methods: 330-nm-thick SiN layer (stated geometry)'
+- metric_id: cmp_theurer2026_mod_a-m11
+  component_id: cmp_theurer2026_mod_a
+  parameter: crosstalk_db
+  value: '40.9'
+  unit: dB
+  temperature_k: '323.15'
+  condition: electrical-to-optical crosstalk, optical modulation of EML#3 while EML#4 is driven (LCA), at frequencies where the signal is above the noise floor; source sign negative
+  basis: measured
+  locator: p.2, Sec. 3; Fig. 2(d)
+  notes: 'printed as -40.9 dB for signals above the noise floor (positive suppression magnitude entered); adjacent channels at 375 um pitch'
+  verified_on: '2026-12-02'
+  why: 'p.2 Sec. 3: crosstalk -40.9 dB above the noise floor (crosstalk_db allowed for modulators since D1013; was registry gap R5)'
+- metric_id: cmp_theurer2026_mod_a-m12
+  component_id: cmp_theurer2026_mod_a
+  parameter: crosstalk_db
+  value: '32.2'
+  unit: dB
+  qualifier: gt
+  temperature_k: '323.15'
+  condition: electrical-to-optical crosstalk EML#4 driven -> EML#3 optical (LCA) over the measured span of Fig. 2(d), limited by setup noise at higher frequencies; source sign negative
+  basis: measured
+  locator: p.2, Sec. 3; Fig. 2(d)
+  notes: printed as lower than -32.2 dB, noise-limited (positive suppression magnitude entered as a lower bound)
+  verified_on: '2026-12-02'
+  why: 'p.2 Sec. 3: crosstalk lower than -32.2 dB, setup-noise limited (registry gap R5 resolved by D1013)'
+- metric_id: cmp_tiberi2026_mod_c-m8
+  component_id: cmp_tiberi2026_mod_c
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.1, Sec. 2; p.2, Fig. 1(a)
+  notes: 220 nm SOI device layer (selectively planarized platform)
+  verified_on: '2026-12-02'
+  why: 'p.1 Sec. 2: 220 nm SOI platform (stated geometry)'
+- metric_id: cmp_tiberi2026_mod_d-m6
+  component_id: cmp_tiberi2026_mod_d
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.1, Sec. 2; p.2, Fig. 1(a)
+  notes: 220 nm SOI device layer (selectively planarized platform)
+  verified_on: '2026-12-02'
+  why: 'p.1 Sec. 2: 220 nm SOI platform (stated geometry)'
+delete_attributes:
+- component_id: cmp_tiberi2026_mod_c
+  attribute: modulation_format
+  value: 'NRZ 2^7-1 PRBS, 40 Gb/s demo as tiberi2025-c; BER 4.4e-2, eye ER 0.81 dB (Table 1)'
+  why: 'carries the 40 Gb/s O-band eye results removed under D259 (p.3 Table 1; tiberi2025 p.15, Fig. 9(c))'
+add_attributes:
+- component_id: cmp_tiberi2026_mod_c
+  attribute: modulation_format
+  value: NRZ 2^7-1 PRBS
+  basis: ''
+  locator: p.2, Sec. 2
+  notes: data experiment format of the paper; the 40 Gb/s O-band eye of this device is not entered (D259, see component notes)
+  why: 'p.2 Sec. 2: NRZ 2^7-1 PRBS data experiment; replaces the attribute value that held the removed results'
+- {component_id: cmp_kieninger2020_mod_pop16, attribute: eo_material, value: eo_polymer, basis: '', locator: '', notes: '', why: 'same attributes as the 16 Table 1 rows (converted EO row values)'}
+- {component_id: cmp_kieninger2020_mod_pop16, attribute: eo_effect, value: pockels, basis: '', locator: '', notes: '', why: 'same attributes as the 16 Table 1 rows (converted EO row values)'}
+- {component_id: cmp_kieninger2020_mod_pop16, attribute: integration, value: polymer_backfill, basis: '', locator: '', notes: '', why: 'same attributes as the 16 Table 1 rows (converted EO row values)'}
+- {component_id: cmp_kieninger2020_mod_pop16, attribute: electrode_type, value: tw_gsg, basis: derived, locator: 'p.2-3, Fig. 1', notes: 'Classified from the reported coplanar GSG transmission line; slab RC limitation does not independently establish distributed optical operation.', why: 'same attributes as the 16 Table 1 rows (converted EO row values)'}
+- {component_id: cmp_kieninger2020_mod_pop16, attribute: drive, value: push_pull, basis: design_target, locator: 'p.3, Fig. 1(b)', notes: 'Opposite modulation fields in the two poled arms; single GSG feed.', why: 'same attributes as the 16 Table 1 rows (converted EO row values)'}

@@ -1,0 +1,90 @@
+# eo_gf_05 audit corrections (DevLog-021; DevLog/audits/2026-12-02-eo_gf_05-audit.md); applied after patch.yaml
+components:
+  cmp_aimone2026_mod_a:
+    notes: 'Only the I channel of the I/Q chip is characterized. Vpi 3.26 V is the modulator''s own measurement, taken stand-alone in GSG fashion (implied; drive not stated explicitly), so entered as push-pull
+      MZM Vpi; it was not measured under the differential driver. Authors'' Vpi*L 1.1 V cm is referenced to the single-ended signal under differential push-pull drive; it is not reproducible from 3.26 V
+      and 7.5 mm (2.45 V cm; 1.22 V cm if halved), so not entered, and the view derives 2.45 V cm. Stand-alone EO response (Fig. 1(b)) measured to 67 GHz (equipment limit), no 3 dB crossing; S21 normalized
+      to its peak near 5 GHz, noise dips reach about -3 dB near 60 GHz (Fig. 1(b), approx.); EM simulation dashed in the same plot not used. Assembly (driver plus MZM, Fig. 1(d)): 3 dB bandwidth about 60
+      GHz at mid-gain, wire-bond penalty; terminations 35 ohm instead of 50 ohm. 50 ohm TWE impedance is a design statement (z0_ohm design_target). Driver swing 2.8 V per output pair is simulated, not entered.
+      Net 347 Gb/s is 140 GBd PAM-8 under the SC-LDPC plus BCH FEC (rate 0.8262, NGMI threshold 0.8714); 1.4 pJ/bit is the assembly energy on the gross rate, equal to driver IC power (605 mW per channel
+      / 420 Gb/s). PAM-4 at 180 GBd NGMI about 0.95 (Fig. 2(b)), above threshold. Coupling loss above 15 dB (estimated), so 23 dBm into the assembly. Electrode gap, metal, rib geometry, IL not reported.
+      Optical input power at the device 23 dBm. Fab empty: a custom design ''fabricated in a commercial foundry multi-project wafer run'' (p.1 Sec. 2); the foundry is not named.'
+    why: 'p.1 Sec. 2: fab statement kept; decision id removed from the note (notes use plain words)'
+  cmp_liu2021_mod_a:
+    notes: 'Vpi from a 100 kHz triangular sweep (Fig. 4(c)); VpiL 1.7 V cm is the authors product of 3.4 V and 5 mm. Authors do not state push-pull or the Vpi convention: entered by geometry (one arm per
+      gap of the G-S-G line, x-cut) with basis derived. bw3db 67 with gt is a preparer inference (basis derived): the text gives only "less than 2 dB roll-off" and 1.3 dB at 67 GHz, limited by the test
+      system, and no 3 dB bound there; the 3 dB bandwidth over 110 GHz is the authors'' prediction from the extracted microwave index (p.5), entered as author_estimate. EO response reference frequency not
+      stated. Microwave S21 of the electrodes: roll-off below 2 dB to 67 GHz, 6 dB bandwidth over 110 GHz (electrical, Fig. 5), S11 below -18 dB. Fiber-to-fiber 17 dB with tapered fibers, mostly coupling
+      (Fig. 4(b) plots about 17.8 dB for the 3 um gap); on-chip loss not reported. A 4 um T-rail gap device is plotted in Fig. 4(b) (loss only), no row. ER beyond 17 dB (p.5 text) and the Fig. 4(c) inset
+      labels 17 dB; the arXiv supplement gives 17 dB from a DC voltage scan. Electrode metal gold from the Fig. 1(a),(b) labels (design schematics, p.2). Fabricated ridge width and rail thickness not stated
+      (1 um ridge only in the Fig. 1(c) simulation). Supplement-only facts from the arXiv cache (references/liu2021/arxiv/, supplement pp.5-9): T-rail Table S1 (period 50, rail length 45, stem 5, rail width
+      3, unloaded spacing 15 um), electrode S21 roll-off 3.7 dB at 104 GHz. Same device as the arXiv preprint 2103.03684 (folded 2026-10-05). Journal notice: "Posted Online June 25, 2021" (p.1). Fab empty:
+      ''fabricated with a wafer of TFLN on quartz provided by NanoLN'' (p.4) names the wafer supplier only.'
+    why: 'p.4 fabrication paragraph: fab statement kept; decision id removed from the note (notes use plain words)'
+  cmp_shen2024_mod_c:
+    notes: 'Vpi and length refer to push-pull MZM with the total modulation length split over two spiral arms (convention and drive inferred: GSG line between the two arms, authors do not say push-pull).
+      Length column is the per-arm length. Vpi 230 mV at room temperature (Fig. 2d); 0.1 m per arm x 230 mV = 2.3 V cm (authors quote about 2.2 for the three devices). A packaged 0.2 m device gives 220
+      mV at 300 K (p.5, Fig. S5): different device or measurement, entered on row e. Normal-metal eye at Vpp 10 mV open at 5 Mb/s and closed at 10 Mb/s (p.4, Fig. 2(f), panel labelled 0.2 m SEOM at room
+      temperature); the 5 Mb/s rate and the 10 mV swing are entered (m13, m14). Rib width 2 um (modelled cross-section) and gap 5.2 um are design values (design_target).'
+    why: 'p.3 Fig. 2(f) label ''0.2 m SEOM at room temperature'' and p.4 text (eye closes from 5 to 10 Mbps at 10 mV): now metric rows m13 / m14; the old note said not entered'
+  cmp_luan2026_mod_b:
+    notes: Same physical chip design as luan2026-a with 2 um grating couplers. Numbers from arXiv v1 (2604.08472v1). Phase change only 0.46 pi (20 V and 4 V, Fig. 3(e)), so no V_pi entered. BW over 20 GHz
+      is limited by a 15 GHz photodetector (Discovery DSC2-50S) with TDFA source; OMA -3.36 dBm at 6 V swing; 20 Gbit/s eye at 2 Vpp (abstract) is also photodetector limited. Grating coupler loss 6.3 dB
+      and MMI loss 0.5 dB at 2 um; delta n_eff and delta alpha not extracted at 2 um. Band entered as the near-infrared band above the U band (2 um); the paper calls it the mid-infrared 2 um band. Wavelength
+      is the CW laser center (2000 nm) used for S21; the static spectra span about 1951-1958 nm (Fig. 3(e,f)).
+    why: the b rows carry band nir_above_u (2000 nm, p.5); the note said the band was entered as other
+metrics:
+  cmp_liu2021_mod_a-m19:
+    notes: Model prediction from the extracted microwave index, beyond the 67 GHz measured span (hence author_estimate); wavelength from the device's operating wavelength
+    why: 'p.5 Sec. 3: ''3 dB modulation bandwidth over 110 GHz is predicted''; basis kept; decision id removed from the note (notes use plain words)'
+  cmp_niels2026_mod_a-m8:
+    notes: 'Authors: more than 320 Gbit/s with PAM4 (p.5 Conclusions). In the page render of Fig. 6(b) (p.5) the highest PAM4 point below the 15% overhead FEC line is at 160 GBd (BER about 1.6e-2 against
+      a threshold line near 2e-2, log axis; reading +-0.2e-2), i.e. 160 GBd x 2 bit/symbol = 320 Gb/s; symbol rate entered as m20; wavelength from the device''s operating wavelength'
+    why: 'p.5 Fig. 6(b) (page render page_05.png; the embedded image has unreadable axes): x axis 100-200 GBd and y axis 3e-4 to 1e-1 are legible; the PAM4 160 GBd point lies below the FEC line, so the
+      note claim ''axis labels not legible'' is wrong'
+delete_metrics:
+delete_components:
+- id: cmp_yamaguchi2026_mod_a
+  why: 'yamaguchi2026 (OFC 2026 W1A.1) is a review (''We review ...'', p.1 abstract); its device data are the authors'' OFC 2024 M3K.4 (Fig. 1, ref. [5]) and OFC 2025 Th4D.4 (Fig. 2, ref. [6]) results;
+    coordinator ruling D1015: rows deleted, the two OFC papers go to the back-fill queue'
+- id: cmp_yamaguchi2026_mod_b
+  why: 'yamaguchi2026 (OFC 2026 W1A.1) is a review (''We review ...'', p.1 abstract); its device data are the authors'' OFC 2024 M3K.4 (Fig. 1, ref. [5]) and OFC 2025 Th4D.4 (Fig. 2, ref. [6]) results;
+    coordinator ruling D1015: rows deleted, the two OFC papers go to the back-fill queue'
+- id: cmp_yamaguchi2026_mod_c
+  why: 'yamaguchi2026 (OFC 2026 W1A.1) is a review (''We review ...'', p.1 abstract); its device data are the authors'' OFC 2024 M3K.4 (Fig. 1, ref. [5]) and OFC 2025 Th4D.4 (Fig. 2, ref. [6]) results;
+    coordinator ruling D1015: rows deleted, the two OFC papers go to the back-fill queue'
+add_metrics:
+- metric_id: cmp_niels2026_mod_a-m20
+  component_id: cmp_niels2026_mod_a
+  parameter: symbol_rate_gbd
+  value: '160'
+  unit: GBd
+  wavelength_nm: '1310'
+  band: o_band
+  wavelength_inferred: 'true'
+  condition: PAM4, BER below the 15% overhead FEC threshold (highest PAM4 point below the line); transmitter-side correction, 64-tap FFE at the receiver
+  basis: extracted_from_figure
+  locator: p.5 Fig. 6(b); p.5 Conclusions
+  notes: 'Read off Fig. 6(b) (page render): PAM4 points at 100-160 GBd, the 160 GBd point at BER about 1.6e-2 below the FEC line near 2e-2 (reading +-0.2e-2); consistent with the stated more than 320 Gbit/s
+    PAM4; wavelength from the device''s operating wavelength'
+  why: 'miss: p.5 Fig. 6(b) PAM4 160 GBd below the 15% overhead FEC threshold; the batch report said the axes were not legible, but they are in the page render'
+- metric_id: cmp_shen2024_mod_c-m13
+  component_id: cmp_shen2024_mod_c
+  parameter: data_rate_gbps
+  value: '0.005'
+  unit: Gb/s
+  condition: room temperature, normal-metal (above Tc) Nb electrodes; open eye at 10 mV Vpp; the eye closes at 10 Mb/s (RC limit of the electrode resistance); format not stated
+  basis: measured
+  locator: p.4 text; p.3 Fig. 2(f)
+  notes: Fig. 2(f) panel labelled 0.2 m SEOM at room temperature (time axes 0-400 ns and 0-200 ns); 5 Mbps stated in the text
+  why: 'miss: p.4 ''the eye closes when the modulation speed increases from 5 Mbps to 10 Mbps'' for the 0.2 m modulator at 10 mV; Fig. 2(f) is labelled 0.2 m SEOM at room temperature, the configuration
+    of row c; the EO row held it only in notes'
+- metric_id: cmp_shen2024_mod_c-m14
+  component_id: cmp_shen2024_mod_c
+  parameter: drive_vpp_v
+  value: '0.01'
+  unit: V
+  condition: 0.2 m SEOM eye at room temperature, 5 Mb/s (format not stated)
+  basis: measured
+  locator: p.3 Fig. 2(f); p.4 text
+  why: 'miss: p.3 Fig. 2(f) panel labels Vpp = 10 mV for the 0.2 m room-temperature eyes; p.4 text (10 mV Vpp)'

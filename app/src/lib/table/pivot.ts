@@ -9,7 +9,7 @@ export type Parameters = Record<string, { unit: string; kind: string; def: strin
 const UNIT: Record<string, string> = { um: 'µm', um2: 'µm²', deg: '°', count: '', '1': '' };
 export const unitText = (u: string | undefined): string => (u === undefined ? '' : (UNIT[u] ?? u));
 
-const UNIT_TOKEN = /^(db|dbm|pct|nm|um|mm|cm|um2|cm2|ghz|mhz|khz|hz|mw|w|ma|na|a|v|ff|ohm|deg|us|ns|ps|pm|k|per|m|s)$/;
+const UNIT_TOKEN = /^(db|dbm|pct|gbps|gbd|nm|um|mm|cm|um2|cm2|ghz|mhz|khz|hz|mw|w|ma|na|a|v|ff|ohm|deg|us|ns|ps|pm|k|per|m|s)$/;
 
 /** Parameter id without its unit tail: insertion_loss_db -> insertion loss, prop_loss_db_per_cm -> prop loss. */
 export function paramLabel(p: string): string {

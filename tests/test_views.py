@@ -212,7 +212,14 @@ FORBIDDEN_KEYS = {
     "totals_by_corpus",
 }
 PREFIXED = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds):[A-Za-z0-9]")
-INTERNAL = re.compile(r"\bD\d{2,3}[a-z]?\b|DevLog|eo-atlas:|pk-atlas:|authors_json|batch_\d|_staging|data/_local")
+# A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") is not a decision id.
+# Decision ids are checked in notes and in strings with a space (a bare model code such as LTA-D25.4-F10 is not text).
+DID = re.compile(
+    r"(?<!Eq\. )(?<!wafer )(?<!sample )(?<!chip )(?<!die )(?<!ASTM )(?<!ASTM-)\bD\d{2,4}[a-z]?\b(?!\s+(?:photonic|wafers?|devices?|chips?)\b)"
+)
+INTERNAL = re.compile(r"DevLog|eo-atlas:|pk-atlas:|authors_json|batch_\d|_staging|data/_local|Contract v\d")
+# Registry org ids and component ids are join values; inside free text (a string with a space) they are internal.
+IDS_IN_TEXT = re.compile(r"\borg_[a-z]|\bcmp_[a-z]")
 
 
 def _viewer_issues(doc: Any, path: str = "") -> list[str]:
@@ -232,7 +239,8 @@ def _viewer_issues(doc: Any, path: str = "") -> list[str]:
         elif isinstance(v, list):
             stack.extend((x, f"{p}[]", key) for x in v)
         elif isinstance(v, str):
-            if INTERNAL.search(v):
+            text = " " in v or key == "notes"
+            if INTERNAL.search(v) or (text and DID.search(v)) or (" " in v and IDS_IN_TEXT.search(v)):
                 out.append(f"{p}: internal text {v[:80]!r}")
             if PREFIXED.search(v) and key not in bv.JOIN_KEYS and not _join_column(p):
                 out.append(f"{p}: prefixed id {v[:80]!r}")
@@ -291,3 +299,102 @@ def test_publication_records() -> None:
     assert ov["components"]["publications"] == len({c["source_id"] for c in comps})
     pubs = ov["publications"]
     assert sum(sum(c) for c in pubs["by_type"].values()) + pubs["no_year"] == pubs["n"]
+
+
+# ---------- component attributes (DevLog-021 D1002) ----------
+
+
+def test_components_view_attributes() -> None:
+    """Every attribute row is served once, on its component, without the component id; components without attributes
+    carry no `attributes` key; the registry block covers the YAML attributes with a plain label."""
+    from photonics_atlas.schema import load_parameters
+
+    v = bv.build_components()
+    reg = load_parameters().get("attributes") or {}
+    assert set(v["attributes"]) == set(reg)
+    for k, a in v["attributes"].items():
+        assert a["kind"] == reg[k]["kind"] and a["def"]
+        assert "_" not in a["label"] and a["label"][:1].isupper(), a["label"]
+        assert ("values" in a) == (a["kind"] == "enum"), k
+    rows = read_csv(ROOT / "data" / "components" / "component_attributes.csv")
+    want: dict[str, list[tuple[str, str]]] = {}
+    for r in rows:
+        want.setdefault(r["component_id"], []).append((r["attribute"], r["value"]))
+    got = {c["component_id"]: c["attributes"] for c in v["components"] if "attributes" in c}
+    assert set(got) == set(want)
+    for cid, served in got.items():
+        assert sorted((a["attribute"], a["value"]) for a in served) == sorted(want[cid]), cid
+        assert all("component_id" not in a and all(x != "" for x in a.values()) for a in served), cid
+    assert all(
+        c["class"].startswith(tuple(reg[a]["classes"]))
+        for c in v["components"]
+        for a in {x["attribute"] for x in c.get("attributes", [])}
+    )
+
+
+def test_attr_label() -> None:
+    assert bv.attr_label("eo_material") == "EO material"
+    assert bv.attr_label("vpi_convention") == "Vpi convention"
+    assert bv.attr_label("drive") == "Drive"
+
+
+def test_attribute_notes_and_locators_scrubbed(tmp_path: Path) -> None:
+    """Attribute notes and locators pass the same scrub as metric notes: decision ids and parenthesized DevLog references
+    removed, corpus-prefixed source ids replaced by the publication title."""
+    shutil.copytree(ROOT / "data" / "registry", tmp_path / "data" / "registry")
+    d = tmp_path / "data" / "components"
+    d.mkdir(parents=True)
+    comps = read_csv(ROOT / "data" / "components" / "components.csv")
+    c = next(x for x in comps if x["class"].startswith("modulator.") and x["source_id"].startswith("eo:"))
+    write_csv(d / "components.csv", list(c.keys()), [c])
+    write_csv(d / "component_metrics.csv", ["metric_id", "component_id", "parameter", "value", "basis", "locator"], [])
+    cols = ["component_id", "attribute", "value", "basis", "locator", "notes"]
+    ref = c["source_id"]
+    write_csv(
+        d / "component_attributes.csv",
+        cols,
+        [
+            dict(
+                zip(
+                    cols,
+                    [
+                        c["component_id"],
+                        "drive",
+                        "push_pull",
+                        "measured",
+                        "p.2 (D104)",
+                        f"as in {ref} (DevLog-021) (D102)",
+                    ],
+                    strict=True,
+                )
+            ),
+            dict(zip(cols, [c["component_id"], "eo_material", "lithium_niobate", "", "", ""], strict=True)),
+        ],
+    )
+    v = bv.build_components(tmp_path)
+    (served,) = v["components"]
+    assert [a["attribute"] for a in served["attributes"]] == ["eo_material", "drive"]  # registry order
+    drive = served["attributes"][1]
+    assert drive["locator"] == "p.2"
+    assert (
+        not re.search(r"D102|DevLog", drive["notes"])
+        and ref not in drive["notes"]
+        and drive["notes"].startswith("as in ")
+    )
+    assert set(served["attributes"][0]) == {"attribute", "value"}
+    assert not _viewer_issues(v)
+
+
+def test_scrub_keeps_paper_labels_and_rewrites_ids() -> None:
+    pubs = bv.Pubs()
+    assert pubs.scrub("fit of Eq. D33 (Appendix D)") == "fit of Eq. D33 (Appendix D)"
+    assert pubs.scrub("x-cut film (wafer D8812)") == "x-cut film (wafer D8812)"
+    assert pubs.scrub("contributions say D206 devices (p.8)") == "contributions say D206 devices (p.8)"
+    assert pubs.scrub("not one org (D851, rule 12)") == "not one org"
+    assert pubs.scrub("ASTM D5470; heating 1.6 W/mm2") == "ASTM D5470; heating 1.6 W/mm2"
+    assert pubs.scrub("D3186") == "D3186"
+    org = next(iter(pubs.org_name))
+    assert pubs.scrub(f"Fab {org} (p.3)") == f"Fab {pubs.org_name[org]} (p.3)"
+    cid, label = next((k, v) for k, v in pubs.cmp_label.items() if v)
+    assert pubs.scrub(f"same stack as {cid}-m2 here") == f'same stack as "{label}" here'
+    assert pubs.scrub("bare join id org_x;cmp_y") == "bare join id org_x;cmp_y" or "org_x" not in pubs.org_name

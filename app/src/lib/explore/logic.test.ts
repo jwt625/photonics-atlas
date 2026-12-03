@@ -2,14 +2,16 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Component, Metric } from '../components.svelte';
-import { platformFamily } from './colors';
+import { OTHER_GROUP, platformFamily } from './colors';
 import {
 	logDtick,
 	applyExFilters,
 	buildScatter,
 	buildStrip,
 	buildVsWavelength,
+	buildVsYear,
 	candidates,
+	colorByAttr,
 	classPlatformMatrix,
 	conflict,
 	defaultExFilters,
@@ -213,5 +215,65 @@ describe('log axis ticks (UI audit 20)', () => {
 		expect(logDtick([0.5, 3, 40])).toBe('D2');
 		expect(logDtick([1e4, 5e8])).toBe(1);
 		expect(logDtick([0, -1, null])).toBeUndefined();
+	});
+});
+
+describe('colour by an attribute and the year axis', () => {
+	const defs = {
+		eo_material: { label: 'EO material', kind: 'enum' as const, def: 'material', classes: ['modulator'], values: ['lithium_niobate', 'eo_polymer', 'barium_titanate', 'other'] }
+	};
+	const mod = (mat: string | null, metrics: Metric[], year = '2024') =>
+		comp({ class: 'modulator.mzm', platform: 'lnoi_rib', metrics, attributes: mat ? [{ attribute: 'eo_material', value: mat }] : undefined, source: { title: 'T', year, venue: 'V', type: 'Journal article' } });
+	const BW3: AxisSpec = { label: 'BW', params: ['bw3db_ghz'] };
+	const VPIL: AxisSpec = { label: 'VpiL', params: ['vpi_l_v_cm'] };
+	it('slots the most frequent values (ties in registry order), folds the rest, other and missing into one group', () => {
+		const cs = [mod('eo_polymer', []), mod('eo_polymer', []), mod('lithium_niobate', []), mod('barium_titanate', []), mod('other', []), mod(null, [])];
+		const cb = colorByAttr('eo_material', cs, defs, 2);
+		expect(cb.groups).toEqual(['eo_polymer', 'lithium_niobate', OTHER_GROUP]);
+		expect(cs.map(cb.key)).toEqual(['eo_polymer', 'eo_polymer', 'lithium_niobate', OTHER_GROUP, OTHER_GROUP, OTHER_GROUP]);
+		expect(cb.slot('lithium_niobate')).toBe(1);
+		expect(cb.slot(OTHER_GROUP)).toBe(-1);
+		expect(cb.label('eo_polymer')).toBe('EO polymer');
+		// the card names the component's own value, also when it is folded
+		expect(cb.text(cs[3])).toBe('barium titanate');
+		expect(cb.text(cs[5])).toBe('not stated');
+	});
+	it('the colour key reaches the points; without it points keep the platform family', () => {
+		const c = mod('lithium_niobate', [m({ parameter: 'vpi_l_v_cm', value: '2', unit: 'V cm' }), m({ parameter: 'bw3db_ghz', value: '100', unit: 'GHz' })]);
+		const cb = colorByAttr('eo_material', [c], defs, 7);
+		expect(buildScatter([c], VPIL, BW3, { measuredOnly: false, group: cb.key }).pts[0].group).toBe('lithium_niobate');
+		expect(buildScatter([c], VPIL, BW3, { measuredOnly: false }).pts[0].group).toBe(platformFamily('lnoi_rib'));
+	});
+	it('year axis: publication year within +-0.3, omitted counts for missing value, year or both', () => {
+		const a = mod('lithium_niobate', [m({ parameter: 'bw3db_ghz', value: '50', unit: 'GHz' })], '2021');
+		const noVal = mod('lithium_niobate', [], '2022');
+		const noYear = mod('lithium_niobate', [m({ parameter: 'bw3db_ghz', value: '20', unit: 'GHz' })], '');
+		const neither = mod(null, [], '');
+		const zero = mod('eo_polymer', [m({ parameter: 'bw3db_ghz', value: '0', unit: 'GHz' })], '2020');
+		const r = buildVsYear([a, noVal, noYear, neither, zero], BW3, { measuredOnly: false, yLog: true });
+		expect(r.pts.length).toBe(1);
+		expect(Math.abs(r.pts[0].x - 2021)).toBeLessThanOrEqual(0.3);
+		expect(r.pts[0].xText).toBe('2021');
+		expect(r.omitted).toMatchObject({ total: 5, plotted: 1, missingY: 1, missingX: 1, missingBoth: 1, nonpositive: 1 });
+	});
+	it('measured-only drops derived values from the year axis', () => {
+		const d = mod('lithium_niobate', [m({ parameter: 'bw3db_ghz', value: '50', unit: 'GHz', basis: 'derived' })]);
+		expect(buildVsYear([d], BW3, { measuredOnly: true }).omitted.missingY).toBe(1);
+		expect(buildVsYear([d], BW3, { measuredOnly: false }).pts.length).toBe(1);
+	});
+});
+
+describe('modulator panels on the real view', () => {
+	const cv = JSON.parse(readFileSync(fileURLToPath(new URL('../../../static/data/components.json', import.meta.url)), 'utf-8')) as {
+		components: Component[];
+		attributes?: Record<string, { label: string; kind: 'enum' | 'text'; def: string; classes: string[]; values?: string[] }>;
+	};
+	const mods = cv.components.filter((c) => c.class.startsWith('modulator.'));
+	it('bandwidth against VpiL plots modulators only, coloured by EO material slots', () => {
+		const cb = colorByAttr('eo_material', cv.components, cv.attributes ?? {}, 7);
+		const r = buildScatter(mods, { label: 'VpiL', params: ['vpi_l_v_cm'] }, { label: 'BW', params: ['bw3db_ghz'] }, { measuredOnly: false, group: cb.key });
+		expect(r.pts.length).toBeGreaterThan(20);
+		expect(r.pts.every((p) => cb.groups.includes(p.group))).toBe(true);
+		expect(cb.groups[0]).toBe('lithium_niobate');
 	});
 });

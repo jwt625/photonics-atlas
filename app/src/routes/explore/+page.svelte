@@ -8,7 +8,9 @@
 		buildScatter,
 		buildStrip,
 		buildVsWavelength,
+		buildVsYear,
 		classFamily,
+		colorByAttr,
 		combineOmitted,
 		countBy,
 		familyOf,
@@ -19,6 +21,7 @@
 	import { GROUP_ORDER, familyLabel, familyShort, groupColor, plotTheme } from '../../lib/explore/colors';
 	import Preload from '../../lib/Preload.svelte';
 	import type { Summary } from '../../lib/types';
+	import { attrLines } from '../../lib/attributes';
 	import FilterPanel from '../../lib/explore/FilterPanel.svelte';
 	import ScatterChart from '../../lib/explore/ScatterChart.svelte';
 	import YearStack from '../../lib/explore/YearStack.svelte';
@@ -66,6 +69,10 @@
 	const RESP: AxisSpec = { label: 'Responsivity', params: ['responsivity_a_per_w'] };
 	const POUT: AxisSpec = { label: 'Output power', params: ['output_power_mw', 'output_power_dbm'], convert: toMw };
 	const ITH: AxisSpec = { label: 'Threshold', params: ['threshold_ma'] };
+	const MOD_BW: AxisSpec = { label: '3-dB EO bandwidth', params: ['bw3db_ghz'] };
+	const VPIL: AxisSpec = { label: 'VπL', params: ['vpi_l_v_cm'] };
+	const IL_MOD: AxisSpec = { label: 'On-chip insertion loss', params: ['insertion_loss_db'], scopes: ['device_total', 'per_component', 'on_chip_excess'] };
+	const SYM: AxisSpec = { label: 'Symbol rate', params: ['symbol_rate_gbd'] };
 
 	// axis scale state -----------------------------------------------------------------------------------------
 	let aY = $state(false);
@@ -78,6 +85,10 @@
 	let gUnit = $state<'ghz' | 'nm'>('ghz');
 	let hX = $state(false), hY = $state(false);
 	let iX = $state(true), iY = $state(true);
+	let mX = $state(true), mY = $state(true);
+	let nX = $state(true), nY = $state(false);
+	let oY = $state(true);
+	let pY = $state(false);
 
 	const gc = $derived(shown.filter((c) => c.class === 'fiber_chip_coupler.grating'));
 	const ec = $derived(shown.filter((c) => c.class === 'fiber_chip_coupler.edge'));
@@ -97,6 +108,16 @@
 	const G = $derived(buildScatter(domain(shown, ['wdm']), gUnit === 'nm' ? SP_NM : SP_GHZ, IL_WDM, { measuredOnly: mo, xLog: gX, yLog: gY }));
 	const H = $derived(buildScatter(domain(shown, ['photodetector']), RESP, PD_BW, { measuredOnly: mo, xLog: hX, yLog: hY }));
 	const I = $derived(buildScatter(domain(shown, ['laser']), ITH, POUT, { measuredOnly: mo, xLog: iX, yLog: iY }));
+
+	// modulators, coloured by EO material (slots from all components, so a filter never repaints a material)
+	const attrDefs = $derived(v?.attributes ?? {});
+	const byMaterial = $derived(colorByAttr('eo_material', all, attrDefs, 7));
+	const modTip = (c: Component) => attrLines(c, ['vpi_convention', 'drive'], attrDefs);
+	const mods = $derived(domain(shown, ['modulator']));
+	const M = $derived(buildScatter(mods, VPIL, MOD_BW, { measuredOnly: mo, xLog: mX, yLog: mY, group: byMaterial.key }));
+	const N = $derived(buildScatter(mods, VPIL, IL_MOD, { measuredOnly: mo, xLog: nX, yLog: nY, group: byMaterial.key }));
+	const O = $derived(buildVsYear(mods, MOD_BW, { measuredOnly: mo, yLog: oY, group: byMaterial.key }));
+	const P = $derived(buildVsYear(mods, SYM, { measuredOnly: mo, yLog: pY, group: byMaterial.key }));
 
 	const th = $derived(plotTheme(ui.theme));
 	/** a family median bar is drawn only over at least this many unqualified, measured values */
@@ -281,6 +302,58 @@
 						badgeTip={`distinct fabricating organizations in the current filter; ${noFab} of ${shown.length} components name none`}
 					/>
 					<div class="full"><HeatChart comps={shown} rowName={(k) => (k.includes('.') ? k : familyName(k))} /></div>
+					<ScatterChart
+						letter="m"
+						desc="Modulator 3-dB electro-optic bandwidth against half-wave voltage-length product (dc or up to 1 GHz; Vpi convention and drive in the card), coloured by EO material"
+						panels={[{ pts: M.pts, yTitle: '3-dB EO bandwidth (GHz)' }]}
+						xTitle="VπL (V·cm)"
+						bind:xLog={mX}
+						bind:yLog={mY}
+						omitted={M.omitted}
+						unit="modulators"
+						{classLabel}
+						colorBy={byMaterial}
+						tipLines={modTip}
+					/>
+					<ScatterChart
+						letter="n"
+						desc="Modulator on-chip insertion loss (whole device, phase section only, or excess over a reference waveguide; which one in the card; fiber-to-fiber loss not included) against half-wave voltage-length product, coloured by EO material"
+						panels={[{ pts: N.pts, yTitle: 'On-chip insertion loss (dB)' }]}
+						xTitle="VπL (V·cm)"
+						bind:xLog={nX}
+						bind:yLog={nY}
+						omitted={N.omitted}
+						unit="modulators"
+						{classLabel}
+						colorBy={byMaterial}
+						tipLines={modTip}
+					/>
+					<ScatterChart
+						letter="o"
+						desc="Modulator 3-dB electro-optic bandwidth by publication year (points spread by up to 0.3 year within their year), coloured by EO material"
+						panels={[{ pts: O.pts, yTitle: '3-dB EO bandwidth (GHz)' }]}
+						xTitle="Publication year"
+						allowX={false}
+						bind:yLog={oY}
+						omitted={O.omitted}
+						unit="modulators"
+						{classLabel}
+						colorBy={byMaterial}
+						tipLines={modTip}
+					/>
+					<ScatterChart
+						letter="p"
+						desc="Highest demonstrated symbol rate through the modulator by publication year (format and criterion in the card; points spread by up to 0.3 year within their year), coloured by EO material"
+						panels={[{ pts: P.pts, yTitle: 'Symbol rate (GBd)' }]}
+						xTitle="Publication year"
+						allowX={false}
+						bind:yLog={pY}
+						omitted={P.omitted}
+						unit="modulators"
+						{classLabel}
+						colorBy={byMaterial}
+						tipLines={modTip}
+					/>
 				</div>
 			{/if}
 		</div>

@@ -1,6 +1,7 @@
 """Validate a component staging batch and merge it into data/components/ (append-only).
 
-The batch directory holds components.csv and component_metrics.csv with the schema columns (D30). The merge is
+The batch directory holds components.csv and component_metrics.csv with the schema columns (D30), and optionally
+component_attributes.csv (DevLog-021). The merge is
 simulated on a temporary copy of data/ and validated with the full validator; nothing is written unless the merged
 copy has 0 errors. Rows whose component_id already exists in data/components are skipped (append-only) unless
 --replace is given, which replaces those components and all their metric rows.
@@ -25,7 +26,8 @@ from photonics_atlas.runlog import RunLog
 from photonics_atlas.schema import columns
 from photonics_atlas.validate import validate
 
-TABLES = ("components", "component_metrics")
+TABLES = ("components", "component_metrics", "component_attributes")
+OPTIONAL = {"component_attributes"}
 
 
 def main() -> int:
@@ -39,6 +41,9 @@ def main() -> int:
         staged: dict[str, list[dict[str, str]]] = {}
         for t in TABLES:
             path = batch / f"{t}.csv"
+            if not path.exists() and t in OPTIONAL:
+                staged[t] = []
+                continue
             if not path.exists():
                 log.info(f"ERROR missing {path.relative_to(ROOT)}")
                 return 1
@@ -54,13 +59,16 @@ def main() -> int:
             log.info(f"skipping {len(clash)} components that already exist (use --replace): {clash[:10]}")
             staged["components"] = [c for c in staged["components"] if c["component_id"] not in have]
             staged["component_metrics"] = [m for m in staged["component_metrics"] if m["component_id"] not in have]
+            staged["component_attributes"] = [a for a in staged["component_attributes"] if a["component_id"] not in have]
         elif clash:
             cur["components"] = [c for c in cur["components"] if c["component_id"] not in new_ids]
             cur["component_metrics"] = [m for m in cur["component_metrics"] if m["component_id"] not in new_ids]
+            cur["component_attributes"] = [a for a in cur["component_attributes"] if a["component_id"] not in new_ids]
         merged = {t: [*cur[t], *staged[t]] for t in TABLES}
         # Stable order (component id, then metric number) so a --replace re-merge does not reorder unrelated rows.
         merged["components"].sort(key=lambda r: r["component_id"])
         merged["component_metrics"].sort(key=lambda r: (r["component_id"], int(r["metric_id"].rsplit("-m", 1)[1])))
+        merged["component_attributes"].sort(key=lambda r: (r["component_id"], r["attribute"], r["value"]))
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             shutil.copytree(ROOT / "data", tmp / "data")
@@ -92,7 +100,8 @@ def main() -> int:
             if w.startswith("component"):
                 log.info(f"WARN {w}")
         log.info(
-            f"batch {batch.name}: +{len(staged['components'])} components, +{len(staged['component_metrics'])} metrics; "
+            f"batch {batch.name}: +{len(staged['components'])} components, +{len(staged['component_metrics'])} metrics, "
+            f"+{len(staged['component_attributes'])} attributes; "
             f"errors {len(comp_errors)}"
         )
         log.event(

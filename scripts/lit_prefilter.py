@@ -38,7 +38,7 @@ import yaml
 
 from photonics_atlas.csvio import read_csv
 from photonics_atlas.litpool import POOL, norm_doi, norm_title
-from photonics_atlas.paths import CACHE, REGISTRY, ROOT, STAGING, input_path
+from photonics_atlas.paths import CACHE, REGISTRY, ROOT, STAGING, eo_data, input_path
 from photonics_atlas.runlog import RunLog
 from photonics_atlas.textnorm import ascii_fold
 
@@ -310,10 +310,10 @@ def build_known(log: RunLog | None = None) -> KnownIndex:
             k.add(f"sources:{row.get('corpus') or 'other'}", row.get("doi"), row.get("arxiv_id"), row.get("title"))
     else:
         note(f"known: missing {src.relative_to(ROOT)}")
-    eo, pk = input_path("eo_atlas"), input_path("pk_atlas")
+    eo, pk = eo_data(), input_path("pk_atlas")
     for label, p in (
-        ("eo_papers", eo / "data" / "papers.csv"),
-        ("eo_candidates", eo / "data" / "candidates.csv"),
+        ("eo_papers", eo / "papers.csv"),
+        ("eo_candidates", eo / "candidates.csv"),
         ("pk_papers", pk / "data" / "papers.csv"),
         ("pk_cache_list", pk / "outputs" / "cache_list.csv"),
     ):
