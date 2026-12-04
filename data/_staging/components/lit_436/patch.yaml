@@ -1,0 +1,66 @@
+# Audit patch lit_436 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_436-audit.md).
+# 103 metrics: 95 ok / 8 imprecise / 0 wrong; 20 components: 20 ok / 0 imprecise / 0 wrong. No misses added.
+# After the patch: 20 components, 103 metrics.
+# Fixes: doerr2011a seven rows inferred the C band although the paper names no operating band and its measured spectra
+# span 1500-1540 nm (S and C bands; the lowest-loss passband sits near 1520 nm in Fig. 15) -> band unspecified with the
+# span in notes; malik2013 fiber-to-taper edge-coupler loss scope per_coupler -> per_facet (edge-coupler convention).
+metrics:
+  cmp_lit_doerr2011a_wss_1x2-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: "'lowest total insertion loss (fiber to fiber)'; no wavelength printed with the value and no operating band
+      named; the measured spectra span 1500-1540 nm (Figs. 10-16, S and C bands; the highest passband in Fig. 15 sits
+      near 1520 nm). Table II itemizes the 26 dB as an estimated loss breakdown."
+    why: 'p.5 Sec. III-C prints no wavelength; the paper names no band (Sec. II-A quotes 1525 nm for the waveguide losses
+      only) and Figs. 10-16 span 1500-1540 nm, across the S / C boundary: band unspecified + note (rule 8; zhang2016a
+      1510-1544 nm span precedent)'
+  cmp_lit_doerr2011a_wss_1x2-m3:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: printed as 5-8 dB; no wavelength printed with the value and no operating band named; Fig. 16 spans 1520-1540
+      nm (S and C bands). The authors attribute the PDL to non-orthogonal polarization splitting at the grating couplers,
+      not to imbalance of the two halves.
+    why: p.5 Sec. III-D, p.6 Fig. 16 (1520-1540 nm, S / C boundary); no band named (rule 8)
+  cmp_lit_doerr2011a_mzi_switch_1x2-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: entry of the authors' 'estimated loss breakdown' (1 dB from both MMI couplers); origin not stated; no wavelength
+      printed with the value and no operating band named; the measured spectra span 1500-1540 nm (Figs. 10-16, S and C
+      bands)
+    why: p.5 Table II has no wavelength; no band named, spectra span the S / C boundary (rule 8)
+  cmp_lit_doerr2011a_suspended_heater-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: "'The MZIs require ~5.3 mW to switch'; the conclusion gives 5.3 mW switching power per pixel. No wavelength
+      printed with the value and no operating band named; the measured spectra span 1500-1540 nm (Figs. 10-16, S and C
+      bands)"
+    why: p.4 Sec. III-B has no wavelength; no band named, spectra span the S / C boundary (rule 8)
+  cmp_lit_doerr2011a_sin_2d_gc-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: "'7 dB from each grating coupler' in the authors' estimated loss breakdown; origin not stated; no wavelength
+      printed with the value and no operating band named; the measured spectra span 1500-1540 nm (Figs. 10-16, S and C
+      bands)"
+    why: p.5 Table II has no wavelength; no band named, spectra span the S / C boundary (rule 8)
+  cmp_lit_doerr2011a_sin_awg-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: "'4 dB from each AWG' in the authors' estimated loss breakdown; origin not stated; no wavelength printed with
+      the value and no operating band named; the measured spectra span 1500-1540 nm (Figs. 10-16, S and C bands)"
+    why: p.5 Table II has no wavelength; no band named, spectra span the S / C boundary (rule 8)
+  cmp_lit_doerr2011a_sin_si_taper-m1:
+    band: unspecified
+    wavelength_inferred: ''
+    notes: 'Table II lists Si3N4 to Si 0.5 dB and Si to Si3N4 0.5 dB (text: 1 dB from both transitions); estimated loss
+      breakdown, origin not stated; no wavelength printed with the value and no operating band named; the measured
+      spectra span 1500-1540 nm (Figs. 10-16, S and C bands)'
+    why: p.5 Table II has no wavelength; no band named, spectra span the S / C boundary (rule 8)
+  cmp_lit_malik2013_ge_taper_edge-m1:
+    scope: per_facet
+    notes: "'insertion loss from fiber to tapered waveguide', found by comparing the tip-to-tip (fiber-to-fiber)
+      transmission with the transmission through a straight waveguide; the value names one fiber-to-taper interface,
+      stored per facet; how the two facets were split is not stated. No wavelength printed with the value; the setup
+      paragraph quotes 5.3 um for the source coupling"
+    why: 'p.2 Sec. IV: one cleaved-fiber-to-taper interface of a cleaved facet; edge-coupler losses isolated per interface
+      use scope per_facet in the atlas (wang2023f, papes2016 precedents); basis measured kept (stated directly, no
+      arithmetic shown; shi2024 precedent)'

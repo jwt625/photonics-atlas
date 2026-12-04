@@ -1,0 +1,21 @@
+# Audit patch lit_429 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_429-audit.md).
+# 92 metrics: 88 ok / 4 imprecise / 0 wrong; 10 components: 10 ok. No misses.
+# After the patch: 10 components, 92 metrics.
+# Fixes: sparacin2005 500 nm row polarization was inferred (only wavelength inference is allowed); shi2019 narrow-gap
+# L2 is a chosen design length like the 240 nm-gap L2 (design_target); shi2019 advanced coupler Fig. 8(c) end values
+# (W_Si(L) about 315 nm, W_Gap about 880 / 840 nm) added to the two conflict notes.
+metrics:
+  cmp_lit_sparacin2005_si_wg_500nm_optimal-m1:
+    polarization: ''
+    notes: '''less than 3 dB/cm''; origin, wavelength and polarization not stated for this value (1550 nm inferred from the paper''s measurement scan, 1550-1551 nm); polarization left empty'
+    why: 'p.4 Sec. IV gives no polarization for the optimal waveguides; the band may be inferred when unstated, the polarization may not (TE was taken from the smoothing-experiment method)'
+  cmp_lit_shi2019_linear_taper_gap150-m5:
+    basis: design_target
+    notes: length chosen at the optimum of the simulated L2 sweep (Fig. 7(a)); the p.9 text once prints 'L2 = 150 nm' for the same length
+    why: 'p.8 Sec. 4.3: L2 = 150 um is the design length picked from the sweep, the same kind of value as the 240 nm-gap L2 = 310 um (design_target on that row); dimensions of a design are design_target'
+  cmp_lit_shi2019_advanced_adiabatic-m7:
+    notes: Printed 310 nm in the p.10 text and the Fig. 9 caption; the Fig. 8(c) W_Si(z) curve ends near 315 nm (reading +/- 1 nm)
+    why: 'p.10 Fig. 8(c) render (600 dpi crop): the W_Si curve plateaus at the 315 nm tick at z = L, unlike the printed 310 nm; printed value kept, conflict noted'
+  cmp_lit_shi2019_advanced_adiabatic-m9:
+    notes: Fig. 9 caption (p.11) prints 820 nm; the Fig. 8(c) W_Gap(z) curve ends near 880 nm at z = 0 and near 840 nm at z = L (reading +/- 15 nm), so the figure does not settle the conflict; the p.10 text value is entered
+    why: 'p.10 Fig. 8(c) render (600 dpi crop): gap curve ends about 880 / 840 nm; neither printed value is confirmed, body text kept with both readings in notes'

@@ -1,8 +1,8 @@
 # Manual downloads (DevLog-006 S7)
 
-Generated 2026-12-02 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
+Generated 2026-12-04 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
 
-Total: 1142
+Total: 1148
 
 | # | day | class | save_as | year | venue | title | doi | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -1128,23 +1128,29 @@ Total: 1142
 | 1120 | 219 | resonator | jrgensen2022.pdf | 2022 | Nature Photonics | Petabit-per-second data transmission using a chip-scale microcomb ring resonator source | 10.1038/s41566-022-01082-z | oa_publisher: blocked on 2026-12-03 |
 | 1121 | 220 | chip_chip_coupler | dietrich2016.pdf | 2016 | Laser & Photonics Review | GaAs integrated quantum photonics: Towards compact and multi‐functional quantum photonic integrated circuits | 10.1002/lpor.201500321 | Wiley blocks the browser (D147) |
 | 1122 | 220 | crossing | sun2020.pdf | 2020 | Nanophotonics | Subwavelength structured silicon waveguides and photonic devices | 10.1515/nanoph-2020-0070 | De Gruyter blocks the browser (D147) |
-| 1123 | 220 | phase_shifter | lin2017.pdf | 2017 | Nanophotonics | Mid‐infrared integrated photonics on silicon: a perspective | 10.1515/nanoph-2017-0085 | De Gruyter blocks the browser (D147) |
-| 1124 | 220 | phase_shifter | wright2011.pdf | 2011 | Advanced Materials | Arithmetic and Biologically‐Inspired Computing Using Phase‐Change Materials | 10.1002/adma.201101060 | Wiley blocks the browser (D147) |
-| 1125 | 220 | photodetector | marrismorini2017.pdf | 2017 | Nanophotonics | Germanium‐based integrated photonics from near‐ to mid‐infrared applications | 10.1515/nanoph-2018-0113 | De Gruyter blocks the browser (D147) |
-| 1126 | 222 | laser | porter2023.pdf | 2023 | APL Photonics | Hybrid integrated chip-scale laser systems | 10.1063/5.0159527 | AIP blocks the browser (D147) |
-| 1127 | 222 | phase_shifter | padmaraju2013.pdf | 2013 | Nanophotonics | Resolving the thermal challenges for silicon microring resonator devices | 10.1515/nanoph-2013-0013 | De Gruyter blocks the browser (D147) |
-| 1128 | 222 | photodetector | benedikovic2020.pdf | 2020 | Nanophotonics | Silicon–germanium receivers for short‐wave‐infrared optoelectronics and communications | 10.1515/nanoph-2020-0547 | De Gruyter blocks the browser (D147) |
-| 1129 | 222 | resonator | vollmer2012.pdf | 2012 | Nanophotonics | Review Label‐free detection with high‐Q microcavities: a review of biosensing mechanisms for integrated devices | 10.1515/nanoph-2012-0021 | De Gruyter blocks the browser (D147) |
-| 1130 | 223 | frequency_converter | saravi2021.pdf | 2021 | Advanced Optical Materials | Lithium Niobate on Insulator: An Emerging Platform for Integrated Quantum Photonics | 10.1002/adom.202100789 | Wiley blocks the browser (D147) |
-| 1131 | 223 | polarization | shi2021.pdf | 2021 | Advanced Photonics Research | Thermal Behaviors and Optical Parametric Oscillation in 4H‐Silicon Carbide Integrated Platforms | 10.1002/adpr.202100068 | Wiley blocks the browser (D147) |
-| 1132 | 223 | reflector | homampour2009.pdf | 2009 | Physica status solidi. C, Conferences and critical reviews/Physica status solidi. C, Current topics in solid state physics | Thermal tuning of planar Bragg gratings in silicon‐on‐insulator rib waveguides | 10.1002/pssc.200881298 | Wiley blocks the browser (D147) |
-| 1133 | 223 | reflector | morichetti2011.pdf | 2011 | Laser & Photonics Review | The first decade of coupled resonator optical waveguides: bringing slow light to applications | 10.1002/lpor.201100018 | Wiley blocks the browser (D147) |
-| 1134 | 223 | waveguide_platform | smit2011.pdf | 2011 | Laser & Photonics Review | Moore's law in photonics | 10.1002/lpor.201100001 | Wiley blocks the browser (D147) |
-| 1135 | 228 | phase_shifter | fang2023.pdf | 2023 | APL Materials | Non-volatile materials for programmable photonics | 10.1063/5.0165309 | AIP blocks the browser (D147) |
-| 1136 | 228 | phase_shifter | malik2013a.pdf | 2013 | Applied Physics Letters | Germanium-on-silicon planar concave grating wavelength (de)multiplexers in the mid-infrared | 10.1063/1.4826114 | AIP blocks the browser (D147) |
-| 1137 | 228 | photodetector | ahn2011.pdf | 2011 | Journal of Applied Physics | Efficient evanescent wave coupling conditions for waveguide-integrated thin-film Si/Ge photodetectors on silicon-on-insulator/germanium-on-insulator substrates | 10.1063/1.3642943 | AIP blocks the browser (D147) |
-| 1138 | 228 | resonator | armand2023.pdf | 2023 | APL Photonics | Mid-infrared integrated silicon–germanium ring resonator with high Q-factor | 10.1063/5.0149324 | AIP blocks the browser (D147) |
-| 1139 | 230 | laser | kuyken2016.pdf | 2016 | Nanophotonics | Nonlinear optical interactions in silicon waveguides | 10.1515/nanoph-2016-0001 | De Gruyter blocks the browser (D147) |
-| 1140 | 230 | laser | yang2023a.pdf | 2023 | Nanophotonics | Advances in silicon‐based, integrated tunable semiconductor lasers | 10.1515/nanoph-2022-0699 | De Gruyter blocks the browser (D147) |
-| 1141 | 230 | polarization | zhou2018.pdf | 2018 | Nanophotonics | All‐in‐one silicon photonic polarization processor | 10.1515/nanoph-2019-0310 | De Gruyter blocks the browser (D147) |
-| 1142 | 230 | splitter | zhao2024.pdf | 2024 | Nanophotonics | Low sidelobe silicon optical phased array with Chebyshev amplitude distribution | 10.1515/nanoph-2023-0507 | De Gruyter blocks the browser (D147) |
+| 1123 | 220 | fiber_chip_coupler | benedikovic2014.pdf | 2014 | Laser & Photonics Review | High‐efficiency single etch step apodized surface grating coupler using subwavelength structure | 10.1002/lpor.201400113 | oa_publisher: blocked on 2026-12-04 |
+| 1124 | 220 | fiber_chip_coupler | love1991.pdf | 1991 | IEE Proceedings J Optoelectronics | Tapered single-mode fibres and devices. Part 1: Adiabaticity criteria | 10.1049/ip-j.1991.0060 | ieee_search: no_ieee_copy on 2026-12-04 |
+| 1125 | 220 | laser | komljenovic2017a.pdf | 2017 | Applied Sciences | Widely-Tunable Ring-Resonator Semiconductor Lasers | 10.3390/app7070732 | oa_publisher: blocked on 2026-12-04 |
+| 1126 | 220 | mode_converter | kawaguchi2002.pdf | 2002 | Electronics Letters | Mode multiplexing and demultiplexing devices using multimode Interference couplers | 10.1049/el:20021154 | ieee_search: no_ieee_copy on 2026-12-04 |
+| 1127 | 220 | phase_shifter | hashizume2012.pdf | 2012 | Electronics Letters | Low-power silicon thermo-optic switch with folded waveguide arms and suspended ridge structures | 10.1049/el.2012.1564 | ieee_search: no_ieee_copy on 2026-12-04 |
+| 1128 | 220 | phase_shifter | lin2017.pdf | 2017 | Nanophotonics | Mid‐infrared integrated photonics on silicon: a perspective | 10.1515/nanoph-2017-0085 | De Gruyter blocks the browser (D147) |
+| 1129 | 220 | phase_shifter | wright2011.pdf | 2011 | Advanced Materials | Arithmetic and Biologically‐Inspired Computing Using Phase‐Change Materials | 10.1002/adma.201101060 | Wiley blocks the browser (D147) |
+| 1130 | 220 | photodetector | marrismorini2017.pdf | 2017 | Nanophotonics | Germanium‐based integrated photonics from near‐ to mid‐infrared applications | 10.1515/nanoph-2018-0113 | De Gruyter blocks the browser (D147) |
+| 1131 | 220 | wdm | dai2006.pdf | 2006 | Electronics Letters | Design and fabrication of ultra-small overlapped AWG demultiplexer based on α-Si nanowire waveguides | 10.1049/el:20060157 | ieee_search: no_ieee_copy on 2026-12-04 |
+| 1132 | 222 | laser | porter2023.pdf | 2023 | APL Photonics | Hybrid integrated chip-scale laser systems | 10.1063/5.0159527 | AIP blocks the browser (D147) |
+| 1133 | 222 | phase_shifter | padmaraju2013.pdf | 2013 | Nanophotonics | Resolving the thermal challenges for silicon microring resonator devices | 10.1515/nanoph-2013-0013 | De Gruyter blocks the browser (D147) |
+| 1134 | 222 | photodetector | benedikovic2020.pdf | 2020 | Nanophotonics | Silicon–germanium receivers for short‐wave‐infrared optoelectronics and communications | 10.1515/nanoph-2020-0547 | De Gruyter blocks the browser (D147) |
+| 1135 | 222 | resonator | vollmer2012.pdf | 2012 | Nanophotonics | Review Label‐free detection with high‐Q microcavities: a review of biosensing mechanisms for integrated devices | 10.1515/nanoph-2012-0021 | De Gruyter blocks the browser (D147) |
+| 1136 | 223 | frequency_converter | saravi2021.pdf | 2021 | Advanced Optical Materials | Lithium Niobate on Insulator: An Emerging Platform for Integrated Quantum Photonics | 10.1002/adom.202100789 | Wiley blocks the browser (D147) |
+| 1137 | 223 | polarization | shi2021.pdf | 2021 | Advanced Photonics Research | Thermal Behaviors and Optical Parametric Oscillation in 4H‐Silicon Carbide Integrated Platforms | 10.1002/adpr.202100068 | Wiley blocks the browser (D147) |
+| 1138 | 223 | reflector | homampour2009.pdf | 2009 | Physica status solidi. C, Conferences and critical reviews/Physica status solidi. C, Current topics in solid state physics | Thermal tuning of planar Bragg gratings in silicon‐on‐insulator rib waveguides | 10.1002/pssc.200881298 | Wiley blocks the browser (D147) |
+| 1139 | 223 | reflector | morichetti2011.pdf | 2011 | Laser & Photonics Review | The first decade of coupled resonator optical waveguides: bringing slow light to applications | 10.1002/lpor.201100018 | Wiley blocks the browser (D147) |
+| 1140 | 223 | waveguide_platform | smit2011.pdf | 2011 | Laser & Photonics Review | Moore's law in photonics | 10.1002/lpor.201100001 | Wiley blocks the browser (D147) |
+| 1141 | 228 | phase_shifter | fang2023.pdf | 2023 | APL Materials | Non-volatile materials for programmable photonics | 10.1063/5.0165309 | AIP blocks the browser (D147) |
+| 1142 | 228 | phase_shifter | malik2013a.pdf | 2013 | Applied Physics Letters | Germanium-on-silicon planar concave grating wavelength (de)multiplexers in the mid-infrared | 10.1063/1.4826114 | AIP blocks the browser (D147) |
+| 1143 | 228 | photodetector | ahn2011.pdf | 2011 | Journal of Applied Physics | Efficient evanescent wave coupling conditions for waveguide-integrated thin-film Si/Ge photodetectors on silicon-on-insulator/germanium-on-insulator substrates | 10.1063/1.3642943 | AIP blocks the browser (D147) |
+| 1144 | 228 | resonator | armand2023.pdf | 2023 | APL Photonics | Mid-infrared integrated silicon–germanium ring resonator with high Q-factor | 10.1063/5.0149324 | AIP blocks the browser (D147) |
+| 1145 | 230 | laser | kuyken2016.pdf | 2016 | Nanophotonics | Nonlinear optical interactions in silicon waveguides | 10.1515/nanoph-2016-0001 | De Gruyter blocks the browser (D147) |
+| 1146 | 230 | laser | yang2023a.pdf | 2023 | Nanophotonics | Advances in silicon‐based, integrated tunable semiconductor lasers | 10.1515/nanoph-2022-0699 | De Gruyter blocks the browser (D147) |
+| 1147 | 230 | polarization | zhou2018.pdf | 2018 | Nanophotonics | All‐in‐one silicon photonic polarization processor | 10.1515/nanoph-2019-0310 | De Gruyter blocks the browser (D147) |
+| 1148 | 230 | splitter | zhao2024.pdf | 2024 | Nanophotonics | Low sidelobe silicon optical phased array with Chebyshev amplitude distribution | 10.1515/nanoph-2023-0507 | De Gruyter blocks the browser (D147) |

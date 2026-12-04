@@ -1,0 +1,149 @@
+# Audit patch lit_422 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_422-audit.md).
+# 94 metrics: 83 ok / 9 imprecise / 2 wrong; 22 components: 21 ok / 0 imprecise / 1 wrong. 1 miss added (1 component,
+# 2 metrics). After the patch: 22 components, 94 metrics.
+# Fixes: ronn2020 net modal gain rows rest on the calculated channel loss (assumed taper confinement) ->
+# author_estimate; ledezma2023 pump depletion is the maximum of the sweep; ledezma2023 OPO5 output wavelengths
+# (printed Fig. 3 labels) added; zaman2008 high-mesa MMI isolator / circulator design removed (invited review, the
+# design form is introduced with the authors' own 2006 circulator proposal, ref. [31]).
+components:
+  cmp_lit_ledezma2023_opo_fig2:
+    notes: "Doubly-resonant OPO: signal and idler resonate in a ring cavity closed by two identical adiabatic couplers
+      (own row), the pump passes once through a 5 mm periodically poled section (p.1, p.6). 16 OPOs on the chip with
+      poling periods 5.55-5.7 um in 10 nm steps (p.6); the period of this OPO is not stated (not entered). Pulsed pump:
+      100 ns pulses at 10 kHz, peak powers quoted on chip (p.6-7). The paper does not say which of the OPOs Fig. 2
+      shows; of the five OPOs plotted in Fig. 3 (bottom panel) only the OPO1 tuning curve passes near a 1050 nm pump
+      with a signal near 1.95 um, but the chip holds 16 OPOs, so it may or may not be the OPO1 row. Not entered:
+      escape-efficiency ratio ~9 % at 1950 nm (no parameter); total signal + idler power (idler estimated). Fab Caltech:
+      'We fabricate our devices' (p.6 Methods), authors at Caltech and the Jet Propulsion Laboratory (Caltech); 'The
+      device nanofabrication was performed at the Kavli Nanoscience Institute (KNI) at Caltech' (p.7 Acknowledgment):
+      facility Kavli Nanoscience Institute. Wafer: commercial NANOLN x-cut 700 nm MgO-doped LN with SiO2 buffer (note
+      only)."
+    why: 'p.4 Fig. 3 bottom panel render: OPO1 data and curve near (1050 nm pump, ~1.93 um signal); identity still not
+      stated (p.2-3), so the two rows stay separate; note records the consistency for users'
+  cmp_lit_zaman2008_fe_inp_highmesa_faraday_wg:
+    notes: "Waveguide Faraday rotator for a polarization-independent isolator (p.8-9). Two fabricated waveguides
+      (SEM-labelled widths 1.39 and 1.46 um, Fig. 10) with zero-birefringence peaks about 60 nm apart; the loss was
+      measured on 'a waveguide with cleaved facets' without saying which. Not entered (no registry parameter):
+      zero-birefringence modal Verdet coefficient 100 deg/cm/T at 1540 nm (fit of theory to the measured modal Verdet
+      spectra, 50 mT oscillating field, p.9, Fig. 10); Faraday-rotator figure of merit 23 deg/dB at 1540 nm in 1 T (p.9).
+      Fab empty: 'High-mesa Faraday rotator waveguides were fabricated and tested' (passive, p.8), no org named. No
+      facility named. Invited review; only the authors' own uncited Section V results are entered (values of other groups
+      in Sections II-IV and Table I are cited work). The fabrication and measurement sentences of this waveguide carry no
+      citation; the authors' earlier paper titled 'Faraday rotation in an InP waveguide' (ref. [25]) is cited only for
+      the material Verdet data of Fig. 8. The simulated high-mesa MMI isolator / circulator is not entered: the paper
+      introduces that design form with the authors' 2006 circulator proposal (ref. [31], p.8)."
+    why: 'p.8 Sec. V intro cites [31] for the high-mesa design form; p.8-9 Sec. V-A fabrication / loss sentences uncited;
+      [25] cited only at p.7 Fig. 8. Note updated after the MMI design row is removed'
+metrics:
+  cmp_lit_ronn2020_edwa_l1_1p2mm-m2:
+    basis: author_estimate
+    notes: "Printed 1.07 +/- 1.5 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, e.g. (0.54 - 0.41) / 0.12 cm = 1.08 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input. The printed uncertainty exceeds the
+      value."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gmod = (SEmax - alpha_tot) / L for all eight rows (checked to +/- 0.04 dB/cm);
+      alpha_tot is author_estimate (assumed Gamma_tt ~ 0.095), so the gain is author_estimate, not derived'
+  cmp_lit_ronn2020_edwa_l1_1p6mm-m2:
+    basis: author_estimate
+    notes: "Printed 1.35 +/- 1.13 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (1.00 - 0.78) / 0.16 cm = 1.38 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l2_1p2mm-m2:
+    basis: author_estimate
+    notes: "Printed 1.1 +/- 1.69 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (1.00 - 0.87) / 0.12 cm = 1.08 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input. The printed uncertainty exceeds the
+      value."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l2_1p6mm-m2:
+    basis: author_estimate
+    notes: "Printed 1.85 +/- 1.27 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (1.96 - 1.66) / 0.16 cm = 1.88 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l3_1p2mm-m2:
+    basis: author_estimate
+    notes: "Printed 2.63 +/- 1.46 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (1.43 - 1.11) / 0.12 cm = 2.67 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l3_1p6mm-m2:
+    basis: author_estimate
+    notes: "Printed 2.2 +/- 1.1 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (2.48 - 2.13) / 0.16 cm = 2.19 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l4_1p2mm-m2:
+    basis: author_estimate
+    notes: "Printed 2.82 +/- 2.07 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (1.76 - 1.42) / 0.12 cm = 2.83 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ronn2020_edwa_l4_1p6mm-m2:
+    basis: author_estimate
+    notes: "Printed 2.65 +/- 1.55 dB/cm (Table 2). The Table 2 gains equal (signal enhancement - calculated channel loss)
+      / length, here (3.13 - 2.70) / 0.16 cm = 2.69 dB/cm; the channel loss is calculated with an assumed average taper
+      confinement factor of about 0.095 (p.5), so the gain rests on an assumed input."
+    why: 'p.6 Table 2 + p.5 Eq. (3): gain rests on the author_estimate channel loss'
+  cmp_lit_ledezma2023_opo_fig2-m4:
+    statistic: best
+    condition: pump depletion = internal efficiency (pump power at the start minus the end of the gain section over the
+      start), measured on the transmitted pump; maximum over the pump sweep (peak powers)
+    why: 'p.2 ''~75% is observed''; p.3 Fig. 2(d) render: the measured points plateau at 70-75 % and reach ~75 % only near
+      180-210 mW, so the value is the sweep maximum (as m2 / m3)'
+delete_components:
+- id: cmp_lit_zaman2008_mmi_isolator_design
+  why: 'p.8 Sec. V intro: ''The first is a high-mesa design form [31]''; ref. [31] is the authors'' own PTL 2006
+    ''Proposal for a polarization-independent integrated optical circulator'' and the Fig. 13 device is the four-port
+    isolator / circulator. Invited review: a device section introduced with the authors'' own paper counts as
+    reproduced even when the value sentences are uncited (heck2010 / tsuchizawa2005 ruling). Drops m1 (18 dB) and m2
+    (~1.2 dB)'
+add_components:
+- component_id: cmp_lit_ledezma2023_opo5
+  source_id: lit:ledezma2023
+  class: frequency_converter.other
+  label: Doubly-resonant PPLN nanophotonic OPO 'OPO5' (signal near 1.54 um, idler near 3.24 um; more than an octave
+    apart)
+  row_kind: fabricated
+  platform: lnoi_rib
+  core_material: x-cut MgO-doped LiNbO3 700 nm (NANOLN) on SiO2 buffer, e-beam lithography + Ar+ dry etch 250 nm; 2.5 um
+    wide inside the resonator, 2.3 um input / output waveguides
+  fab_org_ids: org_caltech
+  facility_org_ids: org_kavli_nanoscience_institute
+  tags: opo;chi2;ppln;tfln;mid_ir;doubly_resonant;pulsed
+  verified_on: '2026-12-04'
+  notes: "Doubly-resonant OPO of the same chip and cavity design as the other OPO rows of this paper (5 mm poled
+    section, ~10 GHz FSR, identical adiabatic couplers; p.1, p.6); poling period not stated. The OPO whose signal and
+    idler are separated by more than an octave, idler well into the mid-infrared (p.2, Fig. 3). Pump wavelength of the
+    labelled spectrum not printed. Fab Caltech: 'We fabricate our devices' (p.6 Methods), authors at Caltech and the Jet
+    Propulsion Laboratory (Caltech); 'The device nanofabrication was performed at the Kavli Nanoscience Institute (KNI)
+    at Caltech' (p.7 Acknowledgment): facility Kavli Nanoscience Institute. Wafer: commercial NANOLN x-cut 700 nm
+    MgO-doped LN with SiO2 buffer (note only)."
+  why: 'miss: p.4 Fig. 3 top panel prints 1537 nm and 3236 nm labels on the OPO5 (orange) spectrum; p.2 text names OPO5
+    as the more-than-octave device; a fabricated OPO with its own printed result'
+add_metrics:
+- metric_id: cmp_lit_ledezma2023_opo5-m1
+  component_id: cmp_lit_ledezma2023_opo5
+  parameter: center_wavelength_nm
+  value: '1537'
+  unit: nm
+  condition: signal wavelength of the labelled OPO5 output spectrum (pulsed pump near 1 um; pump wavelength of this
+    spectrum not printed)
+  method: direct
+  basis: measured
+  locator: p.4 Fig. 3 (top panel); p.2
+  notes: Printed figure label '1537 nm' on the measured OPO5 spectrum.
+  why: 'miss: OPO5 signal label, p.4 Fig. 3 render'
+- metric_id: cmp_lit_ledezma2023_opo5-m2
+  component_id: cmp_lit_ledezma2023_opo5
+  parameter: center_wavelength_nm
+  value: '3236'
+  unit: nm
+  condition: idler wavelength of the labelled OPO5 output spectrum (same spectrum as the 1537 nm signal)
+  method: direct
+  basis: measured
+  locator: p.4 Fig. 3 (top panel); p.2
+  notes: Printed figure label '3236 nm' on the measured OPO5 spectrum; 1/1537 + 1/3236 implies a pump near 1042 nm,
+    inside the 1020-1070 nm pump axis of the bottom panel.
+  why: 'miss: OPO5 idler label, p.4 Fig. 3 render'

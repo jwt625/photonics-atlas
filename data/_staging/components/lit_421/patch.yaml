@@ -1,0 +1,69 @@
+# Audit patch lit_421 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_421-audit.md).
+# 49 metrics: 49 ok / 0 imprecise / 0 wrong; 8 components: 8 ok / 0 imprecise / 0 wrong. 1 miss added (1 component,
+# 1 metric). After the patch: 9 components, 50 metrics.
+# liang2022a: the p.4 '~10 dB per facet' lensed-fiber coupling estimate entered as a facet row (author_estimate,
+# band unspecified), the two amplifier notes point to it. Coordinator may drop the three ops if it keeps the
+# distiller's notes-only call (audit question 1).
+components:
+  cmp_lit_liang2022a_er_lnoi_ta2o5_clad_amp_10cm:
+    notes: 'Fab empty: the waveguide ''is fabricated using'' the PLACE technique with details ''in our previous works''
+      (p.3), but the authors are at two orgs (East China Normal University and the Shanghai Institute of Optics and Fine
+      Mechanics, p.1), so no single own org. No facility named; the acknowledgment thanks two individuals only (p.9). Platform
+      lnoi_strip from the Fig. 1(a) cross-section (trapezoidal LN core on SiO2, no slab). Input / output facets prepared
+      by FIB milling (Fig. 1(c) SEM). Coupling: lensed fibers, coupling ''estimated to be ~10 dB per facet'' (p.4); all
+      powers are on-chip values converted with that estimate (lensed-fiber facet row of this paper). Sibling without cladding:
+      air-clad row. Not entered: gain vs signal power at 50 mW pump (Fig. 4; about 21 dB at -24 dBm falling to about -2
+      dB near +1 dBm, no saturation power defined or printed); per-wavelength inset gains of Fig. 4 (figure-only, about
+      +/- 1 dB reading); simulated gain maps and quenched-ion fractions (Fig. 5, model with spectroscopic inputs from bulk
+      Er:LN references); noise figure and output power not reported.'
+    why: consequence of the added lensed-fiber facet row
+  cmp_lit_liang2022a_er_lnoi_air_clad_amp_10cm:
+    notes: 'Fab empty: the waveguide ''is fabricated using'' the PLACE technique with details ''in our previous works''
+      (p.3), but the authors are at two orgs (East China Normal University and the Shanghai Institute of Optics and Fine
+      Mechanics, p.1), so no single own org. No facility named; the acknowledgment thanks two individuals only (p.9). Comparison
+      sibling of the Ta2O5-clad amplifier (same wafer and process). Whether it is the same chip before cladding deposition
+      is not stated. Lensed-fiber coupling ''estimated to be ~10 dB per facet'' (p.4); powers are on-chip values converted
+      with that estimate (lensed-fiber facet row of this paper). No value printed in the text for this amplifier; the gain
+      row is read off Fig. 3.'
+    why: consequence of the added lensed-fiber facet row
+add_components:
+- component_id: cmp_lit_liang2022a_lensed_fiber_facet
+  source_id: lit:liang2022a
+  class: fiber_chip_coupler.edge
+  label: Lensed fiber to FIB-milled Er:LNOI (Z-cut, PLACE) waveguide facet (pump and signal, both amplifiers)
+  row_kind: fabricated
+  host_device_ids: ''
+  platform: lnoi_strip
+  core_material: Er3+-doped Z-cut LiNbO3 600 nm film on 2 um SiO2 / 0.5 mm Si; fully etched trapezoidal core (PLACE), top
+    width 2 um, bottom width 6 um; facet prepared by focused-ion-beam milling
+  cladding: ''
+  fab_org_ids: ''
+  facility_org_ids: ''
+  process_name: ''
+  test_structure: 'false'
+  tags: edge_coupler;lensed_fiber;tfln;fib_facet
+  verified_on: '2026-12-04'
+  notes: 'Fab empty: the waveguide ''is fabricated using'' the PLACE technique with details ''in our previous works'' (p.3),
+    but the authors are at two orgs (East China Normal University and the Shanghai Institute of Optics and Fine Mechanics,
+    p.1), so no single own org. No facility named. Input and output facets prepared by FIB milling (p.3, Fig. 1(c) SEM of
+    the Ta2O5-clad guide). The paper gives one coupling estimate for both lensed fibers and uses it to convert every pump
+    and signal power of both amplifiers (Ta2O5-clad and air-clad) to on-chip values (p.4).'
+  why: 'miss (judgment call 2): p.4 prints a per-facet coupling estimate for the setup and converts all powers with it;
+    same-group Er:TFLN precedents keep such values as a facet row (zhou2021a 10 dB / 7.3 dB per facet author_estimate, bao2024,
+    luo2021); the value applies to both chips, so the identity is not ambiguous'
+add_metrics:
+- metric_id: cmp_lit_liang2022a_lensed_fiber_facet-m1
+  component_id: cmp_lit_liang2022a_lensed_fiber_facet
+  parameter: insertion_loss_db
+  value: '10'
+  unit: dB
+  qualifier: approx
+  band: unspecified
+  scope: per_facet
+  condition: lensed fiber to FIB-milled facet, input and output; one value for the 976 nm pump and the C-band signal paths
+  method: unspecified
+  basis: author_estimate
+  locator: p.4
+  notes: Printed 'estimated to be ~10 dB per facet' for both lensed fibers; how it was obtained is not stated. One value
+    for both bands, no wavelength given (band unspecified).
+  why: 'miss: p.4 coupling estimate (author_estimate: printed as an estimate, origin not stated)'

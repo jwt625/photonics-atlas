@@ -1,0 +1,61 @@
+# Audit patch lit_423 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_423-audit.md).
+# 78 metrics: 76 ok / 2 imprecise / 0 wrong; 16 components: 15 ok / 1 imprecise / 0 wrong. 1 miss added.
+# After the patch: 16 components, 79 metrics.
+# Fixes: guo2022a measured loaded Q 126 million of the 135 MHz spiral added (printed twice, the value the paper
+# pairs with its intrinsic Q and loss; 151 million of p.3 / Fig. 3(b) kept as a conflict note); E-DBR laser notes
+# no longer carry a registry id or a person's name; kurczveil2016 Fig. 3 mode-spacing rows no longer cite Fig. 3(b),
+# whose trace shows peaks about 0.38 nm apart, not the printed 0.08 nm.
+components:
+  cmp_lit_guo2022a_edbr_laser:
+    notes: 'Fab UC Santa Barbara (borderline): the passive fabrication sentence names no org; the acknowledgments thank
+      three people at three orgs for their respective contributions to the design, fabrication and packaging of the
+      E-DBR laser, the second named (fabrication in that order) at UCSB (p.7); the laser authors are at UCSB. Packaged
+      with a thermistor and TEC for edge coupling to the resonator chip (p.6). Operated at about 232 mA and 22.5 C for
+      the experiment (p.7). Not entered: instantaneous linewidth 400 Hz and on-chip power over 10 mW (p.3, credited to
+      the authors'' earlier paper, ref. 10); measured about 5 GHz reflection bandwidth of the E-DBR (p.6, a frequency
+      width with no level stated; no reflector / laser parameter in GHz); free-running frequency-noise and tuning-map
+      values (figures only, Fig. 2 / Fig. 3(b)).'
+    why: 'notes are read by atlas users: the staged note named the registry id (org_ucsb) and a thanked person; rewritten
+      in plain words, and the order of the p.7 acknowledgment ("respective contributions in the design, fabrication,
+      and packaging") added as the basis of the borderline fab'
+  cmp_lit_guo2022a_spiral_135mhz:
+    notes: 'Fab empty: ''fabricated on 200 mm wafers at a CMOS foundry'', foundry not named (p.3, p.6). Loaded Q: the
+      paper prints 126 million twice (p.3, p.6 Methods, paired with the 164 million intrinsic Q and the 0.17 dB/m loss)
+      and 151 million for the same 135 MHz resonator in the p.3 Fig. 3 text and the Fig. 3(b) legend; 126 million is
+      entered, the conflict is not explained in the paper. Not entered: core thickness 100 nm (p.6, sentence citing
+      ref. 12) against 90 nm Si3N4 for the laser with which it shares the cross-section (p.3, p.6); thermal tuning
+      about GHz/K (cited refs. 11, 12). The length / area / bend-radius sentence also cites ref. 12 (design of this
+      spiral).'
+    why: 'follows the added loaded-Q row (m7): the staged note said loaded Q was not entered'
+metrics:
+  cmp_lit_kurczveil2016_qd_m8_fig3-m1:
+    locator: p.6 Sec. 3
+    notes: 'Printed ''small channel spacing of the cavity (0.08 nm, 14.3 GHz)''. The Fig. 3(b) trace (linear scale,
+      114 mA) shows peaks about 0.38 nm apart between 1294 and 1302 nm (reading), which the text does not explain; the
+      printed value is entered.'
+    why: 'p.6 Fig. 3(b) render (5x crop, 107.8 px/nm): about 21 peak intervals over 8 nm, i.e. about 0.38 nm (about
+      68 GHz), so the figure does not show the 0.08 nm spacing the staged locator cited it for; flag the source
+      inconsistency in notes (D417 style)'
+  cmp_lit_kurczveil2016_qd_m8_fig3-m2:
+    notes: 'Printed 14.3 GHz with 0.08 nm (p.6). The Fig. 3(b) trace shows peaks about 0.38 nm apart (reading), which
+      the text does not explain; the printed value is entered.'
+    why: 'same Fig. 3(b) inconsistency as m1, noted on the GHz row'
+add_metrics:
+- metric_id: cmp_lit_guo2022a_spiral_135mhz-m7
+  component_id: cmp_lit_guo2022a_spiral_135mhz
+  parameter: q_loaded
+  value: '126000000'
+  unit: '1'
+  wavelength_nm: '1548'
+  wavelength_inferred: 'true'
+  condition: spiral used for SIL and PDH locking
+  basis: measured
+  locator: p.6 Methods; p.3
+  notes: 'Printed ''The loaded (intrinsic) Q is measured to be 126 (164) million'' (p.6) and ''a measured loaded Q of
+    126 million'' (p.3; the ref. 12 citation in that sentence attaches to the fiber-laser comparison). The p.3 Fig. 3
+    text and the Fig. 3(b) legend print 151 million for the same 135 MHz resonator; the paper does not explain the
+    difference. Wavelength not stated with the value; 1548 nm operating wavelength of the system.'
+  why: 'miss: the paper prints 126 million twice as its own measurement and uses it with the intrinsic Q for the
+    0.17 dB/m loss; a conflicting second print for a clearly identified device keeps the value with the conflict in
+    notes (D417 tossoun2024), D159 does not apply (no sample-identity ambiguity), D259 does not apply (the ref. 12
+    citation follows the fiber-laser comparison, p.3)'

@@ -1,0 +1,24 @@
+# Audit patch lit_424 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_424-audit.md).
+# 51 metrics: 49 ok / 2 imprecise / 0 wrong; 12 components: 12 ok. No misses.
+# After the patch: 12 components, 51 metrics.
+# Fixes: liu2022i coil propagation-loss notes record that the printed dB/m values do not follow from the printed
+# intrinsic Q, FSR and 4.0 m round trip (group index c / (FSR x L) about 1.53 gives about 0.34 dB/m at 1550 nm and
+# about 0.22 dB/m at 1319 nm), which supports author_estimate on both rows, including the critically coupled 1319 nm coil.
+metrics:
+  cmp_lit_liu2022i_coil_1550-m3:
+    notes: 'Printed 0.39 dB/m, converted to dB/cm; computed by the authors from the intrinsic Q with a group index
+      that is not printed. The printed FSR (49.1 MHz) and 4.0 m round trip give a group index of about 1.53, with
+      which the 80 million intrinsic Q corresponds to about 0.34 dB/m, not 0.39 dB/m: the conversion inputs are not
+      stated.'
+    why: 'p.3 Sec. 2, p.2 Sec. 1: alpha = 2 pi n_g / (lambda Q_i), n_g = c / (FSR L) = 299792458 / (49.1e6 x 4.0) =
+      1.526, alpha = 0.0773 /m = 0.336 dB/m; the printed value rests on unstated inputs (rule 4 author_estimate kept),
+      inconsistency flagged in notes (D417 style)'
+  cmp_lit_liu2022i_coil_1319-m3:
+    notes: 'Printed 0.16 dB/m, converted to dB/cm; computed by the authors from the intrinsic Q with a group index
+      that is not printed. The printed FSR (48.9 MHz) and 4.0 m round trip give a group index of about 1.53, with
+      which the 142 million intrinsic Q at 1319 nm corresponds to about 0.22 dB/m, not 0.16 dB/m (any group index
+      above the 1.45 of the oxide cladding gives more than 0.21 dB/m): the conversion inputs are not stated, so the
+      loss stays an estimate although the intrinsic Q itself is measured at critical coupling.'
+    why: 'p.3 Sec. 2: n_g = 299792458 / (48.9e6 x 4.0) = 1.533, alpha = 2 pi x 1.533 / (1.319e-6 x 142e6) = 0.0514 /m =
+      0.223 dB/m; unlike puckett2021 (D463, loss derived from a critically coupled Q_i) the printed loss here cannot be
+      reproduced from the paper''s own values, so author_estimate stays (rule 4); inconsistency flagged in notes'

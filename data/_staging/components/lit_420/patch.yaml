@@ -1,0 +1,95 @@
+# Audit patch lit_420 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_420-audit.md).
+# 86 metrics: 82 ok / 4 imprecise / 0 wrong; 14 components: 12 ok / 2 imprecise / 0 wrong. 2 misses added.
+# After the patch: 14 components, 88 metrics, 8 attributes.
+# Fixes: espinola2005 platform soi_strip -> soi on both rows (photonic wire, etch depth not stated); park2024 OPO
+# on-chip threshold basis author_estimate (same coupling assumption as the diagnostic SHG and facet rows), two racetrack
+# locators p.4 -> p.5; luo2019 DFG condition wording. Misses: park2024 tunable-beamsplitter static ER read off
+# Fig. 1(b); luo2019 phase-matching design width (with its component note).
+components:
+  cmp_lit_espinola2005_si_wire_fwm_4p2mm:
+    platform: soi
+    notes: 'Fab: the devices were fabricated using the E-beam and CMOS process line at the IBM T.J. Watson Research Center
+      (p.5): fab IBM T.J. Watson Research Center (two of the five authors there). Unibond SOI wafer (supplier as printed,
+      note only). Inverse-taper / polymer mode converters at both ends for fiber coupling (no performance printed). Same
+      physical waveguide as the straight-waveguide row of this paper (loss there). Pumps are longitudinal modes of one multimode
+      Bragg-stabilized Fabry-Perot diode laser near 1435 nm (21.6 GHz mode spacing); idlers appear at the signal +/- n x
+      21.6 GHz (n = 1-5), so conversion offsets of 21.6-108 GHz are shown (p.7); the signal was tuned 1545.5-1555.5 nm with
+      nearly constant idler power (Fig. 4). Copropagating geometry; counterpropagating gives no detectable idler (Fig. 5(b)).
+      Idler power scales linearly with signal and quadratically with pump power (Fig. 6). Calculated phase mismatch 0.6
+      cm-1 (copropagating) and 41 cm-1 (counterpropagating): no registry parameter. Model inputs n2 and Aeff = 0.06 um2
+      are cited values (not entered). Polarization of the FWM measurement not stated. Platform soi: the paper calls the
+      guide a photonic wire and does not state the etch depth.'
+    why: 'p.5 Sec. 3: "single-mode silicon photonic-wire waveguide", 220 x 445 nm; no etch depth, slab or "strip" stated
+      in this paper (lit_391 audit / D898 photonic-wire precedent, D422 / D423: soi_strip needs a stated full etch)'
+  cmp_lit_espinola2005_si_wire_wg:
+    platform: soi
+    notes: 'Fab: the devices were fabricated using the E-beam and CMOS process line at the IBM T.J. Watson Research Center
+      (p.5): fab IBM T.J. Watson Research Center (two of the five authors there). Unibond SOI wafer (supplier as printed,
+      note only). Inverse-taper / polymer mode converters at both ends for fiber coupling (no performance printed). Same
+      physical waveguide as the FWM converter row of this paper. Sidewall roughness printed as ''<3 nm'' without the statistic
+      (rms or peak): not entered. How the propagation loss was measured is not described; the value is also the model input
+      of the efficiency calculation. Platform soi: the paper calls the guide a photonic wire and does not state the etch
+      depth.'
+    why: 'p.5 Sec. 3: photonic wire, etch depth not stated (same ground as the FWM row)'
+  cmp_lit_luo2019_ring_r50:
+    notes: 'Fab: the paper describes ''our device fabrication'' starting from the LNOI wafer, with a process similar to
+      the authors'' earlier work (p.1); all six authors are at the University of Rochester: fab University of Rochester.
+      Acknowledgments (p.4): work performed in part at the Cornell NanoScale Facility and at the Cornell Center for Materials
+      Research: facilities. Z-cut LNOI wafer from NANOLN (supplier, note only). Cached text is the arXiv v1 preprint of
+      the journal paper. Linear characterization of the ring used for modal-phase-matched SHG and DFG; its nonlinear results
+      are on the frequency-converter row of this paper (same physical ring). Fig. 2 shows a single TM mode family near 1550
+      nm; FSR not printed. Simulated phase matching of TM00 (1550 nm) and TM20 (775 nm) at a top width of about 690 nm in
+      a straight waveguide (Fig. 1(b)); the fabricated ring width is not printed or measured, so that simulated phase-matching
+      width is entered as the design width together with the Fig. 1(b) cross-section.'
+    why: consequence of the added design width row (-m16)
+metrics:
+  cmp_lit_park2024_racetrack-m6:
+    locator: p.2 Fig. 1(b); p.5
+    why: the TEC / FSR sentence (1.2 C over one FSR, from an independent cavity transmission measurement) is on p.5, not
+      p.4
+  cmp_lit_park2024_racetrack-m8:
+    locator: p.2 Fig. 1(b); p.5
+    why: 'same sentence as -m6: p.5, not p.4'
+  cmp_lit_park2024_opo-m1:
+    basis: author_estimate
+    notes: Printed 'approximately 50 mW' (text and caption); threshold referred to the FH input of the SHG section, not
+      to the SH pump. The on-chip FH power rests on the 32 % lensed-fiber coupling obtained by assuming negligible propagation
+      loss of the diagnostic waveguide (p.4, p.7).
+    why: p.3 Fig. 2(a) x axis is on-chip FH power, converted from fiber power with the 32 % coupling that the paper obtains
+      assuming negligible propagation loss (p.4, p.7); same basis as the diagnostic-waveguide 1000 %/W and the facet rows
+      of this paper (D462 / D514)
+  cmp_lit_luo2019_ring_shg-m6:
+    condition: DFG conversion rate as printed; it equals the generated difference-frequency power over the 105 uW telecom
+      pump launched on chip (480 pW / 105 uW = -53.4 dB); SH-mode pump 6.6 uW on chip
+    why: 'p.3: the paper prints "a conversion rate of about -53 dB" without defining it; the ratio reproduces from its 480
+      pW and 105 uW, so the condition should not say "as defined by the paper"'
+add_metrics:
+- metric_id: cmp_lit_park2024_tbs_mod-m8
+  component_id: cmp_lit_park2024_tbs_mod
+  parameter: extinction_db
+  value: '17'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1520'
+  condition: 'static (dc) ER: maximum over minimum of the normalized LO-path transmission (sum of the two BHD BS outputs,
+    equal output coupling assumed) over the 0-50 V sweep'
+  basis: extracted_from_figure
+  locator: p.2 Fig. 1(b); p.8
+  notes: 'Read off the Fig. 1(b) left panel: normalized maximum 1 near 8 V, minimum about 0.02 (+/- 0.01) near 46 V, so
+    about 17 dB (15-18 dB within the reading uncertainty); the text prints no extinction value.'
+  why: 'miss: modulator rows enter the static ER first; the Fig. 1(b) TBS sweep shows a full on-off swing (4x crop of the
+    p.2 render)'
+- metric_id: cmp_lit_luo2019_ring_r50-m16
+  component_id: cmp_lit_luo2019_ring_r50
+  parameter: width_nm
+  value: '690'
+  unit: nm
+  qualifier: approx
+  condition: ring waveguide top width for modal phase matching of TM00 (1550 nm) and TM20 (775 nm), from the straight-waveguide
+    simulation used as the design guideline for the ring (Fig. 1(b))
+  basis: design_target
+  locator: p.1; p.2 Fig. 1(b)
+  notes: Printed 'about 690 nm' for a 600 nm thick waveguide; the paper applies the simulated cross-section to the 50 um
+    radius ring ('a microring resonator with the same cross-section'). The fabricated ring width is not printed or measured.
+  why: 'miss (consistency): the distiller entered the Fig. 1(b) etch depth, slab and sidewall angle of the same simulated
+    cross-section as design geometry but left out its width; p.1 names that width as the phase-matching design point'

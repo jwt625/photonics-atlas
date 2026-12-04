@@ -1,0 +1,30 @@
+# Audit patch lit_434 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_434-audit.md).
+# 104 metrics: 97 ok / 5 imprecise / 2 wrong; 37 components: 37 ok. 0 misses added.
+# After the patch: 37 components, 102 metrics.
+# Fixes: yoshida2017 splice-loss rows include the fiber bundle (the authors count the 0.07 dB bundle loss in the
+# expected 0.15 dB splice-loss floor, p.8); hammond2021 Fig. 5 splitters lose the 9 um2 footprint (the 3 um x 3 um
+# design region is stated for the Sec. 6 examples only).
+metrics:
+  cmp_lit_yoshida2017_fused_fanout_7core-m3:
+    includes: MCF-to-fiber-bundle arc fusion splice and the fiber bundle up to its SMF outputs
+    why: "p.5 Sec. 2 / Fig. 4: the input power is the etched-MCF output before splicing and the output is read on the
+      bundle's SMFs; p.8 Sec. 3 adds the 0.07 dB bundle insertion loss to the 0.08 dB discharge-shift loss to get the
+      expected 0.15 dB splice-loss floor, so the printed splice loss contains the bundle loss"
+  cmp_lit_yoshida2017_fused_fanout_7core-m4:
+    includes: MCF-to-fiber-bundle arc fusion splice and the fiber bundle up to its SMF outputs
+    why: same measurement as -m3 (p.8 Sec. 3, 0.07 + 0.08 = 0.15 dB expected floor)
+  cmp_lit_yoshida2017_fused_fanout_7core-m5:
+    includes: MCF-to-fiber-bundle arc fusion splice and the fiber bundle up to its SMF outputs
+    why: same measurement as -m3 (p.8 Sec. 3)
+  cmp_lit_yoshida2017_fused_fanout_7core-m6:
+    includes: MCF-to-fiber-bundle arc fusion splice and the fiber bundle up to its SMF outputs
+    why: same measurement as -m3 (p.8 Sec. 3)
+  cmp_lit_yoshida2017_fused_fanout_7core-m7:
+    includes: MCF-to-fiber-bundle arc fusion splice and the fiber bundle up to its SMF outputs
+    why: same measurement setup as -m3 (p.7 Sec. 3, Fig. 8(a))
+delete_metrics:
+- id: cmp_lit_hammond2021_tsplit_fig5_nominal-m3
+  why: "p.12-13: the 3 um x 3 um design region is stated for the Sec. 6 examples (p.13); the Sec. 5 robust-optimization
+    splitters of Fig. 5 have no stated design region, so a 9 um2 footprint would be an assumption"
+- id: cmp_lit_hammond2021_tsplit_fig5_robust-m4
+  why: same as tsplit_fig5_nominal (p.12-13; design region of the Sec. 5 example not stated)

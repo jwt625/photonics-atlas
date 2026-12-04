@@ -1,0 +1,20 @@
+# Audit patch lit_432 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_432-audit.md).
+# 55 metrics: 53 ok / 2 imprecise / 0 wrong; 10 components: 10 ok / 0 imprecise / 0 wrong. 0 misses added.
+# After the patch: 10 components, 55 metrics.
+# Fixes: manolatou1999a ideal-CMT drop peak of Fig. 6(b) is about 0.63, not 0.60; single-square drop-loss bound
+# condition no longer claims the through port stays below 25 % (Fig. 5(b) |T|^2 minimum about 0.37).
+metrics:
+  cmp_lit_manolatou1999a_two_square_channel_drop-m2:
+    value: '63'
+    notes: Fig. 6(b) read about 0.63 (line peak just above the 0.6 tick; reading uncertainty about +/-0.02); wavelength
+      from the plot axis.
+    why: 'p.8 Fig. 6(b), |D_R|^2 panel read at 600 dpi: frame 0 / 1 at 652.5 / 36.5 px, curve peak centre about 263.5 px
+      -> 0.63; the staged 0.60 sits at the edge of its own +/-0.03 band'
+  cmp_lit_manolatou1999a_square_resonator_four_port-m4:
+    condition: 'single square at resonance: drop ports D_L and D_R and the reflected output R each about 0.15 in Fig. 5(b);
+      printed bound ''all four ports below 25 %'''
+    notes: printed 'the output at all four ports is below 25%'; -10 log10(0.25) = 6.02 dB. Fig. 5(b) shows D_R about 0.15
+      (about 8 dB), while the through port T dips only to about 0.37, so the printed bound holds for R, D_L and D_R but
+      not for T.
+    why: 'p.7 Fig. 5(b) render: |T|^2 minimum about 0.37, above the 25 % the text prints for all four ports; the staged
+      condition asserted the bound for the transmitted output as well'

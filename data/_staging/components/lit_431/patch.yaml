@@ -1,0 +1,29 @@
+# Audit patch lit_431 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_431-audit.md).
+# 87 metrics: 86 ok / 1 imprecise / 0 wrong; 16 components: 15 ok / 1 imprecise / 0 wrong. 0 misses added.
+# After the patch: 16 components, 87 metrics.
+# Fixes: rasras2009 filter note no longer presents the 25 MHz notch-position control (cited to the authors' ref. [4])
+# as this paper's result; marpaung2015 SBS gain sweep condition no longer ties the 0.8-11.6 dB span to the 24 dBm
+# pump of the centre-frequency tuning measurements.
+components:
+  cmp_lit_rasras2009_pole_zero_notch_filter:
+    notes: 'MZI with tunable input / output couplers and two tunable all-pass (APF) rings in each arm (rings of one arm
+      turned off by their internal tunable MZ couplers), all thermo-optic. Measured response normalized to an adjacent straight
+      waveguide. Fab BAE Systems: ''The device was entirely fabricated at BAE Systems CMOS foundry'' (p.3 Sec. IV-A); heaters
+      by standard CMOS metallization (p.3). Conflict: the single-notch 3-dB bandwidth is printed as 625 MHz in the results
+      (p.4 Sec. IV-C) and the introduction (p.1) but as 0.6350 GHz in the abstract and 635 MHz in the summary (p.5); the
+      results-section value is entered. Footprint: abstract 1.75 mm2, text 5.0 mm x 0.35 mm (1.8 mm2). RF-domain results
+      of the microwave photonic link (off-chip LiNbO3 dual-drive modulator, optical amplifier, detector, TIA) are notes
+      only: average RF 3-dB notch bandwidth 910 MHz, null depths better than 30 dB, RF notch tuned from 2 to 15 GHz (setup-limited)
+      (p.5, Fig. 9). The temperature-controlled copper block holding the notch position within 25 MHz is cited to the authors''
+      earlier filter paper (ref. [4], p.5), not a result of this paper. Calculated design curves and coupling coefficients
+      (Fig. 2, Fig. 3, Table I) not entered.'
+    why: 'p.5 Sec. IV-D: ''allowed controlling the notch position to within 25 MHz [4]'' carries a citation to the authors''
+      2007 JLT filter paper; the staged note presented it as a Fig. 9 result of this paper (cited values stay out or are
+      labelled as cited)'
+metrics:
+  cmp_lit_marpaung2015_as2s3_sbs_gain-m1:
+    condition: peak SBS gain of the probe over the pump-power sweep of the bandwidth-reconfiguration measurement (pump power
+      varied to set the gain; the 24 dBm facet pump of the same section is the setting of the centre-frequency tuning measurements)
+    why: 'p.4 Sec. 4: ''the pump wavelength and power at the facet ... were kept at 1550.43 nm and 24 dBm'' belongs to the
+      centre-frequency tuning paragraph; the 0.8-11.6 dB span comes from ''we tuned the SBS pump to achieve gain variation'',
+      so 24 dBm is not the condition of this range'

@@ -1,0 +1,152 @@
+# Audit patch lit_435 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_435-audit.md).
+# 57 metrics: 55 ok / 2 imprecise / 0 wrong; 9 components: 6 ok / 3 imprecise / 0 wrong. 1 miss added (design row
+# with 5 metrics). After the patch: 10 components, 62 metrics.
+# Fixes: sarmientomerenguel2015 fab set to the Institut d'Electronique Fondamentale (the acknowledgment names its
+# CTU-IEF-Minerve nano-center as the place of fabrication; the centre itself is still missing from the registry);
+# chen2017a uniform-design peak wavelength re-read (Fig. 5); sarmientomerenguel2015 Fig. 6 note lists every point below
+# 20 dB; jinguji1996 10 GHz frequency multi/demultiplexer design added on the same footing as the 1.3 / 1.55 um design.
+components:
+  cmp_lit_sarmientomerenguel2015_pol_controller:
+    fab_org_ids: org_institut_delectronique_fondamentale
+    notes: "Fab: the acknowledgment states the fabrication was performed at the nano-center CTU-IEF-Minerve (p.5), the
+      clean-room centre of the Institut d'Electronique Fondamentale, the affiliation of four of the authors (p.1). The
+      centre itself has no registry entry yet, so no facility is entered. The French RENATECH network appears in the
+      funding list only. Waveguide birefringence n_TE - n_TM = 0.45 (p.2). Two heaters tuned iteratively to minimize
+      the power in the orthogonal state (p.3). Not entered (no parameter for this class): total tuning power about 300
+      mW on average, about 700 mW peak (p.3); estimated Poincare-sphere coverage 98 % (p.4); PER range about 40 dB
+      across the C band (difference of the +20 dB and -20 dB states, p.4). Output read with a free-space objective,
+      rotatable polarizer and IR camera; maximum measurable PER about 25 dB after calibration on reference straight
+      waveguides (p.3). The rotator and the polarization phase shifter have their own rows."
+    why: "p.5 Acknowledgment 'The fabrication of the device was performed at the nano-center CTU-IEF-Minerve': a stated
+      place of fabrication; the centre carries the IEF name and four authors are at the Institut d'Electronique
+      Fondamentale (p.1 affiliations), so fab is the parent org (bucio2017 precedent: stated place -> parent org as fab,
+      named centre as facility); the centre is not in organizations.csv / org_aliases.csv (no 'Minerve' or 'CTU' row),
+      so facility stays empty for the org round"
+  cmp_lit_sarmientomerenguel2015_rotator:
+    fab_org_ids: org_institut_delectronique_fondamentale
+    notes: "Fab: the acknowledgment states the fabrication was performed at the nano-center CTU-IEF-Minerve (p.5), the
+      clean-room centre of the Institut d'Electronique Fondamentale, the affiliation of four of the authors (p.1). The
+      centre itself has no registry entry yet, so no facility is entered. The French RENATECH network appears in the
+      funding list only. Vertical symmetry broken by two subwavelength trenches placed about 60 nm from the waveguide
+      sidewall (p.2, Fig. 1(c)); the controller only needs each rotator to give -4.7 dB < PER < 4.7 dB for horizontal
+      input (Eq. (1), p.2). The individual rotator insertion loss of about 0.7 dB is cited to ref. [17] and not
+      entered. Single-rotator PER plotted in Fig. 6 (test structure on the same chip, p.3)."
+    why: p.5 Acknowledgment names the IEF nano-center as the place of fabrication (same ruling as the controller row)
+  cmp_lit_sarmientomerenguel2015_tpps:
+    fab_org_ids: org_institut_delectronique_fondamentale
+    notes: "Fab: the acknowledgment states the fabrication was performed at the nano-center CTU-IEF-Minerve (p.5), the
+      clean-room centre of the Institut d'Electronique Fondamentale, the affiliation of four of the authors (p.1). The
+      centre itself has no registry entry yet, so no facility is entered. The French RENATECH network appears in the
+      funding list only. Uses the opposite thermo-optic coefficients of SiO2 and SU-8 to tune the phase between the TE
+      and TM modes (p.2, Eq. (2)); heaters are 2 um wide Cr-Au strips beside the waveguide. Printed tuning rates are in
+      rad/W of polarization phase; P_pi rows are computed from them. The 70 rad/W value comes from a single-phase-shifter
+      test structure without rotators, the 20 rad/W value from the full controller (p.3-4)."
+    why: p.5 Acknowledgment names the IEF nano-center as the place of fabrication (same ruling as the controller row)
+metrics:
+  cmp_lit_chen2017a_dual_etch_uniform_gc_design-m1:
+    wavelength_nm: '1309'
+    notes: Read from the simulated curve in Fig. 5, reading uncertainty about +/- 2 %; peak position about 1309 nm (+/- 2
+      nm) read from the same plot.
+    why: 'p.6 Fig. 5 render, 2.5x crop: grid lines 1.30 / 1.31 um at 122 px per 10 nm, the uniform-design peak sits about
+      10 px left of the 1.31 um line (1309 nm, 69.4 %); 1312 nm was outside the read position (the apodised peak is at
+      about 1306 nm)'
+  cmp_lit_sarmientomerenguel2015_pol_controller-m3:
+    notes: Read from Fig. 6, reading uncertainty about +/- 0.5 dB (lowest point about 18.5-18.7 dB at 1540 nm). The text says
+      the controller can be tuned to extinction ratios better than 20 dB in the full C band (p.4); the plotted points at
+      1530, 1540, 1547, 1549 and 1570 nm sit below 20 dB (about 18.5-19.6 dB), the others at about 20-21.6 dB.
+    why: 'p.4 Fig. 6 render, 3x crop (14.7 px/dB): green points at 1530 / 1540 / 1547 / 1548 / 1549 / 1550 / 1551 / 1552 /
+      1553 / 1560 / 1570 nm read 19.3 / 18.5 / 19.6 / 20.4 / 19.3 / 21.6 / 19.9 / 21.4 / 21.4 / 21.4 / 19.2 dB; the note
+      named only three of the sub-20 dB points'
+add_components:
+- component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  class: wdm.cascaded_mzi
+  label: Optical frequency multi/demultiplexer with flattened passbands and stopbands, 10 GHz period, four point-symmetric
+    MZI stages, design
+  row_kind: design
+  host_device_ids: ''
+  platform: ''
+  core_material: not stated for this design; directional couplers treated as wavelength-independent over the 10 GHz
+    period (p.8)
+  cladding: ''
+  fab_org_ids: ''
+  facility_org_ids: ''
+  process_name: ''
+  test_structure: ''
+  tags: mzi;frequency_filter;interleaver;design
+  verified_on: '2026-12-04'
+  notes: "Four single-stage MZI basic circuits joined by two point-symmetry connections (couplers C1, C2, C3, C2, C1;
+    p.8, Fig. 12(a)); coupler angles optimized with the Frechet-Powell method to theta1 = 0.1882 pi, theta2 = 0.8626 pi,
+    theta3 = 0.3764 pi (no registry parameter for a coupler angle on this class). Simulated spectra in Fig. 12(b)
+    (lossless model, relative optical frequency). Platform not stated for this design. Not fabricated in this paper (the
+    measured filters of Sec. V are the WINC, WINS and 1.3 / 1.55 um multiplexer, credited to the authors' earlier
+    papers)."
+  why: 'miss: p.8 Sec. IV-C and Fig. 12 hold a fully specified design (period 10 GHz, path difference 2.07 mm, coupler
+    angles) with simulated stopband levels readable on the logarithmic panel, the same footing on which the batch entered
+    the 1.3 / 1.55 um multiplexer design from Fig. 11; equal treatment of the two Sec. IV design examples'
+add_metrics:
+- metric_id: cmp_lit_jinguji1996_freq_mux_10ghz_design-m1
+  component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  parameter: fsr_ghz
+  value: '10'
+  unit: GHz
+  condition: frequency period of the filter response, set by the path difference
+  basis: author_estimate
+  locator: p.8 Sec. IV-C
+  verified_on: '2026-12-04'
+  notes: Printed 'The frequency period is set at 10 GHz' (design value; the path difference 2.07 mm corresponds to it).
+  why: p.8 Sec. IV-C prints the design period 10 GHz (design-stated performance, not a computed result)
+- metric_id: cmp_lit_jinguji1996_freq_mux_10ghz_design-m2
+  component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  parameter: crosstalk_db
+  value: '25'
+  unit: dB
+  qualifier: approx
+  condition: cross-port attenuation in the stopbands at +/- 5 GHz relative frequency, highest level between the two nulls;
+    lossless transfer-matrix calculation
+  basis: simulated
+  locator: p.8 Fig. 12(b)
+  verified_on: '2026-12-04'
+  notes: Read from the logarithmic panel of Fig. 12(b) (simulated), reading uncertainty about +/- 1 dB; nulls near 4.4 and
+    5.6 GHz.
+  why: 'p.8 Fig. 12(b) render, 3x crop (12.1 px/dB): solid cross-port hump between the nulls peaks at about -25 dB'
+- metric_id: cmp_lit_jinguji1996_freq_mux_10ghz_design-m3
+  component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  parameter: crosstalk_db
+  value: '23.5'
+  unit: dB
+  qualifier: approx
+  condition: through-port attenuation in the stopband at 0 GHz relative frequency, highest level between the two nulls;
+    lossless transfer-matrix calculation
+  basis: simulated
+  locator: p.8 Fig. 12(b)
+  verified_on: '2026-12-04'
+  notes: Read from the logarithmic panel of Fig. 12(b) (simulated), reading uncertainty about +/- 1 dB; nulls near -0.6
+    and +0.5 GHz.
+  why: 'p.8 Fig. 12(b) render, 3x crop: dashed through-port hump at 0 GHz peaks at about -23.5 dB'
+- metric_id: cmp_lit_jinguji1996_freq_mux_10ghz_design-m4
+  component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  parameter: arm_length_increment_um
+  value: '2070'
+  unit: um
+  condition: path difference of each MZI stage
+  basis: derived
+  locator: p.8 Sec. IV-C
+  verified_on: '2026-12-04'
+  notes: Printed 'The path difference dL was 2.07 mm'; unit conversion mm -> um (design value).
+  why: p.8 Sec. IV-C prints dL = 2.07 mm (unit conversion, derived)
+- metric_id: cmp_lit_jinguji1996_freq_mux_10ghz_design-m5
+  component_id: cmp_lit_jinguji1996_freq_mux_10ghz_design
+  source_id: lit:jinguji1996
+  parameter: n_stages
+  value: '4'
+  unit: count
+  condition: four single-stage MZI basic circuits joined by two point-symmetry connections
+  basis: design_target
+  locator: p.8 Sec. IV-C; Fig. 12(a)
+  verified_on: '2026-12-04'
+  why: p.8 'The entire circuit is composed of four basic circuits'; the basic circuit is a single-stage MZI
