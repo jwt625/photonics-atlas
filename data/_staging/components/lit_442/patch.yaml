@@ -1,0 +1,129 @@
+# Audit patch lit_442 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_442-audit.md).
+# 67 metrics: 65 ok / 0 imprecise / 2 wrong; 6 components: 4 ok / 2 imprecise / 0 wrong; 14 attributes: 13 ok / 1
+# imprecise. 4 misses added. After the patch: 6 components, 69 metrics, 14 attributes.
+# Fixes: cao2018 90 nm etch depth deleted on both modulator rows (the paper prints 90 nm both as the etch and as the
+# slab, and its own simulated cross-section shows a slab of about 0.08 um under a step of about 0.12 um); MZM
+# electrode_type other -> tw_gsg (GSGSG traveling-wave rows of the merged table are tw_gsg); MZM simulated bandwidth
+# > 75 GHz added (same sentence as the entered simulated loss); zheng2020a ITO heater thickness and the 1 um cell
+# length on the ITO and p-i-n comparison designs added.
+components:
+  cmp_lit_cao2018_mzm_mod:
+    core_material: "Si 220 nm SOI on 2 um BOX; rib 550 nm wide (90 nm printed both as the rib etch and as the slab
+      thickness, see notes); lateral PN junction centred in the rib, n 3e17 / p 8.5e17 / n+ and p+ 1e20 cm-3
+      (simulation targets), n+ and p+ 1.125 / 1.025 um from the junction"
+    notes: "Fab: 'The device is fabricated by IME in a multiproject wafer (MPW) run with customized doping
+      concentration' (p.4). MZI with Y-splitters (not MMIs) and butt coupling for broadband operation, 180 um
+      arm-length difference for a sinusoidal spectral response; traveling-wave electrode with GSGSG pads on both ends
+      and a tapered section along the phase shifter (p.4-p.5). The phase shifter sits in both arms; measurements drive
+      one arm (p.5). Simulated design values (p.4, Fig. 5): the bandwidth above 75 GHz is entered as a simulated row;
+      about 1 dB extra loss at 1950 nm vs 1550 nm for the 1.5 mm phase shifter (p.6) is a model estimate, not entered.
+      The paper attributes the higher 1950 nm insertion loss mainly to metal absorption where the waveguide passes
+      under the metal (600 nm separation, p.6). No electro-optic bandwidth was measured: the 2 um high-speed detector
+      (rated above 12.5 GHz) limited the 1950 nm tests to 20 Gb/s (p.5-p.6). Rib etch depth and slab thickness are not
+      entered: the text twice says the rib is 'etched by 90 nm in the slab region' (p.3 MZI, p.5 ring) and ties that
+      to the rib step of Fig. 1, while the Fig. 2 caption gives a '90 nm slab thickness' and the simulated
+      cross-section of this phase shifter (Fig. 3) shows a slab of about 0.08 um under a rib top at about 0.2 um (step
+      about 0.12 um); which dimension the 90 nm is cannot be settled from the paper."
+    why: "p.3 text, Fig. 2 caption, Fig. 3 (embedded image of the p.3 figure): the 90 nm is printed as the etch (text) and
+      as the slab (caption), and the paper's own simulated cross-section has the slab thinner than the step; the
+      entered etch depth is deleted below, so core_material and notes now state the conflict; bandwidth sentence
+      updated for the added simulated row"
+  cmp_lit_cao2018_ring_mod:
+    core_material: "Si 220 nm SOI on 2 um BOX; rib 600 nm wide (90 nm printed both as the rib etch and as the slab
+      thickness, see notes); PN junction centred, n 1.5e17 / p 3.5e17 / n+ and p+ 1e20 cm-3 (simulation targets), n+
+      and p+ 1.3 um from the junction"
+    notes: "Fab: 'The device is fabricated by IME in an MPW run with default IME doping concentration' (p.5).
+      Electrically active region covers 64 % of the 10 um radius ring; GSG pads (p.5). Reverse bias 0 to -10 V for
+      the dc depletion tests; 43 pm resonance shift at 4 V reverse bias in the conclusion (p.7; in Fig. 12 the
+      measured point at 4 V reads about 40 pm and the simulated one about 43 pm). For the eye tests the ring is
+      wire-bonded to a low-power driver chip made in the TSMC 40 nm process (driver fab, not the ring's) and run in a
+      hybrid forward / reverse bias mode, swing -0.5 to 1.5 V (p.7). Shift direction under bias is not stated in the
+      text. Rib etch depth and slab thickness are not entered: the text twice says the rib is 'etched by 90 nm in the
+      slab region' (p.3 MZI, p.5 ring) and ties that to the rib step of Fig. 1, while the Fig. 2 caption gives a
+      '90 nm slab thickness' and the simulated cross-section of the MZI phase shifter (Fig. 3) shows a slab of about
+      0.08 um under a rib top at about 0.2 um; which dimension the 90 nm is cannot be settled from the paper."
+    why: "p.3 text vs Fig. 2 caption and Fig. 3: the entered 90 nm etch depth is deleted below (identity of the printed
+      dimension not settled), core_material and notes now state the conflict; p.6 Fig. 12: the 43 pm of the p.7
+      conclusion matches the simulated 4 V point (about 43 pm), the measured point reads about 40 pm, so the note no
+      longer cites Fig. 12 alone for 43 pm"
+delete_metrics:
+- id: cmp_lit_cao2018_mzm_mod-m17
+  why: "p.3 Sec. 2A 'etched by 90 nm in the slab region (hWG)' vs p.3 Fig. 2 caption '90 nm slab thickness'; the Fig. 3
+    simulated cross-section of the adopted 550 nm phase shifter shows a slab of about 0.08 um under a rib top at about
+    0.2 um (step about 0.12 um), which matches the caption, not a 90 nm etch. The paper does not settle which dimension
+    the 90 nm is, so neither etch depth nor slab thickness is entered (conflict in component notes)"
+- id: cmp_lit_cao2018_ring_mod-m14
+  why: "p.5 Sec. 2B repeats 'etched by 90 nm in the slab region', but the p.3 Fig. 2 caption gives '90 nm slab thickness'
+    for the same 220 nm SOI rib and the Fig. 3 simulated cross-section has the slab thinner than the step; identity of
+    the 90 nm not settled, value removed (conflict in component notes)"
+add_metrics:
+- metric_id: cmp_lit_cao2018_mzm_mod-m21
+  component_id: cmp_lit_cao2018_mzm_mod
+  parameter: bw3db_ghz
+  value: '75'
+  unit: GHz
+  qualifier: gt
+  wavelength_nm: '1950'
+  condition: simulated device bandwidth of the chosen phase-shifter design (high-doping separations 1.025 / 1.125 um,
+    junction centred), from the transient response of the electrical device simulation; reference frequency not stated;
+    not measured (the 2 um setup was detector-limited)
+  method: unspecified
+  basis: simulated
+  locator: p.4 Sec. 2A, Fig. 5(a)
+  notes: "Printed: with this doping separation the device bandwidth is above 75 GHz, in the same sentence as the
+    simulated loss below 20 dB/cm; the paper adds that the simulated bandwidth should exceed 75 GHz for any junction
+    position when the doping separation is chosen properly (p.4). Fig. 5 is the 1950 nm phase-shifter simulation."
+  why: "miss: p.4 Sec. 2A states the simulated bandwidth of the adopted design in the same sentence as the simulated
+    loss that is entered as a row (prop_loss_db_per_cm < 20); a simulated value of a fabricated component is entered
+    with basis simulated"
+- metric_id: cmp_lit_zheng2020a_pinc_ito-m9
+  component_id: cmp_lit_zheng2020a_pinc_ito
+  parameter: heater_thickness_nm
+  value: '20'
+  unit: nm
+  condition: ITO heater layer conformally covering the rib (ITO carrier density 3e20 cm-3 in the model)
+  basis: design_target
+  locator: p.14; p.25 Supp. Fig. S8
+  notes: "ITO (transparent conductor), not metal; modelled as a 20 nm film (p.14, p.26)."
+  why: "miss: the comparison design's heater is the 20-nm-thick ITO layer (p.14); heater_thickness_nm takes non-metal
+    heaters with the material in notes, as for other ITO and doped-Si heaters in the atlas"
+- metric_id: cmp_lit_zheng2020a_pinc_ito-m10
+  component_id: cmp_lit_zheng2020a_pinc_ito
+  parameter: length_um
+  value: '1'
+  unit: um
+  condition: cell length in the propagation direction assumed by the model
+  basis: design_target
+  locator: p.7; p.18 Methods
+  notes: "The 1 um length is assumed for the whole work (p.7); the ITO cell uses an identical model (p.18), so its Table
+    1 pulse energies refer to this length."
+  why: "miss: the graphene cell carries the 1 um assumed length; the comparison designs share it (p.7 'in this work',
+    p.18 identical model), and their switching energies depend on it"
+- metric_id: cmp_lit_zheng2020a_pinc_pin-m9
+  component_id: cmp_lit_zheng2020a_pinc_pin
+  parameter: length_um
+  value: '1'
+  unit: um
+  condition: cell length in the propagation direction assumed by the model
+  basis: design_target
+  locator: p.7; p.18 Methods
+  notes: "The 1 um length is assumed for the whole work (p.7); the p-i-n cell uses the same thermal model (p.18), so its
+    Table 1 pulse energies refer to this length."
+  why: "miss: same assumed 1 um cell length as the graphene cell (p.7 'in this work'); the switching energies depend
+    on it"
+delete_attributes:
+- component_id: cmp_lit_cao2018_mzm_mod
+  attribute: electrode_type
+  value: other
+  why: "p.5: traveling-wave electrode with GSGSG pads; the enum has no GSGSG value and the merged modulator
+    rows with GSGSG electrodes (chiang2025, nenezic2026, zhang2026a; yue2023 via a GSGSG probe) use tw_gsg, only
+    han2023 other; replaced by tw_gsg below"
+add_attributes:
+- component_id: cmp_lit_cao2018_mzm_mod
+  attribute: electrode_type
+  value: tw_gsg
+  locator: p.5 Sec. 2A; p.5 Sec. 3
+  notes: traveling-wave electrode with GSGSG pads on both ends and a tapered section along the phase shifter; second
+    probe with external 50 ohm termination; one arm driven
+  why: "p.5 Sec. 2A 'traveling wave electrode design ... GSGSG pads'; tw_gsg is the value the atlas uses for GSGSG
+    traveling-wave electrodes (no GSGSG enum value)"

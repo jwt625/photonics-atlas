@@ -1,0 +1,109 @@
+# Audit patch lit_443 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_443-audit.md).
+# 156 metrics: 154 ok / 2 imprecise / 0 wrong; 22 components: 6 ok / 16 imprecise / 0 wrong. 2 misses added.
+# After the patch: 22 components, 158 metrics.
+# Fixes: gao2023a platform soi -> soi_strip (channel designs) / soi_rib (slab designs); gao2023a Design J P_pi and
+# 50 um heater tau switched to the printed value that matches the paper's own FOM product; huang2006a 40 um row gets
+# the responsivity cross-note and two Fig. 2 dark-current readings.
+components:
+  cmp_lit_gao2023a_design_a:
+    platform: soi_strip
+    why: "p.2 Fig. 1 and p.2-3 Sec. III-A: Si channel waveguide (fully etched strip in the Fig. 1 cross-section); the paper separates channel from slab (rib) designs"
+  cmp_lit_gao2023a_design_b:
+    platform: soi_strip
+    why: "p.2 Fig. 1; p.6 Table I 'Channel': Si channel waveguide"
+  cmp_lit_gao2023a_design_c:
+    platform: soi_strip
+    why: "p.2 Fig. 1; p.6 Table I 'Channel': Si channel waveguide"
+  cmp_lit_gao2023a_design_d:
+    platform: soi_strip
+    why: "p.2 Fig. 1; p.6 Table I 'Channel': Si channel waveguide"
+  cmp_lit_gao2023a_design_e:
+    platform: soi_strip
+    why: "p.2 Fig. 1; p.6 Table I 'Channel': Si channel waveguide"
+  cmp_lit_gao2023a_design_f:
+    platform: soi_strip
+    why: "p.2 Fig. 1; p.6 Table I 'Channel': Si channel waveguide"
+  cmp_lit_gao2023a_design_a_w6:
+    platform: soi_strip
+    why: "p.3 Sec. III-A: width series on the Design A Si channel waveguide"
+  cmp_lit_gao2023a_design_a_w10:
+    platform: soi_strip
+    why: "p.3 Sec. III-A: width series on the Design A Si channel waveguide"
+  cmp_lit_gao2023a_design_a_l50:
+    platform: soi_strip
+    why: "p.3 Sec. III-A: length series on the Design A Si channel waveguide"
+  cmp_lit_gao2023a_design_a_l400:
+    platform: soi_strip
+    why: "p.3 Sec. III-A: length series on the Design A Si channel waveguide"
+  cmp_lit_gao2023a_design_g:
+    platform: soi_rib
+    why: "p.4 Sec. III-B '90-nm-slab thickness'; p.2 Fig. 1: rib on a 90 nm slab (the row already carries slab_thickness_nm, defined for a rib)"
+  cmp_lit_gao2023a_design_h:
+    platform: soi_rib
+    why: "p.2 Fig. 1 and p.6 Table I 'Slab': same Si slab (rib) waveguide as Design G"
+  cmp_lit_gao2023a_design_i:
+    platform: soi_rib
+    why: "p.2 Fig. 1 and p.6 Table I 'Slab': same Si slab (rib) waveguide as Design G"
+  cmp_lit_gao2023a_design_j:
+    platform: soi_rib
+    why: "p.2 Fig. 1 and p.6 Table I 'Slab': same Si slab (rib) waveguide as Design G"
+  cmp_lit_gao2023a_design_k:
+    platform: soi_rib
+    why: "p.5 Sec. III-B 'doped Si with 90 nm slab thickness'; p.2 Fig. 1: rib with doped slab regions"
+  cmp_lit_huang2006a_ge_pd_d40:
+    notes: "Backside-illuminated Ge-on-Si mesa photodiode (light through the Si substrate, 8 um focused spot), not waveguide
+      coupled (p.2). 200 nm SiO2 anti-reflection coating deposited after the first responsivity measurement; about 88 % of
+      the incident light estimated to enter the device (p.2). Fab The University of Texas at Austin: 'We have fabricated
+      Ge photodetectors on silicon substrate' (p.3 Conclusion), all authors at its Microelectronics Research Center;
+      device processing follows the authors' earlier paper (ref. [6]). Threading dislocation density below 7e6 cm-2 in
+      the Ge layer (TEM, p.1). Calculated RC-limited bandwidth 24 GHz (p.3) not entered. Responsivity (0.62 / 0.46 /
+      0.28 A/W) is measured with a spot smaller than every device and the paper does not name the diameter; it is entered
+      on the 20 um diode, whose bandwidth the paper combines with 0.62 A/W into its 12.6 GHz bandwidth-efficiency
+      product. Dark current has no printed value for this diameter; the 5 V and 10 V values are read off the Fig. 2
+      curve."
+    why: "p.2-3: the responsivity sentence names no diameter; the alternative placement (bound in notes on both rows) was
+      noted only on the 20 um row. Fig. 2 dark-current readings added (see add_metrics)"
+metrics:
+  cmp_lit_gao2023a_design_j-m1:
+    value: '24.4'
+    locator: p.4 Fig. 5; p.6 Table I
+    notes: "Fig. 5 label prints 24.40 mW, Table I prints 24.00 mW. 24.40 entered: both Table I and Fig. 5 print FOM
+      256.88 mW us, which equals 24.40 x 10.53 us (24.00 x 10.53 = 252.72)."
+    why: "p.6 Table I row J: FOM 256.88 / tau 10.53 = 24.39 mW; every other Table I row satisfies P_pi x tau = FOM within
+      0.1 %, so the 24.00 entry is the outlier"
+  cmp_lit_gao2023a_design_a_l50-m2:
+    value: '6.56'
+    locator: p.3 Fig. 3(d); p.3 Sec. III-A
+    notes: "the paper converts its measured 10-90 % rise time with tau = T_rise / 2.2 (p.3); the rise time itself is not
+      printed. Fig. 3(d) label prints 6.56 us and FOM 110.85 mW us (= 16.90 x 6.56); the text prints 6.65 us and FOM 85
+      mW us, which match neither. Figure value entered."
+    why: "p.3 Fig. 3(d) render: 6.56 us with FOM 110.85 = 16.90 mW x 6.56 us; the text 6.65 us (16.9 x 6.65 = 112.4)
+      and FOM 85 are inconsistent with the paper's own product"
+add_metrics:
+- metric_id: cmp_lit_huang2006a_ge_pd_d40-m7
+  component_id: cmp_lit_huang2006a_ge_pd_d40
+  parameter: dark_current_na
+  value: '8200'
+  unit: nA
+  qualifier: approx
+  bias_v: '-10'
+  condition: read off the I-V curve of the 40 um diameter diode
+  basis: extracted_from_figure
+  locator: p.2 Fig. 2
+  notes: "read off the log axis of Fig. 2, about 8.2 uA, reading +/- 10 %; the same reading gives 2.4 uA for the 20 um
+    curve, printed 2.41 uA."
+  why: "miss: the 40 um row has no dark current; Fig. 2 plots it (p.2), and the axis reading reproduces the printed 20 um
+    values"
+- metric_id: cmp_lit_huang2006a_ge_pd_d40-m8
+  component_id: cmp_lit_huang2006a_ge_pd_d40
+  parameter: dark_current_na
+  value: '4200'
+  unit: nA
+  qualifier: approx
+  bias_v: '-5'
+  condition: read off the I-V curve of the 40 um diameter diode
+  basis: extracted_from_figure
+  locator: p.2 Fig. 2
+  notes: "read off the log axis of Fig. 2, about 4.2 uA, reading +/- 10 %; the same reading gives 1.2 uA for the 20 um
+    curve, printed 1.25 uA."
+  why: "miss: as the 10 V reading; 5 V matches one of the printed 20 um bias points"

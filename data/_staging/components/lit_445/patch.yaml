@@ -1,0 +1,48 @@
+# Audit patch lit_445 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_445-audit.md).
+# 56 metrics: 55 ok / 1 imprecise / 0 wrong; 11 components: 10 ok / 1 imprecise / 0 wrong. 1 miss added.
+# After the patch: 11 components, 57 metrics.
+# Fixes: dumais2017a monitor photodiode notes said the waveguide feed is inferred, but the Fig. 2(a) floorplan draws
+# the tap waveguide running into the photodiode; second-order crosstalk row lacked the arithmetic behind the derived
+# value; switch-cell heater power for a pi phase shift read off Fig. 2(b) added.
+components:
+  cmp_lit_dumais2017a_ge_tap_pd:
+    notes: "About 900 detectors per die: one on each output of each cell and one at each optical input (p.2). Fed
+      from the waveguide through a weak directional-coupler tap (tap coupler row of this paper): the text says each
+      monitor signal is sampled from the relevant waveguide with a directional coupler, and the cell floorplan of
+      Fig. 2(a) draws the tap waveguide running into the photodiode. Ge area printed as 20 um x 55 um (p.2) without
+      saying which side is along the waveguide, so no absorber length / width rows. Minimum detectable power on the
+      order of 2 nW at the detector with the A/D read-out (p.2): no parameter. Photocurrents read by 8 commercial
+      128-channel CMOS A/D chips through a 1:40 current shunt (p.1). Fab empty: the paper says only that the die is
+      fabricated from 220-nm SOI with two metal layers and on-chip Ge detectors (p.2), with no org named; all authors
+      are at Huawei, which alone does not place the fabrication."
+    why: "p.2 Fig. 2(a) render: the floorplan shows the directional-coupler tap waveguide ending in each monitor
+      photodiode, so waveguide feeding is shown by the paper, not only inferred from the tap arrangement; notes
+      reworded"
+metrics:
+  cmp_lit_dumais2017a_switch_32x32-m6:
+    notes: "Printed 'mean value of second-order switch cell crosstalk, inferred by the first-order measurements of
+      Section III, is -70 dB'; stored as a positive magnitude. The paper does not print the arithmetic; the value
+      equals two blocking cells at the 35 dB mean cell extinction ratio (35 dB + 35 dB). Virtually no matrix crosstalk
+      values were found at this level, so the authors conclude the crossings dominate."
+    why: "p.5 Sec. V: basis derived needs the arithmetic in notes; the paper infers the value from the Sec. III cell
+      extinction ratios (mean 35 dB, p.1 Abstract) without printing the formula, and 2 x 35 dB matches the printed 70 dB"
+add_metrics:
+- metric_id: cmp_lit_dumais2017a_to_mzi_cell-m8
+  component_id: cmp_lit_dumais2017a_to_mzi_cell
+  parameter: p_pi_mw
+  value: '28'
+  value_max: '34'
+  unit: mW
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: heater drive power between the minimum of one output and the minimum of the other output (a pi phase
+    shift) in the monitor photocurrents of one switch cell swept from 0 to 70 mW; which cell is plotted is not stated
+  method: direct
+  basis: extracted_from_figure
+  locator: p.2 Fig. 2(b)
+  notes: "Read off Fig. 2(b): one output is near zero from about 1 to 10 mW and again at about 66-67 mW, the other output
+    has its minimum at about 39 mW and its maxima at about 5 and 69-70 mW, so the half periods read about 34 mW (first)
+    and about 28 mW (second); reading uncertainty about +/- 2 mW. Photocurrents measured by the on-chip monitor
+    photodiodes. No wavelength printed; C band inferred from the operating band of the switch."
+  why: "miss: the cell row has no drive-power value; Fig. 2(b) plots the two monitor photocurrents of a cell against
+    heater drive power (raised-cosine response used for calibration, p.2-3), from which the pi-shift power reads 28-34 mW"

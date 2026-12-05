@@ -1,0 +1,205 @@
+# Audit patch lit_440 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_440-audit.md).
+# 102 metrics: 98 ok / 4 imprecise / 0 wrong; 27 components: 24 ok / 3 imprecise / 0 wrong. 13 misses added.
+# After the patch: 27 components, 115 metrics.
+# Fixes: phare2018 platform emptied (no SOI / BOX printed); two mW -> W conversions derived; valicourt2017 modulation
+# loss scope and transmitter tuning-range conflict; song2024c wafer stack thicknesses; levy2024 data-path energy per bit.
+components:
+  cmp_lit_phare2018_opa_64ch:
+    platform: ''
+    notes: 'Fab empty: the author contributions say one author designed and fabricated the devices (p.7); that author lists
+      Columbia University and Cornell University (p.1) and no fabrication site is named for them. Facility: the work was
+      performed in part at the City University of New York Advanced Science Research Center NanoFabrication Facility (p.7
+      Acknowledgements). Platform empty: Si waveguides 250 nm thick under a 1 um cladding oxide are stated, but no SOI,
+      buried oxide or substrate is printed. Architecture: 1x2 MMI splitter tree to 64 waveguides, Pt thermo-optic phase
+      shifters at 20 um pitch, nested 90 deg bends (200 um radius) to the 775 nm output pitch, parallel section up to 680
+      um, quasi-dipole facet emitters (p.3). Chip silver-sintered to an aluminium heat sink and wire-bonded to a PCB; phases
+      set by a genetic-algorithm search on a far-field photodiode (p.4, p.11-12). Two of the 64 heaters malfunctioned (p.5).
+      Not entered: 72 % of the emitted power in the main 0 deg beam and ''more than 72 percent'' up to 60 deg off-axis (p.1,
+      p.5; no main-beam power-fraction parameter); theoretical 90 % and 13 dB limits; all but the nearest sidelobes below
+      17 dB at broadside (Fig. 3(b) caption). Emitter-array crosstalk and phase shifters: separate rows.'
+    why: 'p.3: the paper states Si waveguides 250 nm thick and a 1 um cladding oxide only; no SOI, buried oxide or substrate
+      is printed, so the platform is not stated (same handling as merged rows whose source never names the platform)'
+  cmp_lit_phare2018_superlattice_array:
+    platform: ''
+    notes: 'Fab empty: the author contributions say one author designed and fabricated the devices (p.7); that author lists
+      Columbia University and Cornell University (p.1) and no fabrication site is named for them. Facility: the work was
+      performed in part at the City University of New York Advanced Science Research Center NanoFabrication Facility (p.7
+      Acknowledgements). Platform empty: Si waveguides 250 nm thick under a 1 um cladding oxide are stated, but no SOI,
+      buried oxide or substrate is printed. Output section of the 64-channel phased array (the phased-array row holds the
+      whole array; this row holds the crosstalk of its emitter waveguides). TE single mode stated for all three widths (p.3).
+      Fig. 1(d) caption: in the simulated eight-waveguide array less than 3 % of the light couples, only into the waveguides
+      of equal width; Fig. 1(c): equal 400 nm widths at 775 nm pitch couple strongly (simulation).'
+    why: 'p.3: the paper states Si waveguides 250 nm thick and a 1 um cladding oxide only; no SOI, buried oxide or substrate
+      is printed, so the platform is not stated (same handling as merged rows whose source never names the platform)'
+  cmp_lit_phare2018_pt_heater_ps:
+    platform: ''
+    notes: 'Fab empty: the author contributions say one author designed and fabricated the devices (p.7); that author lists
+      Columbia University and Cornell University (p.1) and no fabrication site is named for them. Facility: the work was
+      performed in part at the City University of New York Advanced Science Research Center NanoFabrication Facility (p.7
+      Acknowledgements). Platform empty: Si waveguides 250 nm thick under a 1 um cladding oxide are stated, but no SOI,
+      buried oxide or substrate is printed. 64 heaters at 20 um pitch to limit thermal crosstalk; thermal localization shown
+      by a finite-element simulation only (Fig. 2(b), no number); common low-resistance ground; driven by a 64-output DAC
+      (p.3-4). Total power of all 64 shifters about 600 mW is on the phased-array row. Two heaters malfunctioned (p.5).
+      Per-shifter P_pi not reported.'
+    why: 'p.3: the paper states Si waveguides 250 nm thick and a 1 um cladding oxide only; no SOI, buried oxide or substrate
+      is printed, so the platform is not stated (same handling as merged rows whose source never names the platform)'
+metrics:
+  cmp_lit_phare2018_opa_64ch-m6:
+    basis: derived
+    notes: 'printed as approximately 600 mW; unit converted from 600 mW (basis of the stored value: measured)'
+    why: 'p.4: printed in mW, stored in W; a unit conversion is derived'
+  cmp_lit_levy2024_soa-m1:
+    basis: derived
+    notes: 'printed as SOA power 350 mW (0.9 pJ/bit at 400 Gb/s); origin not stated; unit converted from 350 mW (basis of
+      the stored value: author_estimate)'
+    why: 'p.9 Sec. IV: printed in mW, stored in W; a unit conversion is derived'
+  cmp_lit_valicourt2017_ring_modulator-m8:
+    scope: de_embedded
+    includes: modulation loss at the operating point
+    notes: printed as an extra 4.3 dB loss obtained under modulation; difference of the transmitter output with and without
+      modulation through the same grating coupler, so the coupler and laser terms cancel; passive off-resonance ring loss
+      not reported
+    why: 'p.6 Sec. IV-B: the value is the extra loss relative to the unmodulated laser output (about -5 dBm), not a device
+      total including couplers; kept as insertion_loss_db with the modulation loss named'
+  cmp_lit_valicourt2017_tx_laser-m2:
+    notes: 'printed as increased up to 30 nm (p.6); the conclusion gives 31 nm for the transmitter with the mirror (p.7
+      Sec. V) and the abstract more than 28 nm (p.1): printed values differ, the section value is kept'
+    why: 'p.1 Abstract, p.7 Sec. V: two other printed tuning ranges for the same transmitter; conflict recorded in notes'
+add_metrics:
+- metric_id: cmp_lit_song2024c_ring_r50_pulley-m7
+  component_id: cmp_lit_song2024c_ring_r50_pulley
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_r50_pulley-m8
+  component_id: cmp_lit_song2024c_ring_r50_pulley
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_song2024c_ring_r40_fsr-m3
+  component_id: cmp_lit_song2024c_ring_r40_fsr
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_r40_fsr-m4
+  component_id: cmp_lit_song2024c_ring_r40_fsr
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_song2024c_ring_r30_large_d-m3
+  component_id: cmp_lit_song2024c_ring_r30_large_d
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_r30_large_d-m4
+  component_id: cmp_lit_song2024c_ring_r30_large_d
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_song2024c_ring_r30_reduced_d-m3
+  component_id: cmp_lit_song2024c_ring_r30_reduced_d
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_r30_reduced_d-m4
+  component_id: cmp_lit_song2024c_ring_r30_reduced_d
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_song2024c_ring_r30_octave-m3
+  component_id: cmp_lit_song2024c_ring_r30_octave
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_r30_octave-m4
+  component_id: cmp_lit_song2024c_ring_r30_octave
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_song2024c_ring_pulley_octave-m2
+  component_id: cmp_lit_song2024c_ring_pulley_octave
+  parameter: core_thickness_nm
+  value: '600'
+  unit: nm
+  condition: z-cut thin-film LiNbO3 layer of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  notes: 'commercial wafer stack: 600 nm LiNbO3 on 2 um thermal oxide on a 0.525 mm Si handle'
+  why: 'miss: the Methods print the wafer stack used for all microrings; film thickness of a purchased wafer is a design
+    value'
+- metric_id: cmp_lit_song2024c_ring_pulley_octave-m3
+  component_id: cmp_lit_song2024c_ring_pulley_octave
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  condition: thermal oxide under the LiNbO3 film of the purchased wafer
+  basis: design_target
+  locator: p.10 Methods
+  why: 'miss: the Methods print the 2 um thermal oxide of the wafer stack used for all microrings'
+- metric_id: cmp_lit_levy2024_mrm-m8
+  component_id: cmp_lit_levy2024_mrm
+  parameter: energy_pj_per_bit
+  value: '0.56'
+  unit: pJ/bit
+  band: o_band
+  wavelength_inferred: 'true'
+  condition: high-speed CMOS transmitter data path per bit (4:1 serializer, latch level shifters, stacked voltage-mode ring
+    driver, 28-nm CMOS), 50 Gb/s NRZ PRBS10 on each of the eight wavelengths; clocking (0.61 pJ/bit), ring heaters and thermal
+    control, laser and SOA excluded
+  basis: measured
+  locator: p.8 Sec. IV
+  notes: printed as 1.17 pJ/bit for data path and clocking, of which 0.56 pJ/bit data path; counts the driver circuit, not
+    the ring alone; no wavelength printed with the value, O band from the 1307-1315 nm channels (Fig. 13)
+  why: 'miss (coordinator question): measured driver-inclusive energy per bit of the ring transmitter, entered like merged
+    driver-inclusive modulator rows; the totals with clocking, heaters, laser or SOA (1.17, 2.5 pJ/bit and others) stay
+    out'

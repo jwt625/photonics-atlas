@@ -1,0 +1,294 @@
+# Audit patch lit_447 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_447-audit.md).
+# 81 metrics: 74 ok / 7 imprecise / 0 wrong; 22 components: 22 ok / 0 imprecise / 0 wrong. No misses.
+# Restructure (audit question 3): the xia2006a single-pass coupling-region losses move from the racetrack rows
+# (insertion_loss_db) to four splitter.directional_coupler rows (excess_loss_db, author_estimate), as for the merged
+# ring-bus coupler rows of other papers; the 87 nm racetrack row is left with geometry only and is deleted (its
+# factors go into the notes of its coupler row). Other fixes: xia2006a group-index notes; song2019 Fig. 2(b)
+# resonance wavelength re-read. After the patch: 25 components, 84 metrics.
+components:
+  cmp_lit_xia2006a_racetrack_g117:
+    notes: "Fab empty: fabrication is stated passively with process details in the authors' earlier papers (refs. 6,
+      15); all authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer supplier).
+      Racetrack resonator characterized as an add-drop filter and, as an identical twin, in an all-pass configuration
+      inside one arm of a Mach-Zehnder interferometer (p.10); the two measurements together give (r^2+t^2)a = 0.981
+      and a = 0.995 for this gap (p.8, p.11), dimensionless coupler / field factors with no registry parameter. The
+      single-pass loss of its bus-racetrack coupling region is on the coupling-region row of this paper (same
+      physical device)."
+    why: cross-note to the new coupling-region row (same physical device in two classes)
+  cmp_lit_xia2006a_racetrack_g103:
+    notes: "Fab empty: fabrication is stated passively with process details in the authors' earlier papers (refs. 6,
+      15); all authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer supplier).
+      Racetrack resonator characterized as an add-drop filter and, as an identical twin, in an all-pass configuration
+      inside one arm of a Mach-Zehnder interferometer (p.10); the two measurements together give (r^2+t^2)a = 0.973
+      and a = 0.994 for this gap (p.8, p.11), dimensionless coupler / field factors with no registry parameter. The
+      single-pass loss of its bus-racetrack coupling region is on the coupling-region row of this paper (same
+      physical device)."
+    why: cross-note to the new coupling-region row (same physical device in two classes)
+  cmp_lit_xia2006a_racetrack_g0:
+    notes: "Fab empty: fabrication is stated passively with process details in the authors' earlier papers (refs. 6,
+      15); all authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer supplier).
+      Racetrack resonator characterized as an add-drop filter and, as an identical twin, in an all-pass configuration
+      inside one arm of a Mach-Zehnder interferometer (p.10); the two measurements together give (r^2+t^2)a = 0.92
+      and a = 0.985 for this gap (p.8, p.11), dimensionless coupler / field factors with no registry parameter. The
+      single-pass loss of its bus-racetrack coupling region is on the coupling-region row of this paper (same
+      physical device)."
+    why: cross-note to the new coupling-region row (same physical device in two classes)
+metrics:
+  cmp_lit_xia2006a_racetrack_g103-m7:
+    notes: "Printed (4.25 +/- 0.02), called measured by the paper; computed by the authors with Eq. 15 from the two
+      marked drop-port peaks of Fig. 5 and the total optical path of the racetrack (both coupling regions plus the
+      rest of the racetrack, i.e. the whole design length), so arithmetic on the measured peak spacing: derived.
+      Average over the whole racetrack, mostly the curved waveguide (p.8)."
+    why: "p.8 Eq. 14-15: the length in Eq. 15 is 2LC + LP, the whole racetrack path, which does not depend on the
+      0.4 um spacing assumed on p.10; the old note tied the value to that assumption"
+  cmp_lit_song2019_sic_phc_t067_q75k-m1:
+    wavelength_nm: '1527.12'
+    notes: "Printed Q = 7.5 x 10^4 (text and figure label). Experimental Q_exp = lambda / delta lambda of the measured
+      fundamental-mode resonance with the input waveguide attached (calculated waveguide-coupling Q about 1e7):
+      unqualified, stored as loaded Q. Resonance wavelength read off the figure axis (peak about 1527.12 nm,
+      +/- 0.01 nm)."
+    why: "p.3 Fig. 2(b) render (embedded image at full resolution): the peak sits half way between the 1527.10 and
+      1527.15 ticks (about 1527.125 nm), not at 1527.10 +/- 0.01 nm"
+  cmp_lit_song2019_sic_phc_t067_q75k-m2:
+    wavelength_nm: '1527.12'
+    notes: "Printed figure label delta lambda = 20.3 pm. Resonance wavelength read off the figure axis (peak about
+      1527.12 nm)."
+    why: p.3 Fig. 2(b) render, peak about 1527.125 nm (as m1)
+delete_metrics:
+- id: cmp_lit_xia2006a_racetrack_g117-m2
+  why: "moved to the coupling-region row of this gap as excess_loss_db (p.12 Sec. 3.2; audit question 3): a 2x2
+    coupler loss beyond the ideal split, not a resonator insertion loss"
+- id: cmp_lit_xia2006a_racetrack_g103-m2
+  why: moved to the coupling-region row of this gap as excess_loss_db (p.12 Sec. 3.2; audit question 3)
+- id: cmp_lit_xia2006a_racetrack_g0-m2
+  why: moved to the coupling-region row of this gap as excess_loss_db (p.12 Sec. 3.2; audit question 3)
+delete_components:
+- id: cmp_lit_xia2006a_racetrack_g87
+  why: "its only performance row (coupling-region loss, p.12) moves to the coupling-region row of this gap; the
+    remaining rows are geometry only (gap, radius, straight length, widths), which is not a component row; the
+    measured gap and the 0.963 / 1.002 factors go to the coupler row"
+add_components:
+- component_id: cmp_lit_xia2006a_coupler_g117
+  source_id: lit:xia2006a
+  class: splitter.directional_coupler
+  label: "Bus-racetrack coupling region of the SOI photonic-wire racetrack (R 6.5 um, Ls 3.5 um), air gap (117 +/- 5) nm (SEM)"
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: "Si 220 nm (lightly p-doped, SOITEC Unibond 200 mm SOI) on 1 um BOX; photonic-wire strip waveguides 530 nm wide; negative e-beam resist"
+  cladding: air (air gap between bus and racetrack)
+  test_structure: 'false'
+  tags: soi;racetrack;coupling_region;mode_conversion_loss
+  verified_on: '2026-12-04'
+  notes: "Coupling region between the access waveguide and the straight section of the 117 nm gap racetrack resonator
+    of this paper (same physical device as that resonator row). Its loss was extracted from two complementary
+    devices with identical racetracks: an add-drop filter, giving (r^2+t^2)a = 0.981, and a Mach-Zehnder
+    interferometer with the racetrack in all-pass configuration in one arm, giving a measured loss factor a = 0.995
+    (p.8, p.11). Fab empty: fabrication is stated passively with process details in the authors' earlier papers
+    (refs. 6, 15); all authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer
+    supplier)."
+  why: "audit question 3: ring-bus coupling-region losses as directional-coupler rows (excess loss of a 2x2 coupler),
+    same physical device as the racetrack row; p.6, p.8, p.11-12"
+- component_id: cmp_lit_xia2006a_coupler_g103
+  source_id: lit:xia2006a
+  class: splitter.directional_coupler
+  label: "Bus-racetrack coupling region of the SOI photonic-wire racetrack (R 6.5 um, Ls 3.5 um), air gap (103 +/- 5) nm (SEM)"
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: "Si 220 nm (lightly p-doped, SOITEC Unibond 200 mm SOI) on 1 um BOX; photonic-wire strip waveguides 530 nm wide; negative e-beam resist"
+  cladding: air (air gap between bus and racetrack)
+  test_structure: 'false'
+  tags: soi;racetrack;coupling_region;mode_conversion_loss
+  verified_on: '2026-12-04'
+  notes: "Coupling region between the access waveguide and the straight section of the 103 nm gap racetrack resonator
+    of this paper (same physical device as that resonator row; SEM of this coupling region in Fig. 11). Its loss
+    was extracted from two complementary devices with identical racetracks: an add-drop filter, giving
+    (r^2+t^2)a = 0.973, and a Mach-Zehnder interferometer with the racetrack in all-pass configuration in one arm,
+    giving a measured loss factor a = 0.994 (p.8, p.11). Fab empty: fabrication is stated passively with process
+    details in the authors' earlier papers (refs. 6, 15); all authors at IBM T. J. Watson Research Center. SOI
+    wafers manufactured by SOITEC (wafer supplier)."
+  why: audit question 3 (as the 117 nm row); p.6, p.8, p.11-13
+- component_id: cmp_lit_xia2006a_coupler_g87
+  source_id: lit:xia2006a
+  class: splitter.directional_coupler
+  label: "Bus-racetrack coupling region of the SOI photonic-wire racetrack (R 6.5 um, Ls 3.5 um), air gap (87 +/- 5) nm (SEM)"
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: "Si 220 nm (lightly p-doped, SOITEC Unibond 200 mm SOI) on 1 um BOX; photonic-wire strip waveguides 530 nm wide; negative e-beam resist"
+  cladding: air (air gap between bus and racetrack)
+  test_structure: 'false'
+  tags: soi;racetrack;coupling_region;mode_conversion_loss
+  verified_on: '2026-12-04'
+  notes: "Coupling region between the access waveguide and the straight section of a racetrack resonator (R 6.5 um,
+    straight section 3.5 um, 530 nm wide waveguides) with an 87 nm air gap; the racetrack itself has no performance
+    value of its own in the paper and is not a separate row. Its loss was extracted from two complementary devices
+    with identical racetracks: an add-drop filter, giving (r^2+t^2)a = 0.963, and a Mach-Zehnder interferometer
+    with the racetrack in all-pass configuration in one arm, giving a measured loss factor a = 1.002 (p.8, p.11).
+    Fab empty: fabrication is stated passively with process details in the authors' earlier papers (refs. 6, 15);
+    all authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer supplier)."
+  why: audit question 3 (as the 117 nm row); replaces the deleted 87 nm racetrack row; p.6, p.8, p.11-12
+- component_id: cmp_lit_xia2006a_coupler_g0
+  source_id: lit:xia2006a
+  class: splitter.directional_coupler
+  label: "Bus-racetrack coupling region of the SOI photonic-wire racetrack (R 6.5 um, Ls 3.5 um), air gap 0 nm (SEM)"
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: "Si 220 nm (lightly p-doped, SOITEC Unibond 200 mm SOI) on 1 um BOX; photonic-wire strip waveguides 530 nm wide; negative e-beam resist"
+  cladding: air (air gap between bus and racetrack)
+  test_structure: 'false'
+  tags: soi;racetrack;coupling_region;mode_conversion_loss
+  verified_on: '2026-12-04'
+  notes: "Coupling region between the access waveguide and the straight section of the 0 nm gap racetrack resonator of
+    this paper (same physical device as that resonator row). Its loss was extracted from two complementary devices
+    with identical racetracks: an add-drop filter, giving (r^2+t^2)a = 0.92, and a Mach-Zehnder interferometer with
+    the racetrack in all-pass configuration in one arm, giving a measured loss factor a = 0.985 (p.8, p.11). Fab
+    empty: fabrication is stated passively with process details in the authors' earlier papers (refs. 6, 15); all
+    authors at IBM T. J. Watson Research Center. SOI wafers manufactured by SOITEC (wafer supplier)."
+  why: audit question 3 (as the 117 nm row); p.6, p.8, p.11-12
+add_metrics:
+- metric_id: cmp_lit_xia2006a_coupler_g117-m1
+  component_id: cmp_lit_xia2006a_coupler_g117
+  parameter: excess_loss_db
+  value: '0.06'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  excludes: racetrack propagation and bend loss (factor a)
+  condition: single-pass intensity loss of one bus-racetrack coupling region, 10 log(r^2 + t^2) (mode conversion loss)
+  method: ring_extraction
+  basis: author_estimate
+  locator: p.12 Sec. 3.2; p.8 Sec. 2.2
+  notes: "Printed 0.06 dB. The printed values of all four gaps are reproduced as 10 log of the measured (r^2+t^2)a
+    divided by a = 0.995, the loss factor the authors estimate from the measured 9 dB/cm propagation loss with bend
+    loss neglected (on the strength of their earlier, cited bend measurement), not by the loss factor measured for
+    each gap; for this gap the two agree (0.995). Spectra measured around 1550 nm, TE (p.6)."
+  why: moved from the racetrack row (insertion_loss_db per_component, derived); basis per the arithmetic check
+- metric_id: cmp_lit_xia2006a_coupler_g117-m2
+  component_id: cmp_lit_xia2006a_coupler_g117
+  parameter: gap_nm
+  value: '117'
+  unit: nm
+  basis: measured
+  locator: p.6 Sec. 2.2
+  notes: "Air gap between access waveguide and racetrack straight section measured by SEM: (117 +/- 5) nm."
+  why: coupler geometry (same SEM value as the racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g117-m3
+  component_id: cmp_lit_xia2006a_coupler_g117
+  parameter: width_nm
+  value: '530'
+  unit: nm
+  condition: access and racetrack waveguide width (all waveguides have width w)
+  basis: design_target
+  locator: p.6 Sec. 2.2; p.4 Sec. 2.1
+  why: coupler geometry (as on the racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g103-m1
+  component_id: cmp_lit_xia2006a_coupler_g103
+  parameter: excess_loss_db
+  value: '0.1'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  excludes: racetrack propagation and bend loss (factor a)
+  condition: single-pass intensity loss of one bus-racetrack coupling region, 10 log(r^2 + t^2) (mode conversion loss)
+  method: ring_extraction
+  basis: author_estimate
+  locator: p.12 Sec. 3.2; p.8 Sec. 2.2
+  notes: "Printed 0.1 dB. The printed values of all four gaps are reproduced as 10 log of the measured (r^2+t^2)a
+    divided by a = 0.995, the loss factor the authors estimate from the measured 9 dB/cm propagation loss with bend
+    loss neglected (on the strength of their earlier, cited bend measurement), not by the loss factor measured for
+    each gap; with this gap's measured a = 0.994 the result would be 0.09 dB. Spectra measured around 1550 nm, TE
+    (p.6)."
+  why: moved from the racetrack row (insertion_loss_db per_component, derived); basis per the arithmetic check
+- metric_id: cmp_lit_xia2006a_coupler_g103-m2
+  component_id: cmp_lit_xia2006a_coupler_g103
+  parameter: gap_nm
+  value: '103'
+  unit: nm
+  basis: measured
+  locator: p.6 Sec. 2.2
+  notes: "Air gap between access waveguide and racetrack straight section measured by SEM: (103 +/- 5) nm."
+  why: coupler geometry (same SEM value as the racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g103-m3
+  component_id: cmp_lit_xia2006a_coupler_g103
+  parameter: width_nm
+  value: '530'
+  unit: nm
+  condition: access and racetrack waveguide width (all waveguides have width w)
+  basis: design_target
+  locator: p.6 Sec. 2.2; p.4 Sec. 2.1
+  why: coupler geometry (as on the racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g87-m1
+  component_id: cmp_lit_xia2006a_coupler_g87
+  parameter: excess_loss_db
+  value: '0.14'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  excludes: racetrack propagation and bend loss (factor a)
+  condition: single-pass intensity loss of one bus-racetrack coupling region, 10 log(r^2 + t^2) (mode conversion loss)
+  method: ring_extraction
+  basis: author_estimate
+  locator: p.12 Sec. 3.2; p.8 Sec. 2.2
+  notes: "Printed 0.14 dB. The printed values of all four gaps are reproduced as 10 log of the measured (r^2+t^2)a
+    divided by a = 0.995, the loss factor the authors estimate from the measured 9 dB/cm propagation loss with bend
+    loss neglected (on the strength of their earlier, cited bend measurement), not by the loss factor measured for
+    each gap; with this gap's measured a = 1.002 the result would be 0.17 dB. Spectra measured around 1550 nm, TE
+    (p.6)."
+  why: moved from the deleted racetrack row (insertion_loss_db per_component, derived); basis per the arithmetic check
+- metric_id: cmp_lit_xia2006a_coupler_g87-m2
+  component_id: cmp_lit_xia2006a_coupler_g87
+  parameter: gap_nm
+  value: '87'
+  unit: nm
+  basis: measured
+  locator: p.6 Sec. 2.2
+  notes: "Air gap between access waveguide and racetrack straight section measured by SEM: (87 +/- 5) nm."
+  why: coupler geometry (from the deleted racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g87-m3
+  component_id: cmp_lit_xia2006a_coupler_g87
+  parameter: width_nm
+  value: '530'
+  unit: nm
+  condition: access and racetrack waveguide width (all waveguides have width w)
+  basis: design_target
+  locator: p.6 Sec. 2.2; p.4 Sec. 2.1
+  why: coupler geometry (from the deleted racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g0-m1
+  component_id: cmp_lit_xia2006a_coupler_g0
+  parameter: excess_loss_db
+  value: '0.34'
+  unit: dB
+  wavelength_nm: '1550'
+  polarization: te
+  scope: per_component
+  excludes: racetrack propagation and bend loss (factor a)
+  condition: single-pass intensity loss of one bus-racetrack coupling region, 10 log(r^2 + t^2) (mode conversion loss)
+  method: ring_extraction
+  basis: author_estimate
+  locator: p.12 Sec. 3.2; p.8 Sec. 2.2
+  notes: "Printed 0.34 dB. The printed values of all four gaps are reproduced as 10 log of the measured (r^2+t^2)a
+    divided by a = 0.995, the loss factor the authors estimate from the measured 9 dB/cm propagation loss with bend
+    loss neglected (on the strength of their earlier, cited bend measurement), not by the loss factor measured for
+    each gap; with this gap's measured a = 0.985 the result would be 0.30 dB. Spectra measured around 1550 nm, TE
+    (p.6)."
+  why: moved from the racetrack row (insertion_loss_db per_component, derived); basis per the arithmetic check
+- metric_id: cmp_lit_xia2006a_coupler_g0-m2
+  component_id: cmp_lit_xia2006a_coupler_g0
+  parameter: gap_nm
+  value: '0'
+  unit: nm
+  basis: measured
+  locator: p.6 Sec. 2.2
+  notes: "Air gap between access waveguide and racetrack straight section measured by SEM: 0 nm."
+  why: coupler geometry (same SEM value as the racetrack row)
+- metric_id: cmp_lit_xia2006a_coupler_g0-m3
+  component_id: cmp_lit_xia2006a_coupler_g0
+  parameter: width_nm
+  value: '530'
+  unit: nm
+  condition: access and racetrack waveguide width (all waveguides have width w)
+  basis: design_target
+  locator: p.6 Sec. 2.2; p.4 Sec. 2.1
+  why: coupler geometry (as on the racetrack row)

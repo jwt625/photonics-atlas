@@ -1,0 +1,47 @@
+# Audit patch lit_450 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_450-audit.md).
+# 41 metrics: 37 ok / 4 imprecise / 0 wrong; 8 components: 7 ok / 1 imprecise / 0 wrong. No misses added.
+# After the patch: 8 components, 41 metrics.
+# Fixes: lu2015c Fig. 3 rows (on-chip ~10 dB, crosstalk ~-15 / ~-10 dB) carry the plot axis as wavelength range, so
+# wavelength_inferred; the ~10 dB note misread the Fig. 3 main-path levels; the +/- 2.3 dB variation row now says it is
+# the spread about the state-dependent average (overall path spread in Fig. 4(a) is larger); urata2022 OCS notes typo.
+components:
+  cmp_lit_urata2022_palomar_ocs:
+    notes: "Scope: fiber-coupled switch fabric built from lithographic MEMS mirror-array chips, like other 3D MEMS
+      crossconnect modules. Duplex ports used bidirectionally with external or transceiver-integrated circulators
+      (p.9-10); 136 x 136 with eight spare ports (p.7); angled sealing window on each MEMS package, eight window-coating
+      passes per path (p.7); four comb-drive regions per mirror (Fig. 7(b)). Not entered: return loss typically -46 dB,
+      nominal spec < -38 dB (p.8; p.2 'return loss of -38dB'), Fig. 9(b) about 45-47.7 dB over the 136 input and output
+      ports with 1:1 connections (no switch_fabric parameter for return loss); 'millisecond-scale' switching time (p.2,
+      no number); OCS technology comparison table (p.4, cited systems). No wavelength is stated for the Fig. 9 data.
+      Fabrication: an internally developed product (all authors at Google LLC); the MEMS dies are tested 'at the wafer
+      foundry' (p.8), which is not named; no statement names the org that built the switch: fab empty."
+    why: "notes typo: unmatched closing parenthesis after the scope sentence"
+metrics:
+  cmp_lit_lu2015c_benes_4x4-m3:
+    wavelength_inferred: 'true'
+    notes: "Printed 'around 10 dB' with no wavelength; wavelength range = the 1520-1570 nm axis of the Fig. 3 spectra
+      (inferred). Fig. 3(a)-(d) main-path traces (I3-O1, I4-O2, I1-O3, I2-O4) read about -5 to -8 dB near 1520 nm, about
+      -10 dB near 1545 nm and about -12 to -13.5 dB near 1570 nm (reading uncertainty about +/- 0.5 dB); the paper
+      attributes the rise to the higher coupling ratio of the output directional couplers at longer wavelength."
+    why: "p.5 Fig. 3(a)-(d) (embedded image): the main paths start near -5 to -8 dB at 1520 nm, not -10 dB as the note
+      said; no wavelength is printed with the value, so the range is the plot axis (inferred)"
+  cmp_lit_lu2015c_benes_4x4-m4:
+    condition: "variation of the on-chip insertion loss over the routing paths of the 24 non-blocking states, about the
+      state-dependent average (dashed band of Fig. 4(a), which rises from the cross to the bar end)"
+    notes: "Printed '±2.3 dB' (p.3, p.6; the text layer drops the ± sign, read from the page renders); stored as 2 x 2.3
+      dB. It matches the width of the sloped dashed band in Fig. 4(a), about 4.6-4.7 dB. The overall spread of the 96
+      fiber-to-fiber points in Fig. 4(a) is larger (about 25.0 to 30.6 dB, about 5.6 dB), because the band centre itself
+      rises by about 1.9 dB from the first to the last state."
+    why: "p.7 Fig. 4(a) (embedded image, 27.8 px/dB at 3x): the ± 2.3 dB is the band about the rising average, not the
+      max minus min over all paths (about 5.6 dB); condition and notes now say so"
+  cmp_lit_lu2015c_benes_4x4-m7:
+    wavelength_inferred: 'true'
+    notes: "Printed 'around -15 dB' with no wavelength; wavelength range = the 1520-1570 nm axis of the Fig. 3 spectra
+      (inferred). Attributed to the unequal splitting of the 2x2 MMIs in the MZIs. Spectra normalized to a test
+      waveguide."
+    why: "p.5 Sec. 3: no wavelength printed with the value; the range is the Fig. 3 plot axis (inferred)"
+  cmp_lit_lu2015c_benes_4x4-m8:
+    wavelength_inferred: 'true'
+    notes: "Printed 'deteriorates to around -10 dB' with no wavelength; wavelength range = the 1520-1570 nm axis of the
+      Fig. 3 spectra (inferred). Attributed to free-carrier absorption unbalancing the MZI arms."
+    why: "p.5 Sec. 3: no wavelength printed with the value; the range is the Fig. 3 plot axis (inferred)"

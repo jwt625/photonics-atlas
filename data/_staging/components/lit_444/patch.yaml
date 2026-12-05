@@ -1,0 +1,91 @@
+# Audit patch lit_444 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_444-audit.md).
+# 60 metrics: 56 ok / 2 imprecise / 2 wrong; 12 components: 7 ok / 4 imprecise / 1 wrong. 2 misses added.
+# After the patch: 11 components, 60 metrics, 42 attributes.
+# Fixes: sun2016 DWDM bank removed (Fig. 14 caption attributes the figure to the authors' 2015 conference paper);
+# sun2016 process_name trimmed to the printed wording; kieninger2018 data-device Vpi condition no longer assumes the
+# static method; shi2017 'over 60 nm' span gets the gt qualifier; sun2016 Fig. 8(c) dip depth and bias shift added.
+components:
+  cmp_lit_sun2016_mod_spoked_ring:
+    process_name: commercial 45 nm CMOS-SOI process
+    notes: "Spoked-ring modulator with an embedded 500 ohm resistive heater and a weakly coupled drop port terminated by
+      a PD for the closed-loop bit-statistical thermal tuner (p.6). Driven single-ended from the cathode by four
+      standard-cell inverters; anode at 0.5 V, 1.2 V inverter supply, swing -0.7 to 0.5 V (p.9). An implant mask error
+      (mid-level instead of p+ contact implant) limits the data rate (p.9). The heater tuning of the same ring (2.5 nm
+      range, 1.25 nm/mW, thermal time constant) is on the resonator row of this paper. Table I summary: extinction > 6
+      dB, IL 3-4 dB. Tuner logic 0.74 mW, serializer 140 fJ/bit and receiver figures are circuit-level: not entered. An
+      11-channel DWDM bank of these rings (radii stepped by 10 nm, 8 Gb/s eyes per channel with about 2 dB ER, Fig. 14)
+      is not entered: the Fig. 14 caption attributes the figure to the authors' 2015 conference paper. Chips from a
+      commercial 45 nm CMOS-SOI process with no foundry named, designed in the existing electrical design flow with no
+      process changes (p.5); the authors remove the substrate after flip-chip die attach (first person, p.6), but they
+      sit at UC Berkeley, MIT and the University of Colorado Boulder: fab empty."
+    why: "process_name restated as printed ('a commercial 45 nm CMOS-SOI process', p.5 Sec. IV); the 'zero-change'
+      wording is not printed. Notes record the removed DWDM bank (p.10 Fig. 14 caption cites ref. [43], the authors'
+      2015 VLSI paper)"
+  cmp_lit_sun2016_ring_heater:
+    process_name: commercial 45 nm CMOS-SOI process
+    why: process_name restated as printed (p.5 Sec. IV)
+  cmp_lit_sun2016_sige_pd:
+    process_name: commercial 45 nm CMOS-SOI process
+    why: process_name restated as printed (p.5 Sec. IV)
+  cmp_lit_sun2016_vgc:
+    process_name: commercial 45 nm CMOS-SOI process
+    why: process_name restated as printed (p.5 Sec. IV)
+metrics:
+  cmp_lit_kieninger2018_mod_data-m1:
+    condition: measurement frequency and method not stated
+    why: "p.7 Sec. 4 states only that the data device 'features a U_pi of 270 mV'; the condition assumed the static
+      triangular-drive method of Sec. 3, which the paper does not say for this device"
+  cmp_lit_shi2017_dfb_array-m1:
+    qualifier: gt
+    notes: "Abstract: control of the emission wavelength 'over 60 nm'. Fig. 5(b) spans about 980 nm (60 nm trench, 164
+      nm period) to about 1042 nm (100 and 120 nm trenches), about 62 nm, so 60 nm is a lower bound of the span under
+      either reading of the phrase; reading uncertainty of the figure about +/- 1 nm."
+    why: "p.1 abstract 'over 60 nm' with p.5 Fig. 5(b) about 980-1042 nm (render): the span exceeds 60 nm, so the value
+      without a qualifier understated it; 'over' maps to gt"
+  cmp_lit_sun2016_mod_spoked_ring-m3:
+    notes: "Stated with the 6.5 dB ER of the 5 Gb/s transmitter; the reference (off-resonance through-port or fiber) is
+      not stated. Table I gives 3-4 dB. The Fig. 16(a) link power diagram puts the modulated one-level 3 dB below the
+      on-chip power after the input coupler, consistent with a coupler-excluded value, but its round 4 dB coupler steps
+      look like a budget, so the scope stays unspecified. Wavelength: the 1180 nm band of the platform (Table I); the
+      measured resonance sits near 1187.5 nm (Fig. 12)."
+    why: "context from p.11 Fig. 16(a) (3.8 dBm laser, -0.2 dBm on chip, -3.2 dBm one-level after the modulator) added;
+      value, scope and basis unchanged"
+delete_components:
+- id: cmp_lit_sun2016_mod_dwdm_bank
+  why: "p.10 Fig. 14 caption ends with ref. [43] (Sun et al., Symp. VLSI Circuits 2015, the authors' conference paper on
+    the same chip): the figure and its 8 Gb/s eyes and about 2 dB ER are attributed to the earlier paper. The journal
+    extension keeps only values its sentence or figure does not attribute to the earlier paper (same ruling as the
+    theurer2020 DFB figures captioned with the authors' earlier paper). Drops 2 metrics and 5 attributes; the bank is
+    recorded in the spoked-ring notes"
+add_metrics:
+- metric_id: cmp_lit_sun2016_mod_spoked_ring-m9
+  component_id: cmp_lit_sun2016_mod_spoked_ring
+  parameter: extinction_db
+  value: '10'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1187.47'
+  bias_v: '0'
+  condition: through-port resonance dip depth relative to the off-resonance transmission, dc bias 0 V (about 9.9 dB at
+    -0.7 V and 10.1 dB at 0.5 V)
+  basis: extracted_from_figure
+  locator: p.7 Fig. 8(c)
+  notes: "Read off Fig. 8(c) (page render, relative transmission in dB); reading uncertainty about +/- 0.3 dB. Dip
+    wavelength read as about 1187.47 nm at 0 V."
+  why: "miss: static resonance extinction of the modulator ring is plotted in Fig. 8(c) and no extinction_db row
+    existed (only the 5 Gb/s eye ER)"
+- metric_id: cmp_lit_sun2016_mod_spoked_ring-m10
+  component_id: cmp_lit_sun2016_mod_spoked_ring
+  parameter: tuning_efficiency_pm_per_v
+  value: '-29'
+  unit: pm/V
+  wavelength_nm: '1187.47'
+  condition: dc bias from 0.5 V to -0.7 V (the drive swing); average slope over the swing, the shift per volt is larger
+    in forward bias (about 0.02 nm from 0 to 0.5 V) than in reverse bias (about 0.016 nm from 0 to -0.7 V)
+  basis: extracted_from_figure
+  locator: p.7 Fig. 8(c)
+  notes: "Dip minima read off Fig. 8(c): about 1187.447 nm at 0.5 V, 1187.466 nm at 0 V, 1187.482 nm at -0.7 V
+    (reading uncertainty about +/- 0.003 nm each, so about +/- 5 pm/V on the slope). Slope = (1187.482 - 1187.447)
+    nm / (-0.7 - 0.5) V; negative sign because the resonance red-shifts as the bias goes negative (bias as labelled in
+    the figure, reverse bias negative). Not printed in the text."
+  why: "miss: bias-dependent resonance shift of the modulator ring plotted in Fig. 8(c) (p.7 render), no pm/V row"

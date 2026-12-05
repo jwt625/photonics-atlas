@@ -1,0 +1,33 @@
+# Audit patch lit_438 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_438-audit.md).
+# 37 metrics: 36 ok / 1 imprecise / 0 wrong; 6 components: 5 ok / 1 imprecise / 0 wrong. 0 misses.
+# After the patch: 6 components, 37 metrics.
+# Fixes: lin2006 CW "about -8 dB" conversion maximum is not tied to the 1551.3 nm pump (all three Fig. 3(b) curves);
+# kazama2016 OPA module notes name the shared 18.5 um poling period of the phase-matching calculation.
+components:
+  cmp_lit_kazama2016_ppln_opa_psa_module:
+    notes: 'OPA stage of the 2-stage SHG/OPA phase-sensitive amplifier (Fig. 1): SH pump 776.67 nm from the SHG module (separate
+      row) and 16 signal-idler pairs (ITU Ch. C31-C46, 100 GHz spacing, idlers made in a separate idler generator) enter
+      the module; PZT phase-locked loop. Fab empty: the PPLN waveguides are ''based on the direct bonding technique [17]''
+      (p.2) with no fabrication statement or org named; all authors at NTT (not enough on its own). No facility acknowledged.
+      The 16-channel DWDM PSA was reported by the authors at a conference (ref. [16]); this journal paper is the extension
+      and keeps its values. Not entered: parametric crosstalk below the -46.2 dB noise floor for input below -22.5 dBm/ch
+      at 17 dB gain (p.4, Fig. 7(b); no crosstalk parameter for amplifiers); crosstalk without SH pump negligible below
+      -5 dBm/ch (p.3, Fig. 4(b)); gain flatness +/- 0.25 dB across the 16 channels (in the gain row notes; no gain-ripple
+      parameter); NF -0.7 dB of the PSA + EDFA cascade and 5.7 dB lower noise than the EDFA cascade (include the setup EDFA);
+      2.5 dB average link SNR improvement and about 6 dB SNR advantage over an EDFA, Q-factor gains of the 10 Gbaud QPSK
+      signals (link-level results). Platform empty: the guiding stack is not stated. Temperature of the module not stated
+      (50 C is the calculation temperature). Poling period 18.5 um, length 50 mm and 50 C are the parameters of the phase-matching
+      calculation for both modules (Fig. 2(a) SHG and 2(b) DFG, p.2); the period is entered on the SHG module row only (no
+      poling-period parameter for amplifiers).'
+    why: 'p.2 Sec. II: the single parameter set (L = 50 mm, poling period 18.5 um, 50 C) serves both calculated curves of
+      Fig. 2; the OPA row carried the 60 nm OPA bandwidth from that calculation without its period'
+metrics:
+  cmp_lit_lin2006_soi_wg_841x815_wc-m1:
+    condition: CW pump at any of the three wavelengths of Fig. 3 near the TM zero-dispersion wavelength (1531.3, 1551.3,
+      1571.3 nm), 0.2 GW/cm2 (0.76 W), carrier lifetime 1 ns, linear loss 0.2 dB/cm (assumed for all waves), 3 cm; maximum
+      over signal wavelength; efficiency = idler output / signal input
+    notes: 'printed ''a maximum value of about -8 dB''; 100 x 10^(-0.8) = 15.8 %; the sentence is not tied to one pump wavelength:
+      in Fig. 3(b) all three curves top out near -7.5 to -8 dB'
+    why: 'p.8 Sec. 4 and p.7 Fig. 3(b) render: the "maximum value of about -8 dB" sentence follows the discussion of all
+      three pump cases, and the 1531.3 / 1551.3 / 1571.3 nm curves all peak near -7.5 to -8 dB; the row tied the value to
+      the 1551.3 nm pump only'

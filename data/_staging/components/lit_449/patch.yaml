@@ -1,0 +1,60 @@
+# Audit patch lit_449 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_449-audit.md).
+# 113 metrics: 111 ok / 2 imprecise / 0 wrong; 8 components: 8 ok / 0 imprecise / 0 wrong. 1 miss added (1 component,
+# 1 metric). After the patch: 9 components, 114 metrics.
+# Fixes: zhang2009 40 um Table II PER locator named Sec. III-B for the Fig. 15 statement (it is in Sec. IV, p.7);
+# he2020 fork2 slot-width tolerance condition did not say the window is the whole simulated sweep (limit not reached);
+# he2020 strip-waveguide loss 3.6 dB/cm added as its own waveguide row (origin not stated).
+metrics:
+  cmp_lit_zhang2009_rotator_40um-m1:
+    locator: p.6 Table II; p.5-6 Sec. III-B; p.7 Sec. IV, Fig. 15
+    why: "p.7: the Fig. 15 statement (15 dB TE-to-TM vs TE-to-TE across 1530-1570 nm) is in Sec. IV, not Sec. III-B;
+      Table II is introduced in Sec. III-B on p.5-6"
+  cmp_lit_he2020_fork2_edge-m6:
+    condition: "slot width deviation around the 100 nm design within which the simulated coupling loss stays below 1 dB
+      (variation 0.2 dB); the window is the whole simulated sweep (0-200 nm), so the limit was not reached, and its
+      lower edge is zero slot width"
+    notes: "printed absolute range 0-200 nm ('all below 1 dB with the slot width increasing from 0 nm to 200 nm'), equal
+      to the plotted sweep of Fig. 3(d); stored as the deviation window around the 100 nm design value"
+    why: "p.3 Fig. 3(d) render: the plotted slot-width axis is 0-200 nm with every point below 1 dB, so the stored window
+      is the sweep range, not a limit found by the sweep (the dual-trident 40-200 nm tip-width window, by contrast, lies
+      inside its 25-300 nm sweep, Fig. 10(b))"
+add_components:
+- component_id: cmp_lit_he2020_si_strip_wg
+  source_id: lit:he2020
+  class: waveguide_platform.straight
+  label: Si strip waveguide of the edge-coupler test chips, 220 nm SOI
+  row_kind: fabricated
+  host_device_ids: ''
+  platform: soi
+  core_material: Si 220 nm on 3 um buried SiO2 (SOI wafer), single EBL (ZEP-520) and ICP etch; strip width not stated
+    for the loss value (the couplers end in 350, 600 and 400 nm strips)
+  cladding: PECVD SiO2 2 um
+  fab_org_ids: ''
+  facility_org_ids: ''
+  process_name: ''
+  test_structure: ''
+  tags: strip;loss_budget
+  verified_on: '2026-12-04'
+  notes: "Waveguide between the two identical edge couplers of the coupler test chips. Fab empty: the structures 'are
+    fabricated on an SOI wafer' (passive, p.3 Sec. II-B) with no fabricating organization named; all authors at Shanghai
+    Jiao Tong University. The paper does not state the chip length or whether this loss was removed from the per-facet
+    coupler values."
+  why: "miss: p.4 Sec. II-B prints 'For the silicon strip waveguide, the linear propagating loss is 3.6 dB/cm' as the
+    paper's own value (no citation); it was only mentioned in the coupler notes"
+add_metrics:
+- metric_id: cmp_lit_he2020_si_strip_wg-m1
+  component_id: cmp_lit_he2020_si_strip_wg
+  parameter: prop_loss_db_per_cm
+  value: '3.6'
+  unit: dB/cm
+  wavelength_nm: '1507'
+  wavelength_max_nm: '1628'
+  wavelength_inferred: 'true'
+  polarization: te
+  method: unspecified
+  basis: author_estimate
+  locator: p.4 Sec. II-B
+  notes: "printed 'the linear propagating loss is 3.6 dB/cm'; how it was obtained is not stated (origin not stated). No
+    wavelength with the value: the tunable-laser range of the setup (1507-1628 nm, TE input) is entered as the band."
+  why: "miss: own strip-waveguide loss value printed on p.4 with no stated origin (author_estimate, as other unexplained
+    propagation-loss statements)"

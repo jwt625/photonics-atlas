@@ -1,0 +1,62 @@
+# Audit patch lit_439 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_439-audit.md).
+# 100 metrics: 99 ok / 1 imprecise / 0 wrong; 17 components: 17 ok / 0 wrong (one note extended for the added rows).
+# 2 misses added.
+# After the patch: 17 components, 102 metrics.
+# Fixes: laer2015 wire loss wavelength is taken from the next sentence (inferred); fang2007 R 200 / 400 um laser gets
+# the text / Fig. 4 maximum power at 15 C and the abstract lasing wavelength.
+components:
+  cmp_lit_fang2007_racetrack_laser_r200_l400:
+    notes: "Racetrack ring laser (700 um straight sections) with a directional-coupler bus (gap 0.5 um, interaction
+      length 400 um; listed as its own directional-coupler row); output power measured with the two integrated 440 um
+      hybrid photodetectors on the bus (photodetector row of this paper), no facet polishing (p.4). Platform other:
+      optical mode in the Si rib under the bonded III-V (hybrid stack). No fab org: fabrication is described in passive
+      voice, the authors are at UCSB and Intel (not one org), and the thanks for help with device fabrication name
+      individuals without an org (p.8). Output power and differential efficiency rest on the assumed 1.25 A/W detector
+      responsivity (upper end of the authors' 1.11-1.25 A/W estimate, p.5). The text and the Fig. 4 L-I curve (p.5)
+      describe this laser as reaching 29 mW at 15 C, while Table 2 (p.6) lists 29 mW for the 600 um design and 27.5 mW
+      for this 400 um design; both readings are entered on this row (29 mW at 15 C from the text, 27.5 mW from Table 2
+      without a temperature), Table 2 values on the other rows. The abstract laser (c.w. at 1590 nm, 175 mA, 29 mW,
+      60 C) is this design by the p.5 text. Not entered: additional bend loss from the threshold fit (0 /cm for R 200
+      um, 50 /cm for R 100 um; simulated 22 /cm at R 100 um, p.6-7), gain parameter g0 1500 /cm (p.6) and the computed
+      feedback coupling (on the coupler row): no laser parameter. Lasing spectrum of Fig. 5 (1592.5 nm, 0.21 nm mode
+      spacing, group index 3.67, p.5-6) not entered: the caption names an R 100 um / 400 um laser, which is not one of
+      the four fabricated designs of Table 1."
+    why: "notes updated for the two rows added below (p.1 Abstract, p.5 Sec. 3, p.7 Sec. 4)"
+metrics:
+  cmp_lit_laer2015_pillar_si_wire-m1:
+    wavelength_inferred: 'true'
+    notes: "printed 'as low as 2.6 dB/cm'; extraction method not stated; no wavelength printed with the value, 1550 nm TE
+      from the next sentence (light coupled to the wires in the experiments)"
+    why: "p.2: the loss sentence carries no wavelength or polarization; 1550 nm TE-light is stated in the following
+      sentence about the gain / XPM experiments"
+add_metrics:
+- metric_id: cmp_lit_fang2007_racetrack_laser_r200_l400-m19
+  component_id: cmp_lit_fang2007_racetrack_laser_r200_l400
+  parameter: output_power_mw
+  value: '29'
+  unit: mW
+  temperature_k: '288.15'
+  ref_plane: on_chip
+  condition: maximum total c.w. output at 15 C (TEC), sum of the power at the two integrated photodetectors (photocurrent
+    divided by an assumed 1.25 A/W); limited by the available drive current
+  method: direct
+  basis: author_estimate
+  locator: p.5 Sec. 3; p.5 Fig. 4; p.1 Abstract
+  notes: "text and Fig. 4 L-I (caption: R 200 um, L 400 um) give 29 mW at 15 C for this laser; Table 2 (p.6) lists 27.5 mW
+    for this design and 29 mW for the 600 um design (printed conflict, both kept); rests on the assumed detector
+    responsivity"
+  why: "miss: p.5 Sec. 3 names this laser (200 um radius, 400 um interaction length) and its 29 mW at 15 C; Fig. 4 render
+    shows about 29.5 mW at 500 mA on the 15 C curve; printed conflict with Table 2 kept with notes"
+- metric_id: cmp_lit_fang2007_racetrack_laser_r200_l400-m20
+  component_id: cmp_lit_fang2007_racetrack_laser_r200_l400
+  parameter: center_wavelength_nm
+  value: '1590'
+  unit: nm
+  qualifier: approx
+  condition: c.w. lasing wavelength
+  basis: measured
+  locator: p.1 Abstract; p.7 Sec. 4
+  notes: "printed 'runs c.w. at 1590 nm' (abstract) and 'in the range of 1590nm' (conclusion) for the laser with 175 mA
+    threshold and 29 mW, which p.5 identifies as the R 200 um / 400 um design"
+  why: "miss: the abstract lasing wavelength belongs to the laser that p.5 names (200 um radius, 400 um interaction
+    length); the Fig. 5 spectrum (1592.5 nm) is of another, unlisted design and stays out"

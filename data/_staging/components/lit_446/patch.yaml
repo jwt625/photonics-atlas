@@ -1,0 +1,149 @@
+# Audit patch lit_446 (fresh-context audit 2026-12-04, DevLog/audits/2026-12-04-lit_446-audit.md).
+# 50 metrics: 46 ok / 4 imprecise / 0 wrong; 7 components: 7 ok / 0 imprecise / 0 wrong. 5 misses added.
+# After the patch: 7 components, 55 metrics.
+# Fixes: chen2018d TE0 link IL note claimed a caption / text conflict that does not exist for TE0; the three link
+# crosstalk bounds now say they are leakage levels normalized to the reference waveguide (Fig. 13), not ratios to the
+# channel's own output. Note extensions (coordinator questions c and g): TE2 / TE4 link IL notes say which values the
+# printed calculated-versus-measured gap matches; coupling-length conditions cite the Fig. 4 sweep maxima.
+# Misses: simulated bridged-coupler values read off Fig. 4 at the design coupling length (TE2 coupler bar and through
+# loss, TE0 leakage into its bar port; TE2 and TE0 leakage into the TE4 coupler's bar port).
+components:
+  cmp_lit_chen2018d_bridged_coupler_te2:
+    notes: "Three identical 1200 nm waveguides with 180 nm gaps; the centre waveguide is cut so that the TE2 mode launched
+      in one side waveguide transfers to the other (p.3). Part of the fabricated (de)MUX link of this paper; only
+      simulated values are reported for it. Fab Peking University: the abstract states 'we design and fabricate' the
+      (de)multiplexer and all authors are at Peking University; no foundry or facility named. Not entered: simulated
+      supermode indices 2.1639 / 2.1407 / 2.118 (no effective-index parameter for this class), the TE2 power left in the
+      through port (about -32.6 dB, Fig. 4(b)) and the Fig. 5 wavelength curves (no printed values)."
+    why: "notes said the Fig. 4 curves were not entered; this audit adds three Fig. 4 reads at the design length
+      (p.4 Fig. 4(a), (b))"
+metrics:
+  cmp_lit_chen2018d_mdm_3mode_link-m1:
+    notes: "IL printed without a wavelength; the measured spectra span 1525-1585 nm (Fig. 13), entered as C band
+      (inferred). The Fig. 13 caption (0.5 dB) and the Sec. IV text (about 0.5 dB) agree for this channel."
+    why: "p.7 Sec. IV prints ~0.5 dB and p.8 Fig. 13 caption 0.5 dB for TE0; the note claimed a conflict for this channel"
+  cmp_lit_chen2018d_mdm_3mode_link-m2:
+    notes: "IL printed without a wavelength; the measured spectra span 1525-1585 nm (Fig. 13), entered as C band
+      (inferred). Caption value 2.5 dB entered; the Sec. IV text prints about 3.0 dB for this channel (conflict in the
+      paper). The text's 1.2-2.2 dB gap between calculated and measured loss matches the text values (3.0 - 1.75 and
+      5.0 - 2.76 dB), not the caption values."
+    why: "p.7 Sec. IV: the printed 1.2-2.2 dB calculated-versus-measured gap follows from the text values; added so users
+      can weigh the two printed values"
+  cmp_lit_chen2018d_mdm_3mode_link-m3:
+    notes: "IL printed without a wavelength; the measured spectra span 1525-1585 nm (Fig. 13), entered as C band
+      (inferred). Caption value 4.8 dB entered; the Sec. IV text prints about 5.0 dB for this channel (conflict in the
+      paper). The text's 1.2-2.2 dB gap between calculated and measured loss matches the text values (3.0 - 1.75 and
+      5.0 - 2.76 dB), not the caption values."
+    why: "p.7 Sec. IV: the printed 1.2-2.2 dB calculated-versus-measured gap follows from the text values"
+  cmp_lit_chen2018d_mdm_3mode_link-m4:
+    condition: "TE0 mode channel, crosstalk from the other mode channels over 1525-1585 nm, MUX + bus + DEMUX link;
+      level of the leaked power at the other outputs normalized to the reference waveguide (Fig. 13(a)), i.e. relative
+      to the input, not to this channel's own output"
+    why: "p.8 Fig. 13(a) render: the TE2-output leakage curve peaks at about -23 dB on the same normalized scale as the
+      TE0 output (about -0.5 dB), so the bound is a level relative to the input"
+  cmp_lit_chen2018d_mdm_3mode_link-m5:
+    condition: "TE2 mode channel, crosstalk from the other mode channels over 1525-1585 nm, MUX + bus + DEMUX link;
+      level of the leaked power at the other outputs normalized to the reference waveguide (Fig. 13(b)), i.e. relative
+      to the input, not to this channel's own output (about 2.5-3 dB lower)"
+    why: "p.8 Fig. 13(b) render: the TE4-output leakage peaks at about -19 dB near 1583 nm on the normalized scale; the
+      TE2 output itself sits at about -2.5 to -3 dB, so the ratio to the channel output is smaller than 19 dB"
+  cmp_lit_chen2018d_mdm_3mode_link-m6:
+    condition: "TE4 mode channel, crosstalk from the other mode channels over 1525-1585 nm, MUX + bus + DEMUX link;
+      level of the leaked power at the other outputs normalized to the reference waveguide (Fig. 13(c)), i.e. relative
+      to the input, not to this channel's own output (about 5 dB lower)"
+    why: "p.8 Fig. 13(c) render: the TE2-output leakage peaks at about -16 dB near 1580 nm while the TE4 output sits at
+      about -5 dB, so the ratio to the channel output is about 11 dB at that point"
+  cmp_lit_chen2018d_bridged_coupler_te2-m2:
+    condition: "calculated required length L = lambda / (2 dn) from the supermode analysis; in the simulated length
+      sweep of Fig. 4(a) (1 um steps) the TE2 bar transmission peaks at zero variation from this length; the drawn length
+      itself is not printed"
+    why: "p.4 Fig. 4(a) render: TE2_Bar maximum (about -0.07 dB) at 0 um variation; supports the length as the design
+      value without the paper printing it"
+  cmp_lit_chen2018d_bridged_coupler_te4-m3:
+    condition: "calculated required length from the supermode analysis; in the simulated length sweep of Fig. 4(c)
+      (1 um steps) the TE4 bar transmission peaks at zero variation from this length; the drawn length itself is not
+      printed"
+    why: "p.4 Fig. 4(c) render: TE4_Bar maximum (about -0.09 dB) at 0 um variation"
+add_metrics:
+- metric_id: cmp_lit_chen2018d_bridged_coupler_te2-m5
+  component_id: cmp_lit_chen2018d_bridged_coupler_te2
+  parameter: insertion_loss_db
+  value: '0.07'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE2
+  scope: per_component
+  condition: "TE2 transferred from the bus to the bar (local) waveguide at the calculated coupling length (zero
+    variation in the simulated length sweep)"
+  basis: simulated
+  locator: p.4 Fig. 4(a)
+  notes: "read off the simulated sweep (TE2_Bar at 0 um variation), reading uncertainty about +/- 0.005 dB; simulation
+    wavelength not stated, C-band device (inferred)"
+  why: "miss: the TE2 coupler row had no loss value; Fig. 4(a) gives the simulated bar transmission at the design length"
+- metric_id: cmp_lit_chen2018d_bridged_coupler_te2-m6
+  component_id: cmp_lit_chen2018d_bridged_coupler_te2
+  parameter: insertion_loss_db
+  value: '0.03'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: "TE0 passing the TE2-stage coupler on the bus (through port), at the calculated coupling length"
+  basis: simulated
+  locator: p.4 Fig. 4(a)
+  notes: "read off the simulated sweep (TE0_Through at 0 um variation, about -0.033 dB), reading uncertainty about
+    +/- 0.005 dB; simulation wavelength not stated, C-band device (inferred)"
+  why: "miss: pass-through loss of the TE2-stage coupler, the counterpart of the TE2-through value entered for the TE4
+    coupler"
+- metric_id: cmp_lit_chen2018d_bridged_coupler_te2-m7
+  component_id: cmp_lit_chen2018d_bridged_coupler_te2
+  parameter: crosstalk_db
+  value: '38'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: "TE0 launched on the bus, power reaching the bar (TE2 drop) port relative to the input, at the calculated
+    coupling length"
+  basis: simulated
+  locator: p.4 Fig. 4(b)
+  notes: "read off the simulated sweep (TE0_Bar at 0 um variation, about -38 dB), reading uncertainty about +/- 0.5 dB;
+    stored as a positive magnitude; simulation wavelength not stated, C-band device (inferred)"
+  why: "miss: simulated crosstalk of the TE2-stage coupler at the design length"
+- metric_id: cmp_lit_chen2018d_bridged_coupler_te4-m6
+  component_id: cmp_lit_chen2018d_bridged_coupler_te4
+  parameter: crosstalk_db
+  value: '22.7'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE2
+  condition: "TE2 launched on the bus, power reaching the bar (TE4 drop) port relative to the input, at the calculated
+    coupling length"
+  basis: simulated
+  locator: p.4 Fig. 4(d)
+  notes: "read off the simulated sweep (TE2_Bar at 0 um variation, about -22.7 dB), reading uncertainty about +/- 0.3
+    dB; stored as a positive magnitude; simulation wavelength not stated, C-band device (inferred)"
+  why: "miss: dominant simulated crosstalk of the TE4-stage coupler at the design length (TE2 into the TE4 drop port)"
+- metric_id: cmp_lit_chen2018d_bridged_coupler_te4-m7
+  component_id: cmp_lit_chen2018d_bridged_coupler_te4
+  parameter: crosstalk_db
+  value: '43.6'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: "TE0 launched on the bus, power reaching the bar (TE4 drop) port relative to the input, at the calculated
+    coupling length"
+  basis: simulated
+  locator: p.4 Fig. 4(d)
+  notes: "read off the simulated sweep (TE0_Bar at 0 um variation, about -43.6 dB), reading uncertainty about +/- 0.5
+    dB; stored as a positive magnitude; simulation wavelength not stated, C-band device (inferred)"
+  why: "miss: simulated TE0 crosstalk of the TE4-stage coupler at the design length"
