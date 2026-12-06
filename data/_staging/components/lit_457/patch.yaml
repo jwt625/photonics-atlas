@@ -1,0 +1,70 @@
+# Audit patch lit_457 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_457-audit.md).
+# 85 metrics: 85 ok / 0 imprecise / 0 wrong; 10 components: 10 ok; 14 attributes: 14 ok. 6 misses added.
+# After the patch: 10 components, 91 metrics, 14 attributes.
+# Misses: klein2005 thermal tuning range of the individual rings (full FSR, 4.18 nm, abstract and Sec. II);
+# khilo2012 stated chip stack (3 um buried oxide, 1.0 um PECVD oxynitride overcladding, p.10) on the three-channel
+# filter bank, the Si photodiode and the edge coupler (the modulator row already carries it).
+add_metrics:
+- metric_id: cmp_lit_klein2005_oadm_4ch-m26
+  component_id: cmp_lit_klein2005_oadm_4ch
+  parameter: tuning_range_nm
+  value: 4.18
+  unit: nm
+  qualifier: ge
+  condition: thermal tuning of each individual MR by its Cr heater; stated as tuning across the full free-spectral range
+  basis: author_estimate
+  locator: p.1 Abstract; p.1 Sec. II
+  notes: "Printed 'can be tuned across the full free-spectral range of 4.18 nm' (abstract) and a FSR 'smaller than the
+    thermal tuning range, allowing full FSR tuning' (design section); no tuning curve or maximum heater power is shown,
+    so the origin of the range is not stated."
+  why: "p.1 Abstract and p.1 Sec. II state the thermal tuning range of the individual MRs as at least the 4.18 nm FSR;
+    tuning_range_nm is allowed for wdm; not entered by the distiller"
+- metric_id: cmp_lit_khilo2012_filterbank_3ch-m12
+  component_id: cmp_lit_khilo2012_filterbank_3ch
+  parameter: box_thickness_um
+  value: 3
+  unit: um
+  condition: Unibond SOI buried oxide
+  basis: design_target
+  locator: p.10 Sec. 5
+  why: "p.10 Sec. 5: the ADC chip (modulator, three-channel filter banks, photodetectors, coupler) was fabricated on a
+    Unibond wafer with a 3 um buried oxide; stated layout geometry of this chip's filter bank (already on the
+    modulator and coupler rows)"
+- metric_id: cmp_lit_khilo2012_filterbank_3ch-m13
+  component_id: cmp_lit_khilo2012_filterbank_3ch
+  parameter: cladding_thickness_um
+  value: 1.0
+  unit: um
+  condition: PECVD oxynitride overcladding (n = 1.57)
+  basis: design_target
+  locator: p.10 Sec. 5
+  why: "p.10 Sec. 5: the chip was overcladded with a 1.0 um PECVD oxynitride layer; stated layout geometry (already on
+    the modulator row)"
+- metric_id: cmp_lit_khilo2012_si_defect_pd-m4
+  component_id: cmp_lit_khilo2012_si_defect_pd
+  parameter: box_thickness_um
+  value: 3
+  unit: um
+  condition: Unibond SOI buried oxide
+  basis: design_target
+  locator: p.10 Sec. 5
+  why: "p.10 Sec. 5: same ADC chip stack (3 um buried oxide); stated layout geometry"
+- metric_id: cmp_lit_khilo2012_si_defect_pd-m5
+  component_id: cmp_lit_khilo2012_si_defect_pd
+  parameter: cladding_thickness_um
+  value: 1.0
+  unit: um
+  condition: PECVD oxynitride overcladding (n = 1.57)
+  basis: design_target
+  locator: p.10 Sec. 5
+  why: "p.10 Sec. 5: same ADC chip stack (1.0 um oxynitride overcladding); stated layout geometry"
+- metric_id: cmp_lit_khilo2012_sion_edge_coupler-m7
+  component_id: cmp_lit_khilo2012_sion_edge_coupler
+  parameter: cladding_thickness_um
+  value: 1.0
+  unit: um
+  condition: PECVD oxynitride overcladding (n = 1.57) over the Si taper; the 2.0 um SiON rib is made on top of it
+  basis: design_target
+  locator: p.10 Sec. 5; p.11 Sec. 5
+  why: "p.10 Sec. 5 (1.0 um overcladding) and p.11 Sec. 5 (rib made directly on top of the 1.0 um oxynitride
+    overcladding): stated layout geometry of the coupler cross-section; the box thickness is already entered"

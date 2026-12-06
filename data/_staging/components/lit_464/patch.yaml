@@ -1,0 +1,49 @@
+# Audit patch lit_464 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_464-audit.md).
+# 62 metrics: 55 ok / 6 imprecise / 1 wrong; 6 components: 6 ok. 0 misses. After the patch: 6 components, 62 metrics.
+# Fixes: lamponi2011 Si layer thickness moved from layer2_thickness_nm to core_thickness_nm (III-V-on-Si transitions
+# carry the Si layer as core_thickness_nm and the III-V stack as layer2_thickness_nm); two widths printed in um set to
+# derived (unit rescale); the 800 nm tip width keeps measured with the abstract's nm wording added to its locator;
+# zhu2011 crosstalk rows get the inferred C+L band their notes already state.
+# halir2014a: 0 rows confirmed (invited review, every device value is credited to a cited paper).
+metrics:
+  cmp_lit_lamponi2011_double_taper-m9:
+    parameter: core_thickness_nm
+    why: "p.2 Sec. II: the 400 nm is the Si rib layer under the III-V taper; on III-V-on-Si transition rows of the atlas
+      the Si layer is core_thickness_nm and the III-V stack layer2_thickness_nm (binetti2009, ferrotti2016, groote2016),
+      so the cross-section would otherwise draw the Si as the second (upper) layer"
+  cmp_lit_lamponi2011_double_taper-m4:
+    basis: derived
+    notes: "Printed 1.7 um (p.2 Sec. II-B, abstract); stored in nm. First III-V taper part 1.7 to 1.0 um over 30 um,
+      second part 150 um starting at 1.0 um."
+    why: "p.2 Sec. II-B prints the width only as 1.7 um (abstract also 1.7 um); a pure unit rescale is derived with the
+      printed value in notes"
+  cmp_lit_lamponi2011_double_taper-m8:
+    basis: derived
+    notes: "Printed 1 um (Si rib width, p.2 Sec. II; taper end width 'from 350 nm to 1 um', p.2 Sec. II-B); stored in nm."
+    why: "p.2 Sec. II / II-B print the Si width only as 1 um; a pure unit rescale is derived with the printed value in
+      notes"
+  cmp_lit_lamponi2011_double_taper-m3:
+    locator: p.1 Abstract; p.2 Sec. II-C; p.3 Fig. 3
+    notes: "Printed 'around 0.8 um' from the SEM picture (p.2 Sec. II-C) and 'around 800 nm' in the abstract (p.1), so
+      the nm value is printed by the paper."
+    why: "p.1 Abstract prints the tip width as 'around 800 nm': the stored-unit form is printed, so basis measured stays,
+      and that locator must be cited for it"
+  cmp_lit_zhu2011_tmc-m4:
+    band: cl_band
+    wavelength_inferred: "true"
+    notes: "Text prints 'less than -45 dB'; Table 1 values -45.0 to -49.0 dB (sign as printed). No wavelength stated for
+      the Table 1 values; the connectors serve the C- and L-band link."
+    why: "p.2 Sec. 2 and p.1 abstract: the MCF and its connectors are designed for C- and L-band operation; the row
+      note already says so and the insertion-loss rows of the same table carry cl_band inferred"
+  cmp_lit_zhu2011_tmc-m5:
+    band: cl_band
+    wavelength_inferred: "true"
+    notes: "Printed -47.4 dB. No wavelength stated for the Table 1 values; the connectors serve the C- and L-band link."
+    why: "same as the crosstalk range row: stated operating band of the MCF link entered as inferred, consistent with
+      the insertion-loss rows"
+  cmp_lit_zhu2011_tmc-m6:
+    band: cl_band
+    wavelength_inferred: "true"
+    notes: "Printed -47.1 dB. No wavelength stated for the Table 1 values; the connectors serve the C- and L-band link."
+    why: "same as the crosstalk range row: stated operating band of the MCF link entered as inferred, consistent with
+      the insertion-loss rows"

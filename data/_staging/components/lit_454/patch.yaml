@@ -1,0 +1,129 @@
+# Audit patch lit_454 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_454-audit.md).
+# 107 metrics: 105 ok / 2 imprecise / 0 wrong; 16 components: 14 ok / 2 imprecise (notes); 10 attributes: 10 ok.
+# 4 misses added. After the patch: 16 components, 111 metrics, 10 attributes.
+# Fixes: lomonte2021 cryogenic straight and bend losses -> author_estimate (same unsettled cryogenic coupling regime as
+# the cryogenic intrinsic Q, which the batch already has as author_estimate); lomonte2021 high-speed modulation depth
+# about 60 % added as a dynamic extinction ratio (4.0 dB, derived); lukashchuk2024 laser chirp excursions (> 2 GHz,
+# 1.78 GHz) and the 3 GHz tuning limit added as tuning_range_nm (derived), notes of both components updated.
+components:
+  cmp_lit_lomonte2021_eo_mzi:
+    notes: "Fab: the author contributions name two authors who developed the fabrication workflow and fabricated the
+      integrated device (p.13); all authors at the University of Muenster (p.1). Facility: the acknowledgment thanks
+      the Muenster Nanofabrication Facility (MNF) for support in nanofabrication related matters (p.13). LNOI wafer
+      produced by NanoLN (supplier, p.10). Balanced MZI of two directional couplers with an electro-optic phase
+      shifter; three 1.7 mm gold electrodes in a Ground-Signal-Ground configuration along the crystal Y axis,
+      signal-ground gap 1.7 um, placed on top of the HSQ cladding so that electrodes can cross waveguides (p.2, p.11).
+      Outputs read by two on-chip SNSPDs (Det1, Det2) at 1.3 K or by photodiodes through tap outputs. DC bias-drift:
+      at 1.3 K the Det2 count rate at 16.5 V dc varied by less than 0.05 dB over 12 h (p.7 Fig. 4(d)); at room
+      temperature the dc state relaxed within less than 1 s (p.7); no registry parameter. High-speed drive at 100 MHz
+      and 1 GHz with 5 Vpp (below the half-wave voltage) gave a modulation 'visibility' of about 60 % (p.9); in
+      Fig. 5(b)-(c) the normalized counts swing between about 0.4 and 1.0, so the printed figure is the modulation
+      depth (max - min) / max, entered as a dynamic extinction ratio of about 4.0 dB. The design projection of an
+      insertion loss below 0.1 dB with a 2 um gap and a low-index adhesion layer (p.11) is for an unbuilt variant, not
+      entered. Metal-induced absorption measured on separate gold-stripe racetrack test structures is the metal-loaded
+      waveguide row of this source."
+    why: "p.9 and p.8 Fig. 5(b)-(c): the 60 % is a modulation depth (counts 0.4 to 1.0), which the modulator rules enter
+      as ER = -10 log10(1 - m); note rewritten for the added row"
+  cmp_lit_lukashchuk2024_vernier_laser:
+    notes: "Fab empty: no fabrication statement for the Si3N4 / PZT chip or the RSOA; the author contributions say two
+      EPFL authors performed the hybrid packaging of the laser (p.9), an assembly step only. The laser is driven by a
+      high-voltage arbitrary waveform generator ASIC in a 130 nm SiGe BiCMOS technology (electronics, not a photonic
+      component row). Chirp: a 15 V sawtooth on both PZT actuators gave more than 2 GHz optical excursion over a 23 us
+      period (p.4 Fig. 3(b)), 1.78 GHz over the 16 us up-ramp used for ranging (p.6 Fig. 3(e)), chirp rate about
+      110 THz/s, 50 kHz sweep rate; tuning range empirically limited to 3 GHz at fixed RSOA current (no on-chip phase
+      section, p.11). The excursions and the 3 GHz limit are entered as wavelength tuning ranges converted at the
+      1566 nm lasing wavelength; the chirp rate has no registry parameter. Frequency noise (1e4 Hz2/Hz at 10 kHz,
+      127 Hz2/Hz white floor) is given with a citation (ref. 23): not entered. Ring FSRs, Vernier frequency and the
+      hybrid packaging match the frequency-agile laser of the authors' ref. 23; the sentences that print these values
+      do not cite it, so they are kept as this paper's. The Vernier microring pair is also a resonator row of this
+      source (same physical rings)."
+    why: "p.4, p.6 Fig. 3(e), p.11: the chirp excursions and the tuning limit have an existing parameter
+      (tuning_range_nm, GHz converted at the lasing wavelength) and are added below; the note no longer says there is
+      no parameter. p.2 / ref. 23: identity with the authors' earlier laser flagged for users"
+metrics:
+  cmp_lit_lomonte2021_wg_straight-m2:
+    basis: author_estimate
+    notes: "printed 0.20 dB/cm at cryogenic temperature; at 1.3 K the resonances did not reach critical coupling
+      (slightly reduced extinction, Fig. 2(b) dip about 0.07), and the paper assigns an error of about +/- 0.05 dB/cm
+      to that; the value rests on the assumed coupling regime, like the cryogenic intrinsic Q of the same racetrack"
+    why: "p.4: 'at cryogenic temperature a slightly reduced extinction ratio ... introduced an estimated error of around
+      +/- 0.05 dB/cm'; p.4 Fig. 2(b) caption intrinsic Q about 1.2e6 is about twice the loaded 6.4e5, i.e. critical
+      coupling assumed. The batch already sets that cryogenic intrinsic Q author_estimate (coupling regime from an
+      assumption, not the data); the loss extracted from the same Q has the same footing (room-temperature rows stay
+      measured: critical coupling shown, dip to about zero in Fig. 2(a))"
+  cmp_lit_lomonte2021_bend_r70-m2:
+    basis: author_estimate
+    notes: "printed 0.60 dB/cm at cryogenic temperature; the +/- 0.05 dB/cm error statement is made for the cryogenic
+      loss values generally; the cryogenic resonances did not reach critical coupling, so the value rests on the
+      assumed coupling regime, like the cryogenic intrinsic Q"
+    why: "p.4 and p.10 Methods: bend loss from comparing ring and racetrack Q at critical coupling; at 1.3 K critical
+      coupling was not reached (reduced extinction), same footing as the cryogenic intrinsic Q (author_estimate)"
+add_metrics:
+- metric_id: cmp_lit_lomonte2021_eo_mzi-m19
+  component_id: cmp_lit_lomonte2021_eo_mzi
+  parameter: extinction_db
+  value: '4.0'
+  unit: dB
+  qualifier: approx
+  temperature_k: '1.3'
+  condition: dynamic extinction ratio from the modulation depth of the Det2 count rate, sinusoidal drive 5 Vpp (below
+    the half-wave voltage) at 100 MHz and at 1 GHz (same value for both), laser set for equal splitting at 0 V;
+    closed-cycle He-4 cryostat at a base temperature of about 1.3 K
+  method: direct
+  basis: derived
+  locator: p.9; p.8 Fig. 5(b)-(c)
+  notes: "-10 log10(1 - 0.60) = 3.98 dB from the printed modulation 'visibility' of about 60 % for both frequencies;
+    the Fig. 5(b)-(c) counts swing between about 0.4 and 1.0 (max / min about 2.5, i.e. about 4 dB), so the printed
+    60 % is the depth (max - min) / max; wavelength not printed (telecom laser)"
+  why: "miss: p.9 prints a modulation depth for the 100 MHz and 1 GHz drive; the modulator rules enter a modulation
+    depth m as ER = -10 log10(1 - m), basis derived (gaier2025 ruling); the figure confirms the depth reading"
+- metric_id: cmp_lit_lukashchuk2024_vernier_laser-m8
+  component_id: cmp_lit_lukashchuk2024_vernier_laser
+  parameter: tuning_range_nm
+  value: '0.0164'
+  unit: nm
+  qualifier: gt
+  wavelength_nm: '1566'
+  wavelength_inferred: 'true'
+  condition: optical frequency excursion of the chirp, 15 V ASIC sawtooth on both PZT actuators, 23 us period,
+    heterodyne time-frequency map with an auxiliary laser
+  method: direct
+  basis: derived
+  locator: p.4; p.6 Fig. 3(b); p.3
+  notes: "printed '>2 GHz optical frequency excursion over 23 us period'; 2 GHz x lambda^2 / c at the 1566 nm lasing
+    wavelength = 0.0164 nm; wavelength = the laser's operating wavelength (p.2)"
+  why: "miss: p.4 / Fig. 3(b) measured chirp excursion; tuning_range_nm takes a laser frequency excursion converted at
+    the lasing wavelength (lihachev2024 precedent, same laser design)"
+- metric_id: cmp_lit_lukashchuk2024_vernier_laser-m9
+  component_id: cmp_lit_lukashchuk2024_vernier_laser
+  parameter: tuning_range_nm
+  value: '0.0146'
+  unit: nm
+  wavelength_nm: '1566'
+  wavelength_inferred: 'true'
+  condition: excursion of the 16 us up-ramp used for ranging after iterative ASIC waveform optimization (delayed
+    homodyne, about 10 m reference delay, Hilbert transform); 15 V sawtooth on both PZT actuators
+  method: direct
+  basis: derived
+  locator: p.6 Fig. 3(e)
+  notes: "printed 'The excursion of the chirp equates to 1.78 GHz over 16 us period'; 1.78 GHz x lambda^2 / c at
+    1566 nm = 0.0146 nm"
+  why: "miss: p.6 Fig. 3(e) caption, the measured excursion of the linearized chirp (the RMSE nonlinearity row refers
+    to it)"
+- metric_id: cmp_lit_lukashchuk2024_vernier_laser-m10
+  component_id: cmp_lit_lukashchuk2024_vernier_laser
+  parameter: tuning_range_nm
+  value: '0.0245'
+  unit: nm
+  qualifier: le
+  wavelength_nm: '1566'
+  wavelength_inferred: 'true'
+  condition: single-mode tuning range at fixed RSOA current (no on-chip phase section), RSOA 340 mA, 26 C
+  method: direct
+  basis: derived
+  locator: p.11 Methods
+  notes: "printed 'the tuning range was empirically limited to 3 GHz while the RSOA current was fixed'; 3 GHz x
+    lambda^2 / c at 1566 nm = 0.0245 nm; 'empirically' read as observed in this work"
+  why: "miss: p.11 Methods states the observed tuning limit of this laser; tuning_range_nm with the GHz value converted
+    (lihachev2024 entered the same kind of limit; there the origin was not stated, hence author_estimate; here it is
+    stated as empirical)"

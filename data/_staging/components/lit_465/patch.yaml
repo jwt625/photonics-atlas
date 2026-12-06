@@ -1,0 +1,40 @@
+# Audit patch lit_465 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_465-audit.md).
+# 89 metrics: 86 ok / 3 imprecise / 0 wrong; 14 components: 11 ok / 3 imprecise / 0 wrong; 1 miss added (kim2003 microlens
+# beam diameter, p.1 Sec. II, a value the distiller's text layer dropped). After the patch: 14 components, 90 metrics.
+# Coordinator choices (audit Q1-Q7): the akca2013 facet-taper fab op (Q3) is independent of the two akca note ops and can be
+# dropped alone (then also drop the facet-taper notes op); every other op is independent.
+components:
+  cmp_lit_akca2013_facet_taper:
+    fab_org_ids: org_xio_photonics
+    notes: 'Fab XiO Photonics (borderline): the acknowledgment (p.9) thanks XiO Photonics, with one named person, for angle-polishing the device, the step that forms the 8 deg facets of this coupler. The waveguide process itself is described in the passive voice (authors at the University of Twente and the Medical University of Vienna), and one person is thanked for device fabrication without an org being named. The taper design caused wavelength-dependent destructive interference that cut the usable source bandwidth from 100 nm to 75 nm (p.8). Facets polished at 8 deg to reduce back-reflections (p.8-9).'
+    why: 'p.9 Acknowledgments name XiOPhotonics (registry org_xio_photonics) for angle-polishing the device; the polished 8 deg facet is part of this edge coupler (facet_angle_deg row, p.8-9). An acknowledgment naming the org that performed a processing step on the part is kept as borderline fab, as for facet polishing thanks in the merged siew2018 rows; per component, so only on the facet row. Audit Q3'
+  cmp_lit_akca2013_adiabatic_coupler:
+    notes: 'No fabrication statement naming an org (process described in the passive voice; authors at the University of Twente and the Medical University of Vienna; the acknowledgment thanks one person for device fabrication without naming an org): fab empty. Waveguide widths: the text gives w1 = 2 um tapering to w3 = 1.8 um and w2 = 1.6 um tapering to w3 = 1.8 um (p.4), the Fig. 1(b) caption labels w2 = 1.8 um and w3 = 1.6 um (p.3); the three widths are entered as the text gives them. Measured splitting ratio oscillates by +/- 1.76 dB over the band (p.4, Fig. 2(b)): not entered (a per-port split deviation, no parameter). Simulated (BPM) ideal coupler: splitting ratio nearly constant over > 150 nm (abstract, Fig. 2(a)); the incomplete gap etch explains the measured oscillation. Using the 1320 nm source instead of the 1250 nm design degraded the splitting ratio by 5 % (p.8). Calculated TE / TM differential group delay printed as 6 us over 3.5 mm (p.9): not entered (unit as printed is implausible; no parameter on splitters).'
+    why: 'p.9 Acknowledgments thank one person "for device fabrication" with no org printed; the reader should see why fab stays empty despite that sentence (no org can be placed without inference)'
+  cmp_lit_akca2013_awg_spectrometer:
+    notes: 'No fabrication statement naming an org (process described in the passive voice; authors at the University of Twente and the Medical University of Vienna; the acknowledgment thanks one person for device fabrication without naming an org): fab empty. Design wavelength resolution 0.21 nm (abstract, p.5), arrayed-waveguide-limited resolution 0.22 nm (Sparrow criterion, M = 510) and overall resolution 0.225 nm with the camera (calculated, p.5), 0.29 nm AWG-limited resolution at the 1320 nm operating wavelength (p.8): not entered (no resolution parameter). Linear tapers at the waveguide / free-propagation-region interfaces (Fig. 1(e)). System values (74 dB SNR, 7.5 um axial resolution, 1.4 mm depth range, 16 dB roll-off at 1.4 mm) are OCT system results, not entered. Chip 3.0 x 1.2 x 0.1 cm3 holding the coupler and the AWG (p.4).'
+    why: 'p.9 Acknowledgments thank one person "for device fabrication" with no org printed; same note as the coupler row'
+metrics:
+  cmp_lit_ibrahim2011_unit_cell-m3:
+    notes: 'from the fitted pole magnitude through the unit-cell model; operating wavelength near 1.55 um, TE (p.4); the measurement wavelength is not printed. The paper reads the 0.93 upper pole limit two ways on p.7: as 8 % power coupling here, and as the loss-limited value with the ring coupler tuned to zero coupling when it estimates the 0.6 dB round-trip loss; both printed, entered as printed'
+    why: 'p.7 Sec. 4: "0.08-0.93 ... corresponds to 99.4% and 8% power coupled into the ring" vs "since kappa_r can be tuned to 0, the upper limit of the pole magnitude is limited by losses"; 20 log10(0.93) = 0.63 dB matches the 0.6 dB only with zero coupling at 0.93. Paper-internal inconsistency, noted on both rows'
+  cmp_lit_ibrahim2011_ring_8p2mm-m1:
+    notes: 'printed ''estimated at 0.6 dB'' from the 0.93 upper limit of the fitted pole magnitude (pole = round-trip loss factor times sqrt(1 - kappa_r^2) with kappa_r tuned to 0; 20 log10(0.93) = 0.63 dB); the same page also assigns 8 % power coupling to the 0.93 pole, which would imply a lower loss; operating wavelength near 1.55 um, TE (p.4); the measurement wavelength is not printed'
+    why: 'p.7 Sec. 4: same inconsistency as the unit-cell coupling row; formula check 20 log10(0.93) = 0.63 dB added'
+  cmp_lit_akca2013_awg_spectrometer-m7:
+    condition: smallest bend radius the SiON channel waveguides allow (platform statement); the AWG's own smallest bend radius is not printed
+    why: 'p.4 Sec. 2.1: "enabling bending radii down to 0.5 mm" describes the channel waveguides of the process, not the AWG layout; the condition must say so'
+add_metrics:
+- metric_id: cmp_lit_kim2003_si_microlens_array-m4
+  component_id: cmp_lit_kim2003_si_microlens_array
+  source_id: lit:kim2003
+  parameter: beam_diameter_um
+  value: 500
+  unit: um
+  qualifier: approx
+  condition: 1/e2 diameter of the beam waist that the input microlens array produces at the first MEMS mirror array (optical design)
+  basis: author_estimate
+  locator: p.1 Sec. II
+  verified_on: '2026-12-05'
+  notes: 'Printed ''a 1/e2 diameter of ~500 um'' as part of the optical design (the cached text layer drops this number; read on a page render); how it was obtained is not stated. No wavelength stated.'
+  why: 'p.1 Sec. II (page render): "beam waists at the first MEMS mirror array with a 1/e2 diameter of ~500 um" produced by the microlens relay. beam_diameter_um is allowed on micro_optics; design-stated performance with no simulation named is author_estimate. Missed because the text layer drops the value (the distiller re-rendered only p.2)'

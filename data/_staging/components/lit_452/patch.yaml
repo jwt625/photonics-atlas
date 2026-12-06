@@ -1,0 +1,26 @@
+# Audit patch lit_452 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_452-audit.md).
+# 74 metrics: 70 ok / 4 imprecise / 0 wrong; 17 components: 17 ok. 0 misses. After the patch: 17 components,
+# 74 metrics.
+# Fixes: zhang2025h gross on-chip power below 7 W measured -> author_estimate (a budget sum whose laser-diode term is
+# never printed); the three width-series dispersion rows no longer assert a TE mode family (Fig. S14 does not state
+# the mode).
+metrics:
+  cmp_lit_zhang2025h_eo_comb_resonant-m4:
+    basis: author_estimate
+    notes: "printed 'gross on-chip power consumption below 7 W, including contributions from both the microwave pump
+      and the laser diode current' (p.2, p.6); a budget sum: the 37 dBm (about 5 W) on-chip microwave power is stated,
+      but the laser-diode electrical power (diode voltage) is never printed and the sum is not shown, so the bound
+      rests on terms of unstated origin"
+    why: "p.2 and p.6 Conclusion: the value is an upper bound of a power budget, not a reading of a measurement; its
+      laser-diode term (only currents of 262-405 mA appear, Fig. 4(c)-(d), no voltage or electrical power) has no
+      stated origin, so rule 4 author_estimate (loss-budget term whose origin the paper does not state)"
+  cmp_lit_zhang2025h_racetrack_w2p0um-m1:
+    condition: polynomial fit of the measured integrated dispersion; mode family not stated in Supp. Fig. S14
+    why: "p.27 Supp. Fig. S14 caption and legend give only width, film, slab and etch; the 'fundamental TE family' in
+      the condition is not stated by the paper (Fig. 2(c)-(d) captions do not name the mode either)"
+  cmp_lit_zhang2025h_racetrack_w2p1um-m1:
+    condition: polynomial fit of the measured integrated dispersion; mode family not stated in Supp. Fig. S14
+    why: "p.27 Supp. Fig. S14: mode family not stated; condition no longer asserts TE"
+  cmp_lit_zhang2025h_racetrack_w2p2um-m1:
+    condition: polynomial fit of the measured integrated dispersion; mode family not stated in Supp. Fig. S14
+    why: "p.27 Supp. Fig. S14: mode family not stated; condition no longer asserts TE"

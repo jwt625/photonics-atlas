@@ -1,0 +1,27 @@
+# Audit patch lit_462 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_462-audit.md).
+# 119 metrics: 115 ok / 4 imprecise / 0 wrong; 22 components 22 ok; 19 attributes ok; no misses.
+# watts2010 extinction wavelength narrowed to the Fig. 7 region where >14 dB holds; tanabe2010 capacitance
+# unit conversion -> derived (D256 as applied in the lit_440 audit); birks2012 crosstalk rows get the fibre
+# design wavelength as inferred.
+# After the patch: 22 components, 119 metrics, 19 attributes.
+metrics:
+  cmp_lit_watts2010_mzm_2mm-m2:
+    wavelength_nm: 1500
+    wavelength_max_nm: ''
+    wavelength_inferred: 'true'
+    notes: "Printed 'over 14 dB' for 0 and 4 V; the text gives no wavelength. In Fig. 7 the bar / cross contrast between 0 and 4 V reaches about 14-15 dB only near 1500 nm and falls to about 11-12 dB at 1540 nm and about 9 dB at 1600 nm (figure read, +/- 1 dB)."
+    why: "p.4 Sec. II-B, Fig. 7 (page render): the >14 dB claim holds only at the short-wavelength end of the 1500-1600 nm span, so the whole span overstates it; single inferred wavelength 1500 nm."
+  cmp_lit_tanabe2010_pin_phc_pd_d11a-m6:
+    basis: derived
+    notes: "Estimated from the structural dimensions of the p-i-n (p.3); unit converted from 9.5e-18 F (basis of the stored value: author_estimate)."
+    why: "D256 (every unit conversion is derived, incl. author_estimate values, lit_440 audit precedent); p.3 prints 9.5e-18 F."
+  cmp_lit_birks2012_mcf_fibre_a-m2:
+    wavelength_nm: 1550
+    wavelength_inferred: 'true'
+    notes: "-10 log10(0.10) from the printed bound; test wavelength not stated, 1550 nm is the design wavelength of the fibre."
+    why: "p.7 Sec. 3.1: coupling test wavelength not printed; the MCF and lantern are designed and tested at 1550 nm elsewhere in the paper (taper-pair loss at 1550 nm), so inferred 1550 nm as for other inferred-wavelength rows."
+  cmp_lit_birks2012_mcf_fibre_a-m3:
+    wavelength_nm: 1550
+    wavelength_inferred: 'true'
+    notes: "-10 log10(0.50) from the printed bound; test wavelength not stated, 1550 nm is the design wavelength of the fibre."
+    why: "Same as m2 (p.7 Sec. 3.1)."

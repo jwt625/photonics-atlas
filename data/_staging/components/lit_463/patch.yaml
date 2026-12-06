@@ -1,0 +1,35 @@
+# Audit patch lit_463 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_463-audit.md).
+# 82 metrics: 78 ok / 3 imprecise / 1 wrong; 17 components 13 ok / 4 imprecise; 16 attributes ok; no misses.
+# lin2023a pdl_db deleted (it is a depolarized-vs-TE excess loss, kept in the IL notes); zhang2022j facet loss ->
+# author_estimate; doerr2009a BER floor of the scrambled curve corrected; popovic2007 platform emptied (no SOI /
+# BOX / substrate printed, D1054 phare2018 precedent) and the figure-label pitch -> extracted_from_figure;
+# zhang2022j quadra-pass note on the RF Vpi device corrected; szelag2019 DBR note records the DFB values left out.
+# After the patch: 17 components, 81 metrics, 16 attributes.
+components:
+  cmp_lit_zhang2022j_mod_quadrapass:
+    notes: "Light passes the two gaps of one 1 cm GSG traveling-wave electrode four times (TE0, TE1, TE0, TE1) with delay lines set for a 25 GHz drive (p.2); output port terminated with 50 Ohm (p.4). Comb results not in the registry: 47 lines at 24.95 GHz with 28 dBm RF (0.63 W; peak 7.94 V; p.2, Fig. 3(b)); 7 / 16 / 47 lines at 14 / 23 / 28 dBm (Fig. 3(c)); more than 45 lines at 20, 25 and 30 GHz drive (Fig. 4(e)) and for pumps from 1520 to 1610 nm (Fig. 4(f)); modulation index about 4.2 pi; simulated 87 lines at 36 dBm (not entered). RF Vpi stays within sqrt(2) of its minimum from 24 to 25.4 GHz (1.4 GHz) and the response peaks every 4.6 GHz (p.3). The Methods state that the RF Vpi of the EO comb generator was characterized by the sideband-to-pump power ratio on an optical spectrum analyzer with a small RF drive (< 10 dBm) swept from 18 to 40 GHz (p.4); the low-frequency EO S21 up to 10 GHz was measured on one multi-loop phase modulator in an MZI (Fig. 4(a)). Total optical path 12 cm (10 cm TE0, 2 cm TE1), one crossing, four multiplexers (p.4). Fab org_city_university_of_hong_kong: first-person 'we design and fabricate' (p.2) and 'we fabricate and test four types of phase modulators' (p.2) with all seven authors at City University of Hong Kong (incl. its Dongguan and Shenzhen research institutes, p.1). Stepper lithography on an ASML UV stepper 'NFF, HKUST' (p.4) -> facility. Wafer: commercial x-cut LNOI from NANOLN (500 nm LN, 2 um buried SiO2, Si substrate; p.4)."
+    why: "p.4 Methods 'EO response and RF Vpi characterizations': 'RF Vpi of our EO comb generator is characterized by monitoring the power ratio between optical pump and sideband signals'; the old note said the device was not named."
+  cmp_lit_szelag2019_dbr_laser:
+    notes: "Population row: second-generation DBR lasers with gain regions 500-700 um long and 5 um wide (p.7); six lasers on one chip with different Bragg reflectors and cavity lengths were measured in CW and pulsed operation (p.8, Fig. 27); per-device values are not separated. The DBR design is a reference design from the former 100 mm III-V line, not optimized for this platform (p.2, p.8). Thresholds are not printed (Fig. 27 knees differ per device; not read). First-generation DFB results (Fig. 24: -10 to -3 dBm in fiber, SMSR up to 50 dB; the abstract and conclusion repeat SMSR up to 50 dB) are credited in the text to the authors' earlier conference paper and not entered. Fab org_cea_leti: the paper describes 'the fabrication platform available in CEA LETI's 200 mm line' with every process module (local Si thickening, grating, collective III-V die bonding, III-V patterning, contacts, BEOL) performed on that line (p.2-6). Co-authors at Almae Technologies (p.1) have no stated fabrication role."
+    why: "p.7 Fig. 24 sentence ends with ref. [26] (own IEDM 2017 paper); record the omission on the row so the abstract claim is traceable (D695 staring1996 precedent, conference-version question open on the owner list)."
+  cmp_lit_popovic2007_bloch_crossing_array:
+    platform: ''
+    why: "p.1-2: only 'silica-clad, Si-core' / 'Si-SiO2 waveguides' in a 2D FDTD; no SOI, buried oxide or substrate printed (D1054 phare2018 precedent, D422 / D423)."
+  cmp_lit_popovic2007_mismatched_crossing_array:
+    platform: ''
+    why: "Same as the matched array (p.1-2, D1054 precedent)."
+metrics:
+  cmp_lit_zhang2022j_facet-m1:
+    basis: author_estimate
+    notes: "'the end-fire coupling system also induces optical loss of ~5 dB per facet', stated directly; origin not stated (no measurement of the facet loss described); wavelength from the 'near 1550 nm' loss paragraph."
+    why: "p.4 Methods: coupler loss stated directly with no measurement described -> author_estimate (D418 / D651 / D656 / D617)."
+  cmp_lit_doerr2009a_ge_pd-m4:
+    condition: "directly modulated 1270 nm DFB, 2^31-1 PRBS, through the grating coupler; BER curves down to about 1e-11 with optimum polarization and about 1e-9 with the polarization scrambler on (lowest measured points, Fig. 7) (1.3 dB penalty at 1e-9 BER)"
+    why: "p.3 Fig. 7 (page render): the scrambled curve's lowest points are at about 1e-9 (the penalty is quoted at 1e-9), the optimum-polarization curve reaches about 1e-10.8."
+  cmp_lit_popovic2007_mismatched_crossing_array-m2:
+    basis: extracted_from_figure
+    notes: "Pitch printed only as the Fig. 2(b) label."
+    why: "p.2 Fig. 2(b): 3.7 um appears only as a figure label -> extracted_from_figure (figure-labelled dimensions convention)."
+delete_metrics:
+  - id: cmp_lit_lin2023a_pwb_cryo_surface_taper-m3
+    why: "Supp. p.13 Sec. 3: the 0.7 +/- 0.2 dB is the consistent excess loss per PWB of the depolarized (scrambled) measurement over TE-optimized coupling, not a max-min polarization dependent loss; it stays in the m2 notes (2.0 = 2.7 - 0.7)."

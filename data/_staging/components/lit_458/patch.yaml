@@ -1,0 +1,30 @@
+# Audit patch lit_458 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_458-audit.md).
+# 54 metrics: 52 ok / 1 imprecise / 1 wrong; 8 components: 8 ok. No misses. After the patch: 8 components, 54 metrics.
+# Fixes: gu2007 extinction 7.96 dB (derived as -10 log10(1 - m) from the undefined 84 % modulation depth) replaced by
+# the Fig. 5 reading (minimum about 0.09 of the 0 mW maximum, about 10.5 dB; 84 % is (Imax - Imin) / (Imax + Imin) of
+# these readings); mahmudlu2023 SMSR locator and note (the abstract's > 55 dB is the noise-suppression filter figure,
+# the SMSR is printed in the Fig. 1 caption).
+metrics:
+  cmp_lit_gu2007_pcw_to_mzi-m2:
+    value: '10.5'
+    qualifier: approx
+    basis: extracted_from_figure
+    condition: static on / off contrast of the 1x1 MZI between the output maximum near 0 mW and the minimum at 78 mW
+      heater power
+    locator: p.3 Fig. 5
+    notes: "Read off Fig. 5: normalized output about 1.0 near 0 mW and about 0.09 (+/- 0.01) at 78 mW, i.e. about
+      10.5 dB (10.0 to 11.0 dB). The paper prints a maximum modulation depth of 84 % without defining it; 84 % equals
+      (Imax - Imin) / (Imax + Imin) of these readings, while 1 - Imin / Imax = 84 % (7.96 dB) would need a minimum
+      near 0.16, which the figure does not show."
+    why: "p.3 Fig. 5 (embedded image of the p.3 figure): the plotted minimum is about 0.09 of the 0 mW maximum, so the
+      entered 7.96 dB (from -10 log10(1 - 0.84)) contradicts the paper's own curve; the printed 84 % is reproduced by
+      (Imax - Imin) / (Imax + Imin) = 0.91 / 1.09; the modulation depth is undefined in the text, so the value is the
+      figure reading with its uncertainty"
+  cmp_lit_mahmudlu2023_hybrid_vernier_laser-m1:
+    locator: p.2 Fig. 1 caption; p.2 Fig. 1(c)
+    notes: "Fig. 1 caption prints a high SMSR of > 55 dB; the Fig. 1(c) label prints SMSR ~ 55 dB (the spectrum shows
+      the line near -4 dBm over a floor near -60 dBm). The abstract's > 55 dB is given for the Vernier noise-suppression
+      filter, not named as SMSR."
+    why: "p.1 abstract attributes '> 55 dB' to the tunable noise suppression filter, not to the side-mode suppression
+      ratio; the SMSR statement is the p.2 Fig. 1 caption (and the Fig. 1(c) label, approximately 55 dB); value and
+      qualifier kept (caption bound; the figure reads about 55 to 56 dB)"

@@ -1,0 +1,36 @@
+# Audit patch lit_455 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_455-audit.md).
+# 39 metrics: 37 ok / 2 imprecise / 0 wrong; 9 components: 8 ok / 1 imprecise / 0 wrong. No misses added.
+# After the patch: 9 components, 39 metrics.
+# Fixes: kita2016 14.5 mW row gets the text-vs-Fig. 8 current conflict (140 vs 160 mA); the loop-filter 38.5 mW row
+# is moved to the SOA-facet scale of Fig. 8 (author_estimate, ref_plane chip: the series-filter points of Fig. 24
+# repeat the Fig. 8 values that include the 6.5 dB correction); filter footprint note gets the SOA-length argument.
+components:
+  cmp_lit_kita2016_ring_filter:
+    notes: "Fab empty: the paper names no fabricating org ('fabricated filters', p.4, passive); authors at Tohoku
+      University and The University of Tokyo. Rings in a laser cavity (resonator, not a WDM filter). Bus waveguide length
+      790.4 um (Table I, design; no ring parameter). Cladding from the p.6 description of the Si wire with SiO2 cladding.
+      The loop-mirror heater is a separate phase-shifter row. Footprint: the abstract and conclusion describe 0.8 x 0.6
+      mm as the optical cavity including the SOA, but Sec. III and the Fig. 6 labels (800 um x 600 um) give it for the
+      filter chip including electrodes; the SOA alone is 1300 um long (Table I), longer than either side, so the filter
+      reading is entered."
+    why: "p.4 Table I (L_SOA 1300 um) vs p.1 abstract / p.11 conclusion: a 1.3 mm SOA cannot fit in a 0.8 x 0.6 mm
+      cavity footprint, which supports the Sec. III / Fig. 6 filter-only reading the distiller entered; note extended"
+metrics:
+  cmp_lit_kita2016_series_laser-m4:
+    condition: "maximum single-mode output; SOA-facet power inferred from the lensed-fiber power with a 6.5 dB
+      SOA-to-fiber coupling loss; SOA current printed as 140 mA (text), but Fig. 8 shows 14.5 mW at the 160 mA point and
+      about 13.9 mW at 140 mA"
+    notes: "The 6.5 dB coupling loss used for the correction is of unstated origin. Current conflict: the text gives
+      140 mA, Fig. 8 puts 14.5 mW at 160 mA (about +/-0.2 mW reading), where Fig. 9(b) already shows multi-mode
+      lasing; the power value is repeated in the text (linewidth below 38 kHz at 14.5 mW) and kept."
+    why: "p.5 Sec. III-A vs p.5 Fig. 8 (PDF render at 300 dpi): the 140 mA point reads about 13.9 mW and the 160 mA
+      point about 14.5 mW; the condition stated 140 mA without the conflict"
+  cmp_lit_kita2016_loop_laser-m1:
+    ref_plane: chip
+    basis: author_estimate
+    notes: "Fig. 24 plots the series-filter laser beside the loop filter, and its series-filter points repeat the
+      Fig. 8 values point by point (about 13.9 / 14.5 / 15.8 mW at 140 / 160 / 180 mA), which Fig. 8 states are
+      SOA-facet powers estimated with the 6.5 dB SOA-to-fiber coupling loss of unstated origin; the loop-filter power is
+      read as on the same scale (not stated for Fig. 24 itself)."
+    why: "p.10 Fig. 24 vs p.5 Fig. 8: identical series-filter points, so Fig. 24 is on the corrected SOA-facet scale; a
+      power resting on a correction of unstated origin is author_estimate (as the 14.5 mW row), ref_plane chip"
