@@ -1,0 +1,68 @@
+# Audit patch lit_469 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_469-audit.md).
+# 74 metrics: 67 ok / 7 imprecise / 0 wrong; 6 components: 5 ok / 1 imprecise. 3 geometry misses added.
+# After the patch: 6 components, 77 metrics.
+# Fixes: zhou2025b Fig. 6(b) vector read: the printed 1450-1621 nm 1-dB band and the > 200 nm 3-dB band are taken
+# 1 dB / 3 dB below the moving-average fit peak (about -5.07 dB near 1490 nm), not below the -4.47 dB raw-trace maximum;
+# conditions and notes say so (values unchanged); zhou2025b loopback excludes no longer lists the waveguide loss that
+# was assumed negligible, not subtracted; vitali2023 abstract '-0.8 dB at 1550 nm' vs measured peak at 1558 nm noted;
+# wang2024d period locator (Fig. 3(e) carries the 528 nm label); interlay excludes quote the printed wording; full-etch
+# etch depths added (vitali2023 120 nm top level printed, 90 nm design; zhou2025b 270 nm polysilicon); bookkeeping
+# wording removed from the zhou2025b component notes.
+components:
+  cmp_lit_zhou2025b_slot_wideband_gc:
+    notes: "Fabrication: the author contributions say 'XZ, YX, KF and JH fabricated the chip'; XZ and JH are at The Chinese University of Hong Kong, YX at The Hong Kong University of Science and Technology; 'KF' matches no author's initials (Hanke Feng, City University of Hong Kong, is a possible reading) and is not entered. Design: genetic-algorithm optimization of period and duty cycle with 2D FDTD (fitness = peak CE x 1-dB bandwidth); per-period tooth and slit widths of about 200-870 nm over about 19 periods are plotted in Fig. 2(b), no period printed; LN indices assumed (no about 2.21, ne about 2.14 at 1550 nm). Simulated thickness tolerances in which the GC 'maintains high performance' (criterion not quantified, Fig. 5): LTO +/-60 nm, polysilicon -20 to +40 nm, polysilicon etch depth +/-80 nm; the text cites Fig. 5(a)-(f) but the figure has four panels. Measurement: tunable laser through a fiber polarization controller (non-PM fiber), polarization optimized at 1550 nm; the authors expect polarization drift over the 1450-1650 nm sweep to lower the band edges. Comparison values of other LNOI gratings in Table 1 are not entered."
+    why: "hard rule 15: the note named the repo's parameter registry ('no registry parameter for thickness windows'); the parenthetical is removed, content otherwise unchanged (p.5 Sec. 2, Fig. 5)"
+metrics:
+  cmp_lit_vitali2023_dual_level_gc-m1:
+    notes: "Printed 'peak CE of -0.8 dB' (sign as printed) as the CE of one GC; the halving of the two-GC transmission and the cut-back propagation loss value are not printed. Whether the taper loss is removed is not stated. The abstract prints '-0.8 dB at 1550 nm'; Sec. 4 and Fig. 5 place the measured peak at 1558 nm, and the measured curve is about -1.2 dB at 1550 nm (read off Fig. 5, +/-0.2 dB)."
+    why: "p.1 Abstract vs p.6 Sec. 4 and Fig. 5: the row's locator includes the abstract, which gives the peak value at 1550 nm; the Fig. 5 render shows the 1550 nm point about 0.4 dB below the 1558 nm peak, so the note now records the printed conflict"
+  cmp_lit_wang2024d_ugr_gc-m9:
+    locator: "p.8 Sec. 3; p.26 Fig. 3(e)"
+    why: "p.26 Fig. 3: the 528 nm label is in the top-view SEM of panel (e); panel (b) is the side view with the 340 / 262 / 100 nm labels"
+  cmp_lit_wang2024d_interlay_gc_pair-m1:
+    excludes: "fiber-to-coupler, coupler-to-detector (printed 'fiber-to-detector') and waveguide losses from the single-chip characterization"
+    why: "p.10 Sec. 3 prints 'ruling out the fiber-to-coupler, fiber-to-detector, and waveguide losses'; the printed wording is now quoted next to its reading"
+  cmp_lit_zhou2025b_slot_wideband_gc-m1:
+    excludes: "fiber and setup loss (link normalized to a reference measurement with the same fiber length and setup)"
+    notes: "Printed 'peak coupling efficiency of -4.47 dB per grating at 1,485.7 nm' (sign as printed); the two-GC total is not printed. The waveguide loss was assumed negligible, not subtracted. -4.47 dB is the maximum of the raw trace, which carries a ripple of about 0.6 dB peak to peak near the peak; the moving-average fit plotted in Fig. 6(b) peaks at about -5.07 dB near 1490 nm (read from the figure's vector curves, +/-0.02 dB)."
+    why: "p.5 Sec. 2 and p.6 text: the waveguide loss was assumed negligible, so nothing was subtracted for it (excludes now names the reference normalization the paper describes); Fig. 6(b) vector curves: raw maximum -4.46 dB at 1486 nm, moving-average maximum -5.07 dB at 1490 nm"
+  cmp_lit_zhou2025b_slot_wideband_gc-m2:
+    condition: "1 dB below the peak of the moving-average fit in Fig. 6(b) (about -5.07 dB near 1490 nm), not below the -4.47 dB raw-trace maximum: the fit crosses -6.07 dB at about 1450 and 1621 nm, while the raw trace stays within 1 dB of -4.47 dB only over about 1462-1605 nm (read from the figure's vector curves); the lower edge is the 1450 nm start of the laser sweep; two focusing GCs joined by a straight 2 um wide LN waveguide, link loss normalized with the same fiber length; the paper assumes negligible waveguide loss and identical input and output GCs; standard SMF, polarization optimized at 1550 nm, perfectly vertical coupling"
+    why: "p.6 Fig. 6(b) vector paths: the moving-average curve is -6.06 dB at 1450 nm and -6.08 dB at 1621 nm, 1 dB below its -5.07 dB peak; relative to the printed -4.47 dB peak the band would be about 143 nm. The printed 171 nm is kept; the condition now says which reference it uses"
+  cmp_lit_zhou2025b_slot_wideband_gc-m3:
+    condition: "3 dB below the peak of the moving-average fit in Fig. 6(b) (about -5.07 dB): the fit stays within 2.5 dB of its peak over the whole 1450-1650 nm sweep (about -7.5 dB at 1650 nm, read from the figure's vector curves); two focusing GCs joined by a straight 2 um wide LN waveguide, link loss normalized with the same fiber length; the paper assumes negligible waveguide loss and identical input and output GCs; standard SMF, polarization optimized at 1550 nm, perfectly vertical coupling"
+    why: "p.6 Fig. 6(b) vector paths: the 'over 200 nm' 3-dB band holds against the moving-average peak (2.45 dB drop at 1650 nm) but not quite against the -4.47 dB raw maximum (3.06 dB at 1650 nm); the condition now names the reference"
+  cmp_lit_zhou2025b_slot_wideband_gc-m4:
+    notes: "Wavelength of the raw-trace maximum (-4.47 dB); the moving-average fit in Fig. 6(b) peaks near 1490 nm (read from the figure's vector curves)."
+    why: "p.6 Fig. 6(b) vector paths: raw maximum at 1486 nm, moving-average maximum at 1490 nm"
+add_metrics:
+  - metric_id: cmp_lit_vitali2023_dual_level_gc-m26
+    component_id: cmp_lit_vitali2023_dual_level_gc
+    parameter: etch_depth_nm
+    value: "120"
+    unit: nm
+    condition: "top-level etch (second RIE step), through the full 120 nm top Si level"
+    basis: design_target
+    locator: "p.6 Sec. 4; p.6 Fig. 4(c)"
+    notes: "Printed etch depths of the two grating RIE steps: 110 and 120 nm, respectively; the bottom-level 110 nm partial etch is a separate row."
+    why: "miss (geometry): p.6 Sec. 4 prints the 120 nm top-level etch next to the 110 nm bottom etch, and Fig. 4(c) labels it; only the 110 nm row was entered"
+  - metric_id: cmp_lit_vitali2023_dual_level_htop90_gc-m5
+    component_id: cmp_lit_vitali2023_dual_level_htop90_gc
+    parameter: etch_depth_nm
+    value: "90"
+    unit: nm
+    condition: "top level, fully etched through its 90 nm thickness (design)"
+    basis: design_target
+    locator: "p.4 Sec. 3; p.5 Sec. 3"
+    notes: "The top grating level is fully etched (p.4); its thickness in this design is 90 nm (p.5)."
+    why: "miss (geometry), same treatment as the fabricated design's 120 nm top-level etch: p.4 'the top level is fully etched', p.5 htop 90 nm; a stated full-thickness etch is entered as design_target (merged practice for full-etch rows)"
+  - metric_id: cmp_lit_zhou2025b_slot_wideband_gc-m17
+    component_id: cmp_lit_zhou2025b_slot_wideband_gc
+    parameter: etch_depth_nm
+    value: "270"
+    unit: nm
+    condition: "polysilicon grating layer, fully etched through its 270 nm thickness (design); the LTO and LN are not etched in the grating"
+    basis: design_target
+    locator: "p.4 Sec. 2"
+    notes: "Printed 'the polysilicon layer was fully etched' with a 270 nm polysilicon thickness."
+    why: "miss (geometry): p.4 Sec. 2 states the 270 nm polysilicon is fully etched; a stated full-thickness etch is entered as design_target (merged practice for full-etch rows)"

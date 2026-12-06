@@ -1,0 +1,33 @@
+# Audit patch lit_468 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_468-audit.md).
+# 33 metrics: 27 ok / 5 imprecise / 1 wrong; 4 components: 4 ok. 0 misses. After the patch: 4 components, 32 metrics.
+# Fixes: Eq. (2) analytic 1-dB bandwidth (88 nm) moved from a metric row to the baseline notes (analytic estimate of
+# the same design whose full-wave value is on the row; lit_177 / lit_403 audit precedent); S10 metasurface rows keep
+# 1550 nm as a stated wavelength (Fig. 6 caption "near 1550 nm"); S10 baseline rows no longer claim a Table 2 / Fig. 6
+# entry; metasurface y period noted as not sub-wavelength (its +/-1 orders along y propagate).
+components:
+  cmp_lit_zhang2026e_baseline_gc:
+    notes: "Simulation-only design: nothing was fabricated. Based on the published dual-layer SiN/Si grating type and described as following foundry design rules and foundry-compatible; no foundry or process is named. The grating period, tooth widths and other geometric parameters are only in the Supplementary Information (Sec. S1, Table S1), which is not part of the cached preprint, so period and fill factor are not entered. Emission angle of the bare grating 13.4 deg at 1.46 um and 2.5 deg at 1.63 um (about -0.061 deg/nm, air-equivalent, from the 2D full-wave field), giving a group index of about 1.75 for the grating Bloch mode (p.3); beam-angle span about 10.6 deg across the band (p.11). The paper's analytic estimate of the 1-dB bandwidth (Eq. (2): matched Gaussian beam, fiber mode 1/e2 radius 5.2 um, group index about 1.75, 8.25 deg fiber angle, 1.55 um) is about 88 nm, close to the 95 nm of the full-wave simulation (p.3). Coupling efficiency-bandwidth product 66.3 nm (p.11, Table 2). The metasurface-integrated coupler of this paper uses the same grating."
+    why: "p.3 Sec. 2.1, Eq. (2): the analytic 88 nm estimate of the same design is kept in notes instead of a second bw_1db_nm row (its metric row is deleted below)"
+metrics:
+  cmp_lit_zhang2026e_ms_integrated_gc-m14:
+    notes: "Printed Y = 1.479 um (unit rescale). The period along y is not sub-wavelength in the oxide: with identical meta-atoms the offset rows make every non-zero order evanescent, but the two rows hold slightly different meta-atoms, and about 0.06 dB is diffracted into the +/-1 orders along y (p.11)."
+    why: "p.9 Sec. 3.1; p.11 Sec. 3.2: Y exceeds the wavelength in the oxide and the paper reports power in the +/-1 orders along y; the row is a transverse lattice period, which the note now says"
+  cmp_lit_zhang2026e_s10_baseline_gc-m1:
+    condition: "peak coupling efficiency; simulated (simulation type not stated in the main text for this design); fiber, polarization and evaluation conditions only in Supplementary Sec. S10 (not in the cached preprint)"
+    notes: "Printed '-1.08 dB' as peak coupling efficiency (sign as printed). Wavelength not printed for this design; its metasurface-integrated version (same grating) is plotted in Fig. 6 among the grating couplers near 1550 nm, so 1550 nm is entered as inferred."
+    why: "p.12 Table 2 and Fig. 6 list only the metasurface-integrated S10 design, not this baseline; the earlier condition and note said otherwise"
+  cmp_lit_zhang2026e_s10_baseline_gc-m2:
+    condition: "simulated (simulation type not stated in the main text for this design); fiber, polarization and evaluation conditions only in Supplementary Sec. S10 (not in the cached preprint)"
+    notes: "Wavelength not printed for this design; its metasurface-integrated version (same grating) is plotted in Fig. 6 among the grating couplers near 1550 nm, so 1550 nm is entered as inferred."
+    why: "p.12 Table 2 and Fig. 6 list only the metasurface-integrated S10 design, not this baseline; the earlier condition and note said otherwise"
+  cmp_lit_zhang2026e_s10_ms_integrated_gc-m1:
+    wavelength_inferred: ""
+    notes: "Printed '-1.11 dB' as peak coupling efficiency (sign as printed). Fig. 6 plots it among the grating couplers near 1550 nm, and Table 2 shows it at its reported bandwidth (entries near 1550 nm are not rescaled)."
+    why: "p.12 Fig. 6 caption and Table 2 caption: the paper places this design among couplers near 1550 nm; an approximate printed wavelength is a stated wavelength (wavelength_inferred empty)"
+  cmp_lit_zhang2026e_s10_ms_integrated_gc-m2:
+    wavelength_inferred: ""
+    notes: "Fig. 6 plots it among the grating couplers near 1550 nm, and Table 2 shows it at its reported bandwidth (entries near 1550 nm are not rescaled)."
+    why: "p.12 Fig. 6 caption and Table 2 caption: the paper places this design among couplers near 1550 nm; an approximate printed wavelength is a stated wavelength (wavelength_inferred empty)"
+delete_metrics:
+  - id: cmp_lit_zhang2026e_baseline_gc-m13
+    why: "p.3 Sec. 2.1, Eq. (2): analytic estimate (matched Gaussian beam, cited fiber MFD, group index from simulated angles) of the same design whose full-wave 1-dB bandwidth (95 nm, m2) is on the row; the paper uses it as a check ('close to this estimate'). Analytic estimates of a design that also has a simulated value go in notes (GC Eq. (3) bandwidths not entered, xue2019a Eq. (S37) values in notes)"

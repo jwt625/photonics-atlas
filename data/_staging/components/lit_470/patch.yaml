@@ -1,0 +1,122 @@
+# Audit patch lit_470 (fresh-context audit 2026-12-05, DevLog/audits/2026-12-05-lit_470-audit.md).
+# 40 metrics: 36 ok / 4 imprecise / 0 wrong; 5 components: 4 ok / 1 imprecise. 9 misses added.
+# After the patch: 5 components, 49 metrics.
+# Fixes: the shallow-etch depth is not a real conflict. Fig. 1(c) draws h2 from the bottom of the Si layer to the floor
+# of the shallow trench (the silicon left), and h as the full 220 nm; so 'h2 = 90 nm, leaving a 130 nm high silicon
+# ridge' (p.2) and the five '130 nm partial etch' / '130 nm deep' statements agree: shallow etch 130 nm, 90 nm of Si
+# left. Shallow etch_depth_nm 130 and slab_thickness_nm 90 added on the four fabricated dual-etch rows (same chip and
+# process as the 220 nm full etch the distiller entered on all four); the four full-etch rows' condition and notes
+# rewritten. Single-etch comparison design: core_thickness_nm 220 added; note on its 41 % directionality matching the
+# apodized single-etch curve of Fig. 2(a).
+components:
+  cmp_lit_shang2027_single_etch_swg_gc:
+    notes: "Conventional single-etch subwavelength grating coupler, fully etched through the 220 nm Si, simulated only as the comparison design of Fig. 2 (not shown on the fabricated chip). The paper does not say whether this comparison design is apodized: its 41 % directionality (Fig. 2(c)(i)) equals the apodized single-etch curve of Fig. 2(a) at an apodization factor of about 2 and above, not its unapodized point (about 37 %). Not entered: the Fig. 2(a) directionality curve (no printed value); the 30-50 % directionality range of such gratings (cited). Values from the SSRN preprint of the paper (not peer reviewed, watermark on each page); the journal version was not read."
+    why: "p.4 Fig. 2(a) / 2(c)(i): Gamma = 41 % sits on the apodized single-etch curve at k of about 2-4 (k = 0 about 37 %); the paper calls the design 'conventional' without saying whether it is apodized, which the note now says"
+metrics:
+  cmp_lit_shang2027_dnswg_gc-m17:
+    condition: "deep (full) etch through the 220 nm Si layer of the dual-etch grating"
+    notes: "Printed h1 = 220 nm (full etch) (p.2). Fig. 1(c) labels the full Si thickness h and the step above the shallow-trench floor h1; the text's h1 is the full etch. The shallow etch (130 nm) and the silicon left under it (90 nm) are separate rows."
+    why: "p.2 Sec. 2; p.3 Fig. 1(c): the old note called the shallow-etch depth conflicting; Fig. 1(c) draws h2 as the silicon left under the shallow trench, so the 90 nm and the printed 130 nm etch agree (shallow rows added below)"
+  cmp_lit_shang2027_uniform_dual_etch_gc-m10:
+    condition: "deep (full) etch through the 220 nm Si layer of the dual-etch grating"
+    notes: "Printed h1 = 220 nm (full etch) (p.2). Fig. 1(c) labels the full Si thickness h and the step above the shallow-trench floor h1; the text's h1 is the full etch. The shallow etch (130 nm) and the silicon left under it (90 nm) are separate rows."
+    why: "p.2 Sec. 2; p.3 Fig. 1(c): the old note called the shallow-etch depth conflicting; Fig. 1(c) draws h2 as the silicon left under the shallow trench, so the 90 nm and the printed 130 nm etch agree (shallow rows added below)"
+  cmp_lit_shang2027_dnswg_gc_dd1_p20nm-m5:
+    condition: "deep (full) etch through the 220 nm Si layer of the dual-etch grating"
+    notes: "Printed h1 = 220 nm (full etch) (p.2). Fig. 1(c) labels the full Si thickness h and the step above the shallow-trench floor h1; the text's h1 is the full etch. The shallow etch (130 nm) and the silicon left under it (90 nm) are separate rows."
+    why: "p.2 Sec. 2; p.3 Fig. 1(c): the old note called the shallow-etch depth conflicting; Fig. 1(c) draws h2 as the silicon left under the shallow trench, so the 90 nm and the printed 130 nm etch agree (shallow rows added below)"
+  cmp_lit_shang2027_dnswg_gc_dd1_m20nm-m5:
+    condition: "deep (full) etch through the 220 nm Si layer of the dual-etch grating"
+    notes: "Printed h1 = 220 nm (full etch) (p.2). Fig. 1(c) labels the full Si thickness h and the step above the shallow-trench floor h1; the text's h1 is the full etch. The shallow etch (130 nm) and the silicon left under it (90 nm) are separate rows."
+    why: "p.2 Sec. 2; p.3 Fig. 1(c): the old note called the shallow-etch depth conflicting; Fig. 1(c) draws h2 as the silicon left under the shallow trench, so the 90 nm and the printed 130 nm etch agree (shallow rows added below)"
+add_metrics:
+- metric_id: cmp_lit_shang2027_dnswg_gc-m18
+  component_id: cmp_lit_shang2027_dnswg_gc
+  parameter: etch_depth_nm
+  value: 130
+  unit: nm
+  condition: shallow (partial) etch of the dual-etch grating
+  basis: design_target
+  locator: p.1 Abstract; p.2 Sec. 1, Sec. 2; p.5 Sec. 3; p.3 Fig. 1(c)
+  notes: "Printed as a 130 nm partial / shallow etch (abstract, p.2, conclusion) and as 'a partially etched trench (130 nm deep)' (p.5). The p.2 sentence 'h2 = 90 nm, leaving a 130 nm high silicon ridge' gives the silicon left under the shallow trench: Fig. 1(c) draws h2 from the bottom of the Si layer to the trench floor."
+  why: "miss (layout geometry): the shallow-etch depth is printed five times as 130 nm and Fig. 1(c) fixes h2 = 90 nm as the remaining silicon, so one reading is unambiguous"
+- metric_id: cmp_lit_shang2027_dnswg_gc-m19
+  component_id: cmp_lit_shang2027_dnswg_gc
+  parameter: slab_thickness_nm
+  value: 90
+  unit: nm
+  condition: Si remaining under the shallow-etched trenches (h2)
+  basis: design_target
+  locator: p.2 Sec. 2; p.3 Fig. 1(c)
+  notes: "Printed h2 = 90 nm, 'leaving a 130 nm high silicon ridge'; Fig. 1(c) draws h2 as the silicon left under the shallow trench (220 nm layer minus the 130 nm shallow etch)."
+  why: "miss (layout geometry): h2 = 90 nm printed (p.2) and drawn as the remaining silicon in Fig. 1(c)"
+- metric_id: cmp_lit_shang2027_uniform_dual_etch_gc-m11
+  component_id: cmp_lit_shang2027_uniform_dual_etch_gc
+  parameter: etch_depth_nm
+  value: 130
+  unit: nm
+  condition: shallow (partial) etch of the dual-etch grating
+  basis: design_target
+  locator: p.1 Abstract; p.2 Sec. 1, Sec. 2; p.5 Sec. 3; p.3 Fig. 1(c)
+  notes: "Printed as a 130 nm partial / shallow etch (abstract, p.2, conclusion) and as 'a partially etched trench (130 nm deep)' (p.5); same dual-etch process as the apodized coupler on the chip. The p.2 sentence 'h2 = 90 nm, leaving a 130 nm high silicon ridge' gives the silicon left under the shallow trench: Fig. 1(c) draws h2 from the bottom of the Si layer to the trench floor."
+  why: "miss (layout geometry): the shallow-etch depth is printed five times as 130 nm and Fig. 1(c) fixes h2 = 90 nm as the remaining silicon, so one reading is unambiguous"
+- metric_id: cmp_lit_shang2027_uniform_dual_etch_gc-m12
+  component_id: cmp_lit_shang2027_uniform_dual_etch_gc
+  parameter: slab_thickness_nm
+  value: 90
+  unit: nm
+  condition: Si remaining under the shallow-etched trenches (h2)
+  basis: design_target
+  locator: p.2 Sec. 2; p.3 Fig. 1(c)
+  notes: "Printed h2 = 90 nm, 'leaving a 130 nm high silicon ridge'; Fig. 1(c) draws h2 as the silicon left under the shallow trench (220 nm layer minus the 130 nm shallow etch)."
+  why: "miss (layout geometry): h2 = 90 nm printed (p.2) and drawn as the remaining silicon in Fig. 1(c)"
+- metric_id: cmp_lit_shang2027_dnswg_gc_dd1_p20nm-m6
+  component_id: cmp_lit_shang2027_dnswg_gc_dd1_p20nm
+  parameter: etch_depth_nm
+  value: 130
+  unit: nm
+  condition: shallow (partial) etch of the dual-etch grating
+  basis: design_target
+  locator: p.1 Abstract; p.2 Sec. 1, Sec. 2; p.5 Sec. 3; p.3 Fig. 1(c)
+  notes: "Printed as a 130 nm partial / shallow etch (abstract, p.2, conclusion) and as 'a partially etched trench (130 nm deep)' (p.5); same dual-etch process as the nominal coupler. The p.2 sentence 'h2 = 90 nm, leaving a 130 nm high silicon ridge' gives the silicon left under the shallow trench: Fig. 1(c) draws h2 from the bottom of the Si layer to the trench floor."
+  why: "miss (layout geometry): the shallow-etch depth is printed five times as 130 nm and Fig. 1(c) fixes h2 = 90 nm as the remaining silicon, so one reading is unambiguous"
+- metric_id: cmp_lit_shang2027_dnswg_gc_dd1_p20nm-m7
+  component_id: cmp_lit_shang2027_dnswg_gc_dd1_p20nm
+  parameter: slab_thickness_nm
+  value: 90
+  unit: nm
+  condition: Si remaining under the shallow-etched trenches (h2)
+  basis: design_target
+  locator: p.2 Sec. 2; p.3 Fig. 1(c)
+  notes: "Printed h2 = 90 nm, 'leaving a 130 nm high silicon ridge'; Fig. 1(c) draws h2 as the silicon left under the shallow trench (220 nm layer minus the 130 nm shallow etch)."
+  why: "miss (layout geometry): h2 = 90 nm printed (p.2) and drawn as the remaining silicon in Fig. 1(c)"
+- metric_id: cmp_lit_shang2027_dnswg_gc_dd1_m20nm-m6
+  component_id: cmp_lit_shang2027_dnswg_gc_dd1_m20nm
+  parameter: etch_depth_nm
+  value: 130
+  unit: nm
+  condition: shallow (partial) etch of the dual-etch grating
+  basis: design_target
+  locator: p.1 Abstract; p.2 Sec. 1, Sec. 2; p.5 Sec. 3; p.3 Fig. 1(c)
+  notes: "Printed as a 130 nm partial / shallow etch (abstract, p.2, conclusion) and as 'a partially etched trench (130 nm deep)' (p.5); same dual-etch process as the nominal coupler. The p.2 sentence 'h2 = 90 nm, leaving a 130 nm high silicon ridge' gives the silicon left under the shallow trench: Fig. 1(c) draws h2 from the bottom of the Si layer to the trench floor."
+  why: "miss (layout geometry): the shallow-etch depth is printed five times as 130 nm and Fig. 1(c) fixes h2 = 90 nm as the remaining silicon, so one reading is unambiguous"
+- metric_id: cmp_lit_shang2027_dnswg_gc_dd1_m20nm-m7
+  component_id: cmp_lit_shang2027_dnswg_gc_dd1_m20nm
+  parameter: slab_thickness_nm
+  value: 90
+  unit: nm
+  condition: Si remaining under the shallow-etched trenches (h2)
+  basis: design_target
+  locator: p.2 Sec. 2; p.3 Fig. 1(c)
+  notes: "Printed h2 = 90 nm, 'leaving a 130 nm high silicon ridge'; Fig. 1(c) draws h2 as the silicon left under the shallow trench (220 nm layer minus the 130 nm shallow etch)."
+  why: "miss (layout geometry): h2 = 90 nm printed (p.2) and drawn as the remaining silicon in Fig. 1(c)"
+- metric_id: cmp_lit_shang2027_single_etch_swg_gc-m4
+  component_id: cmp_lit_shang2027_single_etch_swg_gc
+  parameter: core_thickness_nm
+  value: 220
+  unit: nm
+  condition: Si device layer of the simulated single-etch comparison grating
+  basis: design_target
+  locator: p.2 Sec. 2
+  notes: "Single-etch gratings 'fully etched to 220 nm' (p.2), in the paper's standard 220 nm SOI platform (abstract)."
+  why: "miss (layout geometry): the design row carries the 220 nm full etch but not the layer thickness it implies; core_material already says Si 220 nm"
