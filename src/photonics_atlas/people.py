@@ -710,6 +710,37 @@ def _lit_slots(sources: dict[str, dict[str, str]], dropped: Counter[str]) -> lis
     return out
 
 
+def apply_name_corrections(slots: list[Slot], path: Path | None = None) -> None:
+    """Replay publisher-verified, source-slot name fixes; preserve raw affiliation names.
+
+    A changed upstream name must be reviewed instead of silently overwriting it.
+    Missing slots are allowed for partial inputs. No correction can merge identities
+    or assign an ORCID; the normal resolver and immutable observation ids still apply.
+    """
+    path = path or ROOT / "config" / "people_name_corrections.yaml"
+    corrections = yaml.safe_load(path.read_text(encoding="utf-8"))["corrections"]
+    by_id = {s.sid: s for s in slots}
+    seen: set[str] = set()
+    for row in corrections:
+        sid = row["slot_id"]
+        if sid in seen:
+            raise ValueError(f"duplicate name correction: {sid}")
+        seen.add(sid)
+        if not all(row.get(k) for k in ("expected_name", "name", "source_url", "reviewed_on", "reason")):
+            raise ValueError(f"incomplete name correction: {sid}")
+        s = by_id.get(sid)
+        if s is None:
+            continue
+        if s.name not in (row["expected_name"], row["name"]):
+            raise ValueError(f"stale name correction: {sid}: {s.name!r}")
+        if s.name == row["name"]:
+            continue
+        for aff in s.affs:
+            if not aff.printed_name:
+                aff.printed_name = s.name
+        s.names = [row["name"], *s.names]
+
+
 def load_inputs() -> Inputs:
     orgs = {r["org_id"]: r for r in read_csv(REGISTRY / "organizations.csv")}
     sources = {r["source_id"]: r for r in read_csv(REGISTRY / "sources.csv")}
@@ -728,6 +759,7 @@ def load_inputs() -> Inputs:
         else:
             kept.append(s)
     slots = kept + (_lit_slots(sources, dropped) if LIT_MERGE else []) + _lin_slots()
+    apply_name_corrections(slots)
     lineage = org_lineages(orgs)
     for s in slots:
         s.variants = [v for v in dict.fromkeys(parse(n) for n in s.names) if v.fam]
