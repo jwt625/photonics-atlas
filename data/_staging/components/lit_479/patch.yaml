@@ -1,0 +1,171 @@
+# Audit patch lit_479 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_479-audit.md).
+# 199 metrics: 192 ok / 6 imprecise / 1 wrong; 36 components: 33 ok / 3 imprecise (notes; one of them the note update after
+# the FSR deletion); 37 attributes: 36 ok / 1 imprecise (GeSi EAM integration); 10 misses added.
+# After the patch: 36 components, 208 metrics, 37 attributes.
+components:
+  cmp_lit_absil2017_mod_mzm_1p5mm:
+    notes: "Fab org_imec: the acknowledgment thanks imec p-line for the silicon photonics fabrication (p.2) and the platform is described as the imec 50Gb/s SiPh platform (p.1 Sec. II.A); all authors at imec or Ghent University-imec. Reference depletion MZM (Fig. 5: balanced travelling-wave layout with integrated thermo-optic heaters). The text gives the C-band MZM phase-shifter values, the static tuning of a 1.5 mm imbalanced MZM with 14 nm FSR (Fig. 7) and the eye diagrams of a 1.5 mm device with 27.5 GHz bandwidth (Fig. 8) in one sentence; the paper does not say whether the Fig. 7 and Fig. 8 devices are the same chip, so the 14 nm FSR of the imbalanced Fig. 7 device is kept here in notes and not entered as a value of this row. Fig. 8 caption rounds the bandwidth to 27 GHz. A 1.5 mm p-n diode without termination passed a 2000 h, 175 C, 5.5 V reverse-bias stress with little or no leakage change (Fig. 22). Drive configuration not stated."
+    why: "p.1-2 Sec. III.A, p.3 Fig. 7 / Fig. 8 captions: Fig. 7 is 'a 1.5mm long imbalanced MZM', Fig. 8 'a 27GHz MZM', Fig. 5 the reference MZM is 'balanced'; sample identity of the FSR is ambiguous (D159), FSR moved to notes (metric m3 deleted below)"
+  cmp_lit_nedeljkovic2013_rib_400x1350:
+    notes: "Fab org_university_of_southampton: first-person fabrication statement ('Our rib waveguide patterns were written', p.4 Sec. 2.1) and all authors at the University of Southampton (Optoelectronics Research Centre; Electronics and Computer Science). E-beam lithography (JEOL JBX 9300FS, ZEP-520A resist) and ICP etching on 6-inch SOI wafers; width and etch-depth tolerance +/- 10 nm (p.4 Sec. 2.1). Cutback over straight waveguides of 0.1-0.9 cm with 20 um x 50 um grating couplers and 1 mm tapers. The conclusion rounds the loss to about 1.5 dB/cm. Earlier 2 um rib and 400 / 500 nm strip results are cited (not entered)."
+    why: "notes text: stray quote and duplicated locator in the fab sentence (\"p.4 Sec. 2.1', p.4)\"); p.4 Sec. 2.1"
+  cmp_lit_nedeljkovic2013_amzi_400_500nm:
+    notes: "Fab org_university_of_southampton: first-person fabrication statement ('We have fabricated asymmetric MZIs', p.7-8 Sec. 4) and all authors at the University of Southampton (Optoelectronics Research Centre; Electronics and Computer Science). E-beam lithography (JEOL JBX 9300FS, ZEP-520A resist) and ICP etching on 6-inch SOI wafers; width and etch-depth tolerance +/- 10 nm (p.4 Sec. 2.1). One component row for the two devices because the paper prints one set of ranges for both (400 nm: dL 300 um; 500 nm: dL 350 um); spectra normalized to a standard waveguide. The conclusion prints the extinction as 25-30 dB."
+    why: "notes text: stray quote and duplicated locator in the fab sentence (\"p.7-8 Sec. 4', p.8)\"); p.7-8 Sec. 4"
+metrics:
+  cmp_lit_absil2017_mod_mrm_r5-m4:
+    wavelength_nm: '1553.05'
+    wavelength_inferred: ''
+    notes: Wavelength of the blue trace, which the Fig. 11 caption names as the minimum transmitter penalty wavelength (legend 1553.05 nm); other traces 1552.85-1553.15 nm.
+    why: "p.4 Fig. 11: caption 'at minimum transmitter penalty wavelength (blue)', legend blue = 1553.05 nm; the wavelength is stated with the value, not inferred"
+  cmp_lit_absil2017_mod_gesi_eam-m1:
+    wavelength_inferred: 'true'
+    notes: Wavelength not printed with the bandwidth; 1560 nm is the device's stated room-temperature operating wavelength (0.8 % Si, p.2 Sec. III.B).
+    why: "p.2 Sec. III.B: 1560 nm is stated in the preceding sentence as the operating point enabled by 0.8 % Si; the bandwidth sentence and Fig. 13 give no wavelength"
+  cmp_lit_absil2017_mod_gesi_eam-m2:
+    wavelength_inferred: 'true'
+    notes: Eye diagram shown; no BER given. Wavelength not printed with the eye; 1560 nm is the device's stated room-temperature operating wavelength (p.2 Sec. III.B).
+    why: "p.2 Sec. III.B; p.4 Fig. 13 inset: no wavelength printed with the 56 Gb/s eye"
+  cmp_lit_absil2017_pd_vpin-m4:
+    condition: wafer-level distribution (Fig. 15(b)); temperature not stated
+    why: "p.2 Sec. III.C and p.4 Fig. 15 caption state no temperature; 'room temperature' was not printed"
+  cmp_lit_absil2017_pd_slpin-m3:
+    condition: wafer-level distribution (Fig. 15(d)); temperature not stated
+    why: "p.2 Sec. III.C and p.4 Fig. 15 caption state no temperature; 'room temperature' was not printed"
+  cmp_lit_absil2017_pd_slpin-m2:
+    wavelength_inferred: 'true'
+    notes: Printed as about 1.1 +/- 0.1 A/W; no band is printed with the SLPIN value (the preceding VPIN value is 'C-band'), band inferred from it. What the +/- spans and the reference plane are not stated.
+    why: "p.2 Sec. III.C: 'The SLPIN PD has a responsivity of ~1.1+/-0.1 A/W' with no band; only the VPIN sentence says C-band"
+delete_components: []
+delete_metrics:
+- id: cmp_lit_absil2017_mod_mzm_1p5mm-m3
+  why: "p.1 Sec. III.A, p.3 Fig. 7: the 14 nm FSR belongs to 'a 1.5mm long imbalanced MZM' (Fig. 7); the row's other device values are of the Fig. 8 '27GHz MZM' and the Fig. 5 reference MZM is balanced; the paper does not say these are one chip, so the value is not entered and stays in component notes (D159)"
+add_metrics:
+- metric_id: cmp_lit_absil2017_mod_mzm_1p5mm-m9
+  component_id: cmp_lit_absil2017_mod_mzm_1p5mm
+  parameter: dynamic_extinction_db
+  value: '3.02'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: eye ER, NRZ-OOK 25 Gb/s, Vpp 2.5 V
+  basis: measured
+  locator: p.3 Fig. 8
+  notes: Printed in the Fig. 8 eye annotation as 'ER = 3.02' (unit not printed; the oscilloscope eye readout is taken as dB). Band from the C-band phase-shifter design.
+  why: "miss: p.3 Fig. 8 left eye annotation '25Gbps, ER = 3.02, SNR = 7.26'"
+- metric_id: cmp_lit_absil2017_mod_mzm_1p5mm-m10
+  component_id: cmp_lit_absil2017_mod_mzm_1p5mm
+  parameter: dynamic_extinction_db
+  value: '2.26'
+  unit: dB
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: eye ER, NRZ-OOK 56 Gb/s, Vpp 2.5 V
+  basis: measured
+  locator: p.3 Fig. 8
+  notes: Printed in the Fig. 8 eye annotation as 'ER = 2.26' (unit not printed; the oscilloscope eye readout is taken as dB). Band from the C-band phase-shifter design.
+  why: "miss: p.3 Fig. 8 right eye annotation '56Gbps, ER = 2.26, SNR = 3.35'"
+- metric_id: cmp_lit_absil2017_mod_mrm_r5-m8
+  component_id: cmp_lit_absil2017_mod_mrm_r5
+  parameter: extinction_db
+  value: '21'
+  value_max: '25'
+  unit: dB
+  qualifier: approx
+  statistic: range
+  wavelength_nm: '1553.2'
+  wavelength_max_nm: '1553.35'
+  condition: static resonance-dip depth of the through-port transmission, biases +0.5 V to -2.0 V
+  basis: extracted_from_figure
+  locator: p.3 Fig. 10
+  notes: Read off the plot (off-resonance about -27.5 dBm, dips about -49 dBm at -2.0 V to about -53 dBm at +0.5 V), reading uncertainty about +/- 1.5 dB.
+  why: "miss: p.3 Fig. 10 static resonance tuning of the MRM; resonance-dip extinction readable from the labelled dBm axis"
+- metric_id: cmp_lit_yanikgonul2018_spad_w750-m10
+  component_id: cmp_lit_yanikgonul2018_spad_w750
+  parameter: timing_jitter_ps
+  value: '8.3'
+  value_max: '9.4'
+  unit: ps
+  statistic: range
+  wavelength_nm: '640'
+  temperature_k: '243'
+  condition: FWTM jitter over 12.4-21 V reverse bias
+  basis: simulated
+  locator: p.13 Fig. 6(b)
+  notes: Simulated points read off the plot, reading uncertainty about +/- 0.3 ps.
+  why: "miss: p.13 Fig. 6(b) FWTM curves plotted for every width; FWHM ranges were entered for W 450 / 600 / 750 nm but not the FWTM ranges (the doping variants carry both)"
+- metric_id: cmp_lit_yanikgonul2018_spad_w600-m10
+  component_id: cmp_lit_yanikgonul2018_spad_w600
+  parameter: timing_jitter_ps
+  value: '8.0'
+  value_max: '8.9'
+  unit: ps
+  statistic: range
+  wavelength_nm: '640'
+  temperature_k: '243'
+  condition: FWTM jitter over 12.4-21 V reverse bias
+  basis: simulated
+  locator: p.13 Fig. 6(b)
+  notes: Simulated points read off the plot, reading uncertainty about +/- 0.3 ps.
+  why: "miss: p.13 Fig. 6(b) FWTM curve for W = 600 nm"
+- metric_id: cmp_lit_yanikgonul2018_spad_w450-m10
+  component_id: cmp_lit_yanikgonul2018_spad_w450
+  parameter: timing_jitter_ps
+  value: '7.8'
+  value_max: '8.1'
+  unit: ps
+  statistic: range
+  wavelength_nm: '640'
+  temperature_k: '243'
+  condition: FWTM jitter over 12.4-21 V reverse bias
+  basis: simulated
+  locator: p.13 Fig. 6(b)
+  notes: Simulated points read off the plot, reading uncertainty about +/- 0.3 ps.
+  why: "miss: p.13 Fig. 6(b) FWTM curve for W = 450 nm"
+- metric_id: cmp_lit_nedeljkovic2013_slot_wg-m3
+  component_id: cmp_lit_nedeljkovic2013_slot_wg
+  parameter: core_thickness_nm
+  value: '400'
+  unit: nm
+  condition: Si device layer of the SOI wafer
+  basis: design_target
+  locator: p.5 Sec. 2.2
+  why: "miss (layout geometry): p.5 Sec. 2.2 'fabricated on 6-inch SOI wafers with 400 nm Si on 2 um BOX'"
+- metric_id: cmp_lit_nedeljkovic2013_slot_wg-m4
+  component_id: cmp_lit_nedeljkovic2013_slot_wg
+  parameter: etch_depth_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.5 Sec. 2.2
+  why: "miss (layout geometry): p.5 Sec. 2.2 'The rib and slot waveguides ... were fabricated with a 220 nm etch depth'"
+- metric_id: cmp_lit_nedeljkovic2013_slot_amzi-m6
+  component_id: cmp_lit_nedeljkovic2013_slot_amzi
+  parameter: core_thickness_nm
+  value: '400'
+  unit: nm
+  condition: H, total Si height of the slot waveguide
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 7
+  why: "miss (layout geometry): p.8 Sec. 4 'H = 400 nm'"
+- metric_id: cmp_lit_nedeljkovic2013_slot_amzi-m7
+  component_id: cmp_lit_nedeljkovic2013_slot_amzi
+  parameter: etch_depth_nm
+  value: '220'
+  unit: nm
+  condition: Hslot, rail height above the slab
+  basis: design_target
+  locator: p.8 Sec. 4; p.8 Fig. 7
+  why: "miss (layout geometry): p.8 Sec. 4 'Hslot = 220 nm' (rails on a slab in Fig. 7; same 220 nm etch as p.5 Sec. 2.2)"
+delete_attributes:
+- component_id: cmp_lit_absil2017_mod_gesi_eam
+  attribute: integration
+  value: foundry_native
+  why: "every merged GeSi EAM row uses monolithic, including the imec ISIPP50G GeSi EAM of li2026b on the same platform; replaced by monolithic below"
+add_attributes:
+- component_id: cmp_lit_absil2017_mod_gesi_eam
+  attribute: integration
+  value: monolithic
+  locator: p.1 Sec. II.B
+  notes: optional GeSi selective-epitaxy module of the imec platform (GeSi grown on the Si device layer in the same flow)
+  why: "p.1 Sec. II.B 'the Ge SEG can be replaced by GeSi SEG'; consistency with the other GeSi EAM rows (monolithic)"

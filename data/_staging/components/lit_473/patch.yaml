@@ -1,0 +1,22 @@
+# Audit patch lit_473 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_473-audit.md).
+# 55 metrics: 53 ok / 2 imprecise / 0 wrong; 10 components: 10 ok. 0 misses. After the patch: 10 components,
+# 55 metrics.
+# Fixes: liu2004b input coupling about 12 % derived -> author_estimate (isolating the input facet from an in / out
+# power ratio needs an assumed output-side coupling the paper does not state); liu2004b slab 0.82 um figure label
+# extracted_from_figure -> derived (um -> nm conversion of a printed label).
+metrics:
+  cmp_lit_liu2004b_facet_objective-m1:
+    basis: author_estimate
+    notes: "printed 'estimated to be ~12% by measuring the input and output power of the waveguide and taking the
+      waveguide loss into account' (p.6); an in / out power ratio with the propagation loss removed leaves the input and
+      output coupling together, so the input value rests on an output-side coupling that the paper does not state
+      (origin not stated); which beam (1545 nm pump or 1680 nm probe) is not stated"
+    why: "p.6 Sec. 4: the arithmetic on the paper's own powers gives the product of input and output coupling; the
+      12 % input share needs an assumed output term (same footing as a total efficiency split with an assumed second
+      facet), so author_estimate rather than derived"
+  cmp_lit_liu2004b_si_rib_wg_4p8cm-m7:
+    basis: derived
+    notes: "Fig. 1 schematic label 0.82 um; um -> nm; equals the printed 1.45 um rib height minus the 0.63 um etch depth
+      (p.2)"
+    why: "p.2 Fig. 1: the label is printed in um and stored in nm; a unit conversion of a printed value is derived, the
+      same treatment as the other figure-labelled and text dimensions of this batch"

@@ -1,0 +1,51 @@
+# Audit patch lit_481 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_481-audit.md).
+# 92 metrics: 89 ok / 3 imprecise / 0 wrong; 18 components: 17 ok / 1 imprecise. 0 misses. After the patch:
+# 18 components, 90 metrics.
+# Fixes: schneider2018 grating-coupler 4.8 dB measured -> derived (the paper states it halved the two-coupler loss)
+# and the unsubtracted 550 um waveguide moved from excludes to includes; dangel2008 silsesquioxane storage-test row no
+# longer carries the 50 x 50 um cross-section (printed only for the process micrograph and the BERT spiral, whose
+# material is not stated), label / core_material / notes rewritten accordingly.
+components:
+  cmp_lit_dangel2008_ssq_spiral:
+    label: "Silsesquioxane (siloxane) multimode polymer waveguide spirals, 85 C / 85 % RH storage-test samples, 850 nm"
+    core_material: "siloxane-based silsesquioxane polymer core; photosensitive lower / core / upper layers, UV
+      lithography or UV laser direct writing (372 nm); cross-section and substrate of the storage-test samples not
+      stated"
+    notes: "Fab empty: the first-person 'we manufactured' (p.3) covers authors at IBM Research - Zurich, Varioprint,
+      Intexys Photonics and IBM procurement, and the paper names no single fabricating org for these samples (the
+      biography of the first author, p.8, says he is responsible for polymer waveguide fabrication at the IBM Zurich
+      lab). Polymer supplier not named. The 50 x 50 um cross-section of Fig. 4(b) (process overview) and the 50 um
+      waveguide of the 100 cm BERT spiral on FR4 (Fig. 8(a), 12.5 Gb/s open eye) are not tied to the silsesquioxane
+      samples by the paper, so no cross-section is entered. For candidates of three polymer classes (polyurethanes,
+      acrylates, siloxanes) the paper states < 0.05 dB/cm at 850 nm with the best below 0.03 dB/cm (p.3); that shared
+      bound is not entered here and the 0.03 dB/cm best is not tied to a material (not entered)."
+    why: "p.2 Fig. 4(b) caption (generic process micrograph), p.3 Fig. 8(a) label '100 cm Spiral of 50 um WG on FR4'
+      (BERT spiral, polymer not named) and p.4 Sec. II-C (85 C / 85 % RH samples: 'different waveguide spirals',
+      silsesquioxane, no cross-section or substrate printed): the label asserted 50 x 50 um and FR4 for samples the
+      paper does not describe that way"
+metrics:
+  cmp_lit_schneider2018_gc_p764-m1:
+    basis: derived
+    includes: "550 um connecting GaP waveguide (its propagation loss is not subtracted)"
+    excludes: ""
+    notes: "Printed 'the efficiency per coupler was -4.8 dB' (abstract: 'as high as -4.8 dB'); stored positive. The
+      authors state that they assumed identical input and output couplers and took half of the loss between the two
+      cleaved fibers; the two-coupler total is not printed (Fig. 8(a) fit peak about 0.131 mW for 1.17 mW input,
+      about 9.5 dB). The loss of the 550 um waveguide is not separated (the paper bounds propagation loss only at 10
+      dB/cm or less and calls it small against the coupler-to-coupler scatter)."
+    why: "p.5 Sec. III 'we have assumed that they are identical and taken half of the total loss occurring between the
+      two cleaved fibers': a halving step the paper states is derived (osorniomartinez2025 'divided by two',
+      gehring2019 precedents), unlike a per-facet value printed without any arithmetic; the waveguide loss was not
+      subtracted, so it belongs in includes, not excludes"
+  cmp_lit_dangel2008_ssq_spiral-m6:
+    notes: "Spiral path length printed as 100 cm (Fig. 7(a) label, text p.3), converted to um. The storage-test
+      samples are 'different waveguide spirals' of this 100-cm spiral work (p.3-p.4); no other spiral length is
+      printed."
+    why: "p.3-p.4: ties the length to the storage-test samples in plain words after the cross-section rows are removed"
+delete_metrics:
+  - id: cmp_lit_dangel2008_ssq_spiral-m4
+    why: "p.2 Fig. 4(b) and p.3 Fig. 8(a): the 50 um width is printed for the process micrograph and for the BERT
+      spiral, whose polymer is not named; the paper never gives the cross-section of the silsesquioxane storage-test
+      samples (p.4 Sec. II-C), so the value's sample identity is not established (not entered, noted)"
+  - id: cmp_lit_dangel2008_ssq_spiral-m5
+    why: "p.2 Fig. 4(b): same as the width row; the 50 um thickness is not tied to the silsesquioxane samples"

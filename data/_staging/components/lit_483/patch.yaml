@@ -1,0 +1,75 @@
+# Audit patch lit_483 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_483-audit.md).
+# 84 metrics: 79 ok / 5 imprecise / 0 wrong; 12 components: 12 ok; 7 attributes: 7 ok. 1 miss added (1 component,
+# 1 metric). After the patch: 13 components, 85 metrics, 7 attributes.
+# Fixes: savanier2016 cutback losses lose the TE polarization (not stated for the test waveguides); nakamura2016a H0
+# mode volume 0.33 -> 0.31 (pixel-calibrated Fig. 6 read); leuthold2001 simulated "as low as" off ratios get
+# statistic best; savanier2016 fiber-to-waveguide insertion loss (-3 dB, separate calibration) added as a
+# fiber_chip_coupler.other row with the coupler type not stated (sibson2017 precedent).
+metrics:
+  cmp_lit_savanier2016_wg_rib_h220-m1:
+    polarization: ""
+    notes: "Printed '-0.74 dB/cm' (sign as printed: negative). Paperclip test waveguides (p.12). Polarization of the
+      cutback measurement not stated (the ring spectra are TE)."
+    why: "p.7 Sec. 3.1: the cutback sentence states no polarization; TE is stated only for the microring mode family
+      (p.5) and the GVD calculation (Fig. 1(d) caption); a condition the paper does not state is left empty"
+  cmp_lit_savanier2016_wg_rib_h340-m1:
+    polarization: ""
+    notes: "Printed '-1.23 dB/cm' (sign as printed: negative). Paperclip test waveguides (p.12). Polarization of the
+      cutback measurement not stated (the ring spectra are TE)."
+    why: "p.7 Sec. 3.1: same as the 220 nm row"
+  cmp_lit_nakamura2016a_h0_round3_design-m2:
+    value: "0.31"
+    notes: "Read off Fig. 6 (right axis, round 3): about 0.31 (+/- 0.01) on the pixel-calibrated axis (ticks 0 / 0.1 /
+      0.2 / 0.3); the text says V is almost constant over the rounds (rounds 0 and 1 also about 0.31-0.32). No
+      wavelength is stated for the H0 calculation."
+    why: "p.8 Fig. 6 re-read on a 400 dpi render of the PDF: right-axis ticks at 0 / 0.1 / 0.2 / 0.3 fall 120 px apart;
+      the round-3 triangle centre sits about 373 px above the 0 tick, i.e. 0.31, not 0.33"
+  cmp_lit_leuthold2001_tunable_mmi_2x2_50um_pads_design-m1:
+    statistic: best
+    why: "p.5 Sec. IV-C: 'Minimum off ratios as low as -18 and -20 dB'; 'as low as' is a best value"
+  cmp_lit_leuthold2001_tunable_mmi_2x2_50um_pads_design-m2:
+    statistic: best
+    why: "p.5 Sec. IV-C: same sentence as -m1"
+add_components:
+- component_id: cmp_lit_savanier2016_fiber_waveguide_coupling
+  source_id: lit:savanier2016
+  class: fiber_chip_coupler.other
+  label: Fiber-to-waveguide coupling of the Si rib microring chips (coupler type not stated)
+  row_kind: fabricated
+  host_device_ids: ""
+  platform: soi
+  core_material: "Si rib waveguides (220 or 340 nm rib height, 70 nm slab) on 200 mm SOI with 3 um buried oxide; coupler
+    structure not stated"
+  cladding: ""
+  fab_org_ids: org_astar_ime
+  facility_org_ids: ""
+  process_name: ""
+  test_structure: ""
+  tags: fiber_coupling;photon_pair_source
+  verified_on: "2026-12-06"
+  notes: "Fab: 'Our devices were fabricated at IME (Singapore) using deep ultraviolet lithography on 200 mm
+    silicon-on-insulator (SOI) wafers' (p.4 Sec. 2); the acknowledgment also thanks A*STAR IME staff for device
+    fabrication (p.16). Coupler type, coupler structure and the fiber used are not stated. The value comes from a
+    separate calibration measurement and is used to correct measured coincidence rates to on-chip pair generation
+    rates (p.10, p.11); which chip (220 or 340 nm rib height) was calibrated is not stated."
+  why: "miss (judgment call 1): p.10 Sec. 4 prints a measured fiber-to-waveguide insertion loss of the authors' own
+    chips. An unstated coupler type is not a reason to drop it: merged precedent sibson2017 (fiber_chip_coupler.other,
+    'coupler type not stated', platform soi, per_coupler). Fab as on the other rows of this source (p.4)"
+add_metrics:
+- metric_id: cmp_lit_savanier2016_fiber_waveguide_coupling-m1
+  component_id: cmp_lit_savanier2016_fiber_waveguide_coupling
+  parameter: insertion_loss_db
+  value: "3"
+  unit: dB
+  band: c_band
+  wavelength_inferred: "true"
+  scope: per_coupler
+  condition: one fiber-to-waveguide interface, from a separate calibration measurement
+  method: unspecified
+  basis: measured
+  locator: p.10 Sec. 4
+  notes: "Printed 'we measured the fiber-to-waveguide insertion loss to be -3 dB' (sign as printed: negative), from a
+    separate calibration measurement; read as one fiber-to-waveguide interface from the wording. Wavelength not stated
+    with the value: C band from the pump (1562.16 nm) and the signal / idler photons (1542.61 / 1582.24 nm, p.11)."
+  why: "miss: p.10 Sec. 4 (see the component row); measured by the authors, scope per_coupler from the singular
+    'fiber-to-waveguide' wording, method not described beyond 'separate calibration measurement'"

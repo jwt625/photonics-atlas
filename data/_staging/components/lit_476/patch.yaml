@@ -1,0 +1,32 @@
+# Audit patch lit_476 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_476-audit.md).
+# 66 metrics: 48 ok / 0 imprecise / 18 wrong; 14 components: 9 ok / 5 wrong; 8 attributes ok. 0 misses.
+# After the patch: 9 components, 48 metrics, 8 attributes.
+# Fixes (derickson1992 only): the four Table II jitter / RIN components are the comparison the paper reprints from
+# the authors' own ref. [22] (deleted, reproduced-work rule); the three external-cavity rows are bench-top free-space
+# cavities (lens, mirror or bulk grating around a laser chip), out of scope as the merged resan2005 / kim2004 ruling.
+# No other op touches a derickson1992 row; kemal2019, huang2006b, debregeas2014 rows unchanged.
+delete_components:
+- id: cmp_lit_derickson1992_mon_2seg_qw_5p5ghz
+  why: "judgment call 1 (reproduced own work, coordinator may revert): Table II and Fig. 9 (p.8) compare monolithic
+    and external-cavity devices from one GaAs-AlGaAs QW wafer at a common 5.5 GHz (p.7); Table I (p.6) credits the
+    pulse data of exactly these configurations (5.5 GHz monolithic active / hybrid / passive, 5 GHz external passive /
+    hybrid, 0.84 um 4 QW) to ref. [22], the authors' own APL 1991 paper titled 'Comparison of timing jitter in external
+    and monolithic cavity mode-locked semiconductor lasers' (p.16); invited paper that reviews the group's earlier
+    results; hibino2002 / heck2010 / zaman2008 invited-review precedents"
+- id: cmp_lit_derickson1992_mon_3seg_qw_5p5ghz
+  why: "judgment call 1: same Table II / Fig. 9 comparison as mon_2seg_qw_5p5ghz; the 5.5 GHz hybrid three-segment
+    monolithic row of Table I (p.6) is credited to the authors' ref. [22] (jitter comparison paper, p.16)"
+- id: cmp_lit_derickson1992_ext_1seg_qw_5p5ghz
+  why: "out of scope and reproduced: a QW laser chip with an AR-coated facet in a free-space external cavity with a
+    collimating lens and feedback mirror (p.2 Sec. II-A, Fig. 2(a)); every value (Table II jitter / RIN, p.7 12 ps) is
+    a property of the bench-top cavity (merged ruling on resan2005 / kim2004: bench-top free-space lasers with bulk
+    optics are out); in addition the Table II comparison is the one of the authors' ref. [22] (judgment call 1)"
+- id: cmp_lit_derickson1992_ext_2seg_qw_5p5ghz
+  why: "out of scope and reproduced: two-segment QW chip in a free-space lens + mirror external cavity (p.2-3
+    Sec. II-B, Fig. 2(c)-(d)); Table II passive / hybrid external values describe the bench-top cavity (resan2005 /
+    kim2004 ruling); Table I credits the 5 GHz external passive / hybrid QW rows to the authors' ref. [22] (p.6)"
+- id: cmp_lit_derickson1992_ecl_aml_grating_1p3um
+  why: "out of scope: the Fig. 8 result (p.7) is the Fig. 2(b) laser diode with its external mirror replaced by an
+    830 grooves/mm bulk diffraction grating illuminated by a collimated 2 mm beam; the 7.5 ps pulse width is set by the
+    bench-top grating cavity (resan2005 / kim2004 ruling: free-space lasers with bulk gratings are out); the mirror
+    version of the same device is credited to ref. [7] (Table I, p.6)"

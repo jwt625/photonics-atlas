@@ -1,0 +1,205 @@
+# Audit patch lit_486 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_486-audit.md).
+# 195 metrics: 192 ok / 3 imprecise / 0 wrong; 17 components: 17 ok. 10 misses added. After the patch: 17 components,
+# 205 metrics.
+# Fixes: mak2018a back-reflection rows get the Fabry-Perot formula that reproduces the printed values; mak2018a printed
+# minimum feature size noted against Table 2. Misses: benedikovic2019a simulated reflectivity of the nine Fig. 6 designs
+# and the 80 nm optimum, read off Fig. 5.
+metrics:
+  cmp_lit_mak2018a_pi_gc_apodized-m3:
+    notes: 'printed ''we expect at most -22 dB back-reflection'' (sign as printed) from a fringe of at most 0.1 dB near
+      1306 nm; the conversion is not shown, but two equal reflectors with a lossless path in between reproduce it: contrast
+      (1 + R)^2 / (1 - R)^2 = 10^(0.1/10) gives R = 0.0058 = -22.4 dB'
+    why: 'p.8 Sec. 3: basis derived needs the formula in notes; the symmetric Fabry-Perot formula reproduces the printed
+      value (checked), so the conversion is recorded'
+  cmp_lit_mak2018a_pi_gc_apodized-m4:
+    notes: 'printed ''a back-reflection of around -12 dB'' (sign as printed) from a fringe contrast of around 1 dB near
+      1340 nm; conversion not shown, reproduced by two equal reflectors with a lossless path: (1 + R)^2 / (1 - R)^2 = 10^(1/10)
+      gives R = 0.058 = -12.4 dB'
+    why: 'p.8 Sec. 3: formula for the derived value added to notes (reproduces the printed -12 dB)'
+  cmp_lit_mak2018a_pi_gc_apodized-m21:
+    notes: printed minimum feature size 300 nm of this work (Table 3, same for the measured and the simulated column); it
+      equals the optimizer lower bound for the SiN tooth widths w1 / w2 (p.3), while the smallest SiN tooth width or gap
+      listed in Table 2 is 498 nm (w2, period 1); kept as printed
+    why: 'p.9 Table 3 vs p.5 Table 2 and p.3 Sec. 2.2: the printed MFS does not match any tabulated dimension of the apodized
+      design; the conflict is now visible in notes (value kept as printed)'
+add_metrics:
+- metric_id: cmp_lit_benedikovic2019a_apod_np5_cd50-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np5_cd50
+  parameter: back_reflection_db
+  value: 21.7
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 5 apodized periods,
+    SWG hole width 50 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 5-period curve of Fig. 5 at a hole width of 50 nm: about -21.7 dB (range 21.2-22.2 dB below
+    the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the Fig.
+    6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 50 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np5_cd100-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np5_cd100
+  parameter: back_reflection_db
+  value: 20.1
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 5 apodized periods,
+    SWG hole width 100 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 5-period curve of Fig. 5 at a hole width of 100 nm: about -20.1 dB (range 19.6-20.6 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 100 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np5_cd150-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np5_cd150
+  parameter: back_reflection_db
+  value: 17.3
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 5 apodized periods,
+    SWG hole width 150 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 5-period curve of Fig. 5 at a hole width of 150 nm: about -17.3 dB (range 16.8-17.8 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 150 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np10_cd50-m14
+  component_id: cmp_lit_benedikovic2019a_apod_np10_cd50
+  parameter: back_reflection_db
+  value: 30.6
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 10 apodized periods,
+    SWG hole width 50 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 10-period curve of Fig. 5 at a hole width of 50 nm: about -30.6 dB (range 30.1-31.1 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 50 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np10_cd100-m14
+  component_id: cmp_lit_benedikovic2019a_apod_np10_cd100
+  parameter: back_reflection_db
+  value: 25.2
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 10 apodized periods,
+    SWG hole width 100 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 10-period curve of Fig. 5 at a hole width of 100 nm: about -25.2 dB (range 24.7-25.7 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 100 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np10_cd150-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np10_cd150
+  parameter: back_reflection_db
+  value: 20.9
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 10 apodized periods,
+    SWG hole width 150 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 10-period curve of Fig. 5 at a hole width of 150 nm: about -20.9 dB (range 20.4-21.4 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 150 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np15_cd50-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np15_cd50
+  parameter: back_reflection_db
+  value: 29.5
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 15 apodized periods,
+    SWG hole width 50 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 15-period curve of Fig. 5 at a hole width of 50 nm: about -29.5 dB (range 29.0-30.0 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 50 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np15_cd100-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np15_cd100
+  parameter: back_reflection_db
+  value: 21.4
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 15 apodized periods,
+    SWG hole width 100 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 15-period curve of Fig. 5 at a hole width of 100 nm: about -21.4 dB (range 20.9-21.9 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 100 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np15_cd150-m13
+  component_id: cmp_lit_benedikovic2019a_apod_np15_cd150
+  parameter: back_reflection_db
+  value: 17.0
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 15 apodized periods,
+    SWG hole width 150 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 15-period curve of Fig. 5 at a hole width of 150 nm: about -17.0 dB (range 16.5-17.5 dB
+    below the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the
+    Fig. 6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 150 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'
+- metric_id: cmp_lit_benedikovic2019a_apod_np5_cd80-m12
+  component_id: cmp_lit_benedikovic2019a_apod_np5_cd80
+  parameter: back_reflection_db
+  value: 21.1
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1550
+  polarization: te
+  condition: grating reflectivity back into the input waveguide, 2D design calculation near 1.55 um; 5 apodized periods,
+    SWG hole width 80 nm
+  basis: simulated
+  locator: p.7 Fig. 5; p.8 Sec. 3
+  notes: 'read off the simulated 5-period curve of Fig. 5 at a hole width of 80 nm: about -21.1 dB (range 20.6-21.6 dB below
+    the input, sign as plotted); the critical dimension of the Fig. 6 designs is the SWG hole width of Figs. 4-5 (the Fig.
+    6 peak losses equal the Fig. 4 curves at that width)'
+  why: 'miss: per-design simulated reflectivity is plotted in Fig. 5 against the same SWG hole-width axis as Fig. 4; the
+    Fig. 6 peaks (0.27-0.97 dB) match the Fig. 4(b)-(d) curves at hole width = cd within the reading error, so the design
+    at 80 nm is identified; back_reflection_db allowed for fiber_chip_coupler; p.7 render read at 300-900 dpi'

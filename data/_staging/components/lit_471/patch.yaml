@@ -1,0 +1,41 @@
+# Audit patch lit_471 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_471-audit.md).
+# 31 metrics: 30 ok / 1 imprecise / 0 wrong; 6 components: 5 ok / 1 imprecise. 1 miss added. After the patch:
+# 6 components, 32 metrics.
+# Fixes: magden2017 633 nm film loss re-read off Fig. 1(b) (about 0.14, not 0.15 dB/cm); the DFB core_material no
+# longer asserts the 200 nm vertical spacing that the component notes call conflicting (p.7 200 nm vs p.6 100 nm);
+# miss: DFB side-mode suppression bound read off the Fig. 5(b) spectrum.
+components:
+  cmp_lit_magden2017_qws_dfb_1553:
+    core_material: "Al2O3:Er3+ gain film 1.2 um nominal (Er 1.2e20 cm-3; about 5 % radial thickness variation;
+      co-sputtered at 250 C with substrate bias after dicing) over buried PECVD SiN 200 nm: waveguide segments 450 nm
+      wide at 400 nm gaps, SiN grating elements 300 nm wide on either side at a 300 nm gap; vertical spacing between
+      the SiN and the gain film printed as 200 nm (p.7) while the SiO2 over the SiN was polished to a final 100 nm
+      (p.6); 6 um PECVD SiO2 below; CMP-planarized SiO2 and SiN; 193 nm immersion lithography; 1.5 cm cavity with a
+      quarter-wave phase shift"
+    why: "p.6 Sec. 3 (SiO2 over the SiN polished to a final 100 nm) vs p.7 Sec. 3 (h_gap = 200 nm): the component notes
+      already call the two values conflicting and leave the spacing out, but core_material stated 200 nm as fact"
+metrics:
+  cmp_lit_magden2017_al2o3_film_250c_90w-m2:
+    value: '0.14'
+    notes: "Read off the log axis of Fig. 1(b) at 90 W (red 633 nm marker, about 0.15 decade above the 0.1 grid line);
+      reading uncertainty about +/- 0.01 dB/cm."
+    why: "p.5 Fig. 1(b) re-read on the page render: marker centre about 13.5 px above the 0.1 label on an 88 px decade
+      (0.153 decade, 0.142 dB/cm); 0.15 was at the edge of the stated +/- 0.02 window"
+add_metrics:
+- metric_id: cmp_lit_magden2017_qws_dfb_1553-m14
+  component_id: cmp_lit_magden2017_qws_dfb_1553
+  parameter: smsr_db
+  value: '55'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1552.98'
+  condition: side-mode suppression read off the on-chip emission spectrum at 220 mW total on-chip 976 nm pump, OSA
+    resolution 50 pm; no side mode visible, bound set by the background of the 1510-1595 nm window
+  basis: extracted_from_figure
+  locator: p.8 Fig. 5(b); p.7 Sec. 3
+  notes: "Not printed as a number: the text says no output above the noise floor appears at any other wavelength.
+    Fig. 5(b) peak about +4 dBm, highest background about -51 dBm (broad hump near 1533 nm), about -53 dBm next to
+    the lasing line; reading uncertainty about +/- 1 dB."
+  why: "miss: p.8 Fig. 5(b) shows the single-mode spectrum on a labelled dBm axis; a side-mode suppression read off a
+    spectrum is entered as extracted_from_figure (aihara2026 / spiga2016 / zhang2017b practice), here as a lower bound
+    because no side mode rises above the background"

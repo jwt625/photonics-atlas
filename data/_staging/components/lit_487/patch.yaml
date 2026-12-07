@@ -1,0 +1,118 @@
+# Audit patch lit_487 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_487-audit.md).
+# 109 metrics: 101 ok / 8 imprecise / 0 wrong; 22 components 20 ok / 2 imprecise (notes); 18 attributes ok; 6 misses added.
+# feilchenfeld2015 printed FOM products -> measured (modulator ruling: a product the paper prints as its own result);
+# O band inferred on the VpiL / FOM / eye-ER rows as on the loss rows; responsivity condition no longer claims the
+# bias sweep; CWDM notes no longer call the plot normalized. hosseinnia2015 compact coupler: test method not stated.
+# Misses: hosseinnia2015 ring SiN thickness and bottom oxide, compact-coupler bottom oxide; jahani2018 strip pair at
+# L = 200 um (Fig. 4(d)).
+# After the patch: 22 components, 115 metrics, 18 attributes.
+metrics:
+  cmp_lit_feilchenfeld2015_pn_ps_nominal-m2:
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Measured by the electro-optic multisite automated tester; wavelength not printed with the value; O-band from the platform's stated application (O-band datacom)."
+    why: "Hard rule 8: no stated wavelength, operating band stated (O-band datacom platform, p.1); the loss row of the same device already carries the inferred band."
+  cmp_lit_feilchenfeld2015_pn_ps_nominal-m3:
+    basis: measured
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Printed in Table 2 as the paper's own figure of merit (PN-junction optical loss x Vpi*L sensitivity, 8.9 dB/cm x 1.58 V cm); the text quotes it as 14 V dB. Wavelength not printed; O-band from the platform's stated application."
+    why: "p.3 Table 2 and Optical transmitters: the product is printed by the paper as its own result -> measured (eo-gapfill modulator ruling: a VpiL, product or average the paper prints is measured; arithmetic done by the distiller is derived); band as for m1."
+  cmp_lit_feilchenfeld2015_pn_ps_1p3x-m2:
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Measured by the electro-optic multisite automated tester; wavelength not printed with the value; O-band from the platform's stated application (O-band datacom)."
+    why: "Hard rule 8, as for the nominal-dose row (p.1 title / abstract: O-band platform)."
+  cmp_lit_feilchenfeld2015_pn_ps_1p3x-m3:
+    basis: measured
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Printed in Table 2 as the paper's own figure of merit (PN-junction optical loss x Vpi*L sensitivity, 11.1 dB/cm x 1.48 V cm). Wavelength not printed; O-band from the platform's stated application."
+    why: "p.3 Table 2: printed product -> measured (same ruling as the nominal-dose row); band as for m1."
+  cmp_lit_feilchenfeld2015_mzm_tx-m1:
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Eye label 'ER = 4.5 dB' (Fig. 5(b)); wavelength not printed; O-band from the platform's stated application (O-band datacom)."
+    why: "p.3 Fig. 5(b) render: value ok; hard rule 8, the IL row of the same TX carries the inferred O band."
+  cmp_lit_feilchenfeld2015_pam4_mzm-m1:
+    band: o_band
+    wavelength_inferred: 'true'
+    notes: "Eye label 'ER=6.0 dB' (Fig. 6); wavelength not printed; O-band from the platform's stated application (O-band datacom)."
+    why: "p.3 Fig. 6 render: value ok; hard rule 8 as for the standalone TX."
+  cmp_lit_feilchenfeld2015_ge_pd-m3:
+    condition: "average of 4 photodiodes (Fig. 7(b)); printed range over 1265, 1310 and 1350 nm, TE and TM; the bias of the printed range is not stated (Fig. 7(b) sweeps reverse bias to 0 V, where the responsivity falls to about 0.51 A/W)"
+    why: "p.3 Fig. 7(b) render: near 0 V the 1350 nm points drop to about 0.51 A/W, below the printed 0.58, so the printed range does not span the whole bias sweep the condition claimed."
+  cmp_lit_hosseinnia2015_compact_coupler_10um-m1:
+    method: unspecified
+    basis: measured
+    excludes: ''
+    notes: "Printed 'measured loss of the compact coupler is less than 0.45 dB in the same band' (1530-1565 nm); Fig. 6(d) plots dB per transition. The cascade (30 couplers) and replica test structure is described only for the coherent couplers, so the compact coupler's test structure is not stated."
+    why: "p.9 Sec. 4: the cascade / replica sentence names the 30 coherent couplers only; applying it to the compact coupler was an assumption (hard rule 6: method and excludes not guessed)."
+components:
+  cmp_lit_feilchenfeld2015_cwdm_mux:
+    notes: "CWDM first-order multiplexer of the 4x25 Gb/s reference design; transmission after thermal tuning in Fig. 3(a). Filter architecture, insertion loss and crosstalk values are not printed (the plot does not say whether it is normalized, and its axis stops at -25 dB). Fabrication is described in the passive voice for the 90nm SOI CMOS platform and no org is named as fabricator; the acknowledgment thanks an IBM PDK group, the IBM Microelectronics Research Laboratory and Central Scientific Services for support without saying that devices were processed there: fab empty."
+    why: "p.2 Fig. 3 caption and text: normalization is not stated; the note claimed it."
+  cmp_lit_feilchenfeld2015_cwdm_demux:
+    notes: "CWDM second-order demultiplexer of the 4x25 Gb/s reference design; transmission after thermal tuning in Fig. 3(b). Filter architecture, insertion loss and crosstalk values are not printed (the plot does not say whether it is normalized, and its axis stops at -25 dB). Fabrication is described in the passive voice for the 90nm SOI CMOS platform and no org is named as fabricator; the acknowledgment thanks an IBM PDK group, the IBM Microelectronics Research Laboratory and Central Scientific Services for support without saying that devices were processed there: fab empty."
+    why: "Same as the multiplexer (p.2 Fig. 3)."
+add_metrics:
+  - metric_id: cmp_lit_hosseinnia2015_sin_ring_son-m5
+    component_id: cmp_lit_hosseinnia2015_sin_ring_son
+    parameter: core_thickness_nm
+    value: 400
+    unit: nm
+    condition: "SiN layer (stoichiometric LPCVD) of the bonded chip"
+    basis: design_target
+    locator: "p.4 Sec. 2; p.7 Sec. 3"
+    notes: "Deposited thickness as stated."
+    why: "Miss (layout geometry): p.4 Sec. 2 '400 nm of stoichiometric SiN is deposited by LPCVD', p.7 'thicknesses of SiN ... fixed at 400 nm'; the ring is in this layer (p.10)."
+  - metric_id: cmp_lit_hosseinnia2015_sin_ring_son-m6
+    component_id: cmp_lit_hosseinnia2015_sin_ring_son
+    parameter: box_thickness_um
+    value: 5
+    unit: um
+    condition: "thermal SiO2 under the SiN layer"
+    basis: design_target
+    locator: "p.4 Sec. 2"
+    why: "Miss (layout geometry): p.4 Sec. 2 piece 2 'thermally oxidized to grow 5 um of SiO2' under the SiN; entered on the couplers, not on the ring."
+  - metric_id: cmp_lit_hosseinnia2015_sin_ring_inspection-m3
+    component_id: cmp_lit_hosseinnia2015_sin_ring_inspection
+    parameter: core_thickness_nm
+    value: 400
+    unit: nm
+    condition: "SiN layer (stoichiometric LPCVD) of piece 2, cleaved before bonding"
+    basis: design_target
+    locator: "p.4 Sec. 2; p.10 Sec. 4"
+    notes: "Deposited thickness as stated; the inspection chip is cleaved from piece 2 after the SiN deposition."
+    why: "Miss (layout geometry): p.4 Sec. 2 400 nm LPCVD SiN; p.10 the inspection chip is a part of piece 2 after SiN deposition."
+  - metric_id: cmp_lit_hosseinnia2015_sin_ring_inspection-m4
+    component_id: cmp_lit_hosseinnia2015_sin_ring_inspection
+    parameter: box_thickness_um
+    value: 5
+    unit: um
+    condition: "thermal SiO2 under the SiN layer"
+    basis: design_target
+    locator: "p.4 Sec. 2; p.10 Sec. 4"
+    why: "Miss (layout geometry): p.4 Sec. 2 5 um thermal oxide of piece 2."
+  - metric_id: cmp_lit_hosseinnia2015_compact_coupler_10um-m7
+    component_id: cmp_lit_hosseinnia2015_compact_coupler_10um
+    parameter: box_thickness_um
+    value: 5
+    unit: um
+    condition: "thermal SiO2 under the SiN layer"
+    basis: design_target
+    locator: "p.4 Sec. 2"
+    why: "Miss (layout geometry): same stack as the 30 um coupler, which carries the 5 um bottom oxide."
+  - metric_id: cmp_lit_jahani2018_strip_pair-m5
+    component_id: cmp_lit_jahani2018_strip_pair
+    parameter: crosstalk_db
+    value: 1
+    unit: dB
+    wavelength_nm: 1550
+    polarization: te
+    condition: "I2/I1 (coupled over through output power) after a coupled length L = 200 um; centre-to-centre 1000 nm; with top oxide cladding"
+    method: direct
+    basis: extracted_from_figure
+    locator: "p.5 Fig. 4(d)"
+    notes: "read off the log-scale data point at L = 200 um (I2/I1 about 0.78), +/- 0.5 dB; stored as positive suppression; near full power transfer at this length"
+    why: "Miss: Fig. 4(d) (500-dpi render) strip point at L = 200 um, the length entered for the e-skid pair (24 dB); 10^0 to 10^-1 spans 219 px, point 23 px below 10^0 -> 10^-0.105 = 0.785 -> 1.05 dB."

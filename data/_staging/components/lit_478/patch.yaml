@@ -1,0 +1,42 @@
+# Audit patch lit_478 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_478-audit.md).
+# 84 metrics: 83 ok / 1 imprecise / 0 wrong; 15 components: 12 ok / 3 imprecise / 0 wrong; 2 misses added.
+# zhao2021 frequency-noise sidedness fixed from the paper's own linewidth relation; zhao2021 process_name spelled
+# as printed ("TriPlex", "Lionix"); shang2017b Si3N4-overlay duty cycles added as fill_factor (stated design geometry).
+# After the patch: 15 components, 86 metrics.
+components:
+  cmp_lit_zhao2021_vernier_ring_pair:
+    process_name: "(Lionix TriPlex platform cited, ref. 27)"
+    why: "p.2 Sec. 2 prints 'the TriPlex platform from Lionix [27]'; process_name keeps the printed spelling."
+  cmp_lit_zhao2021_triplex_waveguide:
+    process_name: "(Lionix TriPlex platform cited, ref. 27)"
+    why: "p.2 Sec. 2 prints 'the TriPlex platform from Lionix [27]'; process_name keeps the printed spelling."
+  cmp_lit_zhao2021_y_branch_phase_shifter:
+    process_name: "(Lionix TriPlex platform cited, ref. 27)"
+    why: "p.2 Sec. 2 prints 'the TriPlex platform from Lionix [27]'; process_name keeps the printed spelling."
+metrics:
+  cmp_lit_zhao2021_dual_gain_ecl-m13:
+    condition: "white floor, 10-20 MHz; both channels on, 100 mA; one-sided (the paper's Lorentzian linewidth 2.3 kHz equals pi x 732 Hz2/Hz)"
+    why: "p.7 Sec. 3.4 prints 732 Hz2/Hz and the Lorentzian linewidth 2.3 kHz derived from it; pi x 732 = 2.30 kHz, so the printed PSD follows the one-sided convention (registry: Lorentzian linewidth = pi S0); 'sidedness not stated' understated what the paper fixes."
+add_metrics:
+  - metric_id: cmp_lit_shang2017b_custom_grating-m12
+    component_id: cmp_lit_shang2017b_custom_grating
+    parameter: fill_factor
+    value: 0.5
+    value_max: 0.85
+    unit: "1"
+    statistic: range
+    condition: "Si3N4 overlay duty cycle, 0.85 (Si3N4 width 265 nm) at the input end to 0.5 (500 nm) at the output end, continuous in between (design)"
+    basis: design_target
+    locator: "p.4 Sec. 2; p.3 Sec. 2"
+    notes: "duty cycle of the Si3N4 overlay as printed; the paper's duty cycle is the Si3N4-covered fraction of the period (a duty cycle of 0 leaves the bare Si waveguide, p.3)"
+    why: "Miss (stated design geometry): p.4 Sec. 2 'the duty cycles and Si3N4 width values were 0.85 and 265 nm at the input end, and 0.5 and 500 nm at the output end'; fill_factor is allowed for free_space_emitter."
+  - metric_id: cmp_lit_shang2017b_reference_grating-m3
+    component_id: cmp_lit_shang2017b_reference_grating
+    parameter: fill_factor
+    value: 0.5
+    unit: "1"
+    condition: "constant Si3N4 overlay duty cycle along the grating (design)"
+    basis: design_target
+    locator: "p.1 Abstract; p.5 Sec. 3"
+    notes: "printed as a constant 50:50 (0.5) duty cycle of the Si3N4 overlay"
+    why: "Miss (stated design geometry): p.1 Abstract 'reference Si3N4/Si grating with a constant 50:50 duty cycle', p.5 '0.5 constant duty cycle grating'; the only stated geometry specific to this row."

@@ -1,0 +1,49 @@
+# Audit patch lit_484 (fresh-context audit 2026-12-06, DevLog/audits/2026-12-06-lit_484-audit.md).
+# 67 metrics: 62 ok / 5 imprecise / 0 wrong; 8 components: 8 ok. 1 miss added. After the patch: 8 components,
+# 68 metrics.
+# Fixes: sun2017c intrinsic-Q condition no longer ties the fit to the 4.9 uW trace of Fig. 2; leuthold1998 type 2
+# excess-gain note no longer borrows the tolerance remark the paper makes for type 1; murphy2001 chip insertion losses
+# are direct measurements against the no-chip throughput (no reference structure is subtracted); murphy2001 TE dip note
+# gets the Fig. 7 position and the TM side. Miss: murphy2001 TM Bragg dip wavelength read off Fig. 7.
+metrics:
+  cmp_lit_sun2017c_xcut_ln_microdisk_d90-m1:
+    condition: Lorentzian fit of the laser-scanned transmission of the mode in the linear regime (Fig. 1(b) inset), tapered-fiber
+      coupled; input power of this scan not stated
+    why: "p.3 Fig. 1(b) caption and p.8 Sec. 3 ('linear regime (Fig. 1(b))'): the fit is of the Fig. 1(b) spectrum; the
+      4.9 uW level belongs to the Fig. 2(b) power series and is not stated for the Fig. 1(b) scan"
+  cmp_lit_leuthold1998_mmi_cc100_type2-m1:
+    notes: "Printed measured excess loss for the zero-order mode. Printed as a 0.1 dB excess gain (p.9; Table II: -0.1 dB);
+      the paper comments on design and measurement tolerance only for the 0.2 dB gain of the type 1 device (p.8). Wavelength
+      and polarization are stated only for the 50 % device (TE, 1.5 um); the wafer is optimized for about 1.5 um (p.7),
+      so 1500 nm is inferred."
+    why: "p.8-9 Sec. IV-B: the tolerance sentence ('A 0.2 dB excess gain lies within the design and measurement tolerances')
+      is about the Fig. 3(c) type 1 device; the type 2 result on p.9 carries no such remark"
+  cmp_lit_murphy2001_soi_ridge_bragg_4mm-m1:
+    notes: "Printed 'final dip at 1543 nm' (p.3); the enlarged Fig. 7 places the TE dip at about 1543.81 nm. The TM dip
+      is 0.40 nm away (p.4), on the short-wavelength side in Fig. 7 (about 1543.40 nm)."
+    why: "p.4 Fig. 7 render (300 dpi): TE minimum at about 1543.81 nm, TM minimum at about 1543.40 nm; the note said the
+      direction of the TE-TM offset is not stated, but the paper's own figure shows it"
+  cmp_lit_murphy2001_soi_ridge_bragg_4mm-m7:
+    method: direct
+    why: "p.3 Sec. III: the 12.3 dB is the drop of detected power against the lensed-fiber output focused straight onto
+      the detector (a no-chip throughput reference); no on-chip reference structure is subtracted, so method direct, not
+      reference_structure (the grating-free waveguide only shows that the grating adds no appreciable loss)"
+  cmp_lit_murphy2001_soi_ridge_bragg_4mm-m8:
+    method: direct
+    why: "p.3 Sec. III: same no-chip throughput reference as the TE value; method direct"
+add_metrics:
+- metric_id: cmp_lit_murphy2001_soi_ridge_bragg_4mm-m17
+  component_id: cmp_lit_murphy2001_soi_ridge_bragg_4mm
+  parameter: center_wavelength_nm
+  value: 1543.4
+  unit: nm
+  qualifier: approx
+  polarization: tm
+  condition: Bragg reflection dip (forward to backward bound mode) in TM transmission
+  basis: extracted_from_figure
+  locator: p.4 Fig. 7; p.4 Sec. III
+  notes: "Read off the measured TM trace of Fig. 7 (TM spectrum offset by -2 dB only vertically): minimum at about 1543.40
+    nm, reading +/-0.02 nm; consistent with the printed 0.40 nm TE-TM peak separation and the TE dip at about 1543.81 nm
+    on the same axis."
+  why: "miss: the TM Bragg wavelength is a distinct measured value of this grating; only the TE dip had a row; p.4 Fig.
+    7 render at 300 dpi, x axis 1543.1-1544.1 nm in 0.1 nm ticks"
