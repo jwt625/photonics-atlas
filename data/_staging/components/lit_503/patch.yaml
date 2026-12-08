@@ -1,0 +1,49 @@
+# Audit patch lit_503 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_503-audit.md).
+# 61 metrics: 61 ok / 0 imprecise / 0 wrong; 11 components: 11 ok. 2 misses added. After the patch: 11 components,
+# 63 metrics.
+# Every metric row checked at its locator; figure values re-read from the page renders and 400 dpi crops of the PDF
+# (dong2007 Fig. 2(c); chen2014e Fig. 8(b), 8(c), 9, 12; xue2014 Fig. 2 inset). All four judgment
+# calls agreed (frantz2006 signal enhancement, slab-sample film values, fab empty; dong2007 fab Cornell, switch-off as
+# fall time; xue2014 fab empty, RF-filter system out; chen2014e platform empty, 2.5 dB author_estimate, design rows).
+# Misses: the two simulated CIL values of the 15-core lantern at the Fig. 8(c) points whose MDL the batch already
+# reads (1.4x up-taper r 6.5 um, the point the text names for its 3 dB MDL / 1 dB CIL drop; index contrast 1e-2 MDL
+# minimum r about 4.5 um).
+components: {}
+metrics: {}
+delete_components: []
+delete_metrics: []
+add_metrics:
+- metric_id: cmp_lit_chen2014e_pl_15core_design-m5
+  component_id: cmp_lit_chen2014e_pl_15core_design
+  parameter: insertion_loss_db
+  value: '1.6'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  scope: device_total
+  includes: lantern SMUX to FMF coupling (transfer matrix), average over modes (CIL)
+  condition: index contrast 6e-3, FMF up-tapered 1.4x, r 6.5 um (graded-index FMF)
+  basis: simulated
+  locator: p.5 Sec. III-A; p.4 Fig. 8(c)
+  notes: Read off the Fig. 8(c) 1.4x CIL curve at r = 6.5 um, the point the text names for its 3 dB MDL and 1 dB CIL drop; reading uncertainty about +/- 0.2 dB.
+  why: "miss: p.5 Sec. III-A names r = 6.5 um with index contrast 6e-3 for a '3dB MDL and 1dB CIL drop' (Fig. 8(c));
+    the batch reads the MDL there (15core_design-m1, 5.5 dB) but not the CIL of the same curve pair (render crop: 1.4x
+    CIL solid blue about 1.6 dB at r 6.5 um, between 1.9 dB at 7 um and 1.4 dB at 6 um)"
+- metric_id: cmp_lit_chen2014e_pl_15core_design-m6
+  component_id: cmp_lit_chen2014e_pl_15core_design
+  parameter: insertion_loss_db
+  value: '0.3'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  scope: device_total
+  includes: lantern SMUX to FMF coupling (transfer matrix), average over modes (CIL)
+  condition: index contrast 1e-2, original (non-tapered) graded-index FMF, r about 4.5 um (MDL minimum)
+  basis: simulated
+  locator: p.5 Sec. III-A; p.4 Fig. 8(c)
+  notes: Read off the Fig. 8(c) 1e-2 CIL curve at the MDL minimum (r about 4.5 um), reading uncertainty about +/- 0.2 dB; the curve stays near 0.2-0.3 dB from r 4.5 to 4 um.
+  why: "miss: p.5 Sec. III-A 'decent MDL and CIL are acquired as index contrast reaches 1e-2' (Fig. 8(c)); the batch
+    reads the 1e-2 MDL minimum (15core_design-m2, 0.9 dB at r about 4.5 um) but not the CIL of the same design point
+    (render crop: black CIL curve about 0.25-0.3 dB at r 4.5 um)"

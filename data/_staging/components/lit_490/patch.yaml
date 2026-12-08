@@ -1,0 +1,35 @@
+# Audit patch lit_490 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_490-audit.md).
+# 44 metrics: 40 ok / 4 imprecise / 0 wrong; 9 components: 9 ok. 0 misses. After the patch: 9 components, 44 metrics.
+# Fixes: lin2007 Fig. 2 design widths printed in um (0.6 / 1.75 um) stored in nm -> derived with the printed value in
+# notes (pure unit rescale of a printed dimension); moille2019 Fig. 4(a) 280 THz-band notes state the plotted point
+# counts (10 / 8) instead of "about 25 resonances", which the paper prints only for the Fig. 3 devices.
+# moille2019 Qc ranges re-read from the PDF vector data (marker centres against the decade ticks): every entered
+# min / max is within 0.1 decade of the vector value; basis author_estimate kept (see audit Q2).
+metrics:
+  cmp_lit_lin2007_soi_strip_600x400-m2:
+    basis: derived
+    notes: "Waveguide width W of the design; printed '0.6 x 0.4 um2' (p.19) and 'from 0.6 to 1.75 um' (p.19); x1000
+      um -> nm."
+    why: "p.19 Sec. 3.1 prints the width only in um (0.6 um); a pure unit rescale of a printed dimension is derived
+      with the printed value in notes; the inset prints only the 400 nm height in nm"
+  cmp_lit_lin2007_soi_strip_1750x400-m2:
+    basis: derived
+    notes: "Waveguide width W of the design; printed '1.75 um' (p.19-20); x1000 um -> nm."
+    why: "p.19-20 Sec. 3.1 prints the width only in um (1.75 um); pure unit rescale -> derived, printed value in notes"
+  cmp_lit_moille2019_ring_pulley_lc15-m2:
+    notes: "Qc from nonlinear least-squares fits of the resonances of the fundamental TE family (10 points plotted in
+      this band) with a model that includes intrinsic loss, coupling and backscattering; the paper does not state how
+      the under- / over-coupled ambiguity of the fit was resolved, so the coupling Q is an author estimate. Range of
+      the plotted points read off the log axis (about +/-0.1 decade). Green points."
+    why: "p.4 Fig. 4(a): the PDF vector data hold 10 green markers at 282-290 THz; 'approximately 25 resonances'
+      (p.3) is printed for the Fig. 3 linear characterization, not for this band"
+  cmp_lit_moille2019_ring_pulley_lc17-m2:
+    notes: "Qc from nonlinear least-squares fits of the resonances of the fundamental TE family (8 points plotted in
+      this band) with a model that includes intrinsic loss, coupling and backscattering; the paper does not state how
+      the under- / over-coupled ambiguity of the fit was resolved, so the coupling Q is an author estimate. Range of
+      the plotted points read off the log axis (about +/-0.1 decade). Blue points."
+    why: "p.4 Fig. 4(a): the PDF vector data hold 8 blue markers at 282-288 THz; 'approximately 25 resonances' (p.3)
+      is printed for the Fig. 3 devices"
+delete_metrics: []
+delete_components: []
+add_metrics: []

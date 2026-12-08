@@ -1,0 +1,61 @@
+# Audit patch lit_502 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_502-audit.md).
+# 83 metrics: 77 ok / 4 imprecise / 2 wrong (the wang2009a pair, removed with their component on the recommended
+# ruling); 9 components: 8 ok / 1 wrong (wang2009a, no physical design); 7 attributes: 7 ok; 3 misses added.
+# After the patch: 8 components, 84 metrics, 7 attributes.
+# If the coordinator keeps wang2009a, drop the delete_components op; the other ops do not depend on it.
+components: {}
+metrics:
+  cmp_lit_halir2008_mmi_2x2_paired-m1:
+    includes: multimode section with the straight 2.8 um access waveguides (central section of Fig. 9)
+    notes: "Printed '0.1 dB or better at the design wavelength' for both designed devices, TE and TM (abstract: 0.1 dB). Excess loss is defined from the fundamental-mode powers in the access waveguides; the simulated central section holds the straight access waveguides and the multimode section (p.6); the access tapers were designed separately (below 0.05 dB each, p.5) and the paper does not say they are inside this simulation."
+    why: "p.6 Sec. III-D: 'The central section of the MMI (the access waveguides and the multimode section) is composed only of straight waveguides' and EL is defined with the fundamental-mode powers in access waveguide i; Fig. 9 caption lists no taper dimension, so 'access tapers' in includes is not supported"
+  cmp_lit_halir2008_mmi_2x2_paired-m2:
+    includes: multimode section with the straight 2.8 um access waveguides (central section of Fig. 9)
+    notes: "Printed 'below 0.6 dB' over 1.5-1.6 um for the paired-interference device. Excess loss is defined from the fundamental-mode powers in the access waveguides; the simulated central section holds the straight access waveguides and the multimode section (p.6); the access tapers were designed separately (p.5) and the paper does not say they are inside this simulation."
+    why: "p.6 Sec. III-D and Fig. 9 caption, as for m1"
+  cmp_lit_halir2008_mmi_2x2_general-m1:
+    includes: multimode section with the straight 2.8 um access waveguides (central section of Fig. 9)
+    notes: "Printed '0.1 dB or better at the design wavelength' for both designed devices, TE and TM (abstract: 0.1 dB). Excess loss is defined from the fundamental-mode powers in the access waveguides; the simulated central section holds the straight access waveguides and the multimode section (p.6); the access tapers were designed separately (below 0.05 dB each, p.5) and the paper does not say they are inside this simulation."
+    why: "p.6 Sec. III-D and Fig. 9 caption, as for the paired-interference m1"
+  cmp_lit_halir2008_mmi_2x2_general-m2:
+    includes: multimode section with the straight 2.8 um access waveguides (central section of Fig. 9)
+    notes: "Printed 'below 0.4 dB' over 1.5-1.6 um for the general-interference device. Excess loss is defined from the fundamental-mode powers in the access waveguides; the simulated central section holds the straight access waveguides and the multimode section (p.6); the access tapers were designed separately (p.5) and the paper does not say they are inside this simulation."
+    why: "p.6 Sec. III-D and Fig. 9 caption, as for the paired-interference m1"
+delete_metrics: []
+delete_components:
+- id: cmp_lit_wang2009a_fano_ring_mzi_switch_tmm
+  why: "p.7-8 Sec. 4, Figs. 6-7: the row is a normalized transfer-matrix operating point fixed only by coupling coefficients (round-trip factor 0.99, ideal lossless splitter and cross grid assumed), with no material, platform, dimension or wavelength; it is not a physical design. The only physical design (2-D FDTD, p.9 Fig. 8: R 2 um, width 0.2 um, gaps 0.16 / 0.147 um) prints no performance value. Paper becomes a 0-row theory paper; its two metric rows go with it"
+add_metrics:
+- metric_id: cmp_lit_halir2008_mmi_2x2_paired-m16
+  component_id: cmp_lit_halir2008_mmi_2x2_paired
+  parameter: width_tolerance_nm
+  value: '256'
+  unit: nm
+  condition: "multimode-section width deviation of +/-2 % (+/- window); criterion as printed: imbalance kept within +/-0.1 dB"
+  basis: derived
+  locator: p.7 Sec. IV; p.7 Fig. 10(d)
+  notes: "Printed as 'an accuracy of 2% is enough to keep it in the +/-0.1 dB range' for both devices (simulated tolerance analysis); 2 % of the 12.8 um multimode width = 256 nm. Fig. 10(d) paired curves stay within about +/-0.1 dB between -2 % and +2 %."
+  why: "miss: p.7 Sec. IV states a width window with an imbalance criterion for both MMIs; only the 1 % excess-loss window was entered"
+- metric_id: cmp_lit_halir2008_mmi_2x2_general-m16
+  component_id: cmp_lit_halir2008_mmi_2x2_general
+  parameter: width_tolerance_nm
+  value: '150'
+  unit: nm
+  condition: "multimode-section width deviation of +/-2 % (+/- window); criterion as printed: imbalance kept within +/-0.1 dB"
+  basis: derived
+  locator: p.7 Sec. IV; p.7 Fig. 10(d)
+  notes: "Printed as 'an accuracy of 2% is enough to keep it in the +/-0.1 dB range' for both devices (simulated tolerance analysis); 2 % of the 7.5 um multimode width = 150 nm. Fig. 10(d) general curves stay within about +/-0.1 dB between -2 % and +2 %."
+  why: "miss: p.7 Sec. IV, as for the paired-interference device"
+- metric_id: cmp_lit_xu2007b_ring_r5-m17
+  component_id: cmp_lit_xu2007b_ring_r5
+  parameter: fsr_nm
+  value: '18'
+  unit: nm
+  wavelength_nm: '1550.7'
+  wavelength_max_nm: '1568.7'
+  polarization: te
+  condition: spacing of the two adjacent quasi-TE resonances
+  basis: derived
+  locator: p.2; p.2 Fig. 1(b)
+  notes: "1568.7 nm - 1550.7 nm, the two printed resonance wavelengths; Fig. 1(b) shows no resonance of this family between them, so they are adjacent. The paper prints no FSR value."
+  why: "miss: p.2 prints both adjacent resonance wavelengths of the measured spectrum (Fig. 1(b), 1547-1585 nm span); their difference is arithmetic on the paper's own measurements"

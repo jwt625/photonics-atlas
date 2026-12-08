@@ -1,0 +1,92 @@
+# Audit patch lit_506 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_506-audit.md).
+# 131 metrics: 125 ok / 6 imprecise / 0 wrong; 32 components: 31 ok / 1 imprecise (notes); 6 attributes: 6 ok.
+# Misses added: 3 metrics (lee2007 ring FSR TE / TM from Fig. 5; liu2019g delta 225 nm through-port extinction from
+# Fig. 8(b)), 1 attribute (narasimha2007 MZM electrode_type).
+# After the patch: 32 components, 134 metrics, 7 attributes.
+components:
+  cmp_lit_liu2019g_mwg_adddrop_d225_p452:
+    notes: "Filter measured with light launched from the input and the add port (Fig. 9); its drop passband spans about 1910-1935 nm (centre near 1922 nm, Fig. 9(b)). Fig. 10 also shows a period 452 nm, b = 15 filter (corrugation depth not stated) centred near 1933 nm, so it is probably another device; the paper does not say, and the Fig. 10 centre wavelengths (period series 446 / 452 / 458 nm, shift about +30 nm) are not entered. Spectra measured with TE grating couplers and an ASE source (1810-2010 nm) and OSA, normalized to a 600 nm-wide straight waveguide with grating couplers on the same chip (p.4). Fabrication is stated in the passive voice ('were fabricated on an SOI wafer', EBL and ICP etching) with no org named: fab empty."
+    why: "p.5 Fig. 9(b): the input-drop passband runs from about 1910 to 1935 nm (centre near 1922 nm), not near 1930-1933 nm; p.5 Fig. 10(b): the period 452 nm point is at about 1933 nm, so the two are probably different devices"
+metrics:
+  cmp_lit_lee2015_mz_switch_push_pull_design-m1:
+    qualifier: ''
+    notes: "Printed '-27 dB' (single-ended: 'about -20 dB'); stored as positive suppression. Abstract: a 7-dB reduction with push-pull drive."
+    why: "p.5 Sec. III-C prints 'which yields -27 dB of crosstalk' without 'about'; the note had copied the single-ended wording"
+  cmp_lit_liu2019g_mwg_adddrop_d225_p452-m1:
+    notes: "Printed 'low loss (~1.0 dB)' for this add-drop measurement; the summary gives the drop-port excess loss as about 1.0 dB. 2 um band stated; drop passband about 1910-1935 nm in Fig. 9(b)."
+    why: "p.5 Fig. 9(b): the input-drop passband is centred near 1922 nm (about 1910-1935 nm), not near 1930 nm"
+  cmp_lit_liu2019g_mwg_design_d200_p440-m2:
+    wavelength_nm: '1910'
+    band: nir_above_u
+    wavelength_inferred: 'true'
+    notes: Wavelength = the design Bragg wavelength around 1.91 um; the SLSR is read over the passband side.
+    why: "p.3 Sec. II: the design period is chosen 'so that the Bragg wavelength is around 1.91 um'; the row had no wavelength or band (m1 of the same row carries 1910 nm inferred)"
+  cmp_lit_liu2019g_mwg_design_d200_p440-m3:
+    wavelength_nm: '1910'
+    band: nir_above_u
+    wavelength_inferred: 'true'
+    notes: Wavelength = the design Bragg wavelength around 1.91 um; the SLSR is read over the passband side.
+    why: "p.3 Sec. II: design Bragg wavelength around 1.91 um; the row had no wavelength or band"
+  cmp_lit_liu2019g_mwg_design_d250_p450-m1:
+    wavelength_nm: '1910'
+    band: nir_above_u
+    wavelength_inferred: 'true'
+    notes: Wavelength = the design Bragg wavelength around 1.91 um (the value is at the central wavelength).
+    why: "p.3 Sec. II: the periods 440 / 446 / 450 nm are chosen 'so that the Bragg wavelength is around 1.91 um'; the row had no wavelength or band"
+  cmp_lit_rohit2012_xconnect_4x4-m12:
+    notes: "Printed 12 pJ/bit; the authors' arithmetic on the gate operating points of the experiments: (1.25 V x 80 mA + 1.15 V x 20 mA) / 10 Gb/s = 12.3 pJ/bit."
+    why: "p.8 Sec. VI: the formula and inputs behind the derived value belong in notes"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_lee2007_ring_500x220-m11
+    component_id: cmp_lit_lee2007_ring_500x220
+    parameter: fsr_nm
+    value: '5.7'
+    unit: nm
+    qualifier: approx
+    wavelength_nm: '1543.7'
+    wavelength_max_nm: '1555.1'
+    polarization: te
+    temperature_k: '293.15'
+    condition: spacing of adjacent through-port resonances of the 20 C trace (three resonances in the 1540-1560 nm window)
+    basis: extracted_from_figure
+    locator: p.4 Fig. 5(a)
+    notes: Read off the plot (TE 20 C dips near 1543.7, 1549.4 and 1555.1 nm), reading uncertainty about +/- 0.1 nm. Fiber-to-fiber spectra; FSR not printed.
+    why: "miss: p.4 Fig. 5(a) TE spectra of the fabricated ring on a labelled wavelength axis; the resonance spacing is readable (dips at about 1543.7 / 1549.4 / 1555.1 nm from the axis ticks of a 300 dpi render)"
+  - metric_id: cmp_lit_lee2007_ring_500x220-m12
+    component_id: cmp_lit_lee2007_ring_500x220
+    parameter: fsr_nm
+    value: '6.1'
+    unit: nm
+    qualifier: approx
+    wavelength_nm: '1545.7'
+    wavelength_max_nm: '1557.9'
+    polarization: tm
+    temperature_k: '293.15'
+    condition: spacing of adjacent through-port resonances of the 20 C trace (three resonances in the 1540-1560 nm window)
+    basis: extracted_from_figure
+    locator: p.4 Fig. 5(b)
+    notes: Read off the plot (TM 20 C dips near 1545.7, 1551.7 and 1557.9 nm), reading uncertainty about +/- 0.15 nm. Fiber-to-fiber spectra; FSR not printed.
+    why: "miss: p.4 Fig. 5(b) TM spectra of the fabricated ring; dips at about 1545.7 / 1551.7 / 1557.9 nm from the axis ticks of a 300 dpi render"
+  - metric_id: cmp_lit_liu2019g_mwg_d225_p458-m4
+    component_id: cmp_lit_liu2019g_mwg_d225_p458
+    parameter: extinction_db
+    value: '25'
+    unit: dB
+    qualifier: approx
+    band: nir_above_u
+    condition: through-port extinction ratio; series centred around 1.92 um (stated)
+    method: reference_structure
+    basis: extracted_from_figure
+    locator: p.5 Fig. 8(b)
+    notes: Read off the plot (through-port floor about -23 to -27 dB between about 1920 and 1932 nm, normalized level 0 dB out of band), reading uncertainty about +/- 2 dB because of the noisy floor. The text prints the through-port extinction only for the 200 nm (7 dB) and 250 nm (about 30 dB) depths.
+    why: "miss: p.5 Fig. 8(b) blue (delta 225 nm) through-port trace on a labelled dB axis; the other two depths carry their printed extinction ratios"
+add_attributes:
+  - component_id: cmp_lit_narasimha2007_mzm_tx
+    attribute: electrode_type
+    value: other
+    locator: p.1 col. 2; p.2 Fig. 2.1.3
+    notes: traveling-wave electrodes (50 ohm MZI transmission lines with 50 ohm far-end terminations); line geometry (CPW, CPS, GSG) not stated
+    why: "miss: p.1 col. 2 'The output stage drives the 50 ohm MZI transmission lines with 50 ohm far-end terminations' (Fig. 2.1.3); the type is stated as terminated transmission lines but not which kind, so other with the description in notes (lomonte2021 precedent)"

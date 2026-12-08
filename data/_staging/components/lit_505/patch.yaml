@@ -1,0 +1,42 @@
+# Audit patch lit_505 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_505-audit.md).
+# 49 metrics: 29 ok / 1 imprecise / 19 wrong; 8 components: 5 ok / 0 imprecise / 3 wrong. 0 misses. After the patch:
+# 5 components, 30 metrics.
+# lim2007 0 rows confirmed (simulation of single-mode and zero-birefringence boundaries; no effective index, loss or
+# other registry quantity printed for a defined design).
+# koonath2006: the paper states that it "begin[s] by reviewing the process of the SIMOX 3-D sculpting and the synthesis
+# of buried waveguides and waveguide coupled microdisk resonators" and lists as its new results only the passband-
+# flattened multistage filters, the Vernier filters and the Q extraction technique (p.1 Sec. I); the sentence before
+# credits buried waveguides, vertically coupled microdisk resonators and add-drop multiplexers to the authors' refs.
+# [19]-[22] (ref. [21]: "Add-drop filters utilizing vertically coupled microdisk resonators in silicon", APL 2005).
+# Reading the paper's own section attribution (reproduced own earlier work), the Sec. III buried waveguide, the Sec.
+# IV-A microdisk (its Q_i / kappa are computed from the reviewed Fig. 6 spectrum) and the Sec. IV-B 1x3 add-drop
+# multiplexer are deleted; the new-result rows (two-stage cascaded filter, Vernier filter) stay. Coordinator question 1:
+# if the uncited value sentences are read as this paper's own data, drop the three delete ops.
+# kopp2014: splitter mean loss printed as "-16 dB" without "~" (qualifier removed).
+components: {}
+metrics:
+  cmp_lit_kopp2014_splitter_tree_1x32-m1:
+    qualifier: ''
+    why: "imprecise: p.3 Sec. III prints 'the average splitting loss across all 37 output channels to be -16 dB' with no
+      approximation sign; qualifier approx removed (the value is a mean, statistic mean stays)"
+delete_metrics: []
+delete_components:
+- id: cmp_lit_koonath2006_buried_rib_wg
+  why: "wrong: reproduced own earlier work. p.1 Sec. I: 'In this paper, we begin by reviewing the process of the SIMOX
+    3-D sculpting and the synthesis of buried waveguides and waveguide coupled microdisk resonators'; buried waveguides
+    are credited to refs. [19]-[22] in the preceding sentence. The ~4 dB/cm cutback value sits in Sec. III (p.2), the
+    reviewed buried-waveguide synthesis, and is not among the new results the paper lists (multistage filters, Vernier
+    filters, Q extraction). Values the authors restate from their own earlier papers are not entered; the row has no
+    other metric (1 metric)"
+- id: cmp_lit_koonath2006_microdisk_r23
+  why: "wrong: reproduced own earlier work. Sec. IV-A (p.2-p.4) is the reviewed 'waveguide coupled microdisk resonators'
+    of p.1 Sec. I (refs. [19]-[22]; ref. [20] 'Vertically-coupled micro-resonators realized using three-dimensional
+    sculpting in silicon'); FSR, FWHM, loaded Q, extinction, radius and gap belong to that review. The kappa 0.45 and
+    Q_i 4.5e4 of the new extraction technique are computed from the reviewed Fig. 6 Q and extinction (values computed
+    from restated values are not entered either) (8 metrics)"
+- id: cmp_lit_koonath2006_adddrop_1x3
+  why: "wrong: reproduced own earlier work. p.1 Sec. I credits 'add-drop multiplexers' realized with this technique to
+    refs. [19]-[22] (ref. [21]: 'Add-drop filters utilizing vertically coupled microdisk resonators in silicon', APL
+    2005), and the 1x3 drop filter of Sec. IV-B (p.4, Figs. 8-9) is not among the new results the paper lists; its
+    channel count, radii, FSR, spacings and crosstalk values are not entered (10 metrics)"
+add_metrics: []

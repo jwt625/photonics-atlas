@@ -1,0 +1,81 @@
+# Audit patch lit_500 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_500-audit.md).
+# 152 metrics: 142 ok / 10 imprecise / 0 wrong; 19 components: 18 ok / 1 imprecise (notes); 19 attributes: 18 ok /
+# 1 imprecise (ring drive convention); 1 miss added. After the patch: 19 components, 153 metrics, 19 attributes.
+components:
+  cmp_lit_lee2008c_ring_slot90_wir:
+    notes: "Add-drop ring (through and drop ports, p.5) measured for its temperature-dependent resonance shift; curve S90_WIR in Fig. 5. A test ring for thermal compensation, not a channel filter in a WDM path. Fab empty: the fabrication sentence is passive ('is fabricated using electron beam lithography and dry etching', p.2) and names no org (all authors at ETRI). Polymers supplied by ChemOptics, Inc. (material supplier, p.2). Fig. 4(d): resonances shift about -0.9 nm as the stage is heated (p.5: spectra from 25 to 65 C, up to 75 C for this panel; the end temperature of the -0.9 nm value is not stated)."
+    why: "p.5 Sec. 3: 'as the temperature increases from 25 to 65 C [up to 75 C for Fig. 4(d)]'; the note tied the -0.9 nm shift of Fig. 4(d) to 25-65 C, which the paper does not state for that panel"
+  cmp_lit_baehrjones2012b_channel_wg:
+    notes: "Channel-waveguide loss from the same dies as the rib waveguides; cross-wafer map in Fig. 2(d). Measurement structure not stated. Fab: 'Fabrication for this work occurred at the Institute of Microelectronics (IME)/ASTAR' (p.3 Sec. 2) -> IME (A*STAR); no process name printed. SOI wafer from SOITEC (supplier). All results from a single wafer. Values from the arXiv preprint (1203.0767) of the journal paper; journal version not read."
+    why: "consequential: the worst-case 3.1 dB/cm value moves from notes to its own metric row (add_metrics below); p.4 Sec. 3.1"
+metrics:
+  cmp_lit_lee2008c_ring_noslot_air-m3:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_noslot_zp49-m3:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_noslot_wir-m3:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_slot90_zp49-m7:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_slot120_zp49-m7:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_slot90_wir-m7:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_slot110_wir-m7:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_ring_ribslot90_wir-m8:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_lee2008c_si_wire_wg-m3:
+    basis: derived
+    notes: "printed 3000 nm BOX (nm -> um); the stored 3 um is a unit rescaling of the wafer's stated (design) thickness"
+    why: "p.2 Sec. 2 prints only '3000 nm-thick buried oxide'; a pure unit rescaling of a printed dimension is derived with the printed value in notes (the paper never prints 3 um)"
+  cmp_lit_baehrjones2012b_ring_mod_r30-m4:
+    method: eo_s21
+    notes: "printed 18.7 +/- 0.1 GHz; electro-optic S21 with an external high-bandwidth photodetector and a vector network analyzer, as stated for the modulators (p.7 Sec. 3.6); wavelength not stated; C band inferred from the grating-coupler band (peak near 1545 nm, p.4)"
+    why: "p.7 Sec. 3.6: 'For the electrooptic S21 parameter of the modulators, an external high-bandwidth photodetector was used ... for a vector network analyzer'; the method is stated for the modulators, not unspecified"
+delete_metrics: []
+add_metrics:
+- metric_id: cmp_lit_baehrjones2012b_channel_wg-m5
+  component_id: cmp_lit_baehrjones2012b_channel_wg
+  parameter: prop_loss_db_per_cm
+  value: '3.1'
+  unit: dB/cm
+  qualifier: le
+  n_samples: '19'
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: worst-case die of the 19 tested dies (upper end of the cross-wafer distribution)
+  method: unspecified
+  basis: measured
+  locator: p.4 Sec. 3.1
+  notes: "printed 'worst-case losses of 3.1 +/- 0.1 dB/cm were seen for the channel waveguide' (meaning of +/- not stated); stored as an upper bound over the tested dies; wavelength not stated; the grating couplers peak near 1545 nm with a 45 nm 1.5 dB band (p.4), C band inferred"
+  why: "miss: p.4 Sec. 3.1 prints the channel-waveguide worst case as its own result (the rib worst case 3.4 dB/cm is entered as the top of the rib range row); it was only in component notes"
+delete_attributes:
+- component_id: cmp_lit_preston2009_polysi_ring_mod
+  attribute: drive
+  value: single_ended
+  why: "ring modulators in the merged table use drive not_applicable (63 rows; single_ended 4, differential 1); the paper states no drive configuration beyond a pattern generator, amplifier and bias T into one diode (p.5), which is the usual single-electrode ring case"
+add_attributes:
+- component_id: cmp_lit_preston2009_polysi_ring_mod
+  attribute: drive
+  value: not_applicable
+  basis: ''
+  locator: p.5
+  notes: single carrier-injection diode around the ring, driven by a pattern generator, high-speed amplifier and bias T
+  why: "convention for single-electrode ring modulators (63 of 68 merged modulator.ring drive attributes); p.5"

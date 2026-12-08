@@ -1,0 +1,303 @@
+# Audit patch lit_499 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_499-audit.md).
+# 74 metrics: 71 ok / 3 imprecise / 0 wrong; 18 components: 12 ok / 6 imprecise (bahadori2017 platform x4, saeedi2015 notes x2);
+# misses added: 1 component + 18 metrics. After the patch: 19 components, 92 metrics.
+components:
+  cmp_lit_bahadori2017_allpass_ring:
+    platform: ''
+    notes: "Device 1: band-stop (all-pass) tunable Si ring filter designed by Analog Photonics as part of the AIM Photonics PDK and tested on a multi-project wafer run (p.8); fab empty: no sentence names the fabricator of the run, Analog Photonics is named as the designer. Its heater has a separate phase-shifter row. Platform empty: the Si strip on buried oxide of Fig. 1(a) is the paper's generic model structure; the cross-section and substrate of the test devices are not stated."
+    why: "p.3 Fig. 1 caption and p.5 Sec. IV.B: the BOX appears only in the generic heater-waveguide model ('Thickness of BOX layer is assumed to be infinite in the simulations'); p.8 Sec. VII.A states no stack for Device 1; a platform the paper does not state stays empty (D422 / D423)"
+  cmp_lit_bahadori2017_allpass_heater:
+    platform: ''
+    notes: "Device 1: band-stop (all-pass) tunable Si ring filter designed by Analog Photonics as part of the AIM Photonics PDK and tested on a multi-project wafer run (p.8); fab empty: no sentence names the fabricator of the run, Analog Photonics is named as the designer. The ring itself has a separate resonator row. Not entered: Kv = 0.2 V^-2 and alpha_H = 1.7e-3 /K (model parameters, no registry parameter); f0 = 30 kHz and nu = 2.223 (fit parameters); 3.8 us delay at 60 kHz (Fig. 8(g)); PWM ripple vs duty cycle (normalized, Fig. 9). Platform empty: the Si strip on buried oxide of Fig. 1(a) is the paper's generic model structure; the cross-section and substrate of the test devices are not stated."
+    why: "p.3 Fig. 1 caption, p.8 Sec. VII.A: test-device stack not stated (D422 / D423)"
+  cmp_lit_bahadori2017_adddrop_ring:
+    platform: ''
+    notes: "Device 2: add-drop Si ring with an integrated doped-Si micro-heater, also used in the authors' earlier control-plane paper (ref. [35]); fab not stated. Its 0.7 nm optical 3-dB bandwidth and the resonance at 1545.8 nm are printed with that citation and are not entered. Its heater has a separate phase-shifter row. Platform empty: the Si strip on buried oxide of Fig. 1(a) is the paper's generic model structure; the cross-section and substrate of the test devices are not stated."
+    why: "p.3 Fig. 1 caption, p.9 Sec. VII.B: test-device stack not stated (D422 / D423)"
+  cmp_lit_bahadori2017_adddrop_heater:
+    platform: ''
+    notes: "Device 2: add-drop Si ring with an integrated doped-Si micro-heater, also used in the authors' earlier control-plane paper (ref. [35]); fab not stated. Its 0.7 nm optical 3-dB bandwidth and the resonance at 1545.8 nm are printed with that citation and are not entered. The ring itself has a separate resonator row. Not entered: 1-dB thermal bandwidth about 40 kHz (no registry parameter); Kv = 0.6 V^-2, alpha_H = 6.6e-3 /K, f0 = 723.122 kHz, nu = 203 (model / fit parameters); PWM at 2 Vpp, 50 % duty: branches merge at about 4 MHz, 1.8 nm measured shift after rectification vs 2.3 nm predicted (Fig. 12). Platform empty: the Si strip on buried oxide of Fig. 1(a) is the paper's generic model structure; the cross-section and substrate of the test devices are not stated."
+    why: "p.3 Fig. 1 caption, p.9 Sec. VII.B: test-device stack not stated (D422 / D423)"
+  cmp_lit_saeedi2015_wg_pd:
+    notes: "Photonic chip designed in Leti's advanced silicon photonic platform (p.3); fab empty: no fabrication statement names the photonic chip's maker (passive 'fabricated' only); authors at Caltech and CEA-Leti. The acknowledgment thanks STMicroelectronics for chip fabrication without naming the chip (p.9); the receiver prototypes are fabricated in a 28 nm CMOS technology (p.7), so it is not assigned to the photonic chip. Class other: absorber material not stated. Electronic die flip-chip mounted on the photonic die with Cu micro-pillars (40 um minimum pitch, < 25 fF and < 1 ohm parasitics per bond, p.3). Receiver-level results (sensitivity -14.9 dBm OMA at 25 Gb/s, 170 fJ/b; conventional TIA receiver -10.4 dBm at 21.2 Gb/s) are circuit results, not entered. Platform empty: the stack is not stated."
+    why: "p.9 Acknowledgment 'thank ST Microelectronics for chip fabrication' was not recorded; p.7 Sec. V: the two prototypes are 28 nm CMOS chips, so the acknowledgment does not identify the photonic chip's fabricator"
+  cmp_lit_saeedi2015_gc_2d:
+    notes: "Photonic chip designed in Leti's advanced silicon photonic platform (p.3); fab empty: no fabrication statement names the photonic chip's maker (passive 'fabricated' only); authors at Caltech and CEA-Leti. The acknowledgment thanks STMicroelectronics for chip fabrication without naming the chip (p.9); the receiver prototypes are fabricated in a 28 nm CMOS technology (p.7), so it is not assigned to the photonic chip. Fig. 14(c): grating coupler and polarization splitter. Platform empty: the stack is not stated."
+    why: "p.9 Acknowledgment not recorded; same reading as the PD row"
+metrics:
+  cmp_lit_bahadori2017_adddrop_heater-m1:
+    qualifier: approx
+    notes: "printed 'heating efficiency is approximated to be 0.266 nm/mW' (Fig. 10 caption: 'about 0.266 nm/mW'); nm -> pm"
+    why: "p.9 Sec. VII.B and Fig. 10(c) caption print the value as approximate ('approximated to be', 'about')"
+  cmp_lit_bahadori2017_allpass_heater-m2:
+    basis: measured
+    notes: "R_linear of the self-heating V-I model, Eq. (2), fitted to the measured V-I curve with two data points (2 mA and 3 mA), the other points agreeing with the model; printed 'estimated to be R_linear = 850 ohm'"
+    why: "p.8 Sec. VII.A: model fit of the authors' own V-I data inside the measured range (standard fit of own data -> measured), not arithmetic on printed values"
+  cmp_lit_bahadori2017_adddrop_heater-m2:
+    basis: measured
+    notes: "R_linear of the self-heating V-I model, Eq. (2), fitted to the measured dc V-I curve (printed R_linear = 161 ohm, p.4 and p.9)"
+    why: "p.4 Sec. IV.A 'By fitting (2) to the measured data points', p.9 Sec. VII.B: fit of own data -> measured"
+delete_metrics: []
+delete_components: []
+add_components:
+- component_id: cmp_lit_chiles2018_comb_r23_w2p1
+  source_id: lit:chiles2018
+  class: laser.comb
+  label: Modulation-instability Kerr comb in a 2.1 um wide SiN:D microring (1 THz FSR, Fig. 2(f))
+  row_kind: fabricated
+  host_device_ids: ''
+  platform: sin
+  core_material: SiN:D (ICP-CVD with SiD4, no anneal) 860 nm, fully etched (SF6 + C4F8), on thermally oxidized Si wafer
+  cladding: SiO2
+  fab_org_ids: org_national_institute_of_standards_and_technology
+  facility_org_ids: org_boulder_microfabrication_facility
+  process_name: ''
+  test_structure: ''
+  tags: deuterated_sin;kerr_comb;modulation_instability
+  verified_on: '2026-12-07'
+  notes: "Comb of the 2.1 um wide, 23 um radius ring of the second fabrication run (Fig. 2(f)); weakly tapered pulley coupler, 700 nm bus; coupling gap and pump power of this spectrum not stated; the paper notes the spectrum is strongly shaped by the pulley-coupler efficiency (p.3). The abstract's 900 nm bandwidth and the conclusion's 1200-2100 nm span are printed for the 1 THz FSR rings without naming the ring; Fig. 2(f) is the only spectrum that covers that window. Fab: first-person fabrication ('we patterned', 'we fabricated'), all authors at NIST Boulder (two divisions) -> NIST; 'The fabrication work was performed at the Boulder Microfabrication Facility at NIST' (p.2) -> facility. Values read from the arXiv v1 preprint (1802.01006) of the Optics Letters paper; journal version not read."
+  why: "miss: p.1 abstract '900-nm-bandwidth modulation-instability microresonator Kerr comb', p.4 conclusion 'spanning from 1200 - 2100 nm', p.3 Fig. 2(f) (2.1 um ring width): the only Fig. 2 spectrum with teeth from the 1200 nm plot edge to about 2090 nm (page render read at 600 dpi); Fig. 2(e) (1.6 um) has no printed span and is not added"
+add_metrics:
+- metric_id: cmp_lit_chiles2018_comb_r23_w2p1-m1
+  component_id: cmp_lit_chiles2018_comb_r23_w2p1
+  parameter: comb_span_nm
+  value: '900'
+  unit: nm
+  condition: 1200-2100 nm window as printed, level not stated; CW pump near 1550 nm, power not stated for this spectrum
+  basis: measured
+  locator: p.1 Abstract; p.4 Conclusion; p.3 Fig. 2(f)
+  notes: "printed '900-nm-bandwidth' (abstract) and 'spanning from 1200 - 2100 nm' (conclusion) for the 1 THz FSR rings; assigned to this ring because Fig. 2(f) is the only spectrum covering the window (teeth from the 1200 nm plot edge to about 2090 nm)"
+  why: "miss: headline comb span of the paper; p.3 Fig. 2(f) identifies the device (2.1 um ring width)"
+- metric_id: cmp_lit_chiles2018_comb_r23_w2p1-m2
+  component_id: cmp_lit_chiles2018_comb_r23_w2p1
+  parameter: radius_um
+  value: '23'
+  unit: um
+  basis: design_target
+  locator: p.3
+  why: "miss (geometry of the added row): p.3 '1 THz free-spectral-range (FSR) microresonators (ring radius of 23 um)'"
+- metric_id: cmp_lit_chiles2018_comb_r23_w2p1-m3
+  component_id: cmp_lit_chiles2018_comb_r23_w2p1
+  parameter: width_nm
+  value: '2100'
+  unit: nm
+  basis: derived
+  locator: p.3 Fig. 2 caption
+  notes: printed ring width 2.1 um; um -> nm
+  why: "miss (geometry of the added row): p.3 Fig. 2 caption '(f) 2.1 um ring widths'"
+- metric_id: cmp_lit_saeedi2015_wg_pd-m4
+  component_id: cmp_lit_saeedi2015_wg_pd
+  parameter: capacitance_ff
+  value: '16'
+  unit: fF
+  bias_v: '0'
+  condition: zero bias
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5
+  notes: Read off the plot (first point at 0 V), reading uncertainty about +/- 0.5 fF; the capacitance falls below 8 fF from -0.5 V and to about 3-5 fF between -1 and -3 V.
+  why: "miss: p.3 Fig. 5 'Measured PD capacitance as a function of bias voltage': the 0 V point (about 16 fF) lies outside the printed < 8 fF range (-0.5 to -2 V)"
+- metric_id: cmp_lit_daldosso2004a_g1_rib-m5
+  component_id: cmp_lit_daldosso2004a_g1_rib
+  parameter: effective_index
+  value: '1.723'
+  unit: '1'
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated (FIMMWAVE vectorial mode solver), nominal rib geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength. G1 is the only rib sample."
+  why: "miss: p.3 Fig. 3 caption 'filling factor and refractive effective index are 75% and 1.723 for the rib waveguide'"
+- metric_id: cmp_lit_daldosso2004a_g1_rib-m6
+  component_id: cmp_lit_daldosso2004a_g1_rib
+  parameter: confinement_factor_pct
+  value: '75'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), nominal rib geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Printed 'about 75%'. The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Sec. III and Fig. 3 caption, filling factor defined on p.3 as the fraction of mode power flux in the core"
+- metric_id: cmp_lit_daldosso2004a_g3_channel-m14
+  component_id: cmp_lit_daldosso2004a_g3_channel
+  parameter: effective_index
+  value: '1.755'
+  unit: '1'
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated (FIMMWAVE vectorial mode solver), nominal channel geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Nominal-geometry value shared by the two channel samples (G3, G4). The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption '72% and 1.755 for both channel and strip-loaded waveguides'"
+- metric_id: cmp_lit_daldosso2004a_g3_channel-m15
+  component_id: cmp_lit_daldosso2004a_g3_channel
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), nominal channel geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Printed 'about 72%'; nominal-geometry value shared by G3 and G4. The simulations are printed as done at 780 or 632.8 nm; 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption and Sec. III"
+- metric_id: cmp_lit_daldosso2004a_g4_channel-m6
+  component_id: cmp_lit_daldosso2004a_g4_channel
+  parameter: effective_index
+  value: '1.755'
+  unit: '1'
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated (FIMMWAVE vectorial mode solver), nominal channel geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Nominal-geometry value shared by the two channel samples (G3, G4). The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption '72% and 1.755 for both channel and strip-loaded waveguides'"
+- metric_id: cmp_lit_daldosso2004a_g4_channel-m7
+  component_id: cmp_lit_daldosso2004a_g4_channel
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), nominal channel geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Printed 'about 72%'; nominal-geometry value shared by G3 and G4. The simulations are printed as done at 780 or 632.8 nm; 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption and Sec. III"
+- metric_id: cmp_lit_daldosso2004a_g5_strip_bhf-m6
+  component_id: cmp_lit_daldosso2004a_g5_strip_bhf
+  parameter: effective_index
+  value: '1.755'
+  unit: '1'
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated (FIMMWAVE vectorial mode solver), nominal strip-loaded geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Nominal-geometry value shared by the two strip-loaded samples (G5, G6). The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption '72% and 1.755 for both channel and strip-loaded waveguides'"
+- metric_id: cmp_lit_daldosso2004a_g5_strip_bhf-m7
+  component_id: cmp_lit_daldosso2004a_g5_strip_bhf
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), strip-loaded geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.4 Sec. III, Fig. 6
+  notes: "Printed 'about 72%' for the nominal strip-loaded geometry and about 72 % for TE0 with the wet-etched and dry-etched edge profiles (Fig. 6). 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption; p.4 Sec. III ('about 72% for the TE0' for both etch profiles)"
+- metric_id: cmp_lit_daldosso2004a_g6_strip_plasma-m7
+  component_id: cmp_lit_daldosso2004a_g6_strip_plasma
+  parameter: effective_index
+  value: '1.755'
+  unit: '1'
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated (FIMMWAVE vectorial mode solver), nominal strip-loaded geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.3 Sec. III
+  notes: "Nominal-geometry value shared by the two strip-loaded samples (G5, G6). The simulations are printed as done at 780 or 632.8 nm; the Fig. 3 values state no wavelength, 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption '72% and 1.755 for both channel and strip-loaded waveguides'"
+- metric_id: cmp_lit_daldosso2004a_g6_strip_plasma-m8
+  component_id: cmp_lit_daldosso2004a_g6_strip_plasma
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), strip-loaded geometry
+  basis: simulated
+  locator: p.3 Fig. 3 caption; p.4 Sec. III, Fig. 6
+  notes: "Printed 'about 72%' for the nominal strip-loaded geometry and about 72 % for TE0 with the wet-etched and dry-etched edge profiles (Fig. 6). 780 nm is the design and loss-measurement wavelength."
+  why: "miss: p.3 Fig. 3 caption; p.4 Sec. III"
+- metric_id: cmp_lit_daldosso2004a_slab_symmetric-m3
+  component_id: cmp_lit_daldosso2004a_slab_symmetric
+  parameter: confinement_factor_pct
+  value: '72'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), symmetric SiO2 / Si3N4 / SiO2 slab, 200 nm core
+  basis: simulated
+  locator: p.3 Sec. III
+  notes: "Printed 'about 72%' for TE; the same paragraph states single-mode propagation of both slabs at 780 nm, so 780 nm is taken as the wavelength."
+  why: "miss: p.3 Sec. III slab filling factors"
+- metric_id: cmp_lit_daldosso2004a_slab_symmetric-m4
+  component_id: cmp_lit_daldosso2004a_slab_symmetric
+  parameter: confinement_factor_pct
+  value: '58'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: tm
+  mode: TM0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), symmetric SiO2 / Si3N4 / SiO2 slab, 200 nm core
+  basis: simulated
+  locator: p.3 Sec. III
+  notes: "Printed '58%' for TM; the same paragraph states single-mode propagation of both slabs at 780 nm, so 780 nm is taken as the wavelength."
+  why: "miss: p.3 Sec. III slab filling factors"
+- metric_id: cmp_lit_daldosso2004a_slab_asymmetric-m3
+  component_id: cmp_lit_daldosso2004a_slab_asymmetric
+  parameter: confinement_factor_pct
+  value: '75'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), asymmetric air / Si3N4 / SiO2 slab, 200 nm core
+  basis: simulated
+  locator: p.3 Sec. III
+  notes: "Printed 'about 75%' for TE; the same paragraph states single-mode propagation of both slabs at 780 nm, so 780 nm is taken as the wavelength."
+  why: "miss: p.3 Sec. III slab filling factors"
+- metric_id: cmp_lit_daldosso2004a_slab_asymmetric-m4
+  component_id: cmp_lit_daldosso2004a_slab_asymmetric
+  parameter: confinement_factor_pct
+  value: '51'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '780'
+  wavelength_inferred: 'true'
+  polarization: tm
+  mode: TM0
+  condition: simulated filling factor (fraction of the mode power flux in the Si3N4 core), asymmetric air / Si3N4 / SiO2 slab, 200 nm core
+  basis: simulated
+  locator: p.3 Sec. III
+  notes: "Printed '51%' for TM; the same paragraph states single-mode propagation of both slabs at 780 nm, so 780 nm is taken as the wavelength."
+  why: "miss: p.3 Sec. III slab filling factors"

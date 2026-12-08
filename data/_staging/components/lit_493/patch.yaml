@@ -1,0 +1,130 @@
+# Audit patch lit_493 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_493-audit.md).
+# 99 metrics: 80 ok / 18 imprecise / 1 wrong; 21 components: 20 ok / 1 imprecise. 0 misses added.
+# After the patch: 21 components, 98 metrics.
+# Fixes: unit rescales of printed values marked derived (disk thickness ~8 um, mesa height 4 um, ring gap 1.2 um,
+# linewidths printed in kHz / MHz and stored in Hz); yu2018a fiber output coupler type not stated -> other;
+# yu2018a stated lasing wavelengths moved into the wavelength columns; li2022d abstract locator page, Fig. 2(c)
+# efficiency-to-pump-rate assignment from Fig. 2(e), Qex range note; li2022d 76 % generic supplement simulation deleted.
+components:
+  cmp_lit_yu2018a_fiber_output_coupler:
+    class: fiber_chip_coupler.other
+    label: Fiber to TriPleX Si3N4/SiO2 chip output coupling of the SIL laser, C band (coupler type not stated)
+    notes: "Output coupler of the self-injection-locked laser row of this paper. The text does not name the coupler
+      type, the coupler structure or the fiber; the Fig. 1(a) schematic of the proposed laser draws the output
+      waveguide ending at the chip edge but shows no fiber, so the type is left as other. Fab empty: 'we used the
+      TriPleX double-strip waveguide platform to fabricate the external micro-resonator' (p.4) names a process but no
+      foundry or place, and does not say the authors processed the chip themselves."
+    why: "p.4 Sec. III prints only 'the coupling loss between the fiber and the external resonator ... about 3 dB';
+      no coupler type, structure or fiber is stated and the Fig. 1(a) (p.2) schematic of the proposed laser shows no
+      fiber; a fiber coupler whose type is not stated is fiber_chip_coupler.other (sibson2017, savanier2016 precedents)"
+metrics:
+  cmp_lit_suh2018b_wedge_disk_d2mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_suh2018b_wedge_disk_d3mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_suh2018b_wedge_disk_d4p5mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_suh2018b_wedge_disk_d7mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_suh2018b_wedge_disk_d15mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_suh2018b_wedge_disk_d35mm-m4:
+    basis: derived
+    notes: "Printed 'The thickness of the silica disk is ~8 um' for the disks of this work (design value, not given
+      per device); um -> nm."
+    why: "p.1: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_li2022d_wedge_disk_22ghz-m5:
+    notes: "Printed values from 9.8 million (Fig. 2(b)) to 37 million (Fig. 3(b)), among them 12, 13.6, 14, 20.7 and
+      21 million. Qex 'was determined by measuring the transmission linewidth and relative power transmission on the
+      pumping resonance' (p.6). The Fig. 3(a) measured efficiency series covers a wider loading range on its axis
+      (about 9 to 67 million, read off the plot; not used for this range). C band inferred from the pump."
+    why: "p.6 Fig. 3(a) render: measured points of the 4 ps and 1 ps series reach about 67 million Qex, so the printed
+      9.8-37 million range is not the full span of the measured loading states; note only, the range stays the
+      printed values"
+  cmp_lit_li2022d_pulse_pumped_soliton_comb-m1:
+    locator: p.1 Abstract; p.2 Sec. 1; p.6 Sec. 3.B; p.6 Fig. 3(a)
+    why: "the abstract is on p.1 of text.md (not p.2); p.2 Sec. 1 repeats 'a transient efficiency up to 54%'"
+  cmp_lit_li2022d_pulse_pumped_soliton_comb-m2:
+    locator: p.1 Abstract; p.2 Sec. 1; p.6 Sec. 3.B; p.6 Fig. 3(a)
+    why: "the abstract is on p.1 of text.md (not p.2); p.2 Sec. 1 repeats 'steady-state conversion efficiency up to
+      34%'"
+  cmp_lit_li2022d_pulse_pumped_soliton_comb-m4:
+    condition: stabilized single soliton, pump lines excluded; 15 pump lines (2 ps), average pump 25 mW, Qex = 20.7
+      million; pump rate 22.112050 GHz (0 kHz offset in Fig. 2(e))
+    notes: "Printed 'approximately 18% and 21%' for the two Fig. 2(c) microcombs (the end points of the Fig. 2(e)
+      efficiency series). Fig. 2(e) plots about 18 % at the 22.112050 GHz end and about 21 % at the 22.112015 GHz end,
+      and the text states that efficiency rises as the pump rate is reduced (p.5-6)."
+    why: "p.5 Fig. 2(e) render: red efficiency points run from about 21 % at -35 kHz (22.112015 GHz) to about 18 % at
+      0 kHz (22.112050 GHz); p.5-6 'the soliton efficiency (and output power) increases when the pump pulse
+      repetition rate is reduced'; the rate of each printed efficiency is therefore fixed"
+  cmp_lit_li2022d_pulse_pumped_soliton_comb-m5:
+    condition: stabilized single soliton, pump lines excluded; 15 pump lines (2 ps), average pump 25 mW, Qex = 20.7
+      million; pump rate 22.112015 GHz (-35 kHz offset in Fig. 2(e))
+    notes: "Printed 'approximately 18% and 21%' for the two Fig. 2(c) microcombs (the end points of the Fig. 2(e)
+      efficiency series). Fig. 2(e) plots about 21 % at the 22.112015 GHz end, and the text states that efficiency
+      rises as the pump rate is reduced (p.5-6)."
+    why: "p.5 Fig. 2(e) render: the 21 % point is the -35 kHz (22.112015 GHz) end of the efficiency series; p.5-6
+      efficiency increases as the pump rate is reduced"
+  cmp_lit_yu2018a_fp_sin_ring_sil_laser-m1:
+    basis: derived
+    wavelength_nm: '1561'
+    notes: "Printed 'the 20 dB bandwidth ... was about 160 kHz, which corresponds to a linewidth of about 8 kHz'
+      (Lorentzian fit; 20-dB width / 20); abstract 8 kHz; kHz -> Hz. Measured 'under the situation in Fig. 5(b)',
+      single mode at about 1561 nm (p.4)."
+    why: "p.4 Sec. III: printed in kHz and stored in Hz, and the linewidth is the authors' 20-dB width / 20
+      conversion (lin2018 precedent): derived; the linewidth was measured in the Fig. 5(b) state, which the text
+      places at about 1561 nm, so the stated wavelength goes in wavelength_nm"
+  cmp_lit_yu2018a_fp_sin_ring_sil_laser-m2:
+    basis: derived
+    wavelength_nm: '1550'
+    wavelength_max_nm: '1567'
+    notes: "Printed 'The linewidth was measured to be from 8 kHz to 14 kHz across the total wavelength tuning range'
+      (1550-1567 nm); narrowest 8 kHz at 1555-1561 nm; kHz -> Hz."
+    why: "p.5 Sec. III: printed in kHz, stored in Hz (derived); the range holds over the stated 1550-1567 nm tuning
+      range, which belongs in the wavelength columns"
+  cmp_lit_yu2018a_fp_sin_ring_sil_laser-m3:
+    wavelength_nm: '1561'
+    why: "p.4 Sec. III and Fig. 5(b) caption print the SMSR 'at the wavelength of about 1561 nm': stated wavelength
+      goes in wavelength_nm (it was only in the condition text)"
+  cmp_lit_yu2018a_commercial_fp_laser_diode-m6:
+    basis: derived
+    notes: "Printed 'The measured 20 dB RF linewidth was 2 GHz, so the inherent linewidth was 100 MHz' (20-dB width /
+      20); MHz -> Hz. Text: mode near 1555 nm; Fig. 6 caption: line at 1550 nm."
+    why: "p.4-5 Sec. III: printed in MHz and stored in Hz, and the value is the authors' 20-dB width / 20 conversion:
+      derived"
+  cmp_lit_yu2018a_sin_ring_r125-m5:
+    basis: derived
+    notes: "Printed 'The two gaps of the micro-ring resonator are both designed to be 1.2 um' (design); um -> nm."
+    why: "p.4 Sec. III: design gap printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_wan2017a_qd_microring_laser_r50-m15:
+    basis: derived
+    notes: "Printed 'The 4-um-tall dry-etched mesa' (stated for the process); um -> nm."
+    why: "p.2 Sec. 2: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+  cmp_lit_wan2017a_qd_microring_laser_r5-m4:
+    basis: derived
+    notes: "Printed 'The 4-um-tall dry-etched mesa' (stated for the process); um -> nm."
+    why: "p.2 Sec. 2: printed in um, stored in nm; a pure unit rescale of a printed dimension is derived"
+delete_components: []
+delete_metrics:
+- id: cmp_lit_li2022d_pulse_pumped_soliton_comb-m9
+  why: "p.4 Sec. 2: 'In the numerical simulations presented there, the highest achievable soliton conversion efficiency
+    is 76%' refers to the Supplement 1 Sec. 4-5 study of the regime where the pump pulse width approaches the soliton
+    width (validity limit of Eq. (4)); the main text gives no device parameters for it and the experiment uses 1-4 ps
+    pumps on about 100 fs solitons, so the value is a limit of the pumping scheme, not a simulation of this device
+    (the device-specific LLE result, 39 % at Qex = 15 million, stays)"
+add_metrics: []

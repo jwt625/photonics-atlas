@@ -1,0 +1,81 @@
+# Audit patch lit_498 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_498-audit.md).
+# 136 metrics: 135 ok / 1 imprecise / 0 wrong; 14 components: 14 ok. 1 miss added (sun2009a design fiber MFD).
+# he2018b duplicate ruling (audit Q1, recommended option "keep only what the journal rows lack"): the five values the
+# merged journal rows of the Optica version already hold (loaded Q 2.2e6, FSR 199.7 GHz, repetition rate 199.7 GHz,
+# 27.9 nm soliton width, 6.4 nm soliton-crystal spacing) are deleted from the preprint rows, whose notes now point to
+# the journal version; the radius stays (cross-section and layout geometry of this row). To keep all preprint rows
+# instead, drop the five delete_metrics ops and the two he2018b component-notes ops.
+# Other fix: geis2009 1-mm pin dark current at 5 V re-read from a 600 dpi render of Fig. 7: about 2 nA (entered 3).
+# After the patch: 14 components, 132 metrics.
+components:
+  cmp_lit_he2018b_ln_microring_r100:
+    notes: "Version: arXiv 1812.09610v1 preprint (2018-12-22, 19 pp incl. Supplementary Information) of the Optica 2019
+      paper of the same title, which the atlas holds as a separate source. The loaded Q (2.2 x 10^6) and FSR
+      (199.7 GHz) printed in both versions are entered only on the journal version's resonator row; this row holds
+      the values the journal rows lack (supplement cross-section, D2 and beta2, effective index, photon lifetime) and
+      the fabricator named in the preprint. Fab: author contributions name Y.H. as the fabricator, with R.L., H.L. and
+      M.L. assisting, all at the University of Rochester (p.7). Facilities: 'performed in part at the Cornell
+      NanoScale Facility ... and at the Cornell Center for Materials Research' (p.7 Acknowledgments). The soliton comb
+      generated in this ring is a separate laser.comb row of this source. Coupling regime not stated (only the loaded
+      Q is printed, p.3, p.11). Not entered: Kerr index n2 = 1.8e-19 m2/W (material value from the 4.2 mW parametric
+      threshold, p.15), photorefractive response (3-dB modulation bandwidth about 20 kHz, dominant time constant about
+      8 us; no parameter), fitted photorefractive strength 8e-3 THz/W (model parameter), Raman shock time 6.3 fs
+      (material), simulated GVD curves of Fig. S1(a)."
+    why: "duplicate-device ruling recommended in the audit (Q1): the loaded Q and FSR of this physical ring are already
+      merged on the journal version's row (he2019a p.1); the note says where they are"
+  cmp_lit_he2018b_soliton_microcomb:
+    notes: "Version: arXiv 1812.09610v1 preprint (2018-12-22, 19 pp incl. Supplementary Information) of the Optica 2019
+      paper of the same title, which the atlas holds as a separate source. The single-soliton repetition rate
+      (199.7 GHz), its 3-dB width (~27.9 nm at 33 mW on chip) and the soliton-crystal spacing (6.4 nm) printed in both
+      versions are entered only on the journal version's comb row; this row holds the values the journal rows lack
+      (the 25.3 nm single-soliton width at 23 mW and the 4.2 mW parametric threshold) and the fabricator named in the
+      preprint. Fab: author contributions name Y.H. as the fabricator, with R.L., H.L. and M.L. assisting, all at the
+      University of Rochester (p.7). Facilities: 'performed in part at the Cornell NanoScale Facility ... and at the
+      Cornell Center for Materials Research' (p.7 Acknowledgments). The resonator is a separate resonator.ring row of
+      this source. Self-starting soliton mode locking from the red-detuned side and bi-directional switching of
+      soliton number via the photorefractive effect (p.2-4). Not entered: intracavity second harmonic (bi-chromatic)
+      comb near 780 nm with a 3-dB width of about 9 nm (~4.47 THz), no power or efficiency printed and weak
+      out-coupling (p.5; no frequency-converter row); heterodyne beat SNR > 40 dB with a reference laser near 1566.8 nm
+      (heterodyne ratios are not the comb RF-tone parameter); two-soliton spectral modulation period 12 nm; soliton
+      self-frequency shift data (Fig. 4)."
+    why: "duplicate-device ruling recommended in the audit (Q1): repetition rate, 27.9 nm and 6.4 nm are already merged
+      on the journal version's comb row (he2019a p.1-2); the note says where they are"
+metrics:
+  cmp_lit_geis2009_pin_b_1e13_1mm-m2:
+    value: "2"
+    notes: "Read off the dashed pin curve of Fig. 7 at 5 V (log axis): about 1.9e-9 A on a 600 dpi render calibrated on
+      the decade labels (about 1.2e-9 A at 4 V and 7.4e-9 A at 8 V on the same curve); reading uncertainty about a
+      factor 1.3. Positive bias on the plot axis for a reverse-biased diode, entered negative."
+    why: "p.8 Fig. 7 re-read: the black dashed (dark) pin curve crosses 5 V at about 1.9e-9 A (decades 33 px apart on
+      a 150 dpi render, 132 px at 600 dpi); 3 nA is above the curve by more than the stated factor 1.5"
+delete_metrics:
+- id: cmp_lit_he2018b_ln_microring_r100-m1
+  why: "duplicate of the merged journal-version row (he2019a p.1: loaded Q 2.2 x 10^6, same ring); audit Q1 ruling
+    option 'keep only what the journal rows lack'"
+- id: cmp_lit_he2018b_ln_microring_r100-m2
+  why: "duplicate of the merged journal-version row (he2019a p.1: FSR 199.7 GHz, same ring); audit Q1"
+- id: cmp_lit_he2018b_soliton_microcomb-m1
+  why: "duplicate of the merged journal-version row (he2019a p.1-2: single-soliton spacing = FSR 199.7 GHz, FROG 5 ps);
+    audit Q1"
+- id: cmp_lit_he2018b_soliton_microcomb-m2
+  why: "duplicate of the merged journal-version row (he2019a p.1: ~27.9 nm sech2 3-dB width, 33 mW on chip); audit Q1"
+- id: cmp_lit_he2018b_soliton_microcomb-m4
+  why: "duplicate of the merged journal-version row (he2019a p.2: soliton-crystal mode spacing 6.4 nm, ~800 GHz);
+    audit Q1"
+delete_components: []
+add_metrics:
+- metric_id: cmp_lit_sun2009a_cantilever_coupler-m17
+  component_id: cmp_lit_sun2009a_cantilever_coupler
+  parameter: mfd_fiber_um
+  value: '1.5'
+  unit: um
+  condition: tapered-fiber MFD assumed in the estimated fiber-to-cantilever coupling (2 um end-face to taper-tip
+    distance)
+  basis: author_estimate
+  locator: p.4-5 Sec. 2
+  notes: "Printed 'for a tapered fiber MFD of 1.5 um' as the input of the -0.35 / -0.74 dB estimate; origin not stated.
+    The tapered fibers used in the measurements were made by the authors with tip diameters of about 1.5 um (p.8
+    Sec. 4); a tip diameter is not an MFD."
+  why: "miss: p.4-5 Sec. 2 prints the MFD of the fiber the cantilever coupler is designed to match; the fiber MFD a
+    coupler is designed for is entered as mfd_fiber_um (merged bonneville2024 design-fiber MFD row, author_estimate
+    when the origin is not stated; lit_477 kruckel2017 lensed-fiber spot size)"

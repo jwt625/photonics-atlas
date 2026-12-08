@@ -1,0 +1,35 @@
+# Audit patch lit_491 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_491-audit.md).
+# 89 metrics: 88 ok / 0 imprecise / 1 wrong; 15 components: 15 ok. 1 miss added. After the patch: 15 components,
+# 90 metrics (singh2023 3 / 18, zimmerman2004 0, zhang2023j 3 / 23, surya2018 2 / 15, li2024c 4 / 16, lamont2007 3 / 18).
+# Wrong: li2024c 6 mm tuned-efficiency wavelength. The Fig. 4(b) curve maximum is 3801 %/W/cm2 at 1565.1 nm in the PDF
+# vector data (the same data put the untuned Fig. 4(a) maximum at 1554.84 nm / 2876, matching the printed 1554.9 nm /
+# 2878), not about 1557 nm.
+# Miss: singh2023 lensed-fiber spot size 3 um (mfd_fiber_um, specification), as on the merged lensed-fiber facet rows.
+components: {}
+metrics:
+  cmp_lit_li2024c_tfppln_6mm_shg-m1:
+    wavelength_nm: '1565.1'
+    notes: Printed 3802 %W-1cm-2 (84 % of the theoretical 4500). Peak position 1565.1 nm read from the figure's vector
+      data (Fig. 4(b) curve maximum 3801 %W-1cm-2 at 1565.1 nm, +/- 0.3 nm; the dashed ideal curve peaks at 1565.4 nm),
+      not printed; a sub-peak at 1560.9 nm remains (p.4).
+    why: 'audit: wrong wavelength condition. The PDF vector data of Fig. 4(b) (p.4) put the maximum of the tuned curve
+      at 1565.1 nm (3801 %/W/cm2, the printed 3802); the axis calibration is confirmed by Fig. 4(a), whose maximum lies
+      at 1554.84 nm / 2876 against the printed 1554.9 nm / 2878 (p.4). The entered about 1557 nm +/- 2 nm is 8 nm off;
+      the printed 1560.9 nm sub-peak sits on the short side of the main peak, consistent with 1565.1 nm'
+delete_components: []
+delete_metrics: []
+add_metrics:
+- metric_id: cmp_lit_singh2023_facet_lensed_fiber-m3
+  component_id: cmp_lit_singh2023_facet_lensed_fiber
+  parameter: mfd_fiber_um
+  value: '3'
+  unit: um
+  condition: lensed fiber fusion spliced to the fiber WDM that launches pump and signal (input side); the output lensed
+    fiber's spot size is not stated
+  basis: specification
+  locator: p.3
+  notes: "Fiber specification as printed: 'a lensed fiber having 3 um spot size'; the spot-size definition (1/e2 diameter
+    or otherwise) is not stated."
+  why: "miss: p.3 prints the spot size of the lensed fiber the facet couples to (signal 2.5-2.8 dB and pump 3.5 dB per
+    facet); lensed-fiber spot sizes are entered as mfd_fiber_um, basis specification (merged kruckel2017,
+    krasnokutska2018 / krasnokutska2019 and juodawlkis2009 lensed-fiber rows)"

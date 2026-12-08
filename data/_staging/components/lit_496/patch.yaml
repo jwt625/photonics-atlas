@@ -1,0 +1,22 @@
+# Audit patch lit_496 (fresh-context audit 2026-12-07, DevLog/audits/2026-12-07-lit_496-audit.md).
+# 71 metrics: 70 ok / 1 imprecise / 0 wrong; 10 components: 10 ok. 0 misses added.
+# After the patch: 10 components, 71 metrics.
+# hill2003 Fig. 13 readings re-measured on the embedded images (img_p08_1 imbalance, img_p08_5 excess loss): all 25
+# readings within the stated uncertainty. Fix: sinobad2018 waveguide (1) per-facet loss is the paper's stated
+# (total - propagation) / 2 on its own measurements -> derived, scope loopback_half (stated halving rule).
+components: {}
+metrics:
+  cmp_lit_sinobad2018_wg1_facet-m1:
+    basis: derived
+    scope: loopback_half
+    notes: "Printed -4.9 dB coupling loss per facet = (12.5 dB measured total chip transmission - 2.7 dB propagation
+      loss of the 7 cm waveguide) / 2, the paper assuming equal input and output coupling loss (its own arithmetic on
+      its own measurements; the 2.7 dB matches its cutback loss of 0.377 dB/cm at 4 um); sign dropped. Wavelength not
+      stated with the value, the 4 um pump wavelength inferred."
+    why: "p.3 Sec. 3 prints the arithmetic: total transmission -12.5 dB measured at low power, propagation -2.7 dB,
+      equal coupling loss -4.9 dB at input and output; a stated halving of a two-facet measurement on the source's own
+      values is derived with scope loopback_half (stated halving / square-root steps are derived: gehring2019, li2013a,
+      liu2010a, kim2015a precedents), not author_estimate"
+delete_components: []
+delete_metrics: []
+add_metrics: []
