@@ -1,0 +1,52 @@
+# Audit patch lit_508 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_508-audit.md).
+# pasquazi2011, bouwmeester1997: 0 rows confirmed.
+# cheng2012 35 metrics: 28 ok / 7 imprecise (bend rows: TE polarization not set) / 0 wrong.
+# pasquazi2010 17 metrics: 13 ok / 1 imprecise / 3 wrong (platform loss and nonlinearity reproduced from the
+#   authors' earlier work; 200 nm "gain bandwidth" is a signal-to-idler span). spillane2003 3 metrics ok.
+# After the patch: 9 components, 52 metrics.
+components:
+  cmp_lit_pasquazi2010_spiral_45cm:
+    notes: "Fab empty: 'The layers were deposited by chemical vapor deposition and the spiral was patterned with high resolution optical lithography followed by reactive ion etching' (p.3) names no org; authors at INRS-EMT, Infinera Corp. and CUDOS (University of Sydney). The paper does not name the glass; dispersion values of this device are cited to the authors' earlier work (refs. [21, 23]) and not entered. The same spiral is the FWM parametric amplifier and wavelength converter of this paper (separate rows) and is fiber pigtailed (separate facet row). Not entered: linear loss below 0.06 dB/cm and effective nonlinearity 220 W-1 km-1 (p.3): listed as properties behind the results in the same sentence as the cited nonlinear-loss value, with no measurement in this paper; the authors' earlier papers on this glass platform (refs. [18-22]; refs. [19] and [20] print about 0.06 dB/cm) are their source; beta2 0 to -20 ps2/km and beta3 -0.3 ps3/km (cited / estimated from refs. [21, 23]); no nonlinear loss up to 25 GW/cm2 and 2 um2 effective area ('in our device [21]', cited); fitted beta5 about 1e-2 ps5/km (no parameter)."
+    why: "p.3 Sec. 1 lists the < 0.06 dB/cm loss and 220 W-1 km-1 nonlinearity among the platform properties next to 'in our device [21]'; the paper describes no loss or nonlinearity measurement, and p.2 credits the low-loss doped-silica waveguides to the authors' refs. [18-22]; the two values are deleted and recorded here"
+  cmp_lit_pasquazi2010_spiral_opa:
+    notes: "Fab empty: 'The layers were deposited by chemical vapor deposition and the spiral was patterned with high resolution optical lithography followed by reactive ion etching' (p.3) names no org; authors at INRS-EMT, Infinera Corp. and CUDOS (University of Sydney). The paper does not name the glass; dispersion values of this device are cited to the authors' earlier work (refs. [21, 23]) and not entered. Same physical spiral as the waveguide and wavelength-converter rows of this paper. On/off gain is defined with transmitted pulse energies (p.6). No saturation observed at the highest pump powers (p.7). Not entered: 'a minimum gain of +5dB over a wavelength range as large as 200nm' (abstract, p.1) and 'almost 200nm (signal to idler)' (p.3): a signal-to-idler span, not a measured gain band; the +5 dB gain is shown for a single seeding point at the edge of the FWM gain (pump 1550 nm, signal 1475 nm, pump up to 46 W; p.7, Fig. 3), and the text does not say whether it is the signal or the idler gain. Theoretical CW gain lobes (> 50 nm at -10 dB each, 38 W, Fig. 2(b)) not entered."
+    why: "follows the deletion of the 200 nm gain-bandwidth row (p.1 abstract, p.3, p.7): the reason moves to the component notes"
+metrics:
+  cmp_lit_pasquazi2010_spiral_45cm-m1:
+    notes: "printed 'overall propagation loss of 2.7dB'; origin not stated (it equals 45 cm times the below-0.06 dB/cm platform loss quoted on p.3, which is not entered); no wavelength with the value, the device is engineered for operation near 1550 nm (p.3)"
+    why: "the note pointed to the 0.06 dB/cm row, which this patch deletes; p.7 prints the 2.7 dB without a method"
+  cmp_lit_pasquazi2010_spiral_opa-m3:
+    condition: "pump peak power for 0 dB gain; signal or idler gain, on/off or net, and the pump / signal wavelengths are not stated with the value; sub-ps pulses"
+    notes: "printed 'our threshold power for 0dB gain is 17W' (p.3, introduction); W -> mW. In Fig. 2(c) (pump 1525 nm, signal 1480 nm) the measured idler on/off gain crosses 0 dB near 18 W; the signal on/off gain of Fig. 2(d) stays near 0 dB up to about 15 W."
+    why: "p.3 prints the 17 W threshold with no configuration; the condition named pump 1525 nm / signal 1480 nm, which the sentence does not state (p.5 Fig. 2(c) crosses 0 dB near 18 W, Fig. 2(d) is flat near 0 dB below 15 W)"
+  cmp_lit_cheng2012_smw_bends-m1:
+    polarization: te
+    why: "p.3 Sec. 1: 'For transverse-electric (TE) mode, negligible bending losses are measured for a 40-um bend radius' places the Fig. 6(a) bend series (p.8) in TE"
+  cmp_lit_cheng2012_smw_bends-m2:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement of Fig. 6(a)"
+  cmp_lit_cheng2012_smw_bends-m3:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement of Fig. 6(a)"
+  cmp_lit_cheng2012_smw_bends-m4:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement of Fig. 6(a)"
+  cmp_lit_cheng2012_smw_bends-m5:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement of Fig. 6(a)"
+  cmp_lit_cheng2012_smw_bends-m6:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement of Fig. 6(a)"
+  cmp_lit_cheng2012_smw_bends-m7:
+    polarization: te
+    why: "p.3 Sec. 1 states TE for the bend-loss measurement, naming the 40 um radius of this row"
+delete_metrics:
+  - id: cmp_lit_pasquazi2010_spiral_45cm-m2
+    why: "p.3 Sec. 1: '< 0.06dB/cm' is listed among the platform properties behind the results, next to the cited nonlinear loss ('in our device [21]'); no loss measurement is described in this paper and p.2 credits the very-low-loss doped-silica waveguides to the authors' refs. [18-22] (refs. [19], [20] print about 0.06 dB/cm): a value reproduced from the authors' earlier work"
+  - id: cmp_lit_pasquazi2010_spiral_45cm-m3
+    why: "p.3 Sec. 1: the 220 W-1 km-1 nonlinearity sits in the same list of platform properties as the cited loss values; the paper neither measures nor fits gamma (Sec. 3 fits only the dispersion, from ref. [21]): a value reproduced from the authors' earlier work"
+  - id: cmp_lit_pasquazi2010_spiral_opa-m4
+    why: "p.1 abstract '+5dB over ... 200nm' and p.3 'almost 200nm (signal to idler)' describe the signal-to-idler span of one seeding point (pump 1550 nm, signal 1475 nm, p.7 Fig. 3), not a span over which the gain criterion was measured; the abstract's 100 nm for the +15 dB result, the same kind of span, was not entered either. Reason moved to the component notes"
+delete_components: []
+add_components: []
+add_metrics: []

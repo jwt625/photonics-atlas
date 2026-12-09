@@ -1,0 +1,390 @@
+# Audit patch lit_512 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_512-audit.md).
+# ladd2010: 0 rows confirmed (review).
+# kuramochi2010 70 metrics: 70 ok; 9 components: 8 ok / 1 imprecise (note claimed a missing text-layer passage).
+# boeck2010 40 metrics: 38 ok / 2 imprecise (gaps read from SEM: measured, not design); 4 components ok.
+# Misses added: 5 fabricated circular-hole cavities of Fig. 8(c) (QL vs Wy), 27 metrics.
+# After the patch: 18 components, 137 metrics.
+components:
+  cmp_lit_kuramochi2010_soi_rs_ladder:
+    notes: "Rectangular-hole ladder (RS) scaled from the a = 420 nm design to a = 378 nm, all parameters scaled except the 210 nm Si layer (p.7). Best-QL sample of Fig. 6(b): m = 28, Nmax = 16. Coupled in line to input / output Si wire waveguides; the barrier length (Nmax 14-21) sets the coupling. Best QL values 1.8e5 (RS) and 2.2e5 (SS) are printed at the bottom of p.8. Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "the note said the p.8 best-QL sentence is missing from the extracted text; it is present (p.8, last lines: 'The best QL values were 1.8x10^5 and 2.2x10^5 ...'), and extraction details do not belong in user notes"
+  cmp_lit_kuramochi2010_soi_cs_m21:
+    notes: "Circular-hole ladder (CS), m = 21, Nmax = 17 (Fig. 6(b) label). The paper calls QL 3.6e5 the record for an SOI PhC cavity at publication. Corresponding calculated mode volume about 0.78 (lambda/n)^3 (p.9). Fabricated CS samples had m 21 / 33 and Wy 450 / 490 / 530 nm (p.7); the Wy 450 nm samples plotted in Fig. 8(c) are separate rows; the 530 nm sample resonated beyond the 1630 nm limit of the setup. Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "follows the Fig. 8(c) rows added by this patch (p.10)"
+  cmp_lit_kuramochi2010_air_ca:
+    notes: "Air-bridge circular-hole ladder (CA). Fig. 8(b) label prints m = 30 and Nmax = 19, while the Fig. 8(c) legend plots CA with m = 21 and m = 33 (the 7.2e5 point at Wy 530 nm sits in the m = 33 series); the m of this sample is therefore not certain. The other CA points of Fig. 8(c) are separate rows. The abstract's theoretical Q above 1e9 for air-cladding circular-hole cavities refers to the Fig. 5(b) design sweep, not to this sample (not entered). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "p.10 Fig. 8(c): the 7.2e5 point (Wy 530 nm) is a filled blue triangle, the CA(m=33) series; added to the m note, and the sibling rows added by this patch are pointed to"
+metrics:
+  cmp_lit_boeck2010_vernier_racetracks-m13:
+    basis: measured
+    notes: "Printed 'approximately 410 nm' (p.5) for the device of the Fig. 3 SEMs; p.6 repeats it for 'the device shown in Fig. 3' and calls the fit-derived 405-410 nm 'very close to the values determined from the SEM images', so 410 nm is the SEM value."
+    why: "p.6 Sec. 3: the only gap values besides the fit results are the approximately 410 / 230 nm of the device shown in Fig. 3, and the paper compares the fit with 'the values determined from the SEM images in Fig. 3(a) and Fig. 3(b)': an SEM-measured dimension"
+  cmp_lit_boeck2010_vernier_racetracks-m14:
+    basis: measured
+    notes: "Printed 'approximately 230 nm' (p.5) for the device of the Fig. 3 SEMs; p.6 calls the fit-derived 230-235 nm 'very close to the values determined from the SEM images' (see the inter-ring gap row)."
+    why: "p.6 Sec. 3, as for the inter-ring gap: SEM-measured dimension"
+delete_metrics: []
+delete_components: []
+add_components:
+  - component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    source_id: lit:kuramochi2010
+    class: resonator.photonic_crystal
+    label: "SOI 1D PhC ladder cavity, circular holes, a 400 nm, Wy 450 nm, m 21, waveguide-coupled (QL about 1.6e5)"
+    row_kind: fabricated
+    platform: soi
+    core_material: "Si photonic-crystal ladder in the ~210 nm SOI layer of a commercial SOI wafer, 3 um BOX; 100 kV e-beam lithography, ICP etch (SF6 / C4F8)"
+    cladding: SiO2 under-cladding (BOX)
+    fab_org_ids: org_ntt_basic_research_laboratories
+    test_structure: "false"
+    tags: photonic_crystal;nanobeam;mode_gap;soi
+    verified_on: "2026-12-08"
+    notes: "Circular-hole ladder (CS) with m = 21 and the narrowest fabricated width Wy 450 nm (p.7); its QL is only plotted in Fig. 8(c) (no spectrum, resonance wavelength not printed). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "miss: p.10 Fig. 8(c) plots the measured QL of this fabricated CS sample (m 21, Wy 450 nm SEM, p.7), 'the experimental Q values obtained in this study' (p.10)"
+  - component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    source_id: lit:kuramochi2010
+    class: resonator.photonic_crystal
+    label: "SOI 1D PhC ladder cavity, circular holes, a 400 nm, Wy 450 nm, m 33, waveguide-coupled (QL about 1.8e5)"
+    row_kind: fabricated
+    platform: soi
+    core_material: "Si photonic-crystal ladder in the ~210 nm SOI layer of a commercial SOI wafer, 3 um BOX; 100 kV e-beam lithography, ICP etch (SF6 / C4F8)"
+    cladding: SiO2 under-cladding (BOX)
+    fab_org_ids: org_ntt_basic_research_laboratories
+    test_structure: "false"
+    tags: photonic_crystal;nanobeam;mode_gap;soi
+    verified_on: "2026-12-08"
+    notes: "Circular-hole ladder (CS) with m = 33 and Wy 450 nm (p.7); its QL is only plotted in Fig. 8(c) (no spectrum, resonance wavelength not printed). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "miss: p.10 Fig. 8(c) plots the measured QL of this fabricated CS sample (m 33, Wy 450 nm SEM, p.7)"
+  - component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    source_id: lit:kuramochi2010
+    class: resonator.photonic_crystal
+    label: "Air-bridge Si 1D PhC ladder cavity, circular holes, a 400 nm, Wy 490 nm, m 21, waveguide-coupled (QL about 5.4e5)"
+    row_kind: fabricated
+    platform: soi
+    core_material: "Si photonic-crystal ladder in the ~210 nm SOI layer of a commercial SOI wafer, 3 um BOX; 100 kV e-beam lithography, ICP etch (SF6 / C4F8); BOX around the PhC removed with buffered HF (air-bridge)"
+    cladding: air (air-bridge)
+    fab_org_ids: org_ntt_basic_research_laboratories
+    test_structure: "false"
+    tags: photonic_crystal;nanobeam;mode_gap;air_bridge
+    verified_on: "2026-12-08"
+    notes: "Air-bridge circular-hole ladder (CA), CA(m=21) series of Fig. 8(c) at Wy 490 nm; m and Wy as plotted (the text says only that lambda_c and m were varied as for the SOI cavities, p.10). QL only plotted (no spectrum, resonance wavelength not printed). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "miss: p.10 Fig. 8(c) plots the measured QL of this fabricated CA sample (legend CA(m=21), x position Wy 490 nm)"
+  - component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    source_id: lit:kuramochi2010
+    class: resonator.photonic_crystal
+    label: "Air-bridge Si 1D PhC ladder cavity, circular holes, a 400 nm, Wy 530 nm, m 21, waveguide-coupled (QL about 5.8e5)"
+    row_kind: fabricated
+    platform: soi
+    core_material: "Si photonic-crystal ladder in the ~210 nm SOI layer of a commercial SOI wafer, 3 um BOX; 100 kV e-beam lithography, ICP etch (SF6 / C4F8); BOX around the PhC removed with buffered HF (air-bridge)"
+    cladding: air (air-bridge)
+    fab_org_ids: org_ntt_basic_research_laboratories
+    test_structure: "false"
+    tags: photonic_crystal;nanobeam;mode_gap;air_bridge
+    verified_on: "2026-12-08"
+    notes: "Air-bridge circular-hole ladder (CA), CA(m=21) series of Fig. 8(c) at Wy 530 nm; m and Wy as plotted (p.10). QL only plotted (no spectrum, resonance wavelength not printed). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "miss: p.10 Fig. 8(c) plots the measured QL of this fabricated CA sample (legend CA(m=21), x position Wy 530 nm)"
+  - component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    source_id: lit:kuramochi2010
+    class: resonator.photonic_crystal
+    label: "Air-bridge Si 1D PhC ladder cavity, circular holes, a 400 nm, Wy 490 nm, m 33, waveguide-coupled (QL about 6.8e5)"
+    row_kind: fabricated
+    platform: soi
+    core_material: "Si photonic-crystal ladder in the ~210 nm SOI layer of a commercial SOI wafer, 3 um BOX; 100 kV e-beam lithography, ICP etch (SF6 / C4F8); BOX around the PhC removed with buffered HF (air-bridge)"
+    cladding: air (air-bridge)
+    fab_org_ids: org_ntt_basic_research_laboratories
+    test_structure: "false"
+    tags: photonic_crystal;nanobeam;mode_gap;air_bridge
+    verified_on: "2026-12-08"
+    notes: "Air-bridge circular-hole ladder (CA), CA(m=33) series of Fig. 8(c) at Wy 490 nm; m and Wy as plotted (p.10). QL only plotted (no spectrum, resonance wavelength not printed). Fab: 'We fabricated Si PhC cavities' with the authors' previously reported process (p.6), all authors at NTT Basic Research Laboratories (second affiliation CREST, JST); three people are thanked for fabricating the samples (p.11), their org not printed. Commercial SOI wafers, vendor not named."
+    why: "miss: p.10 Fig. 8(c) plots the measured QL of this fabricated CA sample (legend CA(m=33), x position Wy 490 nm)"
+add_metrics:
+  # --- CS m 21, Wy 450 nm
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m1
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: q_loaded
+    value: "160000"
+    unit: "1"
+    qualifier: approx
+    band: unspecified
+    polarization: te
+    condition: "fundamental mode, transmission through the in-line waveguides; CS(m=21) point at Wy 450 nm"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Read off Fig. 8(c) (open red circle at Wy 450 nm): about 1.6e5, reading uncertainty about +/- 0.1e5 (axis calibrated on the 2e5 ticks; the printed 3.6e5, 3.1e5 and 7.2e5 points read back within 0.05e5). Resonance wavelength not printed; the setup's long-wavelength limit is 1630 nm (p.7)."
+    why: "miss: own measured QL of a fabricated sample plotted in p.10 Fig. 8(c) ('experimental Q values obtained in this study')"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m2
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: width_nm
+    value: "450"
+    unit: nm
+    condition: PhC width Wy (SEM)
+    basis: measured
+    locator: p.7 Sec. 2; p.10 Fig. 8(c)
+    why: "p.7 lists Wy 450 / 490 / 530 nm among the SEM-measured parameters of the CS samples"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m3
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: period_nm
+    value: "400"
+    unit: nm
+    condition: lattice constant a
+    basis: design_target
+    locator: p.7 Sec. 2
+    why: "p.7: a = 400 nm for the circular-hole cavities in calculation and experiment"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m4
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: core_thickness_nm
+    value: "210"
+    unit: nm
+    qualifier: approx
+    condition: Si layer of the commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2
+    notes: "Printed '~210 nm'."
+    why: "same wafer geometry as the sibling CS rows (p.6)"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m5
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: box_thickness_um
+    value: "3"
+    unit: um
+    condition: BOX of the commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2
+    why: "same wafer geometry as the sibling CS rows (p.6)"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450-m6
+    component_id: cmp_lit_kuramochi2010_soi_cs_m21_wy450
+    parameter: hole_diameter_nm
+    value: "260"
+    unit: nm
+    condition: centre hole, 2 r0 with SEM r0 130 nm
+    basis: derived
+    locator: p.7 Sec. 2
+    notes: "Printed r0 = 130 nm (SEM, for the CS samples); diameter = 2 r0."
+    why: "p.7: r0 130 nm for the CS samples, as on the sibling rows"
+  # --- CS m 33, Wy 450 nm
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m1
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: q_loaded
+    value: "180000"
+    unit: "1"
+    qualifier: approx
+    band: unspecified
+    polarization: te
+    condition: "fundamental mode, transmission through the in-line waveguides; CS(m=33) point at Wy 450 nm"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Read off Fig. 8(c) (filled red triangle at Wy 450 nm, just above the m = 21 circle): about 1.8e5, reading uncertainty about +/- 0.1e5. Resonance wavelength not printed; the setup's long-wavelength limit is 1630 nm (p.7)."
+    why: "miss: own measured QL of a fabricated sample plotted in p.10 Fig. 8(c)"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m2
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: width_nm
+    value: "450"
+    unit: nm
+    condition: PhC width Wy (SEM)
+    basis: measured
+    locator: p.7 Sec. 2; p.10 Fig. 8(c)
+    why: "p.7 lists Wy 450 / 490 / 530 nm among the SEM-measured parameters of the CS samples"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m3
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: period_nm
+    value: "400"
+    unit: nm
+    condition: lattice constant a
+    basis: design_target
+    locator: p.7 Sec. 2
+    why: "p.7: a = 400 nm for the circular-hole cavities"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m4
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: core_thickness_nm
+    value: "210"
+    unit: nm
+    qualifier: approx
+    condition: Si layer of the commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2
+    notes: "Printed '~210 nm'."
+    why: "same wafer geometry as the sibling CS rows (p.6)"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m5
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: box_thickness_um
+    value: "3"
+    unit: um
+    condition: BOX of the commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2
+    why: "same wafer geometry as the sibling CS rows (p.6)"
+  - metric_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450-m6
+    component_id: cmp_lit_kuramochi2010_soi_cs_m33_wy450
+    parameter: hole_diameter_nm
+    value: "260"
+    unit: nm
+    condition: centre hole, 2 r0 with SEM r0 130 nm
+    basis: derived
+    locator: p.7 Sec. 2
+    notes: "Printed r0 = 130 nm (SEM, for the CS samples); diameter = 2 r0."
+    why: "p.7: r0 130 nm for the CS samples, as on the sibling rows"
+  # --- CA m 21, Wy 490 nm
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy490-m1
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    parameter: q_loaded
+    value: "540000"
+    unit: "1"
+    qualifier: approx
+    band: unspecified
+    polarization: te
+    condition: "fundamental mode, transmission through the in-line waveguides; CA(m=21) point at Wy 490 nm"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Read off Fig. 8(c) (open blue circle at Wy 490 nm): about 5.4e5, reading uncertainty about +/- 0.1e5. Resonance wavelength not printed; the setup's long-wavelength limit is 1630 nm (p.7)."
+    why: "miss: own measured QL of a fabricated sample plotted in p.10 Fig. 8(c)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy490-m2
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    parameter: width_nm
+    value: "490"
+    unit: nm
+    condition: PhC width Wy (x position in Fig. 8(c))
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Plotted at Wy 490 nm, the value printed for the SOI samples (p.7); the text gives no Wy list for the air-bridge samples."
+    why: "the CA widths are only given by the Fig. 8(c) x positions (490 / 530 nm, matching the printed SOI widths)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy490-m3
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    parameter: period_nm
+    value: "400"
+    unit: nm
+    condition: lattice constant a
+    basis: design_target
+    locator: p.10 Sec. 3
+    why: "p.10: a = 400 nm for the circular hole cavity (CA)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy490-m4
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    parameter: core_thickness_nm
+    value: "210"
+    unit: nm
+    qualifier: approx
+    condition: Si layer of the same commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2; p.9 Sec. 3
+    notes: "Printed '~210 nm' for the SOI samples; the air-bridge samples use the same wafer and process (p.9)."
+    why: "same as the sibling air-bridge rows"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy490-m5
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy490
+    parameter: hole_diameter_nm
+    value: "260"
+    unit: nm
+    condition: centre hole, 2 r0 with r0 130 nm (same as the SOI cavities per p.10)
+    basis: derived
+    locator: p.10 Sec. 3; p.7 Sec. 2
+    notes: "Printed r0 = 130 nm for the SOI samples; p.10 says the air-bridge hole radius equals that of the SOI cavities; diameter = 2 r0."
+    why: "p.10: 'The hole size and radius of these samples were the same as those of the corresponding SOI cavities'"
+  # --- CA m 21, Wy 530 nm
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy530-m1
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    parameter: q_loaded
+    value: "580000"
+    unit: "1"
+    qualifier: approx
+    band: unspecified
+    polarization: te
+    condition: "fundamental mode, transmission through the in-line waveguides; CA(m=21) point at Wy 530 nm"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Read off Fig. 8(c) (open blue circle at Wy 530 nm): about 5.8e5, reading uncertainty about +/- 0.1e5. Resonance wavelength not printed; the setup's long-wavelength limit is 1630 nm (p.7)."
+    why: "miss: own measured QL of a fabricated sample plotted in p.10 Fig. 8(c)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy530-m2
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    parameter: width_nm
+    value: "530"
+    unit: nm
+    condition: PhC width Wy (x position in Fig. 8(c))
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Plotted at Wy 530 nm, the value printed for the SOI samples (p.7) and for the best CA sample (Fig. 8(b) label)."
+    why: "the CA widths are only given by the Fig. 8(c) x positions"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy530-m3
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    parameter: period_nm
+    value: "400"
+    unit: nm
+    condition: lattice constant a
+    basis: design_target
+    locator: p.10 Sec. 3
+    why: "p.10: a = 400 nm for the circular hole cavity (CA)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy530-m4
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    parameter: core_thickness_nm
+    value: "210"
+    unit: nm
+    qualifier: approx
+    condition: Si layer of the same commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2; p.9 Sec. 3
+    notes: "Printed '~210 nm' for the SOI samples; the air-bridge samples use the same wafer and process (p.9)."
+    why: "same as the sibling air-bridge rows"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m21_wy530-m5
+    component_id: cmp_lit_kuramochi2010_air_ca_m21_wy530
+    parameter: hole_diameter_nm
+    value: "260"
+    unit: nm
+    condition: centre hole, 2 r0 with r0 130 nm (same as the SOI cavities per p.10)
+    basis: derived
+    locator: p.10 Sec. 3; p.7 Sec. 2
+    notes: "Printed r0 = 130 nm for the SOI samples; p.10 says the air-bridge hole radius equals that of the SOI cavities; diameter = 2 r0."
+    why: "p.10: 'The hole size and radius of these samples were the same as those of the corresponding SOI cavities'"
+  # --- CA m 33, Wy 490 nm
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m33_wy490-m1
+    component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    parameter: q_loaded
+    value: "680000"
+    unit: "1"
+    qualifier: approx
+    band: unspecified
+    polarization: te
+    condition: "fundamental mode, transmission through the in-line waveguides; CA(m=33) point at Wy 490 nm"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Read off Fig. 8(c) (filled blue triangle at Wy 490 nm): about 6.8e5, reading uncertainty about +/- 0.1e5. Resonance wavelength not printed; the setup's long-wavelength limit is 1630 nm (p.7)."
+    why: "miss: own measured QL of a fabricated sample plotted in p.10 Fig. 8(c)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m33_wy490-m2
+    component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    parameter: width_nm
+    value: "490"
+    unit: nm
+    condition: PhC width Wy (x position in Fig. 8(c))
+    basis: extracted_from_figure
+    locator: p.10 Fig. 8(c)
+    notes: "Plotted at Wy 490 nm, the value printed for the SOI samples (p.7); the text gives no Wy list for the air-bridge samples."
+    why: "the CA widths are only given by the Fig. 8(c) x positions"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m33_wy490-m3
+    component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    parameter: period_nm
+    value: "400"
+    unit: nm
+    condition: lattice constant a
+    basis: design_target
+    locator: p.10 Sec. 3
+    why: "p.10: a = 400 nm for the circular hole cavity (CA)"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m33_wy490-m4
+    component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    parameter: core_thickness_nm
+    value: "210"
+    unit: nm
+    qualifier: approx
+    condition: Si layer of the same commercial SOI wafer
+    basis: design_target
+    locator: p.6 Sec. 2; p.9 Sec. 3
+    notes: "Printed '~210 nm' for the SOI samples; the air-bridge samples use the same wafer and process (p.9)."
+    why: "same as the sibling air-bridge rows"
+  - metric_id: cmp_lit_kuramochi2010_air_ca_m33_wy490-m5
+    component_id: cmp_lit_kuramochi2010_air_ca_m33_wy490
+    parameter: hole_diameter_nm
+    value: "260"
+    unit: nm
+    condition: centre hole, 2 r0 with r0 130 nm (same as the SOI cavities per p.10)
+    basis: derived
+    locator: p.10 Sec. 3; p.7 Sec. 2
+    notes: "Printed r0 = 130 nm for the SOI samples; p.10 says the air-bridge hole radius equals that of the SOI cavities; diameter = 2 r0."
+    why: "p.10: 'The hole size and radius of these samples were the same as those of the corresponding SOI cavities'"

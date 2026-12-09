@@ -1,0 +1,47 @@
+# Audit patch lit_510 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_510-audit.md).
+# krause2012: 5 metrics ok; 1 component ok; 1 miss added (resonance wavelength 1537.36 nm).
+# pelc2011: 13 metrics: 11 ok / 0 imprecise / 2 out of scope (detector-system row deleted, values moved to the
+#   converter row notes); 4 components: 2 ok / 1 imprecise (converter notes) / 1 deleted.
+# alloatti2011: 26 metrics: 24 ok / 2 imprecise (Vpi values the paper computes from VpiL -> derived);
+#   4 components: 3 ok / 1 imprecise (test structures: fab, process and platform not stated for them).
+# bhandare2005: 9 metrics ok; 1 component ok. zhang2021h: 25 metrics ok; 2 components ok.
+# Batch: 78 metrics: 74 ok / 2 imprecise / 2 deleted (scope); 12 components: 9 ok / 2 imprecise / 1 deleted; 1 miss.
+# After the patch: 11 components, 77 metrics, 10 attributes.
+components:
+  cmp_lit_pelc2011_rpe_ppln_sfg:
+    notes: "Fab empty: 'We fabricated reverse-proton-exchanged (RPE) periodically poled lithium niobate waveguides' (p.5) with authors at Stanford University, NIST and a USTC institute; Crystal Technology, Inc. is acknowledged for support (role not stated). Pump: monolithic PPLN OPO amplified in a Tm-doped fiber amplifier, tuned 1796-1859 nm (setup, not rows). Not entered (no registry parameter for a converter): phase-matching FWHM 0.57 nm (74 GHz) at a 1800 nm pump, consistent with the 47 mm QPM grating length (p.6, Fig. 3(a)); pump power for maximum conversion Pmax = 151 mW from the fit (p.6); 41 dB (99.99 %) signal depletion; 50 dB rejection of upconverted 1567 nm pump-amplifier noise relative to a 1555 nm signal (p.8); phase-matched signal 1.51-1.557 um for pumps 1.796-1.859 um at 30 degC (Fig. 7(b), figure only). Projected 94 % conversion and the Fig. 8 NEP curves are calculated for improved or hypothetical devices: not entered. Detector system built on this waveguide (micro-optic C/L-band WDM, the fiber pigtail, free-space output optics with 92 % transmission, Brewster prism and 50 nm bandpass filter, and a purchased Si single-photon counting module, Perkin-Elmer SPCM-AQR-13): maximum system photon detection efficiency 37 % referred to the WDM input with a 1810 nm pump (p.8, Fig. 6) and excess noise count rate as low as 10^3 counts/s on top of the module's own 480 counts/s (p.1, p.11, Fig. 7(c)); Table 1 budget WDM 0.45 dB, pigtail 0.8 dB, conversion 0.66 dB, optics 0.36 dB, SPCM 2.4 dB (the paper needs a 57 % SPCM efficiency against the 55 % datasheet value to explain the result, p.8). The system is a bench assembly with free-space optics and a purchased detector module, so it is not entered as a detector row."
+    why: "receives the system-level detection efficiency, noise count rate and loss budget of the deleted detector-system row (p.8 Fig. 6, p.9 Table 1, p.11), and the 'no frequency_converter parameter' wording becomes plain words (a registry class id in a note)"
+  cmp_lit_alloatti2011_test_wg:
+    platform: ''
+    core_material: test waveguides; material, layer stack, waveguide type and wafer not stated
+    fab_org_ids: ''
+    process_name: ''
+    tags: propagation_loss;test_structure
+    notes: "The paper says only that 'we fabricated test structures and found losses lower than 3.5 dB/mm' to show that the 17 dB/mm of the modulator comes from the fabrication error (p.6 Sec. 4); where, on which wafer and in which waveguide type the test structures were made is not stated, so no fab org, process or platform is entered (the modulator chip itself was fabricated within the ePIXfab framework by CEA-LETI, p.9 App. B; the authors are at KIT, GigOptix, CEA-LETI and Ghent University-IMEC). Facility: 'technological support by the Karlsruhe Nano-Micro Facility (KNMF)' (p.11 Ack.)."
+    why: "fab is per component: the only fabrication sentence for these structures is first-person 'we fabricated test structures' (p.6) by authors at four orgs; the CEA-LETI / ePIXfab statement (p.9 App. B) is about the modulator waveguides, and 'same 220 nm SOI run' in core_material was an inference the text does not support; platform, fab and process_name emptied (a guessed fab would put this bound in the CEA-LETI benchmark column)"
+metrics:
+  cmp_lit_alloatti2011_mod_soh_slot_phase-m2:
+    basis: derived
+    notes: "Printed Vpi = 5.3 V as what the measured VpiL of 9 V mm corresponds to for the 1.7 mm device (9 / 1.7 = 5.29 V); wavelength not restated for the frequency-response measurement; 1550 nm laser of the same setup (p.6)"
+    why: "p.7 Sec. 5: 'a voltage length product ... was measured ... For our 1.7 mm long device this corresponds to a pi-voltage of 5.3 V': explicit arithmetic on the paper's own measured value is derived whether the authors or the batch did it"
+  cmp_lit_alloatti2011_mod_soh_slot_phase-m4:
+    basis: derived
+    notes: "Printed Vpi = 34 V at 60 GHz as what the measured VpiL of 58 V mm corresponds to for the 1.7 mm device (58 / 1.7 = 34.1 V); wavelength not restated for the frequency-response measurement; 1550 nm laser of the same setup (p.6)"
+    why: "same p.7 sentence: the 34 V is VpiL / L computed by the authors; derived"
+delete_components:
+  - id: cmp_lit_pelc2011_upconversion_spd
+    why: "out of scope: a bench detector system (fiber WDM, the pigtailed PPLN waveguide, free-space lens / dichroic mirror / Brewster prism / 50 nm filter and a purchased Si SPCM module, p.5-6 Fig. 2); its 37 % PDE and 10^3 counts/s are set as much by the purchased module (57 % assumed efficiency, 2.4 dB of the budget) and the bulk optics as by the waveguide (Table 1, p.9). The atlas takes chip-scale parts and fiber-coupled passive parts; a discrete fiber-coupled detector chip qualifies, an assembly with free-space optics does not (the lens-based beam-steering system precedent). The waveguide, converter and pigtail rows stay; the system values move to the converter row notes"
+delete_metrics: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_krause2012_zipper_phc_cavity-m6
+    component_id: cmp_lit_krause2012_zipper_phc_cavity
+    parameter: center_wavelength_nm
+    value: '1537.36'
+    unit: nm
+    condition: fundamental bonded optical mode of the zipper cavity, fiber-taper transmission scan
+    method: direct
+    basis: measured
+    locator: p.8 Fig. A1 caption; p.2
+    notes: "Printed 'cavity resonance at lambda0 = 1537.36 nm' (Fig. A1 caption); p.2 rounds it to 1537 nm."
+    why: "miss: the measured optical resonance of this cavity is printed (p.8 Fig. A1 caption, p.2 'measured optical mode resonance at 1537 nm'); the row carried it only as the wavelength condition of the Q and extinction rows"

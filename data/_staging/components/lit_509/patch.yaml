@@ -1,0 +1,52 @@
+# Audit patch lit_509 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_509-audit.md).
+# hayashi2011: 0 rows confirmed (17.4 km transmission multicore fiber; crosstalk figures credited to the authors' OFC 2011 papers).
+# shimizu2022: 5 metrics ok; 3 components imprecise (platform: the PPLN waveguide stack is not stated).
+# halioua2011: 25 metrics: 23 ok / 2 imprecise (unit-rescaled cavity lengths); 6 components ok; 2 geometry misses added.
+# chen2011f: 17 metrics: 16 ok / 1 imprecise.
+# Batch: 47 metrics: 44 ok / 3 imprecise / 0 wrong; 12 components: 9 ok / 3 imprecise / 0 wrong; 2 misses added.
+# After the patch: 12 components, 49 metrics, 7 attributes.
+components:
+  cmp_lit_shimizu2022_ppln_module_1528_opa:
+    platform: ''
+    why: "p.4-5 Sec. III and p.8 Sec. V describe the 4-port modules (dichroic filters, coupling block, PM fiber pigtails) but never the PPLN waveguide stack or type (the row's own core_material says so); a platform the paper does not state stays empty, as on the same group's merged 4-port module rows (shimizu2023, shimizu2024, abe2025)"
+  cmp_lit_shimizu2022_ppln_module_1528_converter:
+    platform: ''
+    why: "same module as the OPA row; waveguide stack not stated in the paper (p.4-5, p.8); platform left empty"
+  cmp_lit_shimizu2022_poldiv_opa_converter:
+    platform: ''
+    why: "assembly of two of the same modules; waveguide stack not stated in the paper (p.4-5, p.8-9); platform left empty"
+metrics:
+  cmp_lit_halioua2011_phc_wire_laser_w500-m7:
+    basis: derived
+    notes: "Printed 450 nm (nm -> um); the printed value is a design dimension."
+    why: "a pure unit rescaling of a printed dimension is derived (printed value and its basis in notes); the paper prints only the nm form (p.5 Sec. 3, Fig. 2(c) caption)"
+  cmp_lit_halioua2011_phc_wire_laser_w350-m6:
+    basis: derived
+    notes: "Printed 450 nm (nm -> um); the printed value is a design dimension."
+    why: "a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.5 Sec. 3)"
+  cmp_lit_chen2011f_mod_mzm-m14:
+    basis: derived
+    notes: "Printed 'the mesa width is only 4 um' (um -> nm); the printed value is a design dimension."
+    why: "a pure unit rescaling of a printed dimension is derived; the paper prints only the um form (p.3 Sec. 2)"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_halioua2011_cavity_to_soi_coupling-m2
+    component_id: cmp_lit_halioua2011_cavity_to_soi_coupling
+    parameter: core_thickness_nm
+    value: '220'
+    unit: nm
+    condition: Si layer of the SOI wires under the cavities (all structures of the series)
+    basis: design_target
+    locator: p.4 Sec. 2
+    why: "miss (stated layout geometry): p.4 'The SOI level is made of a 220nm thick Si layer on a 2um SiO2 buffer', common to every structure of the coupling series"
+  - metric_id: cmp_lit_halioua2011_cavity_to_soi_coupling-m3
+    component_id: cmp_lit_halioua2011_cavity_to_soi_coupling
+    parameter: box_thickness_um
+    value: '2'
+    unit: um
+    condition: SiO2 buffer under the Si wires (all structures of the series)
+    basis: design_target
+    locator: p.4 Sec. 2
+    why: "miss (stated layout geometry): same p.4 sentence, 2 um SiO2 buffer"

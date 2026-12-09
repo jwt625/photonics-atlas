@@ -1,0 +1,33 @@
+# Audit patch lit_511 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_511-audit.md).
+# kondratiev2023: 0 rows confirmed (review / tutorial; every figure "taken from Ref. [N]" except the Fig. 1 artwork).
+# ishii2009: 16 metrics: 15 ok / 1 imprecise / 0 wrong; 3 components: 2 ok / 1 imprecise (notes wording).
+# Miss added: 1 metric (900 um array fiber output about 40 mW at 300 mA SOA current, 25 C, Fig. 5).
+# After the patch: 3 components, 17 metrics.
+components:
+  cmp_lit_ishii2009_tla_900um:
+    notes: "Fab empty: the paper says only that the chips 'were fabricated' by MOVPE on n-type InP (p.3 Sec. III-A, passive, no org named) and that the authors 'have developed' the laser; all authors at NTT Photonics Laboratories, which alone does not establish the fabricator. Temperature-tuned selectable DFB array (one laser active at a time, 15-50 C); classed as a widely tunable laser, though the SOA-integrated DFB class would also fit the architecture. Not entered: linewidth temperature coefficient 4.6 kHz/C and linewidth variation over the 97 channels of 280 kHz (p.6 Sec. IV-B, p.4 Sec. III-B; no parameter); designed kappa*L = 1.4 (p.3 Sec. II-C); MMI coupler 47.2 um x 390 um and minimum bend radius 250 um of the S-bends (p.3 Sec. II-C; no performance value for these parts); chip size 3078 um x 620 um and module size 12.7 x 20.8 x 8.2 mm (p.3); gain peak about 1605 nm (p.4). The module isolator (isolation > 50 dB) and the 50 GHz FSR etalon of the wavelength locker are bulk parts of the package (p.3 Sec. III-A), not entered. Facet reflectivity of a discrete SOA with the same waveguide structure (Hakki-Paoli, below 1e-5, p.6) belongs to a different device and is not entered. Simulated linewidth curves (Fig. 3, Fig. 11) not entered. The module fiber coupling is a separate row."
+    why: "notes named the registry subtype id ('laser.soa_dfb'); rewritten in plain words (notes are read by atlas users)"
+metrics:
+  cmp_lit_ishii2009_tla_900um-m5:
+    condition: LD temperature 50 C, SOA current about 200 mA, DFB-LD current 200 mA
+    notes: "Printed as more than 20 mW at an SOA current of about 200 mA; the text does not say for which of the 12 lasers (Fig. 5: at 200 mA the 12 curves span about 19.5-22.5 mW, the weakest reaches 20 mW slightly above 200 mA)."
+    why: "p.4 Sec. III-B prints the bound without naming the lasers, and the p.4 Fig. 5 render (450 dpi) shows the weakest 50 C curve just below 20 mW at 200 mA; 'all 12 lasers' in the condition overstated the sentence"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_ishii2009_tla_900um-m14
+    component_id: cmp_lit_ishii2009_tla_900um
+    parameter: output_power_mw
+    value: '40'
+    unit: mW
+    qualifier: approx
+    band: l_band
+    temperature_k: '298.15'
+    ref_plane: fiber
+    condition: LD temperature 25 C, SOA current 300 mA, DFB-LD current 200 mA, 12 lasers
+    method: direct
+    basis: extracted_from_figure
+    locator: p.4 Fig. 5
+    notes: "Read off Fig. 5 (25 C group of 12 curves): the weakest curve ends near 39 mW at 300 mA and the stronger ones leave the plot at its 40 mW limit just before 300 mA; reading uncertainty about +/- 1 mW. Value not printed in the text."
+    why: "miss: p.4 Fig. 5 plots the module fiber output power of this device versus SOA current on labelled axes (0-40 mW, 0-300 mA); the 25 C maximum is readable (450 dpi render). The batch report left it out as 'not printed'"

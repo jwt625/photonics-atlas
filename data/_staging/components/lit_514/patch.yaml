@@ -1,0 +1,58 @@
+# Audit patch lit_514 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_514-audit.md).
+# leuthold2013 / jiang2011: 0 rows confirmed (review of the authors' own cited work; bench-top ULE cavities).
+# latkowski2015: 24 metrics 21 ok / 3 imprecise (SMSR summary condition; design FSR conversions keep the simulated basis).
+# ward2005: 20 metrics 19 ok / 1 imprecise (Fig. 10 temperature not stated -> empty).
+# Miss added: ward2005 rear phase grating as a reflector row with its measured comb-peak reflectivity (Fig. 4).
+# After the patch: 8 components, 45 metrics.
+components:
+  cmp_lit_ward2005_ds_dbr_soa_laser:
+    notes: "Fab Bookham kept as a borderline case: all authors are at Bookham Inc., the acknowledgment thanks the fabrication staff at Bookham, Caswell for the manufacture of these devices, and the authors describe the process as their own (p.2 Sec. II; p.7 acknowledgment). Design: front chirped grating designed for a total reflector bandwidth of about 70 nm, of which the central 50 nm is aligned to the rear peaks; measured undriven front-grating response flat over about 45 nm (p.2-3 Fig. 5). Phase-current fine tuning holds at least +/-17.4 GHz around every calibrated channel before the SMSR drops below 40 dB (p.6 Fig. 14; no registry parameter). Output power drops 2.3 dB from 25 to 45 C (worst channel to worst channel, p.7). Results are from packaged modules with an internal 50 GHz etalon wavelength locker; the tuning map is from a typical device and the channel data from one module (p.2-4). The 3-4 dB SOA power boost of the introduction is cited to the authors' conference paper and not entered. The rear phase grating has its own reflector row (measured comb reflectivity, Fig. 4)."
+    why: "cross-note to the added rear phase grating row (same chip)"
+metrics:
+  cmp_lit_latkowski2015_amzi_ring_laser-m5:
+    condition: "summary statement of the characterization, printed together with the 74.3 nm tuning range; the operating points and whether the bound holds over the whole range are not stated"
+    why: "p.3 Sec. 1 says only that single-mode operation with an SMSR of more than 30 dB 'and' a 74.3 nm tuning range can be achieved; 'over the characterized tuning range' in the condition read more into the sentence than it states"
+  cmp_lit_latkowski2015_amzi_ring_laser-m11:
+    basis: simulated
+    notes: "printed 0.9 THz, unit converted THz to GHz; the printed value is calculated from the design unbalance (FSR = c / optical path-length unbalance, p.4), not measured; no wavelength stated"
+    why: "the 66 GHz sibling row of the same sentence (p.6 Sec. 4) is simulated; a unit conversion of a calculated design value keeps the simulated basis (arithmetic on simulated values stays simulated), so the three FSRs share one basis"
+  cmp_lit_latkowski2015_amzi_ring_laser-m12:
+    basis: simulated
+    notes: "printed 9 THz, unit converted THz to GHz; the printed value is calculated from the design unbalance (FSR = c / optical path-length unbalance, p.4), not measured; no wavelength stated"
+    why: "as m11: calculated design FSR from the same p.6 sentence; unit conversion keeps the simulated basis"
+  cmp_lit_ward2005_ds_dbr_soa_laser-m3:
+    temperature_k: ""
+    notes: "printed as capable of powers in excess of 16 dBm under suitable drive conditions; channel 39 wavelength not printed (C-band ITU grid); module temperature for Fig. 10 not stated (the Fig. 11 and Fig. 13 module results are at 25 C)"
+    why: "p.4-5 Sec. VI and the Fig. 10 caption give no temperature (only the Fig. 11 / 13 captions say 25 C); a condition the paper does not state is left empty, the likely value goes to notes"
+delete_components: []
+delete_metrics: []
+add_components:
+  - component_id: cmp_lit_ward2005_rear_phase_grating
+    source_id: lit:ward2005
+    class: reflector.bragg
+    label: "Rear phase grating of the DS-DBR laser: uniform grating sections separated by pi phase shifts, comb of seven equal reflection peaks (design spacing 6.8 nm)"
+    row_kind: fabricated
+    platform: inp
+    core_material: "grating written by e-beam and dry etched into the surface of a 1.15Q grating layer, overgrown; bulk 1.42Q tuning layer; InP surface-ridge waveguide, ridge about 2 um"
+    fab_org_ids: org_bookham
+    tags: phase_grating;comb_reflector;ds_dbr;c_band
+    verified_on: "2026-12-09"
+    notes: "Fab Bookham kept as a borderline case, as on the laser row: all authors are at Bookham Inc. and the acknowledgment thanks the fabrication staff at Bookham, Caswell for the manufacture of these devices (p.7). Same physical chip as the DS-DBR laser row (the grating is its rear reflector). The paper does not say how the grating reflectivity was measured (on the laser chip or on a separate test grating). Grating length not stated. The design peak spacing (6.8 nm) is on the laser row."
+    why: "miss: p.3 Fig. 4 (bottom) plots the measured reflectivity of the rear phase grating on a labelled 0-1.0 reflectivity axis (unlike Fig. 5, whose measured trace is in arbitrary units); the batch report left it out as having no absolute scale"
+add_metrics:
+  - metric_id: cmp_lit_ward2005_rear_phase_grating-m1
+    component_id: cmp_lit_ward2005_rear_phase_grating
+    parameter: reflectivity_pct
+    value: "88"
+    value_max: "91"
+    unit: "%"
+    qualifier: approx
+    statistic: range
+    wavelength_nm: "1525"
+    wavelength_max_nm: "1567"
+    condition: "peak reflectivity of the seven central comb peaks, measured (no tuning currents stated); the outer side peaks are lower"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.3 Fig. 4
+    notes: "Read off the measured (bottom) trace of Fig. 4, axis labelled reflectivity 0-1.0: the seven central peaks between about 1525 and 1567 nm reach about 0.88-0.91 (modelled 0.86-0.87, top trace); reading uncertainty about +/-0.02. Whether the measured trace is normalized is not stated."
+    why: "miss: measured reflectivity of the rear phase grating, p.3 Fig. 4 bottom panel (render read)"

@@ -1,0 +1,94 @@
+# Audit patch lit_526 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_526-audit.md).
+# zhu2016: 36 metrics ok. nagarajan2010: 0 rows confirmed (invited review of PICs "built and reported to date").
+# wang2015f: 43 metrics: 38 ok / 5 imprecise (3 garbled TM gap conditions, 2 mirror-design rows missing 'best').
+# roelkens2010a: 7 metrics: 6 ok / 1 imprecise (fill factor converted from the etched-slit definition -> derived).
+# yamada2006: 10 metrics ok.
+# Misses added: 6 wang2015f grating line widths (Table 1, Table 2), by the merged same-group convention (width_nm + condition).
+# After the patch: 15 components, 102 metrics.
+components: {}
+metrics:
+  cmp_lit_wang2015f_swgc_tm_apodized-m1:
+    condition: "fiber array polished at 23.2 deg, fiber ribbon tilted by 24 deg; loss of fiber array, connectors and extension fibers calibrated out with a large-area detector; fiber-to-chip gap larger than in the TE measurement (30 um assumed in the corner-analysis simulation)"
+    why: "condition text was garbled ('gap about 30 (simulation value; ...) um'); p.9-10 Sec. 3.2: the 30 um gap is the value assumed in the simulation, the measured gap is only said to be enlarged by the 24 deg ribbon tilt"
+  cmp_lit_wang2015f_swgc_tm_apodized-m2:
+    condition: "fiber array polished at 23.2 deg, fiber ribbon tilted by 24 deg; loss of fiber array, connectors and extension fibers calibrated out with a large-area detector; fiber-to-chip gap larger than in the TE measurement (30 um assumed in the corner-analysis simulation)"
+    why: "same garbled gap condition as -m1 (p.9-10 Sec. 3.2)"
+  cmp_lit_wang2015f_swgc_tm_uniform-m1:
+    condition: "fiber array polished at 23.2 deg, fiber ribbon tilted by 24 deg; loss of fiber array, connectors and extension fibers calibrated out with a large-area detector; fiber-to-chip gap larger than in the TE measurement (30 um assumed in the corner-analysis simulation)"
+    why: "same garbled gap condition as the apodized TM row (p.9-10 Sec. 3.2)"
+  cmp_lit_wang2015f_swgc_te_apodized_bottom_mirror_design-m1:
+    statistic: best
+    why: "p.7 Sec. 2.4 prints 'can be as low as 0.34 dB'; 'as low as' is entered as statistic best"
+  cmp_lit_wang2015f_swgc_tm_apodized_bottom_mirror_design-m1:
+    statistic: best
+    why: "p.7 Sec. 2.4 prints 'can be as low as ... 0.41 dB'; 'as low as' is entered as statistic best"
+  cmp_lit_roelkens2010a_shallow_gc_sim-m4:
+    basis: derived
+    notes: "The paper defines fill factor as the etched slit width over the period (50 %); converted to the unetched tooth fraction, 1 - 0.50 = 0.50."
+    why: "p.3 Sec. III defines fill factor as etched slit / period; the registry fill factor is tooth / period, and a converted value is derived even when the number is unchanged"
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_wang2015f_swgc_te_uniform-m8
+    component_id: cmp_lit_wang2015f_swgc_te_uniform
+    parameter: width_nm
+    value: '260'
+    unit: nm
+    condition: "major (wider) grating line width in each period (Table 1 'Grating_w')"
+    basis: design_target
+    locator: p.4 Table 1
+    notes: "PSO-optimized design value of the uniform TE grating."
+    why: "miss: p.4 Table 1 prints the major grating width; merged same-group SWG couplers (wang2014c) carry both line widths as width_nm with the role in condition, so no new parameter is needed"
+  - metric_id: cmp_lit_wang2015f_swgc_te_uniform-m9
+    component_id: cmp_lit_wang2015f_swgc_te_uniform
+    parameter: width_nm
+    value: '78'
+    unit: nm
+    condition: "subwavelength grating line width in each period (Table 1 'Sub_w')"
+    basis: design_target
+    locator: p.4 Table 1
+    notes: "PSO-optimized design value of the uniform TE grating."
+    why: "miss: p.4 Table 1 prints the subwavelength line width; width_nm with the role in condition, as on the merged wang2014c rows"
+  - metric_id: cmp_lit_wang2015f_swgc_tm_uniform-m7
+    component_id: cmp_lit_wang2015f_swgc_tm_uniform
+    parameter: width_nm
+    value: '575'
+    unit: nm
+    condition: "major (wider) grating line width in each period (Table 1 'Grating_w')"
+    basis: design_target
+    locator: p.4 Table 1
+    notes: "PSO-optimized design value of the uniform TM grating."
+    why: "miss: p.4 Table 1 prints the major grating width; width_nm with the role in condition, as on the merged wang2014c rows"
+  - metric_id: cmp_lit_wang2015f_swgc_tm_uniform-m8
+    component_id: cmp_lit_wang2015f_swgc_tm_uniform
+    parameter: width_nm
+    value: '140'
+    unit: nm
+    condition: "subwavelength grating line width in each period (Table 1 'Sub_w')"
+    basis: design_target
+    locator: p.4 Table 1
+    notes: "PSO-optimized design value of the uniform TM grating."
+    why: "miss: p.4 Table 1 prints the subwavelength line width; width_nm with the role in condition, as on the merged wang2014c rows"
+  - metric_id: cmp_lit_wang2015f_swgc_te_apodized-m13
+    component_id: cmp_lit_wang2015f_swgc_te_apodized
+    parameter: width_nm
+    value: '71'
+    value_max: '120'
+    unit: nm
+    condition: "subwavelength grating line width in the apodized periods 1-8 (Table 2 Sub1-Sub8: 120, 120, 120, 120, 120, 108, 100, 71 nm)"
+    basis: design_target
+    locator: p.5 Table 2
+    notes: "The subwavelength line width is the apodization variable (p.5); the major line width of the apodized design is not tabulated."
+    why: "miss: p.5 Table 2 prints the per-period subwavelength widths of the apodized TE grating; entered as a range with the set in condition, like the period row"
+  - metric_id: cmp_lit_wang2015f_swgc_tm_apodized-m11
+    component_id: cmp_lit_wang2015f_swgc_tm_apodized
+    parameter: width_nm
+    value: '173'
+    value_max: '220'
+    unit: nm
+    condition: "subwavelength grating line width in the apodized periods 1-4 (Table 2 Sub1-Sub4: 220, 189, 173, 200 nm)"
+    basis: design_target
+    locator: p.5 Table 2
+    notes: "The subwavelength line width is the apodization variable (p.5); the major line width of the apodized design is not tabulated."
+    why: "miss: p.5 Table 2 prints the per-period subwavelength widths of the apodized TM grating; entered as a range with the set in condition, like the period row"

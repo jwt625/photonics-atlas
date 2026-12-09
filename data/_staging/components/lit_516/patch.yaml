@@ -1,0 +1,41 @@
+# Audit patch lit_516 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_516-audit.md).
+# li2014d: 30 metrics: 26 ok / 4 imprecise / 0 wrong; 4 components: 3 ok / 1 imprecise (label).
+# dong2010e: 27 metrics: 26 ok / 1 imprecise / 0 wrong; 2 components ok; 7 attributes ok.
+# Miss added: 1 attribute (dong2010e ring modulator drive not_applicable, the ring-modulator convention).
+# After the patch: 6 components, 57 metrics, 8 attributes.
+components:
+  cmp_lit_li2014d_flex_microdisk:
+    label: "Flexible Ge23Sb7S70 microdisk resonators on SU-8 / polyimide (population of over 100 devices, 1550 nm)"
+    why: "p.5: only the Fig. 1(d) inset device is described as pulley-coupled to a channel bus; the coupling scheme of the over 100 tested resonators is not stated, so the label no longer claims it for the population"
+metrics:
+  cmp_lit_li2014d_flex_microdisk-m3:
+    locator: "p.2 Abstract; p.5"
+    why: "the abstract ('Q=460,000') is on page 2 of text.md (page 1 is the title and author block)"
+  cmp_lit_li2014d_interlayer_coupler-m1:
+    wavelength_inferred: "true"
+    notes: "printed 1.1 dB 'single coupler', averaged over a 50 nm band; the band edges are not printed and are read from the Fig. 4(d) axis (about 1525-1575 nm); Fig. 4(d) plots the coupling loss as negative dB, trace about -0.6 to -1.6 dB across the band"
+    why: "p.13 prints only 'averaged over a 50 nm band'; the 1525-1575 nm limits come from the p.12 Fig. 4(d) plot axis, so the wavelength is inferred; source sign of the plot quoted"
+  cmp_lit_li2014d_interlayer_coupler-m2:
+    wavelength_inferred: "true"
+    notes: "printed 2.0 dB 'double couplers', averaged over a 50 nm band; the band edges are not printed and are read from the Fig. 4(d) axis (about 1525-1575 nm); Fig. 4(d) plots the loss as negative dB"
+    why: "p.13 prints only 'averaged over a 50 nm band'; the 1525-1575 nm limits come from the p.12 Fig. 4(d) plot axis, so the wavelength is inferred"
+  cmp_lit_li2014d_interlayer_coupler-m3:
+    wavelength_inferred: "true"
+    notes: "printed 'simulation results (0.5 dB loss per coupler)'; the Fig. 4(d) theory line is nearly flat at about -0.5 dB over the plotted 1525-1575 nm (band edges read from the axis)"
+    why: "p.13 prints no wavelength with the simulated value; the range is the p.12 Fig. 4(d) plot axis, so the wavelength is inferred"
+  cmp_lit_dong2010e_mrm_r5-m20:
+    basis: author_estimate
+    notes: "printed '~40 fJ/bit' (p.1 abstract, p.3), computed by the authors from the measured junction capacitance (about 17 fF) and a 3 V swing with the formula of their earlier paper (C Vpp^2 / 4 gives 38 fJ); the 3 V on the ring is the expected swing, not a measured one (p.4), so the value rests on that assumed input; unit converted fJ to pJ"
+    why: "p.3 computes the energy from C ~17 fF and Vpp 3 V; p.4 says the swing on the ring 'is expected to be 3 V' (1.5 V set at the probe), so the result rests on a nominal input: author_estimate, as the other author-computed energies per bit in the atlas"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics: []
+add_attributes:
+  - component_id: cmp_lit_dong2010e_mrm_r5
+    attribute: drive
+    value: not_applicable
+    basis: ""
+    locator: "p.4 Sec. 3"
+    notes: "ring junction driven by one pattern signal with a -1 V dc bias through a high-speed probe; the push-pull / single-arm categories of Mach-Zehnder drive do not apply to a ring"
+    why: "miss: ring modulator rows in the atlas carry drive not_applicable (65 of the 71 merged ring modulators with a drive attribute); p.4 describes the drive (one probe, NRZ pattern, dc bias)"

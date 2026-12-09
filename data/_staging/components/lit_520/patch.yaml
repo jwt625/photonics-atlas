@@ -1,0 +1,90 @@
+# Audit patch lit_520 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_520-audit.md).
+# zaoui2009 16 metrics ok; su2011 19 metrics: 11 ok / 8 imprecise (unstated "room temperature" in conditions);
+# winger2011 19 metrics ok; young2010 33 metrics: 32 ok / 1 imprecise (NRZ not stated), 6 attributes: 5 ok / 1 imprecise.
+# Misses added: 4 metrics (su2011 AFM film roughness 1.95 nm rms on the four mesa rows, like the shared 820 nm thickness).
+# After the patch: 17 components, 91 metrics, 6 attributes.
+components: {}
+metrics:
+  cmp_lit_su2011_gesn_pin_d20-m3:
+    condition: diode dark current divided by mesa area
+    why: "'room temperature' is not stated anywhere in the paper (p.1-6 text, Fig. 3-5 renders); removed from the condition"
+  cmp_lit_su2011_gesn_pin_d50-m3:
+    condition: dark current-voltage measurement of Fig. 3
+    why: "'room temperature' is not stated anywhere in the paper (p.1-6 text, Fig. 3-5 renders); condition now says which measurement"
+  cmp_lit_su2011_gesn_pin_d50-m4:
+    condition: dark current-voltage measurement of Fig. 3
+    why: "'room temperature' is not stated anywhere in the paper (p.1-6 text, Fig. 3-5 renders); condition now says which measurement"
+  cmp_lit_su2011_gesn_pin_d50-m5:
+    condition: dark current of the 50 um diameter mesa divided by its area
+    why: "'room temperature' is not stated anywhere in the paper (p.1-6 text, Fig. 3-5 renders); condition now says what the density is"
+  cmp_lit_su2011_gesn_pin_d100-m3:
+    condition: light delivered by an optical fiber and fiber probe, spot smaller than the active area; responsivity = photocurrent / measured input optical power
+    why: "'room temperature' is not stated anywhere in the paper (p.5 Sec. 3, Fig. 4 caption); removed from the condition"
+  cmp_lit_su2011_gesn_pin_d100-m5:
+    condition: light delivered by an optical fiber and fiber probe, spot smaller than the active area; responsivity = photocurrent / measured input optical power
+    why: "'room temperature' is not stated anywhere in the paper (p.5 Sec. 3, Fig. 4 caption); removed from the condition"
+  cmp_lit_su2011_gesn_pin_d100-m7:
+    condition: light delivered by an optical fiber and fiber probe, spot smaller than the active area; responsivity = photocurrent / measured input optical power
+    why: "'room temperature' is not stated anywhere in the paper (p.5 Sec. 3, Fig. 4 caption); removed from the condition"
+  cmp_lit_su2011_gesn_pin_d200-m3:
+    condition: diode dark current divided by mesa area
+    why: "'room temperature' is not stated anywhere in the paper (p.1-6 text, Fig. 3-5 renders); removed from the condition"
+  cmp_lit_young2010_eo_polymer_sin_ring_mod-m6:
+    condition: PRBS eye diagram of a typical device, 6 Vpp drive (Fig. 17 label)
+    why: "p.9 Sec. IV-C and Fig. 17 say only '20 Gb/s PRBS'; NRZ is not stated (the RZ / NRZ text in the Fig. 17 screenshot is an oscilloscope menu, not a statement)"
+delete_metrics: []
+delete_components: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_su2011_gesn_pin_d20-m4
+    component_id: cmp_lit_su2011_gesn_pin_d20
+    parameter: surface_roughness_rms_nm
+    value: '1.95'
+    unit: nm
+    condition: top surface of the as-grown Ge0.97Sn0.03 film from which all mesas were made, before implantation and etching; AFM, scan area not stated
+    basis: measured
+    locator: p.3 Sec. 2
+    notes: Film property shared by the mesas of every diameter.
+    why: "miss (stated geometry): p.3 Sec. 2 'The root mean square (RMS) surface roughness of the film was 1.95 nm determined by atomic force microscopy'; the registry roughness parameter covers film / top surfaces and is allowed for photodetectors; entered on every mesa row like the shared 820 nm film thickness"
+  - metric_id: cmp_lit_su2011_gesn_pin_d50-m6
+    component_id: cmp_lit_su2011_gesn_pin_d50
+    parameter: surface_roughness_rms_nm
+    value: '1.95'
+    unit: nm
+    condition: top surface of the as-grown Ge0.97Sn0.03 film from which all mesas were made, before implantation and etching; AFM, scan area not stated
+    basis: measured
+    locator: p.3 Sec. 2
+    notes: Film property shared by the mesas of every diameter.
+    why: "miss (stated geometry): p.3 Sec. 2 AFM RMS roughness 1.95 nm of the film; entered on every mesa row like the shared 820 nm film thickness"
+  - metric_id: cmp_lit_su2011_gesn_pin_d100-m9
+    component_id: cmp_lit_su2011_gesn_pin_d100
+    parameter: surface_roughness_rms_nm
+    value: '1.95'
+    unit: nm
+    condition: top surface of the as-grown Ge0.97Sn0.03 film from which all mesas were made, before implantation and etching; AFM, scan area not stated
+    basis: measured
+    locator: p.3 Sec. 2
+    notes: Film property shared by the mesas of every diameter.
+    why: "miss (stated geometry): p.3 Sec. 2 AFM RMS roughness 1.95 nm of the film; entered on every mesa row like the shared 820 nm film thickness"
+  - metric_id: cmp_lit_su2011_gesn_pin_d200-m4
+    component_id: cmp_lit_su2011_gesn_pin_d200
+    parameter: surface_roughness_rms_nm
+    value: '1.95'
+    unit: nm
+    condition: top surface of the as-grown Ge0.97Sn0.03 film from which all mesas were made, before implantation and etching; AFM, scan area not stated
+    basis: measured
+    locator: p.3 Sec. 2
+    notes: Film property shared by the mesas of every diameter.
+    why: "miss (stated geometry): p.3 Sec. 2 AFM RMS roughness 1.95 nm of the film; entered on every mesa row like the shared 820 nm film thickness"
+delete_attributes:
+  - component_id: cmp_lit_young2010_eo_polymer_sin_ring_mod
+    attribute: modulation_format
+    value: NRZ PRBS at 20 Gb/s (6 Vpp); 10 GHz clock (8 dB depth at 6 V); 5 GHz clock at 8 Vpp in the on-die link
+    why: "NRZ is not stated (p.9 Sec. IV-C, Fig. 17 say '20 Gb/s PRBS'); replaced below without it"
+add_attributes:
+  - component_id: cmp_lit_young2010_eo_polymer_sin_ring_mod
+    attribute: modulation_format
+    value: PRBS at 20 Gb/s (6 Vpp); 10 GHz clock (8 dB depth at 6 V); 5 GHz clock at 8 Vpp in the on-die link
+    basis: measured
+    locator: p.9 Sec. IV-C
+    why: "same facts as the deleted row, without the unstated NRZ (p.9 Sec. IV-C, Fig. 17, Fig. 19 text)"

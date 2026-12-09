@@ -1,0 +1,357 @@
+# Audit patch lit_525 (fresh-context audit 2026-12-09, DevLog/audits/2026-12-08-lit_525-audit.md).
+# zhu2011a: 151 metrics: 151 ok; 46 components ok; 16 geometry misses added (Si-wire width of each taper).
+# chen2009a: 33 metrics: 26 ok / 7 imprecise (6 unit-rescaled design dimensions, 1 bandwidth note); 3 components ok;
+#   12 geometry / fiber misses added (etch depth, fiber MFD, taper length, wire width on each coupler).
+# hu2017b: 13 metrics ok; 2 components imprecise (platform soi -> soi_slot).
+# uematsu2014: 10 metrics: 8 ok / 2 imprecise (Fig. 4 page locator); 1 component ok.
+# gilarlue2018: 21 metrics ok; 3 components ok.
+# Batch: 228 metrics: 219 ok / 9 imprecise / 0 wrong; 55 components: 53 ok / 2 imprecise / 0 wrong; 28 misses added.
+# After the patch: 55 components, 256 metrics.
+components:
+  cmp_lit_hu2017b_graphene_slot_tm_polarizer_150um:
+    platform: soi_slot
+    notes: 'Simulation-only design (2D FEM mode solver with PML); the paper only proposes a fabrication flow. Insertion
+      loss is the TM propagation loss over the graphene section; the paper states the coupling (mode-mismatch and reflection)
+      loss at both ends is not included. Per-length mode losses (TE about 0.29 dB/um, TM 0.019 dB/um at 0 eV; width / thickness
+      sweeps of Figs. 3-4) are not entered: no per-length loss parameter for a polarizer. Platform: the paper places the
+      device on an SOI platform; the guiding structure is a horizontal Si / Si3N4 / Si slot waveguide (upper Si deposited),
+      so it is filed as an SOI slot waveguide.'
+    why: 'p.2 abstract and p.5 Sec. 4: the guiding structure is a graphene-silicon horizontal slot waveguide (Si 150 nm
+      / Si3N4 10 nm / Si 150 nm) on SOI; the slot-waveguide platform value is the specific one (as on the merged design-only
+      slot rows of badri2019); notes say why'
+  cmp_lit_hu2017b_graphene_slot_tm_polarizer_100um:
+    platform: soi_slot
+    notes: 'Simulation-only design (2D FEM mode solver with PML); the paper only proposes a fabrication flow. Insertion
+      loss is the TM propagation loss over the graphene section; the paper states the coupling (mode-mismatch and reflection)
+      loss at both ends is not included. Per-length mode losses (TE about 0.29 dB/um, TM 0.019 dB/um at 0 eV; width / thickness
+      sweeps of Figs. 3-4) are not entered: no per-length loss parameter for a polarizer. Platform: the paper places the
+      device on an SOI platform; the guiding structure is a horizontal Si / Si3N4 / Si slot waveguide (upper Si deposited),
+      so it is filed as an SOI slot waveguide.'
+    why: same structure as the 150 um design (p.2, p.5-6 Sec. 4); platform and platform note made consistent
+metrics:
+  cmp_lit_chen2009a_nanohole_gc_y450-m10:
+    basis: derived
+    notes: Printed as 2000 nm (nm -> um); the printed value is the SOI wafer's buried-oxide thickness.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y450-m11:
+    basis: derived
+    notes: Printed as 750 nm deposited oxide (nm -> um); the printed value is a process dimension.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y500-m11:
+    basis: derived
+    notes: Printed as 2000 nm (nm -> um); the printed value is the SOI wafer's buried-oxide thickness.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y500-m12:
+    basis: derived
+    notes: Printed as 750 nm deposited oxide (nm -> um); the printed value is a process dimension.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y400-m9:
+    basis: derived
+    notes: Printed as 2000 nm (nm -> um); the printed value is the SOI wafer's buried-oxide thickness.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y400-m10:
+    basis: derived
+    notes: Printed as 750 nm deposited oxide (nm -> um); the printed value is a process dimension.
+    why: a pure unit rescaling of a printed dimension is derived; the paper prints only the nm form (p.3 Sec. 2)
+  cmp_lit_chen2009a_nanohole_gc_y450-m2:
+    notes: '3-dB bandwidth of the single-coupler efficiency curve, as printed. Fig. 5: the 450 nm curve spans the plotted
+      1440-1480 nm and sits near 18 % at both ends (half of the 34 % peak is 17 %), so the printed 40 nm equals the plotted
+      span and the 3-dB points lie at or just beyond its edges; 1440 nm is the tunable-laser limit.'
+    why: 'p.7 Fig. 5 render: both ends of the y = 450 nm curve (1440 and 1480 nm) read about 18 %, above the 17 % 3-dB level;
+      the note now says the printed width is bounded by the measured span (value and basis unchanged)'
+  cmp_lit_uematsu2014_winc_pbcs_design-m1:
+    locator: p.4 Sec. 2; p.5 Fig. 4(a); p.2 Abstract; p.8 Sec. 3
+    why: Fig. 4 is printed on p.5 (caption and plot); the p.4 page holds the sentence that states the value
+  cmp_lit_uematsu2014_winc_pbcs_design-m2:
+    locator: p.4 Sec. 2; p.5 Fig. 4(b)
+    why: Fig. 4 is printed on p.5 (caption and plot); the p.4 page holds the sentence that states the value
+add_metrics:
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y450-m12
+  component_id: cmp_lit_chen2009a_nanohole_gc_y450
+  parameter: etch_depth_nm
+  value: '220'
+  unit: nm
+  condition: nanoholes and waveguides formed together by one dry etch through the 220 nm Si to the buried oxide
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: Printed as etching to the buried oxide of the 220 nm top Si layer (single etch, full depth).
+  why: 'miss (stated layout geometry; etch depth is a required cross-section dimension of a grating coupler): p.3 ''formed
+    together by dry etching to the buried oxide'' with a 220-nm-thick top Si layer'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y450-m13
+  component_id: cmp_lit_chen2009a_nanohole_gc_y450
+  parameter: mfd_fiber_um
+  value: '10.4'
+  unit: um
+  condition: single-mode fiber used for input and output coupling, cleaved, tilted 8 deg
+  basis: specification
+  locator: p.4 Sec. 2
+  notes: Printed '10.4-um mode field diameter (MFD)' of the single-mode fiber used for coupling.
+  why: 'miss: p.4 states the 10.4 um MFD of the test fiber the couplers were measured with (merged grating-coupler rows
+    record the stated fiber MFD as a specification value)'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y450-m14
+  component_id: cmp_lit_chen2009a_nanohole_gc_y450
+  parameter: taper_length_um
+  value: '500'
+  unit: um
+  condition: adiabatic taper from the 10 um wide grating waveguide to the 500 nm wire
+  basis: derived
+  locator: p.6 Sec. 3
+  notes: Printed '0.5-mm-long adiabatic tapers' (mm -> um).
+  why: 'miss (stated layout geometry): p.6 ''Two 0.5-mm-long adiabatic tapers were used to connect the input and output
+    10-um-wide waveguide with the 500-nm-wide nanophotonic waveguide''; unit rescaled, so derived'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y450-m15
+  component_id: cmp_lit_chen2009a_nanohole_gc_y450
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: nanophotonic wire the taper connects to (the 2 mm wire between the two couplers)
+  basis: design_target
+  locator: p.6 Sec. 3
+  why: 'miss (stated layout geometry): p.6 ''500-nm-wide waveguide of 2-mm length'' and ''500-nm-wide nanophotonic waveguide''
+    at the taper end'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y500-m13
+  component_id: cmp_lit_chen2009a_nanohole_gc_y500
+  parameter: etch_depth_nm
+  value: '220'
+  unit: nm
+  condition: nanoholes and waveguides formed together by one dry etch through the 220 nm Si to the buried oxide
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: Printed as etching to the buried oxide of the 220 nm top Si layer (single etch, full depth).
+  why: 'miss (stated layout geometry; etch depth is a required cross-section dimension of a grating coupler): p.3 ''formed
+    together by dry etching to the buried oxide'' with a 220-nm-thick top Si layer'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y500-m14
+  component_id: cmp_lit_chen2009a_nanohole_gc_y500
+  parameter: mfd_fiber_um
+  value: '10.4'
+  unit: um
+  condition: single-mode fiber used for input and output coupling, cleaved, tilted 8 deg
+  basis: specification
+  locator: p.4 Sec. 2
+  notes: Printed '10.4-um mode field diameter (MFD)' of the single-mode fiber used for coupling.
+  why: 'miss: p.4 states the 10.4 um MFD of the test fiber the couplers were measured with (merged grating-coupler rows
+    record the stated fiber MFD as a specification value)'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y500-m15
+  component_id: cmp_lit_chen2009a_nanohole_gc_y500
+  parameter: taper_length_um
+  value: '500'
+  unit: um
+  condition: adiabatic taper from the 10 um wide grating waveguide to the 500 nm wire
+  basis: derived
+  locator: p.6 Sec. 3
+  notes: Printed '0.5-mm-long adiabatic tapers' (mm -> um).
+  why: 'miss (stated layout geometry): p.6 ''Two 0.5-mm-long adiabatic tapers were used to connect the input and output
+    10-um-wide waveguide with the 500-nm-wide nanophotonic waveguide''; unit rescaled, so derived'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y500-m16
+  component_id: cmp_lit_chen2009a_nanohole_gc_y500
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: nanophotonic wire the taper connects to (the 2 mm wire between the two couplers)
+  basis: design_target
+  locator: p.6 Sec. 3
+  why: 'miss (stated layout geometry): p.6 ''500-nm-wide waveguide of 2-mm length'' and ''500-nm-wide nanophotonic waveguide''
+    at the taper end'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y400-m11
+  component_id: cmp_lit_chen2009a_nanohole_gc_y400
+  parameter: etch_depth_nm
+  value: '220'
+  unit: nm
+  condition: nanoholes and waveguides formed together by one dry etch through the 220 nm Si to the buried oxide
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: Printed as etching to the buried oxide of the 220 nm top Si layer (single etch, full depth).
+  why: 'miss (stated layout geometry; etch depth is a required cross-section dimension of a grating coupler): p.3 ''formed
+    together by dry etching to the buried oxide'' with a 220-nm-thick top Si layer'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y400-m12
+  component_id: cmp_lit_chen2009a_nanohole_gc_y400
+  parameter: mfd_fiber_um
+  value: '10.4'
+  unit: um
+  condition: single-mode fiber used for input and output coupling, cleaved, tilted 8 deg
+  basis: specification
+  locator: p.4 Sec. 2
+  notes: Printed '10.4-um mode field diameter (MFD)' of the single-mode fiber used for coupling.
+  why: 'miss: p.4 states the 10.4 um MFD of the test fiber the couplers were measured with (merged grating-coupler rows
+    record the stated fiber MFD as a specification value)'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y400-m13
+  component_id: cmp_lit_chen2009a_nanohole_gc_y400
+  parameter: taper_length_um
+  value: '500'
+  unit: um
+  condition: adiabatic taper from the 10 um wide grating waveguide to the 500 nm wire
+  basis: derived
+  locator: p.6 Sec. 3
+  notes: Printed '0.5-mm-long adiabatic tapers' (mm -> um).
+  why: 'miss (stated layout geometry): p.6 ''Two 0.5-mm-long adiabatic tapers were used to connect the input and output
+    10-um-wide waveguide with the 500-nm-wide nanophotonic waveguide''; unit rescaled, so derived'
+- metric_id: cmp_lit_chen2009a_nanohole_gc_y400-m14
+  component_id: cmp_lit_chen2009a_nanohole_gc_y400
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: nanophotonic wire the taper connects to (the 2 mm wire between the two couplers)
+  basis: design_target
+  locator: p.6 Sec. 3
+  why: 'miss (stated layout geometry): p.6 ''500-nm-wide waveguide of 2-mm length'' and ''500-nm-wide nanophotonic waveguide''
+    at the taper end'
+- metric_id: cmp_lit_zhu2011a_taper_cu_sio212_w134-m3
+  component_id: cmp_lit_zhu2011a_taper_cu_sio212_w134
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_cu_sio212_w80-m3
+  component_id: cmp_lit_zhu2011a_taper_cu_sio212_w80
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_cu_sio212_w50-m3
+  component_id: cmp_lit_zhu2011a_taper_cu_sio212_w50
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_cu_sio212_w21-m3
+  component_id: cmp_lit_zhu2011a_taper_cu_sio212_w21
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio212_w134-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio212_w134
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio212_w80-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio212_w80
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio212_w50-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio212_w50
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio212_w21-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio212_w21
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio27_w136-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio27_w136
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio27_w82-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio27_w82
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio27_w52-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio27_w52
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_sio27_w23-m3
+  component_id: cmp_lit_zhu2011a_taper_al_sio27_w23
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_hfo27_w139-m3
+  component_id: cmp_lit_zhu2011a_taper_al_hfo27_w139
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_hfo27_w85-m3
+  component_id: cmp_lit_zhu2011a_taper_al_hfo27_w85
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_hfo27_w55-m3
+  component_id: cmp_lit_zhu2011a_taper_al_hfo27_w55
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'
+- metric_id: cmp_lit_zhu2011a_taper_al_hfo27_w26-m3
+  component_id: cmp_lit_zhu2011a_taper_al_hfo27_w26
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: Si wire end of the linear taper (the taper narrows from this width to the plasmonic-waveguide core width)
+  basis: design_target
+  locator: p.5 Sec. 3; p.4 Fig. 1
+  why: 'miss (stated layout geometry): p.5-6 the taper width changes linearly from 500 nm at the Si waveguide terminal to
+    Wp at the plasmonic-waveguide terminal; the Si waveguide width is 500 nm on all wafers'

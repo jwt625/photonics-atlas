@@ -1,0 +1,46 @@
+# Audit patch lit_517 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_517-audit.md).
+# gu2012: 23 metrics: 19 ok / 4 imprecise / 0 wrong; 8 components: 7 ok / 1 imprecise (notes).
+# ortmann2019: 22 metrics: 21 ok / 1 imprecise / 0 wrong; 5 components ok; 11 attributes ok.
+# Miss added: 1 metric (gu2012 highest directly measured FWM conversion efficiency, about -39 dB, Fig. 4(d)).
+# After the patch: 13 components, 46 metrics, 11 attributes.
+components:
+  cmp_lit_gu2012_phc_wg_graphene_dry:
+    notes: "Comparison sample of the supplement (not used for the nonlinear results). Fab: the membrane samples were nanofabricated by the Institute of Microelectronics (Singapore) co-authors (248 nm DUV lithography in the silicon CMOS foundry, author contributions p.14); the CVD graphene was grown and transferred by the Columbia University co-authors (author contributions p.14), on this sample with the dry transfer technique (p.23) instead of the wet transfer used for the other samples. Cached copy is the arXiv version of the Nature Photonics paper, with the Supplementary Information appended (pages 22-36)."
+    why: "p.23 Supp. S1.A: this comparison sample used the dry transfer technique; the note said the graphene was wet-transferred"
+metrics:
+  cmp_lit_gu2012_l3_graphene-m7:
+    locator: "p.32 Supp. S5.A"
+    why: "the sentence giving gamma = 800 /W/m for an effective mode area of 0.25 um2 is below Table II on page 32 of text.md (page 31 holds the start of S5.A)"
+  cmp_lit_gu2012_l3_graphene-m8:
+    locator: "p.32 Supp. S5.A"
+    why: "the 0.25 um2 effective mode area is printed on page 32 of text.md, below Table II"
+  cmp_lit_gu2012_l3_graphene_fwm-m1:
+    notes: "Printed as conversion efficiencies observed up to -30 dB (0.1 %, converted from dB). The points near -30 dB are the pump-detuning series shifted by +29.5 dB to account for the 0.16 nm signal detuning (Fig. 4(d) caption), so the maximum rests on that offset; the directly measured signal-detuning points reach about -39 dB (separate row). Wavelength not stated with the value; measurements near the 1562 nm cavity resonance (lasers 1520-1620 nm)."
+    why: "p.20 Fig. 4(d) render: the highest filled (directly measured) point sits at about -39 dB near -0.1 nm signal detuning (right branch about -43 dB); the note said about -47 dB"
+  cmp_lit_gu2012_ssc-m1:
+    basis: author_estimate
+    method: loss_breakdown
+    notes: "Printed as fiber-to-channel-waveguide coupling 'optimized to be 3 dB per input/output facet', one term of the loss budget of the about -10 dB fiber-chip-fiber transmission together with 1 to 2 dB per channel-to-photonic-crystal coupling; how the per-facet value was isolated is not stated (origin not stated). Wavelength not stated with the value; measurements near the 1562 nm cavity resonance (lasers 1520-1620 nm)."
+    why: "p.9-10 Methods: the 3 dB per facet is a term of the loss breakdown of the -10 dB total with no stated measurement of its own (no cutback or reference structure named); a loss-budget term of unstated origin is author_estimate, as the 1-2 dB transition term of the same sentence"
+  cmp_lit_ortmann2019_racetrack_ring-m1:
+    condition: "zero-field resonance near 1539.6 nm at 25 C (Fig. 3(b)), 25-45 C, linear fit"
+    why: "p.5 Fig. 3(b) render: the 25 C resonance sits at about 1539.6 nm (axis 1539.2-1540.0 nm), not near 1539.5 nm"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_gu2012_l3_graphene_fwm-m2
+    component_id: cmp_lit_gu2012_l3_graphene_fwm
+    parameter: power_conversion_efficiency_pct
+    value: '0.013'
+    unit: '%'
+    qualifier: approx
+    band: c_band
+    wavelength_inferred: 'true'
+    polarization: te
+    condition: "idler conversion efficiency of degenerate CW FWM, highest directly measured point of the signal-detuning series (pump on the cavity resonance, signal detuned about -0.1 nm), pump and signal 600 uW, loaded Q 7,500; no offset applied to this series"
+    basis: extracted_from_figure
+    locator: "p.20-21 Fig. 4(d)"
+    notes: "Filled red dot of Fig. 4(d) read at about -39 dB (+/- 1 dB) and converted: 10^(-3.9) x 100 = 0.013 % (0.010-0.016 % over the reading uncertainty). Wavelength not stated with the value; measurements near the 1562 nm cavity resonance (lasers 1520-1620 nm)."
+    why: "miss: the printed 'up to -30 dB' rests on the +29.5 dB offset of the pump-detuning points (p.21 caption); the directly measured series of p.20 Fig. 4(d) (filled dots, labelled axis in dB) gives the device's own measured maximum, about -39 dB"
+add_attributes: []

@@ -1,0 +1,22 @@
+# Audit patch lit_519 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_519-audit.md).
+# du2008: 0 rows confirmed (electrical transport of suspended graphene, no optical measurement).
+# assefa2010a: 23 metrics: 20 ok / 3 imprecise / 0 wrong (bias sign of the Fig. 7(b) point, scope of the W-plug absorption); 2 components ok.
+# chen2009b: 33 metrics ok; 4 components ok. xu2009: 1 metric ok; 1 component ok.
+# Misses: none added. After the patch: 7 components, 57 metrics, 8 attributes.
+components: {}
+metrics:
+  cmp_lit_assefa2010a_ge_msm_pd_l30-m5:
+    bias_v: '-1'
+    notes: "printed 'The responsivity at a bias voltage of 1V is 0.41A/W'; Fig. 7(b) plots this point at -1.0 V (the paper's figures use negative bias where its text gives magnitudes), so the bias is entered as -1 V; the 0.42 A/W row is the Fig. 7(a) power sweep at the same bias. The 9.7 dB loss used to refer the fiber power to the detector input has no stated origin"
+    why: "p.12 text 'at a bias voltage of 1V' refers to the Fig. 7(b) result, whose bias axis runs from -1.0 to 0 V (p.12 render; the same text-magnitude / figure-negative pairing holds for the 0.2 V barrier-height point of Fig. 6(b), p.11-12); +1 V suggested a measurement at the opposite polarity that the paper does not show"
+  cmp_lit_assefa2010a_ge_msm_pd_l30-m6:
+    bias_v: '-1'
+    notes: "printed 'internal quantum efficiency of 39%' for the 0.41 A/W point, which Fig. 7(b) plots at -1.0 V (the text gives the bias as 1V). The 9.7 dB loss used to refer the fiber power to the detector input has no stated origin"
+    why: "same bias point as the 0.41 A/W row (p.12 Fig. 7(b) axis -1.0 to 0 V)"
+  cmp_lit_assefa2010a_ge_msm_pd_l30-m11:
+    condition: "effective absorption alpha_W of the W plugs, 3D FDTD with the Ge absorption set to zero and W as a complex index (single-mode design geometry); in Eq. (1) it acts only over the plug-covered length N x D_W (150 nm plugs at 450 nm pitch), not over the whole detector length"
+    why: "p.5 Eq. (1) (render of the PDF page) multiplies alpha_W by D_W N, the summed plug diameters, while alpha_Ge multiplies L_Ge; without this the dB/cm value reads as a loss per unit detector length, about three times too high for the 450 nm plug pitch"
+delete_components: []
+delete_metrics: []
+add_components: []
+add_metrics: []

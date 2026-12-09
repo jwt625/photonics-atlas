@@ -1,0 +1,95 @@
+# Audit patch lit_521 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_521-audit.md).
+# zhu2009 3 metrics ok; leonsaval2010 0 rows confirmed (simulation of a lantern adapted from a cited device);
+# hu2009a 25 metrics: 19 ok / 6 imprecise (etch depth and slab thickness basis; two objective coupling rows moved to
+# their own facet rows); kim2010 11 metrics: 9 ok / 2 imprecise (absorbed-pump-power rows author_estimate).
+# No misses added. After the patch: 6 components, 38 metrics.
+components: {}
+metrics:
+  cmp_lit_hu2009a_ln_wire_w2um-m8:
+    basis: design_target
+    notes: "Printed as the resulting etch depth after 60 min of Ar milling; how it was determined is not stated (no SEM or profilometer value given)."
+    why: "p.3 Sec. 2 'The resulting etch depth was 460 nm' names no measurement; a dimension is design_target unless stated as SEM / AFM / profilometer-measured (same ruling as merged LN etch depths without a stated measurement)"
+  cmp_lit_hu2009a_ln_wire_w1um-m10:
+    basis: design_target
+    notes: "Printed as the resulting etch depth after 60 min of Ar milling; how it was determined is not stated (no SEM or profilometer value given)."
+    why: "p.3 Sec. 2 'The resulting etch depth was 460 nm' names no measurement; a dimension is design_target unless stated as SEM / AFM / profilometer-measured"
+  cmp_lit_hu2009a_ln_wire_w2um-m9:
+    basis: design_target
+    notes: "Printed '270 nm thickness' of the remaining film on both sides of the ridge (730 nm film minus the 460 nm etch); how it was determined is not stated."
+    why: "p.4 Sec. 3.2 states the remaining film thickness without a measurement; it equals the 730 nm film minus the 460 nm etch depth, both nominal"
+  cmp_lit_hu2009a_ln_wire_w1um-m11:
+    basis: design_target
+    notes: "Printed '270 nm thickness' of the remaining film on both sides of the ridge (730 nm film minus the 460 nm etch); how it was determined is not stated."
+    why: "p.4 Sec. 3.2 states the remaining film thickness without a measurement; it equals the 730 nm film minus the 460 nm etch depth, both nominal"
+  cmp_lit_kim2010_pc_bel_mgf2_diamond-m6:
+    basis: author_estimate
+    notes: "Printed '0.0956 nm/mW'; nm -> pm. The x axis of Fig. 4(b) is the absorbed pump power, and how it was obtained from the incident pump power is not stated (origin not stated); the thermal simulation of the same section assumes 30 % absorption from a cited work."
+    why: "p.5 Sec. 4 and p.6 Fig. 4(b): the slope is per absorbed pump power, an input whose origin the paper does not state (only the simulation's cited 30 % absorption is given), so the value rests on an unstated or assumed input"
+  cmp_lit_kim2010_pc_bel_mgf2_diamond-m7:
+    basis: author_estimate
+    notes: "Printed 0.854 K/mW from the two measured slopes; K/mW -> K/W. Rests on the absorbed pump power of Fig. 4(b), whose origin is not stated (the thermal simulation assumes 30 % absorption from a cited work)."
+    why: "p.5 Sec. 4: thermal resistance = (0.0956 nm/mW) / (0.112 nm/K); the numerator rests on the absorbed pump power, whose origin is not stated, so the result rests on an unstated or assumed input"
+delete_metrics:
+  - id: cmp_lit_hu2009a_ln_wire_w2um-m5
+    why: "objective-to-waveguide input coupling efficiency (p.4 Sec. 3.1) is a facet coupling value; moved to its own edge-coupler facet row (merged objective-coupled facets are fiber_chip_coupler.edge rows), re-added below with the same value, basis and locator"
+  - id: cmp_lit_hu2009a_ln_wire_w1um-m7
+    why: "objective-to-waveguide input coupling efficiency (p.4 Sec. 3.1) is a facet coupling value; moved to its own edge-coupler facet row, re-added below with the same value, basis and locator"
+delete_components: []
+add_components:
+  - component_id: cmp_lit_hu2009a_facet_objective_w2um
+    source_id: lit:hu2009a
+    class: fiber_chip_coupler.edge
+    label: "Polished end face of the 2 um wide LNOI ridge photonic wire, free-space end-fire coupling (60x / 0.8 NA objective), 1.55 um"
+    row_kind: fabricated
+    platform: lnoi_rib
+    core_material: "Z-cut LiNbO3 film 730 nm on 1.3 um PECVD SiO2 on Z-cut LN (LNOI); Ar-milled ridge, 2 um top width, 460 nm etch, 270 nm slab; polished end face, no taper or coating stated"
+    fab_org_ids: org_paderborn_university
+    test_structure: 'true'
+    tags: free_space_coupling;objective;tfln;lnoi
+    verified_on: '2026-12-09'
+    notes: "Input facet of the 2 um wide photonic wire (its propagation loss is on the wire row). Light from a tunable laser focused by a 60x / 0.8 NA objective onto the polished end face; output imaged with a 100x / 0.9 objective (p.4). Fabricated by the authors with the wires ('we used LNOI samples as starting material to fabricate LN photonic wires', p.2; end faces polished, p.3); all authors at Paderborn University."
+    why: "facet coupling value of the paper (p.4 Sec. 3.1) belongs on an edge-coupler facet row, as for the merged objective-coupled facets; carries the moved 40 % row"
+  - component_id: cmp_lit_hu2009a_facet_objective_w1um
+    source_id: lit:hu2009a
+    class: fiber_chip_coupler.edge
+    label: "Polished end face of the 1 um wide LNOI ridge photonic wire, free-space end-fire coupling (60x / 0.8 NA objective), 1.55 um"
+    row_kind: fabricated
+    platform: lnoi_rib
+    core_material: "Z-cut LiNbO3 film 730 nm on 1.3 um PECVD SiO2 on Z-cut LN (LNOI); Ar-milled ridge, 1 um top width, 460 nm etch, 270 nm slab; polished end face, no taper or coating stated"
+    fab_org_ids: org_paderborn_university
+    test_structure: 'true'
+    tags: free_space_coupling;objective;tfln;lnoi
+    verified_on: '2026-12-09'
+    notes: "Input facet of the 1 um wide photonic wire (its propagation loss is on the wire row). Light from a tunable laser focused by a 60x / 0.8 NA objective onto the polished end face; output imaged with a 100x / 0.9 objective (p.4). Fabricated by the authors with the wires ('we used LNOI samples as starting material to fabricate LN photonic wires', p.2; end faces polished, p.3); all authors at Paderborn University."
+    why: "facet coupling value of the paper (p.4 Sec. 3.1) belongs on an edge-coupler facet row, as for the merged objective-coupled facets; carries the moved 30 % row"
+add_metrics:
+  - metric_id: cmp_lit_hu2009a_facet_objective_w2um-m1
+    component_id: cmp_lit_hu2009a_facet_objective_w2um
+    parameter: coupling_efficiency_pct
+    value: '40'
+    unit: '%'
+    qualifier: approx
+    wavelength_nm: '1550'
+    mode: fundamental
+    scope: per_facet
+    condition: end-fire input coupling with a 60x / 0.8 NA objective into the fundamental mode, tunable laser around 1.55 um
+    method: unspecified
+    basis: author_estimate
+    locator: p.4 Sec. 3.1
+    notes: "Printed as 'estimated (calculated) coupling efficiency of about 40% (30%)' for the wire of 2 (1) um top width; read with the paper's pairing of parentheses as the estimated value for the 2 um wire. Polarization not stated."
+    why: "moved unchanged from the 2 um wire row (deleted above) to its facet row"
+  - metric_id: cmp_lit_hu2009a_facet_objective_w1um-m1
+    component_id: cmp_lit_hu2009a_facet_objective_w1um
+    parameter: coupling_efficiency_pct
+    value: '30'
+    unit: '%'
+    qualifier: approx
+    wavelength_nm: '1550'
+    mode: fundamental
+    scope: per_facet
+    condition: end-fire input coupling with a 60x / 0.8 NA objective into the fundamental mode, tunable laser around 1.55 um
+    method: unspecified
+    basis: simulated
+    locator: p.4 Sec. 3.1
+    notes: "Printed as 'estimated (calculated) coupling efficiency of about 40% (30%)' for the wire of 2 (1) um top width; read with the paper's pairing of parentheses as the calculated value for the 1 um wire. Polarization not stated."
+    why: "moved unchanged from the 1 um wire row (deleted above) to its facet row"

@@ -1,0 +1,173 @@
+# Audit patch lit_528 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_528-audit.md).
+# li2014b: 19 metrics: 16 ok / 3 imprecise / 0 wrong; 5 components ok; 1 miss added (12.21 dB eye ER).
+# wang2022f: 65 metrics: 60 ok / 5 imprecise (non-uniformity notes); 2 components ok.
+# soares2011: 24 metrics: 21 ok / 2 imprecise / 1 wrong (deleted); 8 components ok (2 notes extended); 14 attributes: 11 ok / 3 imprecise.
+# burla2011: 8 metrics ok; 3 components: 1 ok / 2 imprecise (internal wording in notes).
+# Batch: 116 metrics: 105 ok / 10 imprecise / 1 wrong; 18 components: 16 ok / 2 imprecise; 22 attributes: 19 ok / 3 imprecise; 1 miss added.
+# After the patch: 18 components, 116 metrics, 22 attributes.
+components:
+  cmp_lit_burla2011_odl_two_orr:
+    notes: 'Delay unit of the single-chip OSBF + delay line + separate-carrier-tuning processor (p.4, Fig. 2(b)); resonance
+      and coupling (Q) of each ring tuned by heaters. The two cascaded rings are entered together as one delay-line unit.
+      Delay read as the slope of the measured RF phase over the 1.2-2.2 GHz sideband, with the external path removed by the
+      VNA electrical delay (p.6). Fab empty: the structure ''is realized in a low-loss CMOS compatible TriPleX waveguide technology
+      [22]'' (p.4) names a process but no fabricating org; authors at the University of Twente and LioniX BV. Process name
+      as printed. Platform left empty: the paper does not state the waveguide materials. Acknowledgments name only funding
+      programmes.'
+    why: note wording referred to the atlas bookkeeping (registry classes); rewritten in plain words, content unchanged
+  cmp_lit_burla2011_sct_two_orr:
+    notes: 'Phase shift from the 2 pi phase transition of two cascaded rings detuned around the carrier (p.4, Fig. 2(c));
+      the rings are tuned thermo-optically with chromium heaters, so the phase shift comes from the ring resonance rather
+      than from a plain heater phase section. FSR 13.4 GHz on the delay-line row. Fab empty: the structure ''is realized in
+      a low-loss CMOS compatible TriPleX waveguide technology [22]'' (p.4) names a process but no fabricating org; authors
+      at the University of Twente and LioniX BV. Process name as printed. Platform left empty: the paper does not state the
+      waveguide materials. Acknowledgments name only funding programmes.'
+    why: note named the subtype value; rewritten in plain words, content unchanged
+  cmp_lit_soares2011_mod_michelson_optical:
+    notes: 'Same physical modulators as the electrical-control row of this paper, driven by 1310 nm (or 1060 nm) control light
+      injected through the AR facet; the absorbed control light generates free carriers (plasma dispersion) in the QWs / 1.15Q
+      core (p.3-4). Not entered: peak phase modulation index 0.2 rad at 100 MHz with 2 mW peak control (p.9, no parameter);
+      the ''just over 100 MHz'' 3-dB bandwidth of the unimplanted modulator in Fig. 11 (green trace, p.9): the figure caption
+      and p.10 describe sample Michelson modulators, so the paper does not say whether this trace is a channel of the full
+      device (the full device''s own bandwidth, just over 125 MHz, p.10, is entered). Implanted sample modulators are a separate
+      row. Fab empty: the process is described in the first person (''we pattern'', ''we deposit'', p.4-5 Sec. 3) by authors
+      at the University of California Davis, KTH Royal Institute of Technology and Multiplex, Inc. (not one org); no fabricating
+      org or facility is named.'
+    why: carries the deleted 0.1 GHz value in notes (device identity of the Fig. 11 unimplanted trace not stated, p.9-10)
+  cmp_lit_soares2011_mod_michelson_h_implant:
+    notes: 'Sample Michelson-interferometer modulators (not on the full OAWG device, where implantation was not practical
+      after metallization, p.10) with H+ implantation; a 1.6e11 ions/cm2 sample is also plotted in Fig. 11 with no value stated
+      (not entered); the unimplanted trace of the same figure (3-dB bandwidth just over 100 MHz, p.9) is not entered either:
+      the paper does not say whether it is one of these samples or a channel of the full device. Shorter carrier lifetime
+      raises bandwidth at the cost of modulation efficiency (p.10). Fab empty: the process is described in the first person
+      (''we pattern'', ''we deposit'', p.4-5 Sec. 3) by authors at the University of California Davis, KTH Royal Institute
+      of Technology and Multiplex, Inc. (not one org); no fabricating org or facility is named.'
+    why: cross-note for the deleted 0.1 GHz value of Fig. 11 (p.9-10)
+metrics:
+  cmp_lit_li2014b_grating_coupler-m1:
+    basis: measured
+    notes: 'Printed ''7 dB loss/port'' for the grating coupler used in this work (p.11) and ''Coupler Loss 7dB'' in Table
+      I: stated directly as this chip''s coupler loss, no arithmetic shown; how it was measured is not stated (the text says
+      the coupler ''exhibits'' it, while the waveguide loss next to it is ''measured''). Wavelength: Table I lists 1310 nm
+      for this work and the laser is ''near 1300 nm'' (p.3); the value sentence states no wavelength.'
+    why: a per-coupler loss the paper states directly as its own device's value, with no subtraction or budget arithmetic,
+      is measured (shi2024 ruling on directly stated coupling losses); p.11 Sec. VI, p.15 Table I
+  cmp_lit_li2014b_mod_ring_2vpp_bias_tuning-m4:
+    value: '11.37'
+    qualifier: ''
+    wavelength_nm: '1311.86'
+    wavelength_max_nm: ''
+    condition: ring 2, 800 Mb/s eye, bias-tuning loop locked to a 1311.86 nm input laser, 2 Vpp single-ended drive
+    locator: p.13 Fig. 22(b); p.11 Sec. VI
+    notes: ER = 11.37 dB printed on the eye of Fig. 22(b); the text gives 'in excess of 11 dB' for both input wavelengths
+      (p.11).
+    why: Fig. 22(b) prints each eye's ER (11.37 dB at 1311.86 nm, 12.21 dB at 1311.96 nm, p.13 render); one row per wavelength
+      with the printed values instead of the shared bound
+  cmp_lit_soares2011_mod_michelson_optical-m3:
+    condition: optical-to-optical -3 dB bandwidth of a channel modulator of the fully fabricated device (no implantation possible
+      after metallization); channel 75 demo with about 10 mW peak 1060 nm control light (Fig. 12(a)) modulated at 125 MHz
+    why: Fig. 12(a) (p.10 render) shows the control source of the channel 75 demonstration as a 1060 nm laser diode, not the
+      1310 nm source of Figs. 7 and 10
+  cmp_lit_soares2011_awg_100ch_10ghz-m8:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: 'Printed ''average channel bandwidth is 6 GHz''; the level (3 dB or other) is not stated. C band: the device works
+      in the 1.55 um band (p.3) and the Fig. 5 channels span about 1549.5-1557.5 nm.'
+    why: the other AWG rows carry the inferred C band (1.55 um band stated p.3, Fig. 5 axis p.7); band missing on this row
+  cmp_lit_wang2022f_awg_1x12_100ghz-m6:
+    notes: Equals the TM insertion-loss spread of Table III for the O-band (0.99 dB); the TE spread is 0.76 dB, so the printed
+      non-uniformity is the larger (TM) spread; the paper does not name the polarization.
+    why: 'Table III (p.5 render): O-band TM max minus min = 0.99 dB, TE = 0.76 dB; note records which spread the printed value
+      matches'
+  cmp_lit_wang2022f_awg_1x12_100ghz-m14:
+    notes: Equals the TM insertion-loss spread of Table III for the E-band (0.92 dB); the TE spread is 0.63 dB, so the printed
+      non-uniformity is the larger (TM) spread; the paper does not name the polarization.
+    why: 'Table III (p.5 render): E-band TM max minus min = 0.92 dB, TE = 0.63 dB; note records which spread the printed value
+      matches'
+  cmp_lit_wang2022f_awg_1x12_100ghz-m22:
+    notes: Equals the TM insertion-loss spread of Table III for the S-band (0.65 dB); the TE spread is 0.43 dB, so the printed
+      non-uniformity is the larger (TM) spread; the paper does not name the polarization.
+    why: 'Table III (p.5 render): S-band TM max minus min = 0.65 dB, TE = 0.43 dB; note records which spread the printed value
+      matches'
+  cmp_lit_wang2022f_awg_1x12_100ghz-m30:
+    notes: Equals the TM insertion-loss spread of Table III for the C-band (0.75 dB); the TE spread is 0.61 dB, so the printed
+      non-uniformity is the larger (TM) spread; the paper does not name the polarization.
+    why: 'Table III (p.5 render): C-band TM max minus min = 0.75 dB, TE = 0.61 dB; note records which spread the printed value
+      matches'
+  cmp_lit_wang2022f_awg_1x12_100ghz-m38:
+    notes: Equals the TM insertion-loss spread of Table III for the L-band (0.8 dB); the TE spread is 0.54 dB, so the printed
+      non-uniformity is the larger (TM) spread; the paper does not name the polarization.
+    why: 'Table III (p.5 render): L-band TM max minus min = 0.8 dB, TE = 0.54 dB; note records which spread the printed value
+      matches'
+delete_metrics:
+- id: cmp_lit_li2014b_mod_ring_4vpp-m5
+  why: the 0.9 dB is the lock point of the simulated bias-tuning loop (p.8 Sec. IV, Fig. 13), which the paper uses with the
+    2 Vpp single-ended transmitter (p.7 Sec. IV); moved to the bias-tuning row (re-added there as m9)
+- id: cmp_lit_soares2011_mod_michelson_optical-m2
+  why: Fig. 11 (p.10) holds the sample Michelson modulators of the implantation study ('measured modulation response for sample
+    Michelson interferometer modulators', p.10); whether the green unimplanted trace ('just over 100 MHz', p.9) is a channel
+    of the full device is not stated, so the value is not entered on the device row (ambiguous sample identity); value kept
+    in component notes
+add_metrics:
+- metric_id: cmp_lit_li2014b_mod_ring_2vpp_bias_tuning-m9
+  component_id: cmp_lit_li2014b_mod_ring_2vpp_bias_tuning
+  parameter: insertion_loss_db
+  value: '0.9'
+  unit: dB
+  band: o_band
+  wavelength_inferred: 'true'
+  scope: device_total
+  condition: through-port insertion loss at the final lock point of the simulated static bias-tuning loop, extinction ratio
+    near 10 dB
+  method: unspecified
+  basis: simulated
+  locator: p.8 Sec. IV, Fig. 13(a); p.15 Table I
+  notes: Table I lists 'Ring Insertion Loss 0.9dB'; the text gives 0.9 dB only for the simulated tuning result (Fig. 13, simulated
+    waveforms), so entered as simulated. O band inferred from the tested rings.
+  why: 'moved from the 4 Vpp row: the bias-tuning loop of the simulation is the 2 Vpp single-ended configuration (p.7-8 Sec.
+    IV); value, basis and notes unchanged'
+- metric_id: cmp_lit_li2014b_mod_ring_2vpp_bias_tuning-m10
+  component_id: cmp_lit_li2014b_mod_ring_2vpp_bias_tuning
+  parameter: dynamic_extinction_db
+  value: '12.21'
+  unit: dB
+  wavelength_nm: '1311.96'
+  condition: ring 2, 800 Mb/s eye, bias-tuning loop locked to a 1311.96 nm input laser (0.1 nm from the 1311.86 nm case),
+    2 Vpp single-ended drive
+  basis: measured
+  locator: p.13 Fig. 22(b); p.11 Sec. VI
+  notes: ER = 12.21 dB printed on the eye of Fig. 22(b); the text gives 'in excess of 11 dB' for both input wavelengths (p.11).
+  why: 'miss: second printed eye ER of Fig. 22(b) (p.13 render), split from the shared > 11 dB row'
+delete_attributes:
+- component_id: cmp_lit_soares2011_mod_michelson_electrical
+  attribute: physical_device
+  value: OAWG channel 92 Michelson QW modulator (electrical and optical-control rows)
+  why: the optical-control row also holds values of channel 75 (Fig. 12, p.10) and a center channel (Fig. 10, p.9), so the
+    shared label names the device's channel modulators, not channel 92 only
+- component_id: cmp_lit_soares2011_mod_michelson_optical
+  attribute: physical_device
+  value: OAWG channel 92 Michelson QW modulator (electrical and optical-control rows)
+  why: as on the electrical row
+add_attributes:
+- component_id: cmp_lit_soares2011_mod_michelson_electrical
+  attribute: physical_device
+  value: OAWG device Michelson QW channel modulators (electrical and optical-control rows)
+  basis: ''
+  locator: p.7-10 Sec. 4, Figs. 7, 10, 12
+  notes: both rows are the 100 Michelson channel modulators of the OAWG device; channel 92 is measured under both controls
+    (Fig. 7)
+  why: replacement label (see delete)
+- component_id: cmp_lit_soares2011_mod_michelson_optical
+  attribute: physical_device
+  value: OAWG device Michelson QW channel modulators (electrical and optical-control rows)
+  basis: ''
+  locator: p.7-10 Sec. 4, Figs. 7, 10, 12
+  notes: both rows are the 100 Michelson channel modulators of the OAWG device; channel 92 is measured under both controls
+    (Fig. 7)
+  why: replacement label (see delete)
+attributes:
+  cmp_lit_soares2011_mod_michelson_electrical|eo_effect|other:
+    locator: p.4 Sec. 2; p.5 Sec. 4
+    notes: printed 'the electrooptic effect' of the reverse-biased QW modulator (p.4); p.5 ties the TE-only operation to the
+      linear electrooptic effect; linear electro-optic vs quantum-confined Stark contribution not separated
+    why: adds the p.5 wording that bears on the choice; value unchanged

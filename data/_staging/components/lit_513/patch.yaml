@@ -1,0 +1,87 @@
+# Audit patch lit_513 (fresh-context audit 2026-12-08, DevLog/audits/2026-12-08-lit_513-audit.md).
+# fleming1981: 8 metrics 7 ok / 1 imprecise; 1 component imprecise (notes named the batch report).
+# behroozpour2016: 9 metrics 7 ok / 1 imprecise / 1 wrong (62.5 mW tuning-drive supply power deleted, value to notes).
+# satyan2009: 4 metrics 3 ok / 1 imprecise (sweep wavelength from Fig. 5); 1 component imprecise (notes).
+# kita2014: 38 metrics ok; 9 of 10 components fab empty -> Tohoku University (first-person fabrication, one org).
+# Miss added: kita2014 a-MZI control-sample dip depth (extinction) read off Fig. 5.
+# After the patch: 14 components, 59 metrics.
+components:
+  cmp_lit_fleming1981_dh_laser_diode:
+    notes: "Purchased diodes (Table I credits several values to the manufacturer's data); the manufacturer is not named, so fab is empty. Table I lists one set of values as typical of the lasers used; Fig. 3 and Fig. 4 show one solitary diode. For the external-cavity runs the authors evaporated quarter-wave SiO (or ZrO2) antireflection coatings on the facets (p.2). The external-cavity laser itself (Littrow-mounted 1200 line/mm grating, 50 mm intracavity lenses, partially reflecting output mirror, 20-50 cm optical cavity on an optical table, p.2-3) is a bench-top free-space assembly and is not entered, nor are its results: 1.5 MHz practical linewidth (FWHM mode jitter) and 500 kHz rms jitter (p.6), 2 MHz/min drift, more than 10 nm single-mode tuning (Fig. 6), intensity noise and spectral hole burning. Mode confinement factor (about 0.8), internal quantum efficiency (0.7), recombination lifetime (1.5 ns) and refractive index (3.63) in Table I / Sec. II are taken from cited references and are not entered."
+    why: "notes said the external-cavity results are 'listed in the batch report only' (repo bookkeeping in a user-facing note); rewritten in plain words, content unchanged"
+  cmp_lit_behroozpour2016_dbr_laser:
+    notes: "Off-chip laser: the electronic-photonic stack integrates everything except the tunable laser (p.7). The laser is identified by a citation of a tunable-transceiver conference paper (ref. [19]); which org made it is not stated, so fab is empty (one co-author is at Finisar). The open-loop tuning nonlinearity (Fig. 7, normalized slope error up to about 8 % over one ramp) and its drift (65 um ranging error at 5 cm) are a slope-error measure, not the rms chirp nonlinearity, and are not entered. The lidar results (8 um rms depth precision, 1.4 m range window, 180k measurements per second, 22 GHz/us modulation slope set by the EO-PLL) are system values and are not entered. Table I emitted power 10 dBm for this work is the lidar transmit power, not tied to the laser facet. The power breakdown also lists 62.5 mW for the laser tuning drive (p.8 Fig. 15(a)); it equals the 12.5 mA DBR-section current times the 5 V ASIC supply (abstract), i.e. power drawn by the drive electronics, not power dissipated in the laser, and is not entered."
+    why: "the 62.5 mW tuning-drive row is deleted (see delete_metrics); the value and the reason move to the component notes"
+  cmp_lit_satyan2009_dfb_swept_laser:
+    notes: "Purchased laser; the vendor is not named, so fab is empty (one co-author is at Telaris Inc.). Platform not stated, left empty. The free-running values are the stated properties of the commercial part. The swept-source results are the laser in the feedback loop: sweep rate 1e14 Hz/s (2.86 MHz photodetector beat with the 28.6 ns MZI), loop bandwidth +/-200 kHz, 1 kHz transform-limited beat peak, 1.5 mm range resolution, quadratic and exponential sweeps between 50 and 150 GHz/ms: no registry parameter, not entered. The fiber MZI of the loop (35 MHz FSR chosen, 28.6 ns) is assembled from fiber components with only a design value and is not a row."
+    why: "notes said the loop values are 'listed in the batch report' (repo bookkeeping in a user-facing note); rewritten in plain words"
+  cmp_lit_kita2014_loop_laser:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. The maker of the compound-semiconductor SOA chip is not stated. Output: total power emitted by the SOA front facet (p.4); the SOA-to-lensed-fiber coupling loss was 7.3 dB (p.3). SOA temperature stabilized to 25 +/- 0.2 C by a TEC; filter and lensed fiber aligned by stepping-motor stages. Parts entered as separate rows: the loop-filter ring pair, the a-MZI and its heater, the SOA, the SOA-to-SSC butt joint and the Si wire waveguide. Calculated transmittance differences (17.7 dB loop, 14.8 dB series), calculated cavity powers (39.2 / 39.0 mW at maximum output) and the Henry-formula linewidth curves (Fig. 14, Table II) are model values with no registry parameter and are not entered. The SMSR of 30 dB or less without an a-MZI is cited to the authors' conference paper (ref. [19]) and is not entered."
+    why: "p.1 abstract 'We fabricated wavelength-tunable laser diodes using a Si photonic wavelength filter' and p.6 Sec. IV 'We fabricated wavelength-tunable LDs with a series Si photonic filter and a loop filter' are first-person fabrication statements; all three authors are at Tohoku University (p.1 footnote), so the authors' org is the fab (same reading as a 'we design, fabricate' sentence with one affiliation)"
+  cmp_lit_kita2014_series_laser:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Sibling of the loop-filter laser of the same paper (same SOA and butt joint); its ring pair and loop mirror are separate rows. Spectral broadening or multimode oscillation appears above 150 mA SOA current (p.4)."
+    why: "first-person fabrication of both lasers (p.1 abstract, p.6 Sec. IV), all authors at Tohoku University"
+  cmp_lit_kita2014_loop_rings:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Rings inside the cavity of the loop-filter laser. Both rings in one row; Table I prints the FSR pair '727/800' without naming the rings. The FSRs of the fabricated rings and the a-MZI were verified on control samples, with FSR deviations of all resonators below 3 % (p.2). Ring radii are not stated."
+    why: "p.6 Sec. IV 'We fabricated wavelength-tunable LDs with a series Si photonic filter and a loop filter with an a-MZI': the Si filters are the part of the lasers the authors made (the SOA is a separate chip aligned on stages, p.3); all authors at Tohoku University"
+  cmp_lit_kita2014_series_rings:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Rings inside the cavity of the series-filter laser. Heater dimensions are printed only for the loop-filter chip (Fig. 2). Both rings in one row; Table I prints the FSR pair '472/501' without naming the rings. FSRs verified on control samples within 3 % (p.2). Ring radii are not stated."
+    why: "first-person fabrication of the lasers with the series Si filter (p.6 Sec. IV), all authors at Tohoku University"
+  cmp_lit_kita2014_amzi:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Intracavity filter of the loop-filter laser (twice the ring FSR, transmission minimum at the nearest ring resonance); the heater on one arm is a separate phase-shifter row (same physical device). Single-stage asymmetric MZI as a WDM cascaded-MZI row by analogy with other single-stage asymmetric MZIs. Arm length difference not stated."
+    why: "first-person fabrication of the lasers with the loop filter and a-MZI (p.1 abstract, p.6 Sec. IV), all authors at Tohoku University"
+  cmp_lit_kita2014_amzi_heater:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Same physical device as the a-MZI filter row (heater on one a-MZI arm). Heater length not stated."
+    why: "same chip as the a-MZI row; first-person fabrication (p.6 Sec. IV), all authors at Tohoku University"
+  cmp_lit_kita2014_loop_mirror:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. End mirror of the series-filter laser."
+    why: "part of the series Si filter; first-person fabrication (p.6 Sec. IV), all authors at Tohoku University"
+  cmp_lit_kita2014_soa_ssc_butt:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. The SSC is on the Si filter chip; the SOA is aligned to it on stepping-motor stages during the measurements (p.3), and the SOA maker is not stated. Platform at the chip facet (SiOx core) has no matching value and is left empty. SSC dimensions not stated."
+    why: "the SSC side of the joint is part of the Si filter chip the authors state they fabricated (p.1 abstract, p.6 Sec. IV); all authors at Tohoku University"
+  cmp_lit_kita2014_si_wire:
+    fab_org_ids: org_tohoku_university
+    notes: "Fab Tohoku University: the authors state that they fabricated the tunable lasers with these Si filters (abstract; p.6 Sec. IV) and all three authors are at Tohoku University; the p.2 sentence 'fabricated using a CMOS-compatible process' names no other org. Loss and group index are inputs of the Henry-formula linewidth calculation (Table II), not reported measurements."
+    why: "waveguide of the Si filters the authors state they fabricated (p.6 Sec. IV); all authors at Tohoku University"
+metrics:
+  cmp_lit_fleming1981_dh_laser_diode-m8:
+    notes: "Printed 'estimated to be less than 0.2 percent' for the one diode that showed continuous single-mode tuning (p.5). The coating reflectivity was measured on coated GaAs wafers placed next to the diode packages during the evaporation (p.2), not on the diode facets, so the facet value is an estimate. Elsewhere the antireflection-coated facets are described as having a slight reflectivity of at most about 1 percent (p.12). No wavelength stated with the value; the diodes operate near 815-825 nm (Fig. 6), hence the near-infrared band."
+    why: "notes said 'the estimation method is not stated', but p.2 Sec. II-A states that the reflectivity was measured on coated GaAs witness wafers next to the diode packages; basis author_estimate stays (witness wafer, not the facet)"
+  cmp_lit_behroozpour2016_dbr_laser-m3:
+    notes: "Printed 120 GHz (p.5 Sec. III-B; Fig. 4(b) delta f max about 120 GHz); Table I (p.9) lists 122 GHz as this work's modulation bandwidth. Converted at about 1530 nm: dlambda = lambda^2 df / c = 0.94 nm. Origin of the 120 GHz (measured or nominal) not stated."
+    why: "p.9 Table I prints 'Mod. BW 122GHz' for this work; the second printed value is noted"
+  cmp_lit_satyan2009_dfb_swept_laser-m4:
+    wavelength_nm: "1537.0"
+    wavelength_max_nm: "1537.8"
+    notes: "Printed 100 GHz. The measured optical spectrum (Fig. 5, RBW 10 GHz) spans about 194.95-195.05 THz, i.e. about 1537.0-1537.8 nm, slightly below the nominal 1539 nm of the laser. Converted at about 1537.4 nm: dlambda = lambda^2 df / c = 0.79 nm."
+    why: "p.6 Fig. 5 render: the locked sweep spans 194.95-195.05 THz (arrow labelled 100 GHz), which is 1537.0-1537.8 nm, not 1539 nm (194.80 THz); the wavelength fields now carry the measured span, value unchanged"
+delete_components: []
+delete_metrics:
+  - id: cmp_lit_behroozpour2016_dbr_laser-m8
+    why: "p.8 Fig. 15(a) '62.5 mW laser tuning drive' equals 12.5 mA x 5 V (abstract: the ASIC draws 14.1 mA from the 5 V supply, including the 12.5 mA DBR bias current); it is supply power of the CMOS drive electronics, not electrical power consumed by the laser, so a power_consumption_w row on the laser would overstate the laser's consumption next to the 74 mW bias row; value and reason moved to the component notes"
+add_components: []
+add_metrics:
+  - metric_id: cmp_lit_kita2014_amzi-m3
+    component_id: cmp_lit_kita2014_amzi
+    parameter: extinction_db
+    value: "15"
+    value_max: "25"
+    unit: dB
+    qualifier: approx
+    statistic: range
+    wavelength_nm: "1613"
+    wavelength_max_nm: "1654"
+    condition: "transmission-dip depth of the control-sample a-MZI, four dips between about 181.3 and 185.9 THz"
+    method: direct
+    basis: extracted_from_figure
+    locator: p.3 Fig. 5
+    notes: "Read off the Fig. 5 render: dips at about -20, -15.5 and -18.5 dB and one reaching the -25 dB frame of the plot (it may be deeper), maxima near 0 dB; reading uncertainty about +/-1 dB. Measured on a control sample, not on the laser chip. Dip wavelengths converted from the frequency axis."
+    why: "miss: p.3 Fig. 5 is the measured transmittance of the a-MZI on labelled axes (dB vs THz); the dip depth is this component's own measured performance and was neither entered nor listed as not entered"
