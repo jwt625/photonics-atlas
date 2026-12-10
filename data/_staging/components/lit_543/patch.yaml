@@ -1,0 +1,64 @@
+# Audit patch lit_543 (fresh-context audit 2026-12-09, DevLog/audits/2026-12-09-lit_543-audit.md).
+# kim2025a: 91 metrics: 88 ok / 3 imprecise (notes) / 0 wrong; 13 components ok; 36 attributes ok; 4 misses added
+# (TCAD design rows: 220 nm rib thickness and 65 nm slab thickness, p.2 Sec. II).
+# After the patch: 13 components, 95 metrics, 36 attributes.
+metrics:
+  cmp_lit_kim2025a_mod_vpn_highq-m1:
+    notes: Printed as Q around 7600 (unqualified Q, entered as loaded); the design paragraph of Sec. II calls it high-Q (about
+      7500, p.3). Wavelength read from the Fig. 3(a) resonance, not printed with the value.
+    why: the 'about 7500' wording is in the Sec. II design paragraph on p.3, not in the introduction (p.3 render)
+  cmp_lit_kim2025a_w_heater_r5_noucut-m1:
+    notes: Printed 0.219 nm/mW (38.2 GHz/mW) in Fig. 8(b); the same 38.2 GHz/mW is the Fig. 8(a) box-plot label over 14
+      dies. nm converted to pm. Wavelength not printed with the value; O band (Fig. 8(b) spectra 1305-1330 nm). The paper
+      presents this as its own wafer-scale measurement (p.5); the benchmark plot of Fig. 1(b) shows a 5 um metal-heater point
+      at about the same efficiency credited to ref. [15] (imec prototyping web page), so the no-undercut heater appears to
+      be that platform's standard heater.
+    why: 'cross-note: Fig. 1(b) (p.2 render) plots a ref. [15] point at about 38 GHz/mW for 5 um, the same value as this
+      row; kept, since Fig. 8(a) and p.5 report it as measured here over 14 dies'
+  cmp_lit_kim2025a_w_heater_r7p5_noucut-m1:
+    notes: 'Printed 27.4 GHz/mW (Fig. 8(a) box-plot label); converted with lambda^2 / c at 1310 nm (5.724 pm per GHz), the
+      factor implied by the paper''s own pairs 0.608 nm/mW = 106.2 GHz/mW and 0.219 nm/mW = 38.2 GHz/mW: 27.4 x 5.724 =
+      156.8 pm/mW. The paper presents this as its own wafer-scale measurement (p.5); the benchmark plot of Fig. 1(b) shows
+      a 7.5 um metal-heater point at about the same efficiency credited to ref. [15] (imec prototyping web page), so the
+      no-undercut heater appears to be that platform''s standard heater.'
+    why: 'cross-note: Fig. 1(b) (p.2 render) plots a ref. [15] point at about 27 GHz/mW for 7.5 um, the same value as this
+      row; kept, since Fig. 8(a) and p.5 report it as measured here over 14 dies'
+add_metrics:
+- metric_id: cmp_lit_kim2025a_mod_vpn_tcad_q5000-m4
+  component_id: cmp_lit_kim2025a_mod_vpn_tcad_q5000
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: rib waveguide thickness of the simulated cross-section
+  basis: design_target
+  locator: p.2 Sec. II; Fig. 2(b)
+  notes: Stated for the TCAD cross-sections of both junction types (Fig. 2(b)).
+  why: 'miss: geometry stated in the paragraph that describes the simulated cross-sections (p.2 Sec. II)'
+- metric_id: cmp_lit_kim2025a_mod_vpn_tcad_q5000-m5
+  component_id: cmp_lit_kim2025a_mod_vpn_tcad_q5000
+  parameter: slab_thickness_nm
+  value: '65'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; Fig. 2(b)
+  notes: Stated as optimized to 65 nm, balancing optical loss and series resistance; slab width 750 nm has no parameter.
+  why: 'miss: geometry stated in the paragraph that describes the simulated cross-sections (p.2 Sec. II)'
+- metric_id: cmp_lit_kim2025a_mod_lpn_tcad_q5000-m4
+  component_id: cmp_lit_kim2025a_mod_lpn_tcad_q5000
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: rib waveguide thickness of the simulated cross-section
+  basis: design_target
+  locator: p.2 Sec. II; Fig. 2(b)
+  notes: Stated for the TCAD cross-sections of both junction types (Fig. 2(b)).
+  why: 'miss: geometry stated in the paragraph that describes the simulated cross-sections (p.2 Sec. II)'
+- metric_id: cmp_lit_kim2025a_mod_lpn_tcad_q5000-m5
+  component_id: cmp_lit_kim2025a_mod_lpn_tcad_q5000
+  parameter: slab_thickness_nm
+  value: '65'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; Fig. 2(b)
+  notes: Stated as optimized to 65 nm, balancing optical loss and series resistance; slab width 750 nm has no parameter.
+  why: 'miss: geometry stated in the paragraph that describes the simulated cross-sections (p.2 Sec. II)'

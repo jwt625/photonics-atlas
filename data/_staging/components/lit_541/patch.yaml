@@ -1,0 +1,187 @@
+# Audit patch lit_541 (fresh-context audit 2026-12-09, DevLog/audits/2026-12-09-lit_541-audit.md).
+# doerr2011b: 25 metrics: 21 ok / 4 imprecise; 4 components ok; two-channel IL / PDL bounds split per wavelength (+2 rows).
+# zaoui2013: 37 metrics: 33 ok / 4 wrong (TE coupler of Fig. 1 reproduced from the authors' ref. [6], component deleted);
+#   5 components: 1 wrong / 2 imprecise (notes) / 2 ok.
+# moreira2013: 24 metrics ok; 4 components ok.
+# kang2014: 14 metrics ok; 3 components: 1 ok / 2 imprecise (note wording).
+# hu2025c: 22 metrics ok; 8 attributes ok; 5 components: 3 ok / 2 imprecise (MUTC-PD platform, note wording).
+# huffman2018: 72 metrics: 67 ok / 5 imprecise (coupling-regime notes A1 / A2, B2 critical coupling basis);
+#   9 components: 7 ok / 2 imprecise.
+# Batch: 194 metrics: 181 ok / 9 imprecise / 4 wrong; 30 components: 21 ok / 8 imprecise / 1 wrong; 8 attributes ok; no misses.
+# After the patch: 29 components, 192 metrics, 8 attributes.
+components:
+  cmp_lit_zaoui2013_tm_gc_890nm:
+    notes: 'Shown in Fig. 1 as the measured coupling efficiency of one of two gratings ''fabricated as described in [6]''
+      (the authors'' earlier metal-mirror coupler paper). The TE (600 nm) curve of the same figure repeats that earlier paper''s
+      result (about -1.6 dB near 1539 nm, 48 nm 1-dB bandwidth) and is not entered here; that paper reports no TM coupler,
+      so the TM values are entered as this paper''s measurement. How the coupler loss was isolated is not stated. Fab empty:
+      the paper says the structure is fabricated on an SOI wafer using a standard CMOS process (ref. [10]) with no fabricating
+      org named; all authors at the University of Stuttgart.'
+    why: the TE companion row is deleted as reproduced from ref. [6] (p.1 Fig. 1); note says why the TM coupler stays
+  cmp_lit_zaoui2013_psgc_640nm_design:
+    notes: Simulated design (CAMFR eigenmode expansion, verified with RSoft 2D FDTD) with a 1.2 um fiber offset from the device
+      centre giving equal efficiency at both outputs (Fig. 3). The text says the designed structure was fabricated, but the
+      reported device has a 660 nm period and it is not stated that a 640 nm device was measured, so only the simulated design
+      is entered for it.
+    why: note wording referred to the atlas bookkeeping (row kind); rewritten in plain words, content unchanged
+  cmp_lit_kang2014_interlayer_gc_n20:
+    notes: 'Grating: 640 nm period, N = 20 periods in each layer, uniform. Measured device of the fabricated set (N = 18-26,
+      640 nm period, 800 nm mirror distance target). SEM: mirror distances 795 and 790 nm for the first and second layers,
+      thickness deviation about 10 nm (p.4 Sec. III-A, Fig. 9; the atlas has no field for the grating-to-mirror distance).
+      Coupling efficiency = measured first-to-second layer transmittance minus the mean transmittance of same-layer reference
+      waveguides without gratings, lensed fibers and inverted-taper spot-size converters at both ends, ASE source. Fab org_tokyo_institute_of_technology
+      is borderline: the fabrication steps are described in the passive voice, but the paper says Au was chosen for the mirrors
+      because of ''our evaporation system limitation'' (p.2 Sec. II-A); all authors at the Tokyo Institute of Technology.
+      All process steps below 300 C.'
+    why: note wording referred to the atlas bookkeeping (registry); rewritten in plain words, content unchanged
+  cmp_lit_kang2014_interlayer_gc_n21:
+    notes: 'Grating: 640 nm period, N = 21 periods in each layer, uniform, 50 % duty cycle. Optimum of the 3-D FDTD design
+      (refractive indices a-Si:H 3.48, SiO2 1.45; TE, 1.55 um). N = 21 lies in the fabricated N = 18-26 set, but only simulated
+      values are reported for it. Not entered: the simulated -1 dB bandwidth of 80 nm (1520-1600 nm; the atlas has no 1-dB
+      bandwidth field for inter-layer couplers), diffraction angle 8 deg, the 92 % at a 600 nm period (design sweep, Fig.
+      2). Fab org_tokyo_institute_of_technology is borderline: the fabrication steps are described in the passive voice, but
+      the paper says Au was chosen for the mirrors because of ''our evaporation system limitation'' (p.2 Sec. II-A); all authors
+      at the Tokyo Institute of Technology. All process steps below 300 C.'
+    why: note wording referred to the atlas bookkeeping (parameter / class names); rewritten in plain words, content unchanged
+  cmp_lit_hu2025c_mod_amzm_1cm:
+    notes: '32 modulators (2 computing cores x 16 channels), one failed in fabrication; >40 GHz bandwidth for all 31 working
+      modulators. Two Au layers (bottom 1.0 um for modulation and dc tunability, top 0.8 um to the 100 nm NiCr resistors).
+      Not entered: ''>20 dB microwave reflection suppression'' (S11; the atlas has no field for it). Fab empty: the authors
+      write that they fabricated the circuit, but they span Harvard, Peking University, UVA, MIT, HyperLight, Twente, Freedom
+      Photonics, NUS and A*STAR IMRE, so no single org is stated. The main text states no optical wavelength.'
+    why: note wording referred to the atlas bookkeeping (registry); rewritten in plain words, content unchanged
+  cmp_lit_hu2025c_mutc_pd:
+    platform: lnoi_rib
+    core_material: 'III-V MUTC mesa on an SU-8 layer over the TFLN rib waveguide (Fig. 6(h) cross-section legend: LN, SU-8,
+      III-V, InP, SiO2, Au, Si); epitaxial layers not specified in the main text'
+    notes: 'Platform: the TFLN rib waveguide guides the light under the absorber (MUTC-PDs ''evanescently coupled to TFLN
+      signal waveguides'', p.5; Fig. 6(h) cross-section); the MUTC epitaxial layers are not specified in the main text. Fab
+      empty: the authors write that they fabricated the circuit, but they span Harvard, Peking University, UVA, MIT, HyperLight,
+      Twente, Freedom Photonics, NUS and A*STAR IMRE, so no single org is stated. The main text states no optical wavelength.'
+    why: 'Fig. 6(h) (p.18 render) draws the MUTC mesa on SU-8 above LN ribs and p.5 states evanescent coupling from TFLN signal
+      waveguides, so the guiding stack is stated; heterogeneous MUTC rows on other hosts carry the host waveguide platform
+      (gao2025b, yu2020: sin)'
+  cmp_lit_huffman2018_ring_filter_3rd:
+    notes: 'Designed for a 50 GHz FSR and the TM mode; each ring has its own Pt heater, aligned by small heater changes (device
+      yield above 90 % across a wafer with this alignment). Stopband measured with an OSA (-90 dBm sensitivity), tunable laser
+      and EDFA; filter on a 20 C TEC stage. The fitted coupling values (text kappa1 = 0.125, kappa2 = 0.05; Fig. 18 caption
+      kappa2 = 0.005) conflict and it is not clear whether they are field or power coefficients: not entered; design targets
+      0.13 / 0.06 (Table III). Not entered: 20 dB bandwidth 3.12 GHz and passband shape factor 0.437 (the atlas has no field
+      for them). Fab org_ucsb + org_honeywell borderline: the authors define the reticle-stitched rings with ''our DUV stepper''
+      (p.4), the acknowledgment thanks a staff member for help processing samples in the UCSB nanofabrication facility and
+      Honeywell staff for the cladding deposition, pre-cladding preparation and anneal (p.8); facility org_ucsb_nanofabrication_facility
+      from the same sentence (place where samples were processed).'
+    why: note wording referred to the atlas bookkeeping (registry); rewritten in plain words, content unchanged
+  cmp_lit_huffman2018_hq_ring_b:
+    notes: 'Two devices of design B (B1, B2) in Table II. Straight directional-coupler bus; ring stitched across DUV reticles;
+      TM has no measurable resonance. Q from a Lorentzian fit of a piezo-swept laser calibrated by an unbalanced fiber MZI
+      (FSR 1.07 MHz, set by single-sideband RF sweep). Intrinsic Q, ring loss and coupling come from fitting a and r of the
+      all-pass transmission, Eq. (2); the coupling regime is not shown to be determined from the data, except for B2, which
+      is critically coupled within rounding (Q_i = 2.00 Q_L in Table II; the Fig. 9 resonance dips to about zero), so B2''s
+      fitted Q_i, loss and coupling do not depend on the regime and are entered as measured values. Used as Brillouin lasers
+      in the authors'' ref. [20]. Fab org_ucsb + org_honeywell borderline: the authors define the reticle-stitched rings with
+      ''our DUV stepper'' (p.4), the acknowledgment thanks a staff member for help processing samples in the UCSB nanofabrication
+      facility and Honeywell staff for the cladding deposition, pre-cladding preparation and anneal (p.8); facility org_ucsb_nanofabrication_facility
+      from the same sentence (place where samples were processed).'
+    why: B2 critical coupling (p.5 Table II, Fig. 9); see the B2 metric ops
+metrics:
+  cmp_lit_doerr2011b_mcf_pol_div_gc-m1:
+    wavelength_nm: '1491'
+    wavelength_max_nm: ''
+    condition: responsivity from the SSMF through each MCF core to its PDs relative to an ideal 1.2 A/W, all polarizations,
+      CWDM channel at 1491 nm (the value is stated for the 1491 and 1511 nm channels, not for the span between them); index-matching
+      oil; MCF position optimized per core
+    why: the bound is stated at two discrete channels ('For the wavelengths 1491 and 1511 nm the insertion loss is <9.8 dB',
+      p.2 Sec. III); a 1491-1511 nm range would claim it holds between the channels, where each PD's MZI response falls off
+      (Fig. 6, p.3); one row per wavelength, 1511 nm added as m14
+  cmp_lit_doerr2011b_mcf_pol_div_gc-m2:
+    wavelength_nm: '1491'
+    wavelength_max_nm: ''
+    condition: SSMF-to-PD path at the 1491 nm channel (the value is stated for the 1491 and 1511 nm channels, not for the
+      span between them); fiber position set to equalize the TE and TM responsivities at 1501 nm
+    why: 'same as m1: PDL bound stated at the two channels (p.2 Sec. III); one row per wavelength, 1511 nm added as m15'
+  cmp_lit_doerr2011b_mcf_pol_div_gc-m3:
+    condition: 'inter-core crosstalk: light launched into the center core (core 4), responsivity measured at PD 6, one of
+      the core 3 PDs (Fig. 6 last panel label ''Core 3, Light in core 4''); 1480-1520 nm sweep'
+    why: 'p.3 render: the crosstalk panel of Fig. 6 is labelled ''Core 3, Light in core 4''; condition names which core PD
+      6 serves'
+  cmp_lit_doerr2011b_mcf_pol_div_gc-m4:
+    value: '0.3'
+    n_samples: '6'
+    condition: 'in-plane translation needed to maximize the summed PD-pair current of each of the six other cores after aligning
+      core 4 to the central grating (unpolarized ASE source): 0.3, 1.5, 1.1, 1.6, 1.1, 1.2 um for cores 1-3 and 5-7 (core
+      4 is the alignment reference, printed 0)'
+    why: 'p.3 Sec. III: core 4 was aligned to the central grating first and the displacement was measured ''for each other
+      core''; its printed 0 is the reference by construction, not a measurement, so the range is 0.3-1.6 um over 6 cores'
+  cmp_lit_huffman2018_hq_ring_a-m3:
+    notes: Table II Q_i 44.32 million from the Eq. (2) fit. Which fitted coefficient is the loss and which the coupling is
+      not shown to be determined from the data; the printed values put A1 on the over-coupled side (Q_i above 2 Q_L = 42.9
+      million).
+    why: 'p.5 Table II: Q_i 44.32 > 2 x 21.45 million, i.e. the fit treats A1 as over-coupled; the note said under-coupling'
+  cmp_lit_huffman2018_hq_ring_a-m8:
+    notes: Table II Q_i 61.95 million from the Eq. (2) fit. Which fitted coefficient is the loss and which the coupling is
+      not shown to be determined from the data; the printed values put A2 on the over-coupled side (Q_i above 2 Q_L = 47.1
+      million).
+    why: 'p.5 Table II: Q_i 61.95 > 2 x 23.55 million, i.e. the fit treats A2 as over-coupled; the note said under-coupling'
+  cmp_lit_huffman2018_hq_ring_b-m8:
+    basis: measured
+    notes: 'Table II Q_i 57.59 million from the Eq. (2) fit. B2 is critically coupled within rounding: Q_i = 2.00 Q_L (2 x
+      28.82 = 57.64 million) and the Fig. 9 resonance dips to about zero transmission, so the loss / coupling assignment of
+      the fit does not change the value.'
+    why: 'p.5 Table II and Fig. 9 render: Q_i / Q_L = 1.998 and the dip reaches about zero; for an exactly critically coupled
+      resonance the intrinsic Q is fixed by the data (puckett2021 / ye2019 rulings)'
+  cmp_lit_huffman2018_hq_ring_b-m9:
+    basis: derived
+    notes: 'Table II and Fig. 9 label: ring waveguide loss 0.45 dB/m (converted to dB/cm), from the Eq. (2) fit of a critically
+      coupled resonance (0.45 dB/m over the 74.3 mm round trip is 0.77 %, matching the fitted 0.75 % coupling).'
+    why: critical coupling (p.5 Table II, Fig. 9) removes the regime ambiguity; the stored dB/cm value is a unit conversion
+      of the printed dB/m, so derived
+  cmp_lit_huffman2018_hq_ring_b-m10:
+    basis: measured
+    notes: Fitted power coupling 0.75 % (Table II, Fig. 9 label) of a critically coupled resonance (Q_i = 2 Q_L within rounding),
+      so the coupling regime does not change the value.
+    why: critical coupling (p.5 Table II, Fig. 9); fit of own data, value as printed
+delete_components:
+- id: cmp_lit_zaoui2013_te_gc_600nm
+  why: 'the TE (600 nm) curve of Fig. 1 (p.1) is the authors'' earlier result reproduced: the Fig. 1 sentence says the couplers
+    were ''fabricated as described in [6]'', and ref. [6] (the authors'' 2012 metal-mirror coupler paper, in this corpus)
+    reports the same 600 nm TE coupler with -1.63 dB at 1539 nm and a 48 nm 1-dB bandwidth (its p.6 Fig. 4 / Fig. 5; same
+    curve shape); values from figures the paper reproduces from the authors'' own earlier work are not entered, and these
+    values are already in the atlas from that paper'
+add_metrics:
+- metric_id: cmp_lit_doerr2011b_mcf_pol_div_gc-m14
+  component_id: cmp_lit_doerr2011b_mcf_pol_div_gc
+  parameter: insertion_loss_db
+  value: '9.8'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1511'
+  ref_plane: fiber
+  scope: device_total
+  includes: SSMF-to-MCF butt coupling, MCF core, grating coupler, routing waveguides, MZI demultiplexer, PD quantum efficiency
+  condition: responsivity from the SSMF through each MCF core to its PDs relative to an ideal 1.2 A/W, all polarizations,
+    CWDM channel at 1511 nm (the value is stated for the 1491 and 1511 nm channels, not for the span between them); index-matching
+    oil; MCF position optimized per core
+  method: direct
+  basis: measured
+  locator: p.2 Sec. III; p.3 Fig. 6
+  notes: Printed '<9.8 dB' (ideal responsivity at 1500 nm 1.2 A/W). The paper states the loss is dominated by the grating
+    coupler.
+  why: 'split of the two-channel bound: the 1511 nm channel row of the value printed for 1491 and 1511 nm (p.2 Sec. III; p.3
+    Fig. 6)'
+- metric_id: cmp_lit_doerr2011b_mcf_pol_div_gc-m15
+  component_id: cmp_lit_doerr2011b_mcf_pol_div_gc
+  parameter: pdl_db
+  value: '2.9'
+  unit: dB
+  qualifier: lt
+  wavelength_nm: '1511'
+  condition: SSMF-to-PD path at the 1511 nm channel (the value is stated for the 1491 and 1511 nm channels, not for the span
+    between them); fiber position set to equalize the TE and TM responsivities at 1501 nm
+  method: direct
+  basis: measured
+  locator: p.2 Sec. III; p.3 Fig. 6
+  notes: Printed '<2.9 dB'; attributed by the authors to the fiber not being at the ideal tilt angle for overlapping the TE
+    and TM spectra.
+  why: 'split of the two-channel bound: the 1511 nm channel row of the value printed for 1491 and 1511 nm (p.2 Sec. III; p.3
+    Fig. 6)'

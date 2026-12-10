@@ -1,0 +1,157 @@
+# Audit patch lit_539 (fresh-context audit 2026-12-09, DevLog/audits/2026-12-09-lit_539-audit.md).
+# barrios2004: 18 metrics: 17 ok / 1 imprecise; 4 components: 3 ok / 1 imprecise (test_structure).
+# nomura2010: 4 metrics: 2 ok / 2 imprecise (cavity wavelength, Q basis); 2 components ok.
+# runge2012: 13 metrics: 10 ok / 3 imprecise (imbalance definition, module bandwidth note); 3 components: 1 ok / 2 imprecise (hybrid type, definition).
+# clementi2023: 33 metrics: 31 ok / 2 imprecise (2.3 mW operating point); 6 components: 1 ok / 5 imprecise (notes); 1 miss added (poling period).
+# Batch: 68 metrics: 60 ok / 8 imprecise / 0 wrong; 15 components: 7 ok / 8 imprecise; 1 miss added.
+# After the patch: 15 components, 69 metrics.
+components:
+  cmp_lit_barrios2004_soi_rib_wg:
+    test_structure: 'true'
+    why: 'the loss was measured on a waveguide without any device, transmitted for normalization and loss evaluation (p.2
+      Sec. III): a dedicated reference structure'
+  cmp_lit_runge2012_hybrid90_cband:
+    label: Monolithic InP 90-degree optical hybrid (4x4 MMI), C-band design (signal and LO inputs, four photodiode outputs)
+    notes: 'No fab org: ''A chip prototype has been fabricated on a 3 inch InP wafer'' is passive and names no org (p.2);
+      authors at Fraunhofer Heinrich-Hertz-Institute and u2t Photonics. Characterized through the four integrated photodiodes
+      (responsivity ratios). The Fig. 2 schematic draws the hybrid as a 4x4 MMI; dimensions not stated. The paper defines
+      imbalance as 10 log of the summed signal-input responsivities over the summed LO-input responsivities of the four photodiodes
+      (signal path versus LO path) and uniformity as 10 log(max R / min R) over the four photodiodes (p.3); its text calls
+      the imbalance ''excellent'' without a number.'
+    why: 'p.3 render: the imbalance is a ratio of responsivity sums over i = IP, IN, QP, QN (signal versus LO input), not
+      a per-output ratio; Fig. 2 (p.3) labels the hybrid a 4x4 MMI'
+  cmp_lit_runge2012_hybrid90_lband:
+    label: Monolithic InP 90-degree optical hybrid (4x4 MMI), L-band design (signal and LO inputs, four photodiode outputs)
+    notes: 'No fab org: ''A chip prototype has been fabricated on a 3 inch InP wafer'' is passive and names no org (p.2);
+      authors at Fraunhofer Heinrich-Hertz-Institute and u2t Photonics. Characterized through the four integrated photodiodes
+      (responsivity ratios). The Fig. 2 schematic draws the hybrid as a 4x4 MMI; dimensions not stated. The paper defines
+      imbalance as 10 log of the summed signal-input responsivities over the summed LO-input responsivities of the four photodiodes
+      (signal path versus LO path) and uniformity as 10 log(max R / min R) over the four photodiodes (p.3); its text calls
+      the imbalance ''excellent'' without a number.'
+    why: 'p.3 render: the imbalance is a ratio of responsivity sums over i = IP, IN, QP, QN (signal versus LO input), not
+      a per-output ratio; Fig. 2 (p.3) labels the hybrid a 4x4 MMI'
+  cmp_lit_clementi2023_aop_shg_ring:
+    notes: 'Fab empty: the chip is ''fabricated at wafer-scale through the photonic Damascene process'' (p.2, p.7-8), a passive
+      statement naming no org; process name kept as printed. Several chips from the same wafer with the same nominal geometry
+      were tested; the C-band and L-band samples of Fig. 2 are two such chips. Physical device = this paper''s R 900 um ring
+      resonator row. QPM between the FH TE00 and SH1 (TE00) modes. Hotspot pump wavelengths: Fig. 3(b) prints A 1552.80 nm
+      (sample #1, 38.5 C), B 1589.85 nm (23.3 C) and C 1583.05 nm (56.0 C, both sample #2), and the Fig. 2(b)-(c) maps place
+      the hotspots at those wavelengths; the hotspot labels inside Fig. 2 print B as 1559.85 nm (Fig. 2(c), 2(e)) and C as
+      1553.05 nm (Fig. 2(f)), which disagree with the map positions. Poling period entered as twice the 2.47 um period of
+      the two-photon-microscopy pattern (p.4, Fig. 2(f)), which the paper matches to its simulated Lambda/2 = 2.45 um (p.8,
+      Eq. 3). Not entered: photoinduced chi(2) about 0.54 pm/V (no registry parameter); predicted SH intrinsic linewidth 163
+      Hz (a prediction, no frequency-converter linewidth parameter).'
+    why: 'Fig. 2(c) render: the in-figure label of hotspot B also reads 1559.85 nm while the marker sits near 1589.5 nm; the
+      poling period is now entered (p.4, p.8)'
+  cmp_lit_clementi2023_sil_dfb_sin_ring:
+    notes: 'Fab empty: the Si3N4 chip is ''fabricated at wafer-scale through the photonic Damascene process'' (p.2, p.7-8),
+      a passive statement naming no org (the process name is on the ring rows), and no statement names who made the lasers
+      (three authors are at Almae Technologies). Several chips from the same wafer with the same nominal geometry were tested;
+      the C-band and L-band samples of Fig. 2 are two such chips. Semi-insulating buried heterostructure, InGaAsP multi-quantum
+      well, HR rear and AR front coatings, packaged on a wire-bonded, temperature-stabilized stage (p.2, p.7). Feedback element
+      = this paper''s R 900 um ring resonator row; DFB rows and the DFB-to-chip coupling are separate rows. Locking bandwidth
+      only stated as in the GHz range / several gigahertz (no number). Locked heterodyne linewidth < 50 kHz is limited by
+      the reference laser (not entered). Free-running white-noise plateau label of Fig. 4(c) (111 kHz) has an unstated unit;
+      not entered. Intrinsic-linewidth narrowing 35 dB and > 39 dB have no registry parameter.'
+    why: note said the process name was kept although process_name is empty on this assembled row, and repeated the fab sentence;
+      merged into one plain statement
+  cmp_lit_clementi2023_dfb_to_sin_butt:
+    notes: 'Fab empty: the chip is ''fabricated at wafer-scale through the photonic Damascene process'' (p.2, p.7-8), a passive
+      statement naming no org (the process name is on the ring rows); no statement names who made the lasers. Several chips
+      from the same wafer with the same nominal geometry were tested; the C-band and L-band samples of Fig. 2 are two such
+      chips. DFB position adjusted with micro-actuators / a piezoelectric positioner (p.2, p.5).'
+    why: note said the process name was kept although process_name is empty on this assembled row
+  cmp_lit_clementi2023_dfb_cband_400um:
+    notes: 'Fab empty: no statement names who made the lasers; three authors are at Almae Technologies. Semi-insulating buried
+      heterostructure, InGaAsP multi-quantum well, HR rear and AR front coatings, packaged on a wire-bonded, temperature-stabilized
+      stage (p.2, p.7). The tuning, temperature-coefficient and heating statements are printed once for the DFB lasers in
+      general and are entered on the rows of both DFB batches.'
+    why: 'wording: ''batch rows'' could be read as data bookkeeping; the DFB batches are the paper''s two laser batches (p.2)'
+  cmp_lit_clementi2023_dfb_lband_800um:
+    notes: 'Fab empty: no statement names who made the lasers; three authors are at Almae Technologies. Semi-insulating buried
+      heterostructure, InGaAsP multi-quantum well, HR rear and AR front coatings, packaged on a wire-bonded, temperature-stabilized
+      stage (p.2, p.7). The tuning, temperature-coefficient and heating statements are printed once for the DFB lasers in
+      general and are entered on the rows of both DFB batches.'
+    why: 'wording: ''batch rows'' could be read as data bookkeeping; the DFB batches are the paper''s two laser batches (p.2)'
+metrics:
+  cmp_lit_barrios2004_fp_dbr_cavity-m3:
+    qualifier: approx
+    notes: 'Finesse x FWHM = 11.2 x 1.54 nm = 17.25 nm (the paper defines finesse as FSR / FWHM; both printed values are rounded,
+      so about +/- 0.1 nm). Fig. 3 (400 dpi render): measured transmission peaks near 1535.4, 1552.5, 1570.3 and 1589.1 nm,
+      spacings about 17.1, 17.8 and 18.8 nm, about 17.5 nm around the 1.553 um peak.'
+    why: value is the product of two rounded printed values (p.2 Sec. III); Fig. 3 peak spacing re-read on the render (17.1-18.8
+      nm) recorded; approx qualifier
+  cmp_lit_nomura2010_l3_phc_nanocavity-m1:
+    wavelength_nm: '916.9'
+    basis: author_estimate
+    notes: 'Printed ''estimated Q ~35,000'' from the 6 K PL spectrum (Fig. 1(b)) and used as an experimentally obtained parameter
+      (Fig. 2 caption). How Q was extracted is not stated: the full width it implies (about 0.026 nm at 916.9 nm, consistent
+      with the 38 ueV cavity decay printed on p.3) is narrower than the 0.05-0.07 nm measured linewidths of Fig. 3(b), which
+      the paper says are broadened by the detection-system response (p.4), so the value rests on an unstated correction. Unqualified
+      Q entered as loaded Q. Wavelength read from the Fig. 1(b) cavity peak (about 916.9 nm, +/- 0.03 nm, 500 dpi render).'
+    why: 'Fig. 1(b) re-read at 500 dpi: cavity peak at about 916.88 nm, coupled QD at about 916.60 nm (p.9), not 917.0 nm.
+      Basis: the implied 0.026 nm width is below the detection-broadened 0.05-0.07 nm linewidths of Fig. 3(b) (p.4, p.11),
+      so the Q is not read directly off the shown data and its correction is not described'
+  cmp_lit_nomura2010_l3_phc_nanocavity-m2:
+    wavelength_nm: '916.9'
+    notes: Wavelength of the cavity mode from Fig. 1(b) (about 916.9 nm; not printed with the value).
+    why: cavity-mode wavelength re-read on the Fig. 1(b) render (about 916.9 nm, p.9)
+  cmp_lit_runge2012_hybrid90_cband-m2:
+    condition: magnitude of 10 log(sum of R_S,i / sum of R_LO,i) over the four photodiodes (signal versus LO input path),
+      largest value between 1530 and 1565 nm, C-band chip
+    notes: 'Read off Fig. 4 (left), +/- 0.02 dB: the C-band design curve peaks at about 0.15 dB near 1534 and 1538 nm.'
+    why: imbalance definition corrected from the p.3 render (ratio of summed responsivities); value re-read on a 400 dpi render
+      of Fig. 4 (p.4), unchanged
+  cmp_lit_runge2012_hybrid90_lband-m2:
+    condition: magnitude of 10 log(sum of R_S,i / sum of R_LO,i) over the four photodiodes (signal versus LO input path),
+      largest value between 1565 and 1610 nm, L-band chip
+    notes: 'Read off Fig. 4 (left), +/- 0.02 dB: the L-band design curve stays at or below about 0.10 dB from 1565 nm (about
+      0.10 dB near 1566-1568 nm and 1608 nm); its 0.15 dB point at about 1562 nm lies outside the L band.'
+    why: imbalance definition corrected from the p.3 render (ratio of summed responsivities); value re-read on a 400 dpi render
+      of Fig. 4 (p.4), unchanged
+  cmp_lit_runge2012_rx_wg_pin_pd-m5:
+    notes: Printed 47.5 GHz (p.6). The Fig. 9 (right) trace crosses the -3 dB line at about 49.4 GHz (400 dpi render, +/-
+      0.3 GHz), just before the 50 GHz end of the plot; printed value kept.
+    why: 'p.6 Fig. 9 (right) re-read: the plotted -3 dB crossing (about 49.4 GHz) differs from the printed 47.5 GHz; conflict
+      recorded, value unchanged'
+  cmp_lit_clementi2023_aop_shg_ring-m4:
+    wavelength_nm: '1583.05'
+    band: ''
+    wavelength_inferred: ''
+    condition: 'SH power at the bus-waveguide output, self-injection-locked DFB pump of about 33 mW; hotspot C (sample #2,
+      pump 1583.05 nm, 56.0 C), the only Fig. 3(b) panel whose SH spike reaches about 2.3 mW'
+    locator: p.5 Fig. 3 caption; p.7; p.5 Fig. 3(b)
+    notes: 'Printed peak 2.3 mW (Fig. 3 caption, p.7). Fig. 3(b) render: only the hotspot C panel (sample #2, lambda = 1583.05
+      nm, T = 56.0 C) reaches that level (SH spike just above 2 mW, FH trace up to about 33 mW, matching the ''pump power
+      of about 33 mW'' of p.7); the other panels peak near 0.09, 0.25 and 0.42 mW.'
+    why: 'p.5 Fig. 3(b) render: the 2.3 mW SH peak and the about 33 mW FH belong to the hotspot C panel (sample #2, 1583.05
+      nm printed); band replaced by the printed pump wavelength'
+  cmp_lit_clementi2023_aop_shg_ring-m5:
+    wavelength_nm: '1583.05'
+    band: ''
+    wavelength_inferred: ''
+    condition: 'net conversion efficiency P_SH / P_FH, CW, 2.3 mW SH at about 33 mW pump, self-injection-locked DFB; hotspot
+      C (sample #2, pump 1583.05 nm, 56.0 C), the only Fig. 3(b) panel whose SH spike reaches about 2.3 mW'
+    locator: p.7; p.5 Fig. 3(b)
+    notes: 'Printed eta = P_SH / P_FH about 7 % (2.3 mW / 33 mW). Operating point: hotspot C of Fig. 3(b) (the only panel
+      reaching 2.3 mW of SH, FH up to about 33 mW).'
+    why: 'p.5 Fig. 3(b) render: the 2.3 mW SH peak and the about 33 mW FH belong to the hotspot C panel (sample #2, 1583.05
+      nm printed); band replaced by the printed pump wavelength'
+add_metrics:
+- metric_id: cmp_lit_clementi2023_aop_shg_ring-m7
+  component_id: cmp_lit_clementi2023_aop_shg_ring
+  source_id: lit:clementi2023
+  parameter: poling_period_um
+  value: '4.94'
+  unit: um
+  qualifier: approx
+  condition: 'all-optically inscribed chi(2) grating after poling at hotspot C (sample #2, 56 C), FH TE00 to SH1 quasi-phase
+    matching; twice the period of the two-photon-microscopy pattern'
+  basis: derived
+  locator: p.4 Fig. 2(f); p.4; p.8 Methods Eq. 3
+  notes: Two-photon microscopy probes the squared chi(2) response (p.8) and shows a pattern period of about 2.47 um (p.4,
+    Fig. 2(f) label); the paper compares it with its simulated Lambda/2 = 2.45 um, where Lambda is the poling period of Eq.
+    3, so Lambda is about 2 x 2.47 = 4.94 um. Simulated Lambda about 4.90 um (2 x 2.45 um).
+  verified_on: '2026-12-09'
+  why: 'Miss: the paper ties the measured 2.47 um pattern to Lambda/2 (p.8 Methods, Eq. 3 defines Lambda as the poling period),
+    so the poling period follows by doubling a printed measured value'

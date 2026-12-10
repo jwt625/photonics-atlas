@@ -1,0 +1,126 @@
+# Audit patch lit_542 (fresh-context audit 2026-12-09, DevLog/audits/2026-12-09-lit_542-audit.md).
+# soganc2009: 17 metrics: 13 ok / 4 imprecise (wavelength / test conditions on the dynamic, nonuniformity and timing rows); 2 components ok.
+# feng2010: 11 metrics: 10 ok / 1 imprecise (wavelength span on the TE-TM shift row); 1 component ok.
+# doerr2011c: 28 metrics: 22 ok / 6 imprecise (channel wavelengths on the PDWS and 1-dB width rows, cross-note on the coupler budget term); 4 components ok.
+# tu2012: 43 metrics: 42 ok / 1 imprecise (wavelength on the 0.42 nm FSR row); 10 components: 9 ok / 1 imprecise (FSR note of the 7 mm sensor).
+# bogaerts2019: 29 metrics ok; 5 components ok; 1 miss added (450 nm nominal width on the lattice filter).
+# Batch: 128 metrics: 116 ok / 12 imprecise / 0 wrong; 22 components: 21 ok / 1 imprecise; 1 miss added.
+# After the patch: 22 components, 129 metrics.
+components:
+  cmp_lit_tu2012_mzi_l7mm_sensor:
+    notes: 'Fab empty: the biosensor ''was fabricated on silicon substrate with 3 um buried oxide layer using standard CMOS
+      processes'' (p.4) without naming an org; seven of the eight authors are at the A*STAR Institute of Microelectronics,
+      one also at Jilin University (affiliation only). Asymmetric MZI with the same arm construction as the 1 mm temperature
+      series (strip reference arm, uncladded slot sensing arm plus dL of strip); classed with the unbalanced-MZI filters although
+      it is a refractive-index sensor. FSR: 0.42 nm with water cladding (Fig. 3 caption, entered here). Table 1 lists 0.502
+      nm at m = 0 under ''One MZI'' (the surface test, which the abstract reports with air cladding), while Sec. 3.4 gives
+      the same 0.502 nm ''with water solution'' for the sensing MZI of the cascaded device (Fig. 7); the paper does not say
+      consistently which device and which cladding the 0.502 nm belongs to, so it is entered once, on the cascaded row,
+      where Sec. 3.4 uses it for the enhancement factor. Not entered (no registry parameters for sensor figures of merit):
+      bulk sensitivity 1730 (2 pi)/RIU and detection limit 1.29e-5 RIU with water (NaCl solutions at 1541.88-1542.08 nm,
+      3 sigma = 0.0446 pi); surface sensitivity 7.16 nm/(ng mm-2) and detection limit 1.30 pg mm-2 with air cladding (PSS
+      / PAH bilayers, 3 sigma = 9.33 pm, dn = 6.46e-3 and shift 14.33 nm at 1550 nm).'
+    why: the old note called 0.42 nm (water, Fig. 3) and 0.502 nm unreconciled; Table 1 places 0.502 nm under 'One MZI' in
+      the surface test (air cladding per the abstract), so the real conflict is the 'with water solution' wording of Sec.
+      3.4 (p.6 Fig. 3 caption; p.8 Table 1 and Sec. 3.4; p.1 abstract)
+metrics:
+  cmp_lit_soganc2009_switch_1x16-m5:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: Wavelength of the dynamic test not stated; C band inferred from the stated operating band of the switch (static
+      characterization over 1530-1565 nm).
+    why: no wavelength printed with the dynamic test, but the device's operating band is stated (C band, p.2 Sec. III); band
+      entered as inferred instead of left empty
+  cmp_lit_soganc2009_switch_1x16-m6:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    temperature_k: '293.15'
+    notes: The paper suggests apodizing the arrayed-waveguide widths to reduce it. No wavelength is printed with the value;
+      1550 nm inferred because the sentence continues the static results stated at 1550 nm. Device held at 20 C throughout
+      the experiments.
+    why: 'p.2-3 Sec. III: the nonuniformity sentence follows the 1550 nm static extinction and loss results, and the device
+      was kept at 20 C and TE input ''throughout the experiments''; wavelength entered as inferred, temperature added'
+  cmp_lit_soganc2009_switch_1x16-m7:
+    band: c_band
+    wavelength_inferred: 'true'
+    polarization: te
+    temperature_k: '293.15'
+    notes: Printed 11.0 ns; attributed to carrier lifetime, device parasitics and driver response. Wavelength of the dynamic
+      test not stated (C band inferred from the operating band); TE input and 20 C held throughout the experiments.
+    why: 'p.2 Sec. III: TE input and 20 C ''throughout the experiments''; C band is the stated operating band; conditions were
+      empty on this row'
+  cmp_lit_soganc2009_switch_1x16-m8:
+    band: c_band
+    wavelength_inferred: 'true'
+    polarization: te
+    temperature_k: '293.15'
+    notes: Printed 5.4 ns. Wavelength of the dynamic test not stated (C band inferred from the operating band); TE input and
+      20 C held throughout the experiments.
+    why: 'p.2 Sec. III: TE input and 20 C ''throughout the experiments''; C band is the stated operating band; conditions were
+      empty on this row'
+  cmp_lit_feng2010_echelle_12ch-m7:
+    wavelength_nm: '1510'
+    wavelength_max_nm: '1605'
+    wavelength_inferred: 'true'
+    notes: Printed 'shifted about 0.3 nm compared to TM'; direction not stated. No wavelength is printed with the value; span
+      of the 12 measured channels read off the Fig. 5 axis (about +/- 3 nm).
+    why: the other spectral rows of this device carry the Fig. 5 channel span as inferred wavelengths (p.3 Fig. 5 render, passbands
+      about 1508-1603 nm); this row had none
+  cmp_lit_doerr2011c_cantilever_ssc-m1:
+    notes: 'Loss-budget term; origin not stated. The same number appears on p.1 as the ''< 1.5 dB'' loss of this coupler type,
+      printed with the citation of the authors'' earlier cantilever-coupler paper (ref. [4], not entered); the budget does
+      not say whether the term is taken from it. Wavelengths are the channel 1-6 span (channel 1 centred at 1451 nm, 20 nm
+      spacing); no wavelength is printed with the value.'
+    why: 'cross-note: the 1.5 dB budget term (p.3) equals the cited ''< 1.5 dB'' of ref. [4] (p.1 Sec. II); kept as an uncited
+      budget term of this receiver, with the coincidence visible to users'
+  cmp_lit_doerr2011c_sin_awg_8ch-m13:
+    wavelength_nm: '1451'
+    wavelength_inferred: 'true'
+    notes: Printed +1.9 nm (TE passbands at longer wavelength than TM); zero for the centre channels in the simulation. Channel
+      1 wavelength from p.2 Sec. III ('Channel 1 (centered at 1451 nm)').
+    why: channel 1 is centred at 1451 nm (p.2 Sec. III); the row named the channel but carried no wavelength
+  cmp_lit_doerr2011c_sin_awg_8ch-m14:
+    wavelength_nm: '1591'
+    wavelength_inferred: 'true'
+    notes: Printed -1.5 nm (TE passbands at shorter wavelength than TM). Channel 8 wavelength from channel 1 at 1451 nm and
+      the 20 nm channel spacing.
+    why: channel 8 = 1451 nm + 7 x 20 nm (p.1-2 Sec. II-III); the row named the channel but carried no wavelength
+  cmp_lit_doerr2011c_sin_awg_8ch-m15:
+    wavelength_nm: '1511'
+    wavelength_max_nm: '1531'
+    wavelength_inferred: 'true'
+    notes: Printed -5.3 nm (TE passbands at shorter wavelength than TM; overcompensated). Centre channels taken as channels
+      4 and 5 (1511 and 1531 nm from channel 1 at 1451 nm and 20 nm spacing); the paper does not number them.
+    why: 'p.2 Sec. III gives the value for ''the center channels''; for 8 channels on a 20 nm grid from 1451 nm these are
+      channels 4-5; row had no wavelength'
+  cmp_lit_doerr2011c_sin_awg_8ch-m16:
+    wavelength_nm: '1591'
+    wavelength_inferred: 'true'
+    notes: Printed -8.0 nm. Channel 8 wavelength from channel 1 at 1451 nm and the 20 nm channel spacing.
+    why: channel 8 = 1451 nm + 7 x 20 nm (p.1-2 Sec. II-III); the row named the channel but carried no wavelength
+  cmp_lit_doerr2011c_sin_awg_8ch-m18:
+    wavelength_nm: '1451'
+    wavelength_max_nm: '1591'
+    wavelength_inferred: 'true'
+    notes: Printed '~17 nm'; which channels it covers is not stated, so the span of all eight channels (channel 1 centred
+      at 1451 nm, 20 nm spacing; Fig. 6 axis) is entered.
+    why: no wavelength on this spectral row; the receiver's eight-channel span is stated (p.2 Sec. III, p.3 Fig. 6 render dashed
+      CWDM lines about 1451-1591 nm)
+  cmp_lit_tu2012_mzi_l7mm_sensor-m1:
+    wavelength_nm: '1542'
+    wavelength_inferred: 'true'
+    notes: Printed 'measured free spectral range of the sensor with water cladding is FSRs = 0.42 nm'; no wavelength is printed
+      with it, the Fig. 3 bulk measurements were taken at 1541.88-1542.08 nm.
+    why: the FSR belongs to the Fig. 3 bulk test at 1541.88-1542.08 nm (p.6 Fig. 3 caption); wavelength entered as inferred
+add_metrics:
+- metric_id: cmp_lit_bogaerts2019_mzi_lattice_8stage_design-m7
+  component_id: cmp_lit_bogaerts2019_mzi_lattice_8stage_design
+  parameter: width_nm
+  value: '450'
+  unit: nm
+  condition: nominal waveguide width (no other width is given for this filter)
+  basis: design_target
+  locator: p.4 Sec. IV
+  notes: Printed 'Unless otherwise specified, we use a nominal waveguide width of 450 nm' for all three example circuits.
+  why: 'miss (geometry): p.4 Sec. IV sets 450 nm for every example unless stated otherwise; the ring and regular-MZI rows
+    carry it, the lattice row did not'
