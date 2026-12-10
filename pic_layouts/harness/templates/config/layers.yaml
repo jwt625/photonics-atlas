@@ -1,0 +1,24 @@
+# Layer map (template; assumptions only, no logic). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Generic gdsfactory layers keep their number and name; chip-specific layers take free numbers (80-99 is unused by the
+# generic PDK). Every desc names the evidence ([paper: ...] / [measured: px ...] / [assumed]).
+layers:
+  WG:        {layer: [1, 0],  src: generic, desc: "waveguide core [assumed]"}
+  SLAB90:    {layer: [3, 0],  src: generic, desc: "partial-etch slab [assumed]"}
+  HEATER:    {layer: [47, 0], src: generic, desc: "resistive heater (a resistor, not a net conductor) [assumed]"}
+  M1:        {layer: [41, 0], src: generic, desc: "first metal [assumed]"}
+  VIA1:      {layer: [44, 0], src: generic, desc: "via HEATER / M1 -> M2 [assumed]"}
+  M2:        {layer: [45, 0], src: generic, desc: "second metal [assumed]"}
+  VIA2:      {layer: [43, 0], src: generic, desc: "via M2 -> M3 [assumed]"}
+  M3:        {layer: [49, 0], src: generic, desc: "top metal: pads and routing [assumed]"}
+  PADOPEN:   {layer: [46, 0], src: generic, desc: "passivation opening over pads [assumed]"}
+  DIE:       {layer: [64, 0], src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)"}
+  TEXT:      {layer: [66, 0], src: generic, desc: "labels drawn as polygons"}
+  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# Electrical connectivity for checks.py: conductors in probe order (top metal first), via links [lower, via, upper].
+# HEATER is not a conductor: the two ends of a heater are distinct nets.
+connectivity:
+  conductors: [M3, M2, M1]
+  vias:
+    - [M1, VIA1, M2]
+    - [M2, VIA2, M3]

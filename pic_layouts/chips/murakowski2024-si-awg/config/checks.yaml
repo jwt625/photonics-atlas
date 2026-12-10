@@ -1,0 +1,28 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-10
+containers: '^(murakowski2024_si_awg|star_in|star_out|pd_bus|logos|row(0[1-9]|1[01]))$'   # top + 15 block cells (set explicitly)
+bends:
+  min_radius_um: 6.0               # [paper: Gehl et al., Opt. Express 25, 6320 (2017) p.4, r = 6 um; related design] route bends; spiral S-bends are larger
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+metal:                             # no metal on the pictured die (wafer pulled before metal, p.4)
+  min_spacing_um: 1.0              # [assumed]
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+ports:
+  optical_open_allow:
+    - pattern: '^star_in/input_wg\.o1$'
+      reason: >-
+        Free end of the input waveguide, drawn as far as the picture shows it (y 1770 px): the paper states a single
+        optical input (p.3) coupled with a polarization-maintaining fiber (p.5), but neither the picture nor the text
+        fixes the rest of the route or the coupler type.
+    - pattern: '^pd_bus/wg_pd_\d\d\.o2$'
+      reason: >-
+        Ends of the 51 output waveguides at the photodiode sites (paper p.3, 51 photodiodes; sites measured on Fig. 8).
+        The photodiodes are not functional on this wafer (no Ge, doping or metal, p.4) and no source fixes their plan
+        view, so they are not drawn.
+  electrical_open_allow: []

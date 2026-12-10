@@ -1,0 +1,47 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Liu et al., Light: Advanced Manufacturing 4, 13 (2023), Fig. 3(a) p.6, embedded image img_p06_12.png
+# (3346 x 1379 px), deskewed by 0.063 deg (picture.py) so that the straight waveguides are axis-aligned. All image px
+# below are px of the deskewed copy (same size, rotation about the image centre; shifts under 2 px at the corners).
+um_per_px: 0.9556                  # [estimate: 0.941-0.970] scale bar line; footprint consistent
+um_per_px_range: [0.941, 0.970]    # [estimate] bar length exact as drawn; +-1.5 % for the authors' bar placement
+method: >-
+  One strong line: the 200 um scale bar of Fig. 3(a) is a PDF vector overlay (not in the embedded image); its length
+  in image px follows from the image placement transform on page 6. The stated footprint (0.3 x 2.8 mm2) agrees when
+  read as the circuit from the leftmost loop to the last electrode. The electrode gap (5 um stated) is near the optical
+  resolution and is a weak check only (reads larger). No die edge is in the picture.
+date: 2026-12-09
+
+evidence:
+  - id: scale_bar
+    strength: strong
+    px: 209.29                     # [measured: PDF page 6 vector line 437.742-464.304 pt (butt caps) / 0.1269155 pt per image px]
+    physical_um: 200               # [paper: p.6 Fig. 3(a) scale bar]
+    implied_um_per_px: [0.941, 0.9556, 0.970]   # central exact; +-1.5 % [assumed] bar-drawing tolerance
+  - id: footprint_length
+    strength: consistency
+    px: 2941.6                     # [measured: leftmost loop x 60.2 px to last electrode right edge 3001.8 px]
+    physical_um: 2800              # [paper: p.1, p.2, p.8 footprint 0.3 x 2.8 mm2]; extent of the footprint [assumed]
+    implied_um_per_px: [0.935, 0.952, 0.969]    # 2.75-2.85 mm (two significant digits)
+  - id: footprint_height
+    strength: consistency
+    px: 307.1                      # [measured: bus row y 509.4 px to electrode bottom y 816.5 px]
+    physical_um: 300               # [paper: p.1 footprint]; extent [assumed]
+    implied_um_per_px: [0.81, 0.977, 1.14]       # 0.25-0.35 mm
+  - id: electrode_gap
+    strength: weak
+    px: 6.9                        # [measured: half-intensity gold edges, mean of 4 channels; waveguide line inside the gap]
+    physical_um: 5                 # [paper: p.5 d = 5 um]
+    implied_um_per_px: [0.55, 0.72, 0.9]          # not used: 5 um is near the optical resolution of the picture
+    note: disagrees; the narrow dark gap broadens at this resolution, so it is not a scale line
+
+image_px:
+  width: 3346                      # [measured]
+  height: 1379                     # [measured]
+die_px:                            # the picture frame: the die edges are not in the picture (no die outline is drawn)
+  x: [0, 3346]                     # [measured: picture frame]
+  y: [0, 1379]                     # [measured: picture frame]
+image:
+  path: references/fig3a_deskewed.png   # local, made by picture.py from the paper cache (not committed)
+  source: repo:references/eo/liu2023/figures/img_p06_12.png
+  deskew_deg: 0.063                # [measured: bus straight fit, slope 1.097e-3 (0.0629 deg) rms 0.16 px; modulator row 0.0619 deg]
+figure_bbox_px: [0, 0, 3346, 1379]

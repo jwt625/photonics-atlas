@@ -1,0 +1,252 @@
+---
+name: pic-layout-reconstruct
+description: Reconstruct a photonic integrated circuit as a hierarchical gdsfactory layout from a paper's die picture (or a die micrograph), backed by the paper's text - parameter sheet with locators, tagged netlist and schematic, scale from evidence intervals, cells from stated dimensions, placement and best-effort pixel patch, layout checks with negative tests, gdsjam LVS manifest, KLayout layer properties, Chips-tab entry, Hugging Face publication and gdsjam examples PR. Use when adding, revising or auditing a chip under pic_layouts/chips/, when changing the shared harness in pic_layouts/harness/, or when sizing agent waves for a reconstruction.
+---
+
+# PIC layout reconstruction (paper-backed)
+
+Deliverable per chip: a hierarchical GDS whose instances are the paper's components (instance name = netlist id), a
+netlist with provenance on every entry, a gdsjam LVS manifest (components, connections, schematic, nets) that
+cross-probes the GDS, a `.lyp`, an atlas Chips-tab entry, and the three files on Hugging Face `jwt625/gdsii`.
+It is a correspondence model, not a tape-out: the topology and dimensions come from the paper, the picture places
+them, and pixel fidelity is patched as far as the picture allows.
+
+Owner rule (2026-12-09): "block level paper backed but still best effort to patch pixel fidelity as possible. Most of
+these new PIC pictures are lower res and thus should take fewer agent waves."
+
+Reference build: the Infinera 1.6 Tb/s PIC (576 cells, 489 components, 329 connections, about 45 agent runs over 5
+waves), built in a separate project; only its atlas entry `pic_layouts/chips/infinera-1p6t/chip.yaml` lives here. It
+had no paper (a 19091 x 20000 px micrograph and a hand-traced component map); the harness here is its generalization
+and reproduces its published manifest and `.lyp` byte for byte (LVS with `--lenient`: strict mode flags 29 legacy
+findings; checks with `metal.floating_metal: info` for its 169 unlabelled metal islands).
+
+## Files
+
+| Path | What | Owner |
+|---|---|---|
+| `pic_layouts/harness/` | shared package (`__init__.py` lists the modules), `CONVENTIONS.md` (tags, frame, layers, names, ports, checks) | coordinator only; agents request changes |
+| `pic_layouts/harness/templates/` | `config/*.yaml` and `netlist.yaml` to copy (a toy chip, built by the tests) | coordinator |
+| `pic_layouts/chips/<slug>/chip.yaml` | atlas entry, fields in `pic_layouts/SCHEMA.md` | coordinator |
+| `pic_layouts/chips/<slug>/netlist.yaml` | blocks, instances, ports, connections, stated counts, nets (schema `pic-netlist/2`, reference in `harness/schematic.py`); repeated structures from a committed `netlist_gen.py` | netlist agent, then coordinator |
+| `pic_layouts/chips/<slug>/params.md` | parameter sheet: every value with its locator and tag | intake agent |
+| `pic_layouts/chips/<slug>/config/*.yaml` | scale, layers, render, checks, lvs, lyp; `cells.yaml` (dimensions, um) and `placement.yaml` (anchors, image px) | one file (or top-level section) per agent |
+| `pic_layouts/chips/<slug>/cells/`, `blocks/`, `build.py` | unit cells, block cells, top assembly (`main()`, package-relative imports) | one module per agent |
+| `pic_layouts/chips/<slug>/negtests.py` | negative tests of the checks (`harness/negtest.py` cases) | structure agent |
+| `pic_layouts/chips/<slug>/outputs/`, `references/` | GDS, manifest, figures; local pictures and tiles | not committed |
+| `app/static/pic_layouts/<slug>/` | `layout.png` preview, web micrograph | coordinator |
+| `tests/test_pic_layouts_harness.py`, `tests/test_pic_layouts_frame.py`, `tests/pic_layouts_toy.py` | harness tests on the template chip | coordinator |
+
+Environment: `uv sync --extra layout --extra dev --inexact` (`--inexact` keeps packages installed outside the lock,
+such as the fetch extra). Run from the repository root. The one way to build and verify a chip is the runner:
+`uv run python -m pic_layouts.harness.run --chip pic_layouts/chips/<slug> build|checks|lvs|lyp|preview|negtests|all`
+(build imports `pic_layouts.chips.<slug>.build` with importlib, so relative imports work with a hyphenated slug; logs
+`<chip>/.scratch/run_<step>_<ts>.log`). Single modules: `uv run python -m pic_layouts.harness.<module> --chip ...`. Paper inputs (read-only): `references/<paper_id>/text.md` (`<!-- page N -->`),
+`figures/page_NN.png`, `img_pNN_k.png`; EO papers under `references/eo/<paper_id>/`. Atlas rows:
+`data/components/components.csv` and `component_metrics.csv` (filter by `source_id`, e.g. `eo:liu2023`).
+
+## Owner rules
+
+- Never invent. A value the paper or the picture does not fix is `[assumed]` with its reason (gdsfactory default,
+  typical value) or omitted. A plan view the source does not fix is withheld, not drawn dashed as a guess.
+- Components, not pixels: identify each device and build it from gdsfactory cells with parameters; never trace
+  outlines or edge maps into polygons. Identity matters more than outline fit (a rectangular grating coupler that
+  fits a dark square is still wrong if the paper says focusing).
+- Strongest evidence wins: `[paper]` > `[atlas]` > `[measured]` > `[estimate]` > `[assumed]` (CONVENTIONS.md).
+- User-facing text (chip.yaml, figure headers, schematic labels, manifest names and notes) in plain words and real
+  citations: no decision ids, DevLog references, internal ids, agent or wave names.
+- No absolute local paths, personal data or emoji in committed files. ISO dates.
+- Micrographs are published as a web copy with credit and figure locator, hidden by default in the Chips tab (owner
+  2026-12-09: "publish but ugraph off by default, and show the gds2 layout instead"); record the license as printed in
+  the paper in `chip.yaml` `micrograph.license`. Full-resolution pictures, tiles and crops stay local.
+- Render only when asked or at an inspection point; one figure per question, looked at before it is cited.
+
+## Workflow
+
+Each step lists its output; the coordinator records decisions and progress in the chip's DevLog.
+
+### a. Paper intake and parameter sheet
+Read the whole `text.md` (methods, captions, supplement, references to companion papers) and look at every figure that
+shows the chip. Write `params.md`: one row per value (quantity, value, unit, locator `p.N Fig/Table/eq`, tag), plus
+the atlas rows from the same paper (`[atlas: component_id]`) and values from a companion paper of the same group
+(tagged `[paper: <citation> p.N]`, flagged as related, not this chip). List what the paper does not state (bend
+radius, pad size, grating period, layer stack) and the die figure: page, image file, native px, scale bar, license.
+
+### b. Netlist
+`netlist.yaml` from the paper's block diagram and text: blocks (subsystems), instances (one per component the paper
+names or counts), ports, optical and electrical connections. Every entry has `source`: `[paper: p.3 Fig. 1(b)]` for
+stated topology, `[measured: ...]` for links only the picture shows, `[assumed]` for links neither shows (say why).
+Validator errors (pic-netlist/2; /1 files get the same rules): block / instance cycles, ids with dots or differing
+only in case, an optical port in two connections, an electrical connection on an optical port (or the reverse),
+`[paper]` without a page locator, `[assumed]` without its reason. Described-but-not-drawn components carry
+`withheld: <reason>` (no layout, LVS match none with the reason); aggregates carry `count: N`. Stated counts are hard
+constraints: `stated_counts:` (kind -> count, selector category / ids regex, source with locator; checked by the
+validator and the LVS export, tabled in report.md). Expected electrical nets: `nets:` (instance-path qualified
+NET_LABEL names; checks and LVS compare them). A leaf shared by repeated block copies gets the joined id
+`<block>_<leaf>`. Repeated structures: write netlist.yaml from a committed generator (`netlist_gen.py`, "generated, do
+not edit" header); the schema has no repeat construct. Give each functional block an `at` hint only when the automatic
+band layout misplaces it (band heights follow symbol heights). Check: `uv run python -m pic_layouts.harness.schematic
+<netlist> --svg <scratch>.svg [--png <scratch>.png]` (0 errors, 0 warnings) and look at it.
+
+### c. Scale (evidence intervals)
+One knob, `config/scale.yaml` `um_per_px`. For each evidence line compute an implied interval (physical size /
+measured px, with both errors): scale bar > stated die size > stated device lengths (MMI, ring diameter, electrode
+length) > pad and bond-wire standards (assumed physical sizes). Intersect the strong lines; weaker ones are
+consistency checks. Record central value, range and every line in `evidence:`. Measure on the full-resolution figure
+(half-intensity edge crossings), never on a page render when the embedded image exists. Scale bars drawn as PDF vector
+lines over the figure are absent from the extracted image: `pdfscale PDF --page N --image-name img_pNN_k.png` gives
+their length in image px. A tilted picture: `scale.yaml` `rotation_deg` (CCW on screen, PIL sign) or a deskewed copy
+(`tiles deskew SRC OUT --deg D`, then rotation_deg 0); every picture read must be exactly `image_px`.
+
+### c2. Enhancement per figure
+Before identification, make an enhanced reading copy of each figure (`enhance --chip <dir> --out <png>`: percentile
+stretch, optional CLAHE, gamma, unsharp; `--bbox ... --scale S` for a crop). Measure positions on it, never
+intensities; `render --picture <png>` compares against it.
+
+### d. Component identification
+Locate every netlist instance on the picture: `bbox_px` and `conf: L` (located) or `I` (inferred). `bbox_px` is
+measured on the picture, never copied back from the build output; a conf I box may come from paper dimensions placed
+at measured anchors (say so in the source). Classify by function and the paper's words first, shape second.
+Unlocatable instances stay in the netlist without a box. Count check: `stated_counts` against the instances.
+
+### e. Cells and hierarchy
+One parametric `@gf.cell` per component family; parameters from `params.md` (tag in the docstring or config),
+gdsfactory defaults where unstated (`[assumed] gdsfactory default`). Hierarchy = netlist blocks: top cell (= `chip.id`),
+block cells, unit cells. Instance names = netlist ids (`c.add_ref(cell, name=id)`), so the LVS export matches them
+exactly. Repeated blocks are one cell instanced (mirrored where the picture is mirrored) with per-instance parameters.
+Ports named per CONVENTIONS.md; block ports are the seams between agents and are listed in the block docstring.
+Dimensions (um, tagged) go in `config/cells.yaml`, picture anchors (image px, measured) in `config/placement.yaml`
+(templates in `harness/templates/config/`).
+
+### f. Placement, then best-effort pixel patch
+Place blocks and cells at measured anchors (px through `geom`), route with gdsfactory routing fitted to the band
+centres on the picture. Then patch: compare (`render --compare`, picture | layout | overlay) region by region and fix
+what the picture resolves (positions, lengths, bend radii, pad rows, metal fields), each fix with its measurement.
+Stop where the picture stops resolving a feature: unresolved features keep paper or default values.
+At 1-10 um/px (typical paper figures) a waveguide is sub-pixel: place by band centre, never fit widths to blur.
+Render classes with `grow_px` close narrow gaps in the default panels: judge gaps and widths on `--no-grow` or `--roi`.
+
+### g. Checks and negative tests
+`checks --chip <dir> <gds>` must pass: WG overlaps 0, optical ports mated (equal widths within `ports.width_tol_um`)
+or allowlisted, `port_groups` intact, metal SHORT / split / OPEN / FLOATING / SPACING / HEATER contact 0, expected
+`nets` present and no extra, unlabelled floating islands allowlisted by box or declared `floating_metal: info` with a
+reason, electrical ports on metal, bends at or above the minimum or excepted. Port findings (unmated, width) count
+under `ports`. Startup errors, no silent defaults: missing `containers`, an allowlist entry without `reason`, a bad
+layers.yaml, a picture not `image_px`, no `die_px`. Layers absent from layers.yaml are skipped (info). Every entry
+reports its use count; unused entries warn. `checks --selftest` (62 cases, about 3 s) must pass after any harness
+change. A new failure class found by an audit gets a negative self-test case first, then the fix.
+Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip: negative tests run `--only <class>`.
+`negtests.py` lists `negtest.Case(tag, expect, note, edit)` with edits on a GDS copy (`delete_instance` with prune,
+`move`, `rename`, `delete_label`, `move_label`, `add_box`, `cut_metal`) or a config copy; `run_cases` writes copies to
+`<chip>/.scratch/negtests/`, removes them when every case is caught (logs stay) and keeps them when one is not.
+
+### h. LVS export and schematic
+Fill `config/lvs.yaml` (template), registry and schematic `source: netlist`. `lvs_export --chip <dir>` writes the
+manifest, `golden_paths.json` and `report.md`, then checks. Strict by default (exit 1): `none` that is not
+`withheld`, a withheld id found in the GDS, `exact` with more than one path, `exact` on a conf L box with IoU below
+`iou_low_note`, a block with not all member paths inside, expected nets missing or extra; always errors: ids colliding
+ignoring case, `stated_counts` mismatches, a polygon over 8190 vertices (GDSII XY limit). `--lenient` reports the
+strict findings as warnings (legacy builds only), `--check` verifies without writing. `generatedAt`: `--date`, else
+`provenance.generated_at`, else the date in `published_gds_name`; never today, so reruns are byte-identical. Target:
+every drawn instance `exact`; `alias` only with a note; `geometry` (picture box IoU) a fallback. Look at the schematic
+in the report and in gdsjam. Net names come from NET_LABEL texts on metal.
+
+### i. Previews and chip.yaml
+`lyp --chip <dir>` writes, `--check` verifies the file against the config without rewriting it (KLayout round
+trip). Preview: `run ... preview` (`pic_layouts/render_preview.py <gds> <lyp> <png>`, layout aspect by default,
+`--square` for 1600 x 1600). Web micrograph: `tiles web <src>
+app/static/pic_layouts/<slug>/micrograph.jpg` (at most 4096 px, quality 80). `chip.yaml` per `pic_layouts/SCHEMA.md`
+(citation, `paper_id`, scale and die notes with ranges, counts from the manifest, files, credit); then
+`uv run python scripts/build_pic_layouts.py --check`.
+
+### j. Audit and coordinator check (before anything is published)
+Fresh-context audit agents, read-only, two lenses (fidelity; structure), each writing a report with severities:
+- Fidelity: netlist against the paper (every stated count and dimension, locators open to the cited page), component
+  identities, placement against the picture at 1:1 crops, withheld items not drawn, plain-word text.
+- Structure: build determinism (two builds, XOR 0), checks and self-test rerun, negative tests of the checker on this
+  chip (break a via, swap a label, shift a port), manifest against the GDS, no paths / ids / emoji in committed files.
+The coordinator confirms each high finding itself before a fix wave, rules on the rest in the DevLog, and reruns the
+checks, LVS export and figures after the fixes. Expect findings: both Infinera audit rounds and both history-showcase
+pilots came back with real errors.
+
+### k. Publish and gdsjam examples PR
+Names: `<slug>_layout_<YYYYMMDD>.{gds,lvs.json,lyp}` (`lvs.yaml` `published_gds_name`, `lyp.yaml` `hf_name`; the
+manifest's `design.gdsFile` must name the GDS). `publish --chip <dir> stage --date YYYY-MM-DD` (lyp.yaml required;
+the names must carry that date) copies the three files to `outputs/publish/` and records size, sha256 and source;
+upload with the printed `hf upload` command after the coordinator's acceptance and the owner's go; then `publish
+--chip <dir> verify` (fails when the build changed since staging; each resolve URL: HTTP 200, same size, same sha256;
+404 and network errors are FAIL lines) and record the commit and hashes in the DevLog. A changed layout or manifest is published under a new date.
+gdsjam examples: branch + PR in the gdsjam repo adding the chip to `src/lib/examples/examples.ts` (`url`, `lvsUrl`,
+`lypUrl`, `license`, `attribution`, `sourceUrl`, `fileSizeMB`, `folder: "photonics/reconstructions"`, preview); the
+owner merges and tags the release. Then set `gdsjam_example_id` in `chip.yaml`.
+
+## Agent waves
+
+Size the waves by what the picture resolves, not by chip complexity alone. Concurrency at most 10.
+
+| Picture | Typical | Waves |
+|---|---|---|
+| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits |
+| Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry |
+| Die micrograph above 10k px, under 1 um/px | Infinera class | 5 waves: scale + catalog; unit cells by family; blocks; chip + routing + metal by region + fill; two audit rounds with fix waves. About 45 runs |
+
+Revise the paper-figure sizing after each chip.
+Each agent gets: the chip folder, the files it owns, the block ports it must meet (names, positions in px), the
+relevant `params.md` rows, the commands to verify, and the rule to stop at the picture's resolution.
+
+## Acceptance per level
+
+- Unit cell: gdsfactory cells or primitives, no traced polygons; parameters tagged; compared with its reference
+  instance and one other instance on the picture; gallery PNG in `outputs/cells/`.
+- Block: all instances placed at measured transforms; internal optical ports mated; WG overlap 0; block checks pass;
+  one region figure against the picture.
+- Chip: all optical ports mated except stated I/O; checks pass; LVS export 0 errors with every netlist instance
+  mapped; full-die compare; three or more region figures of different kinds; counts equal the paper's.
+
+## Common pitfalls
+
+- Metal net identity: a heater is a resistor, so its two ends are two nets with two label names; HEATER is not a
+  conductor in `connectivity`.
+- Missing vias that pass every check: on Infinera 16 tuner tabs ended in M2 under pad M3 without VIA2. Unlabelled nets
+  hid it until the checker gave every electrical port an automatic net identity (OPEN terminal class). Label nets, and
+  scan a whole class of device once one instance shows the defect.
+- Mirrored cells: a mirrored copy (TM = mirrored TE) swaps left and right labels, port names and pad order. Check
+  labels and net names per copy, and place text so it reads after mirroring.
+- Bend minimum vs measured: the project minimum (Infinera 381 px = 110.5 um) did not hold everywhere (292-323 px
+  bundles). Keep the minimum; add measured exceptions per route with both path and cell filters; an unresolvable bend
+  may rest on an estimate only with that reason stated.
+- Seams between agents: explicit block port names and boundaries (Infinera split metal at x 5700 / 9900); a trace that
+  straddles a boundary gets one owner by decision.
+- Shared walls and frames drawn twice (two blocks both drawing a trench wall): one owner per shared feature.
+- A box on the picture (map registry, annotation box) is not a measurement; die box and anchors come from scale.yaml
+  and measured edges.
+- Silent fallbacks (missing config read as a default, a failed module skipped in the build) hide errors: raise.
+- Page renders vs embedded images: measure on the embedded full-resolution image; page renders resample.
+- Annotation overlays on paper figures (white block boxes, labels, arrows) are not chip features.
+- Render pitfalls: a slab drawn above grating teeth hides them; an upscaled native render cannot show sub-pixel
+  features; region figures render the GDS at the target zoom with true geometry.
+- gdsfactory: `grating_coupler_rectangular` ignores its width arguments when given a CrossSection object; pass a
+  cross-section name or check the drawn widths.
+- GDSII BOUNDARY holds at most 8190 vertices; long spirals or smooth outlines above it must be split (gdsfactory /
+  KLayout split above 8000 points on write unless multi-XY records are enabled); the LVS export fails on them.
+- KLayout texts: setting `Shape.text_dtrans` on a centred text dropped its position (0.30.5); copy `dtext`, set x / y,
+  assign back (`negtest.move_label`).
+
+## Commands
+
+```sh
+uv run python -m pic_layouts.harness.run --chip <chip> all [--lenient] [--date YYYY-MM-DD]   # or single steps
+uv run python -m pic_layouts.harness.schematic <netlist.yaml> --svg <out.svg> [--png <out.png>] --json <out.json>
+uv run python -m pic_layouts.harness.pdfscale <pdf> --page N --image-name img_pNN_k.png         # vector scale bars
+uv run python -m pic_layouts.harness.enhance --chip <chip> --out <png> [--bbox x0 y0 x1 y1 --scale 2] [--clahe]
+uv run python -m pic_layouts.harness.tiles make <picture> <chip>/references/tiles      # large pictures only
+uv run python -m pic_layouts.harness.tiles deskew <src> <out> --deg D
+uv run python -m pic_layouts.harness.tiles crop --chip <chip> x0 y0 x1 y1 --scale 2 --out <png> [--picture P]
+uv run python -m pic_layouts.harness.render --chip <chip> <gds> --bbox x0 y0 x1 y1 --scale 2 --compare --out <png>
+uv run python -m pic_layouts.harness.render --chip <chip> <gds> --die-compare --out <png> [--picture P]
+uv run python -m pic_layouts.harness.checks --chip <chip> <gds> [--only wg,optical,metal,ports,bends]
+uv run python -m pic_layouts.harness.checks --selftest
+uv run python -m pic_layouts.harness.lvs_export --chip <chip> [--check] [--lenient] [--date D]
+uv run python -m pic_layouts.harness.lyp --chip <chip> [--check]
+uv run python -m pic_layouts.harness.publish --chip <chip> stage --date YYYY-MM-DD | verify
+uv run pytest tests/test_pic_layouts_harness.py tests/test_pic_layouts_frame.py
+```

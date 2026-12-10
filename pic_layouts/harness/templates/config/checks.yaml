@@ -1,0 +1,30 @@
+# Check settings (template; assumptions and allowlists only). Reader: pic_layouts/harness/checks.py.
+# Every allowlist or exception entry carries a reason with its evidence tag (checked at startup: an entry without one
+# is an error, as is a missing `containers`). Layers absent from layers.yaml are skipped with an info line. Instance paths are relative to the
+# checked top (instance name where set, else <cell>#<k>; [j] per array element).
+date: 2026-01-01
+containers: '^(toy_tx|src|mzm|out)$'   # regex on cell names whose children are checked as siblings (top + blocks)
+bends:
+  min_radius_um: 10.0              # [paper: p.N] or [measured: smallest bend on the picture]; or min_radius_from
+  # min_radius_from: {file: cells.yaml, key: [xsection, radius_px], unit: px}
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed] rounding of radii stored by different modules
+  exceptions: []                   # {path: regex, cell: regex, min_radius_um, reason}; device-internal arcs only
+metal:
+  min_spacing_um: 1.0              # [assumed] smallest intended gap between islands of one metal layer
+  heater_contact_cluster_um: 2.0   # [assumed] vias closer than this are one heater contact place
+  device_joins: []                 # {cell, path, ports: [...], reason}: ports one node through the device itself
+  device_same_net: []              # {cell, path, ports: regex, reason}: separate in the cell, one net by design
+  floating_metal_allow: []         # {bbox_px: [x0, y0, x1, y1] image px, reason}: islands with no label and no terminal
+                                   # that are meant to float (fill, alignment marks, unrouted pads seen on the picture)
+  # floating_metal: info           # whole chip: report floating islands as info only (default: issue); needs
+  # floating_metal_reason: "[measured] 169 unlabelled islands are dummy fill on the picture"
+ports:
+  width_tol_um: 0.001              # [assumed] mated optical ports must have equal widths within this
+  optical_open_allow: []           # {pattern: regex on <container>/<instance>.<port>, reason}
+  electrical_open_allow:           # {pattern: regex on <path>.<port>, reason}; every entry needs a reason
+    - {pattern: '^mzm/pad_(top|bot)\.e2$', reason: "[assumed] toy: second pad terminal left for the probe needle"}
+  port_groups: []                  # {cell: regex, groups: [[o1, o2], [o3]], separate: false, reason}: ports of one
+                                   # group lie on one WG polygon; separate: true = different groups must not share one

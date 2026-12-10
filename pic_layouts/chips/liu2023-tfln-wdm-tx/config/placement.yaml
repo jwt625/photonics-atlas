@@ -1,0 +1,96 @@
+# Placement anchors in image px of the deskewed picture (config/scale.yaml). Readers: blocks/plan.py (layout),
+# netlist_gen.py (picture boxes of the netlist instances). Measurements: line centroids, half-intensity edges, circle
+# fits and line-darkness profiles on the deskewed picture.
+date: 2026-12-10
+
+rows:
+  bus_a_y: 509.4                    # [measured: centroid of the straight bus between stages, 4 spans, rms 0.16 px]
+  mod_a_y: 704.7                    # [measured: loop bottom 704.9 px and electrode gap centre 704.65 px]
+  # B rows: A row + 2.8 um (wa1/2 + wg1 + wb1/2) [paper: p.4]; loop ends measured 3.2 px below A
+  # One bend radius for every bend: the loop radius fixed by the rows, R = (mod_a_y - bus_b_y) / 2 = 96.2 px = 91.9 um
+  # [measured]; the circle fits below give 93.3-98.7 px (fit rms under 0.7 px, no Euler-type curvature change resolved).
+
+channels:                           # per channel 1-4
+  # tangent x of the loop / input bend fits (mean of the two): the vertical-to-horizontal joint of the bends
+  # [measured: circle fits]
+  tangent_x: [156.5, 953.8, 1752.9, 2559.8]
+  # end of L23 of the mode (de)multiplexers: sharp drop of the integrated line darkness (A and B rows, 15 px band)
+  # where waveguide B ends [measured: L23 end, line darkness drop; step 76-92 counts, bus-row noise 10-21]. Bus and
+  # modulator rows agree to 1 px; the layout uses the mean (both mode (de)multiplexers of a channel share x).
+  l23_end_x_bus: [408.5, 1205.5, 2007.5, 2811.5]
+  l23_end_x_mod: [407.5, 1205.5, 2006.5, 2810.5]
+  # electrode outer box per channel [x0, x1] and common y outer edges [measured: half-intensity gold edges]
+  electrode_x: [[428.1, 593.8], [1225.35, 1393.35], [2026.95, 2195.9], [2831.95, 3001.75]]
+  electrode_y_top: 592.65           # [measured: mean of 4 upper electrodes, spread 0.5 px]
+  electrode_y_bottom: 816.5         # [measured: mean of 4 lower electrodes, spread 0.7 px]
+  # grating coupler centres (x, y) [measured: half-intensity box centres of the grating regions]
+  gc_input: [[60.3, 1303.9], [856.8, 1304.2], [1657.4, 1304.3], [2463.0, 1304.8]]
+  gc_through: [[767.6, 1087.6], [1566.0, 1087.8], [2369.7, 1088.0], [3174.8, 1087.9]]
+
+# Start of each grating after the L23 end: least-squares fit of the Gaussian apodization envelope (b = 10, length
+# N x period) plus a linear baseline to the line darkness (line rows minus rows 3-5 px either side)
+# [measured: apodization-envelope fit]. Filter MWG, bus row: 20.5 / 31.0 / 30.5 / 16.0 px for stages 1-4 (fit window
+# end +300 px; +250 px gives 20.5 / 24.5 / 25.0 / 28.5); residual within 5 % of the minimum over 8-41.5 px, zero
+# excluded on all four. FP cavity, inside the electrode gap (two N 180 reflectors, Lwg 20 um): 9.5 / 6.5 / 6.0 / 9.5 px,
+# 5 % band 2.5-14.5 px. One value per row type (same design on every channel): the channel mean. Fig. 1(b, c) draw the
+# gratings adjacent to the mode (de)multiplexer without a dimension; set both to 0 for that reading.
+grating_gap_px:
+  filter: 24.5
+  modulator: 7.9
+
+gc_output: [60.7, 20.2]             # [measured: half-intensity box centre]
+gc_bus_end: [3302.0, 1305.0]        # [measured: half-intensity box centre]
+
+marks:                              # centres of the small gold-coloured squares [measured: colour-deviation boxes]
+  - [443.5, 425.0]
+  - [934.0, 425.0]
+  - [2044.5, 425.5]
+  - [2535.5, 426.0]
+  - [443.5, 915.0]
+  - [934.5, 915.5]
+  - [2044.5, 916.0]
+  - [2535.5, 916.5]
+
+# Picture features read only by netlist_gen.py (bbox_px of located instances); not used by the layout.
+features:
+  # circle fits of the 14 bends: centre, radius, rms (px) [measured: dark-line centroids, 139-328 points per bend]
+  bend_fits:
+    out_bend: {cx: 154.2, cy: 415.43, r: 93.34, rms: 0.25}
+    loop1:    {cx: 156.32, cy: 608.72, r: 96.15, rms: 0.39}
+    inbend1:  {cx: 156.6, cy: 804.17, r: 96.44, rms: 0.4}
+    thru1:    {cx: 669.89, cy: 802.29, r: 98.32, rms: 0.38}
+    loop2:    {cx: 953.29, cy: 608.62, r: 96.12, rms: 0.26}
+    inbend2:  {cx: 954.33, cy: 805.04, r: 97.45, rms: 0.36}
+    thru2:    {cx: 1468.95, cy: 801.66, r: 97.65, rms: 0.49}
+    loop3:    {cx: 1752.53, cy: 608.7, r: 94.83, rms: 0.41}
+    inbend3:  {cx: 1753.24, cy: 804.51, r: 95.67, rms: 0.44}
+    thru3:    {cx: 2271.71, cy: 802.35, r: 98.43, rms: 0.33}
+    loop4:    {cx: 2559.22, cy: 608.68, r: 95.92, rms: 0.28}
+    inbend4:  {cx: 2560.3, cy: 804.86, r: 97.15, rms: 0.34}
+    thru4:    {cx: 3078.94, cy: 801.11, r: 96.41, rms: 0.51}
+    bus_end:  {cx: 3204.82, cy: 607.49, r: 98.67, rms: 0.66}
+  # electrode boxes [x0, y0, x1, y1], channel 1 upper, channel 1 lower, ... [measured: half-intensity gold edges]
+  electrode_boxes:
+    - [428.0, 592.78, 593.72, 701.19]
+    - [428.22, 708.09, 593.87, 816.71]
+    - [1225.26, 592.88, 1393.47, 701.57]
+    - [1225.44, 707.95, 1393.16, 816.03]
+    - [2026.77, 592.44, 2195.93, 701.2]
+    - [2027.07, 707.85, 2195.94, 816.7]
+    - [2831.97, 592.54, 3001.77, 701.6]
+    - [2831.94, 707.51, 3001.69, 816.6]
+  # square boxes [x0, y0, x1, y1] in the order of `marks` [measured: colour-deviation boxes, blur included]
+  mark_boxes:
+    - [434.5, 416.5, 452.5, 433.5]
+    - [925.5, 416.5, 942.5, 433.5]
+    - [2035.5, 416.5, 2053.5, 434.5]
+    - [2526.5, 417.5, 2544.5, 434.5]
+    - [434.5, 906.5, 452.5, 923.5]
+    - [925.5, 906.5, 943.5, 924.5]
+    - [2035.5, 907.5, 2053.5, 924.5]
+    - [2526.5, 907.5, 2544.5, 925.5]
+  # grating coupler on the picture: grating width, grating length, taper length (px) [measured: half-maximum width,
+  # 10 couplers; grating region; width profiles along 3 routes]
+  gc_px: {width: 17.2, grating_length: 21.4, taper_length: 258.0}
+  waveguide_px: 2.9                 # [measured: dark-line full width at half maximum, 106 cuts on 8 vertical routes and
+                                    # the bus, median 2.9 px, 10-90 % 2.3-3.6 px]

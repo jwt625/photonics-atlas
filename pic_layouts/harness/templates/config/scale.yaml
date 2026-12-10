@@ -1,0 +1,35 @@
+# Picture frame and scale (template). Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Image px: full-resolution display-orientation px of the chip picture (x right, y down); measurements stay in raw px.
+# GDS um: origin at the image bottom-left corner, x right, y up: x_um = x_px * s, y_um = (H - y_px) * s, s = um_per_px,
+# after rotating the raw point about the image centre by rotation_deg (below). Never hard-code s.
+# Every picture read for the chip (image.path, the tiles manifest, `render --picture`) must be exactly image_px.
+# Evidence, strongest first: scale bar > stated die size > stated device lengths > pad / bond-wire standards.
+# Scale bar drawn as a PDF vector line over the figure: uv run python -m pic_layouts.harness.pdfscale PDF --image-name F
+# Intersect the implied intervals; give the central value and the range. Placeholder values below.
+um_per_px: 0.5                     # [estimate: 0.45-0.55] central value of the intersected evidence intervals
+um_per_px_range: [0.45, 0.55]      # [estimate] likely range
+method: >-
+  Placeholder: state which evidence lines were intersected and which are consistency checks only.
+date: 2026-01-01                   # ISO date of the estimate
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: scale_bar
+    strength: strong
+    px: 400                        # [measured: bar end-to-end on the full-res picture, half-intensity crossings]
+    physical_um: 200               # [paper: p.N Fig. X scale bar]
+    implied_um_per_px: [0.49, 0.5, 0.51]
+
+image_px:                          # full-resolution picture size (EXIF orientation applied); pictures must match
+  width: 4000                      # [measured]
+  height: 3000                     # [measured]
+die_px:                            # required die box (raw image px); `die_px: whole_image` = the full picture
+  x: [100, 3900]                   # [measured: left / right edge half-step crossings]
+  y: [100, 2900]                   # [measured]
+rotation_deg: 0                    # optional (default 0): degrees CCW on screen by which the picture must be rotated
+                                   # about its centre (W/2, H/2) to match the layout axes; sign of PIL Image.rotate.
+                                   # E.g. a picture turned 0.06 deg clockwise -> 0.06. Alternative: a deskewed copy
+                                   # (tiles deskew SRC OUT --deg D), measured with rotation_deg 0.
+image:                             # optional; "repo:" prefix = repository-relative, otherwise chip-relative
+  path: references/figure.png      # local picture (not committed when the license does not allow it)
+  tiles: references/tiles          # optional tiles made by tiles.py (manifest.json, overview_8x.png)
+figure_bbox_px: [0, 0, 4000, 3000] # optional window of the full-die compare figure (default: die box)

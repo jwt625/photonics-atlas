@@ -1,0 +1,99 @@
+# Conventions (reconstructed PIC layouts)
+
+Shared by every chip under `pic_layouts/chips/<slug>/`. Workflow: `.claude/skills/pic-layout-reconstruct/SKILL.md`.
+Environment: `uv sync --extra layout --extra dev --inexact` (gdsfactory 9.23.0, kfactory 2.1.0, klayout 0.30.5,
+gdstk 0.9.61). Run from the repository root: `uv run python -m pic_layouts.harness.<module> --chip pic_layouts/chips/<slug> ...`.
+
+## Provenance tags
+Every value in `config/*.yaml`, `netlist.yaml` and cell docstrings carries the strongest tag that applies:
+
+| Tag | Meaning | Example |
+|---|---|---|
+| `[paper: p.N Fig/Table/eq]` | Stated by the source paper at that locator | `[paper: p.3 Fig. 2(b)]`, `[paper: p.5 Table 1]` |
+| `[atlas: component_id]` | A component row in this atlas (itself sourced) | `[atlas: cmp_...]` in config only, never in UI text |
+| `[measured: how]` | Measured on the picture: what, where (px), how | `[measured: 9x9 median at (1200, 340)]` |
+| `[estimate: range]` | Derived from measured and assumed values, with its range | `[estimate: 0.26-0.32 um/px]` |
+| `[assumed]` | Chosen, not seen: gdsfactory default, typical value; say why | `[assumed] gdsfactory strip 0.5 um` |
+
+A plan view the source does not fix is withheld, not drawn as a guess. Unstated dimensions use gdsfactory defaults,
+tagged `[assumed]`.
+
+## Units and frame
+- Image px: full-resolution display-orientation px of the chip picture, x right, y down. All picture measurements are
+  taken and stored in image px.
+- GDS um: origin at the image bottom-left corner, x right, y up: `x_um = x_px * s`, `y_um = (H - y_px) * s`,
+  `s = um_per_px` from `config/scale.yaml` (the one knob; no fallback). Convert only through `chipcfg.Frame` /
+  `geom` (`px_to_um`, `pts_px_to_um`, `bbox_px_to_um`, `len_px_to_um` and inverses). Never hard-code `s`.
+- Rotation: degrees CCW on screen. Port orientation: gdsfactory convention, 0 = east, 90 = north on screen.
+- Picture tilt: `scale.yaml` `rotation_deg` (CCW on screen about the image centre, PIL `Image.rotate` sign; `Frame`
+  applies it before the px -> um map), or a deskewed copy (`tiles deskew`) measured with rotation_deg 0.
+- Die box: `scale.yaml` `die_px` (single source; required, `whole_image` allowed). Every picture read (image.path,
+  tiles, `--picture`) must be exactly `image_px`; pictures above 100 Mpx are read through tiles only.
+
+## Config files (`config/`, assumptions only, no logic)
+| File | Reader | Holds |
+|---|---|---|
+| `scale.yaml` | chipcfg | `um_per_px` + range + evidence, `image_px`, `die_px`, `rotation_deg`, `image` (path, tiles), `figure_bbox_px` |
+| `layers.yaml` | chipcfg, checks, lyp | layer map; `connectivity` (conductors, vias); validated at checks startup; list only drawn layers |
+| `render.yaml` | render, lyp | background, render classes (color, alpha, grow_px), `no_edge_classes` |
+| `checks.yaml` | checks | `containers` regex (required), `bends`, `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
+| `lvs.yaml` | lvs_export, publish | GDS, top cell, registry / schematic source, names, provenance (`generated_at`), golden paths |
+| `lyp.yaml` | lyp, publish | KLayout layer properties: groups, patterns, visibility, output names (`output`, `hf_name`); required for publish |
+| `cells.yaml` | the chip's cells | unit-cell dimensions in um, each tagged (template pattern) |
+| `placement.yaml` | the chip's blocks / plan, netlist generator | anchors in image px, each `[measured: how]`; never values read back from the build |
+
+Templates: `pic_layouts/harness/templates/config/*.yaml` and `templates/netlist.yaml` (a toy chip the tests build).
+Paths in config: chip-relative, or `repo:` + repository-relative. No absolute local paths in committed files.
+
+## Layers
+Generic gdsfactory layers keep their number and name (WG 1/0, SLAB90 3/0, HEATER 47/0, M1 41/0, VIA1 44/0, M2 45/0,
+VIA2 43/0, M3 49/0, PADOPEN 46/0, TEXT 66/0, DIE = FLOORPLAN 64/0). Chip-specific layers take 80-99 (unused by the
+generic PDK). NET_LABEL 90/0 holds net-name texts for the checks and the LVS nets list. Adding a layer means a
+`layers.yaml` entry, a `render.yaml` class and a `lyp.yaml` entry.
+
+## Names and ports
+- Instance names = netlist ids: `c.add_ref(cell, name="<netlist id>")`. The LVS export then matches exactly (and
+  strict mode requires one path per id); anything else needs a `gds_path` in the netlist or an alias table. Ids:
+  letters, digits, `_`, `-`; no dots; unique ignoring case. A leaf repeated inside copies of one block cell gets the
+  joined id `<block instance>_<leaf>` in the netlist and the GDS.
+- Netlist (`pic-netlist/2`): `withheld: <reason>` for components the source describes but does not fix in plan view
+  (no layout), `count: N` for aggregates, `stated_counts` (the paper's counts, checked), `nets` (expected NET_LABEL
+  names). Repeated structures come from a committed generator script in the chip folder, not hand-copied entries.
+- Build: `build.py` with `main()` (argparse defaults) and package-relative imports, run through
+  `python -m pic_layouts.harness.run --chip <chip> build` (importlib, so hyphenated slugs work). New chips: no
+  `sys.path` edits (a chip-local `cells` module name would collide across chips in one process).
+- Unit cells `<family>_<variant>` (lower snake case, `@gf.cell`); block (subsystem) cells match the `checks.yaml`
+  `containers` regex, whose direct children are checked against each other.
+- Ports: optical `o1, o2, ...`, electrical `e1, e2, ...` (`port_type="electrical"`), gdsfactory numbering. Block ports
+  carry role prefixes (`o_in`, `o_out`, `e_rf1`, ...) and are listed in the block docstring: they are the seams between
+  agents.
+
+## Checks (`checks.py`)
+WG overlap between siblings; optical continuity (WG inside each port face, two-port passives on one WG piece); metal
+nets (SHORT, split, OPEN, FLOATING, SPACING, HEATER contact; HEATER is a resistor, so its two ends are two nets);
+unmated optical ports and mated ports of different width (under `ports`); port groups of multi-port cells;
+electrical ports without metal; floating metal islands (no label, no terminal); expected netlist `nets` against the
+label names; bends below the project minimum radius. Every exception or allowlist entry carries a reason (startup
+error otherwise) and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
+or a wrong picture size raise. Net names: `checks.net_label(component, "name", (x_um, y_um))`, qualified by the holding
+instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 62 known-bad /
+known-good cases in a temp folder. Negative tests: `harness/negtest.py` (GDS / config copies under
+`<chip>/.scratch/negtests/`, removed by the helper when every case is caught, kept otherwise), `--only <class>`.
+
+## Figures
+- Compare: `render --compare` (picture | layout | overlay, cyan outlines). `grow=True` emulates picture appearance and
+  closes narrow gaps; judge alignment on the outlines and gaps / widths on `--no-grow` or `--roi`. Region figures
+  render true geometry at the target zoom, never an upscaled render. `--picture P` compares against an enhanced copy
+  of the same size (`enhance`).
+- Read the picture only through `tiles.crop` / `render.micrograph`; never load a huge picture whole.
+- Chips-tab preview: `pic_layouts/render_preview.py` with the published `.lyp`, layout aspect by default (see
+  `pic_layouts/SCHEMA.md`).
+- GDS limits: a BOUNDARY holds at most 8190 vertices (the LVS export fails above it).
+
+## Files
+- Chip folder (recommended): `chip.yaml` (atlas entry, `pic_layouts/SCHEMA.md`), `params.md` (parameter sheet with
+  locators), `netlist.yaml` (+ `netlist_gen.py`), `config/`, `cells/`, `blocks/`, `build.py`, `negtests.py`. Generated `outputs/` and the local `references/` (pictures, tiles) are not committed;
+  the published GDS / LVS / lyp live on Hugging Face and the web images in `app/static/pic_layouts/<slug>/`.
+- One agent per module file; shared files (harness, `layers.yaml`, `render.yaml`) change only through the coordinator.
+- Logs with a timestamp in the file name (the runner writes `<chip>/.scratch/run_<step>_<ts>.log`); `.scratch/` is
+  not committed.

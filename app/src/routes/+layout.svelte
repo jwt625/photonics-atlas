@@ -9,6 +9,7 @@
 	import Preload from '../lib/Preload.svelte';
 	import { loadRegistry, store, ui } from '../lib/state.svelte';
 	import { loadSupply } from '../lib/supply.svelte';
+	import { warmChips } from '../lib/chips/warm';
 	import type { Summary } from '../lib/types';
 	import ThemeToggle from '../lib/ThemeToggle.svelte';
 	import Tooltip from '../lib/Tooltip.svelte';
@@ -23,6 +24,7 @@
 		{ href: '/supply', label: 'Supply' },
 		{ href: '/people', label: 'People' },
 		{ href: '/layout', label: 'Layouts' },
+		{ href: '/chips', label: 'Chips' },
 		{ href: '/explore', label: 'Explore' },
 		{ href: '/benchmark', label: 'Benchmark' },
 		{ href: '/history', label: 'History' },
@@ -52,7 +54,7 @@
 		});
 	});
 	// a pointer on a tab is a good sign of the next click: start its data
-	const warm: Record<string, () => void> = { '/components': loadComponents, '/explore': loadComponents, '/layout': loadComponents, '/supply': loadSupply, '/people': loadPeople };
+	const warm: Record<string, () => void> = { '/components': loadComponents, '/explore': loadComponents, '/layout': loadComponents, '/chips': warmChips, '/supply': loadSupply, '/people': loadPeople };
 </script>
 
 <Preload files={['data/registry.json']} />
