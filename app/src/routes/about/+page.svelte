@@ -26,6 +26,7 @@
 		<li><a href={link('/components')}>Components</a>: every reported value with its conditions, basis and location in the publication; tables per class with column filters.</li>
 		<li><a href={link('/explore')}>Explore</a>: performance plots across components and platforms.</li>
 		<li><a href={link('/layout')}>Layouts</a>: true-scale top views and cross-sections drawn from the reported dimensions and the source figures.</li>
+		<li><a href={link('/chips')}>Chips</a>: whole photonic integrated circuits rebuilt as hierarchical layouts from die pictures (and the paper behind the picture, where there is one), viewed with their layers and the component-to-layout cross-probe in the gdsjam viewer; the source picture on request.</li>
 		<li><a href={link('/benchmark')}>Benchmark</a>: foundry PDK building blocks side by side, the best published value per foundry and platform (also as a <a href={staticUrl('pdk-benchmark.html')} target="_blank" rel="noopener">standalone page</a>).</li>
 		<li><a href={link('/supply')}>Supply</a>: vendors, foundries, products and standards named in the papers.</li>
 		<li><a href={link('/people')}>People</a>: authors and their published affiliations.</li>

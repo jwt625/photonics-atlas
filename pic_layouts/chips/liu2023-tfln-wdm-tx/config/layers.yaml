@@ -1,0 +1,19 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: one EBL step for all LN ridges, 200 nm etch of a 400 nm X-cut film [paper: p.4, p.8 Methods]; one Ti/Au
+# 10/150 nm liftoff [paper: p.8 Methods]. No slab mask (inferred from the single EBL step; 200 nm slab everywhere), no passivation (air cladding).
+layers:
+  WG:        {layer: [1, 0],  src: generic, desc: "LN ridge (unetched 400 nm film; etched 200 nm elsewhere) [paper: p.4]"}
+  M3:        {layer: [49, 0], src: generic, desc: "Ti/Au 10/150 nm electrodes, also the probe pads [paper: p.8 Methods]"}
+  # Not drawn on this chip (one metal, no heaters, no vias, no passivation); listed because checks.py reads them.
+  HEATER:    {layer: [47, 0], src: generic, desc: "not drawn (no heaters)"}
+  M2:        {layer: [45, 0], src: generic, desc: "not drawn (one metal layer)"}
+  VIA1:      {layer: [44, 0], src: generic, desc: "not drawn (no vias)"}
+  VIA2:      {layer: [43, 0], src: generic, desc: "not drawn (no vias)"}
+  PADOPEN:   {layer: [46, 0], src: generic, desc: "not drawn (air-clad chip without passivation)"}
+  AU_MARK:   {layer: [81, 0], src: custom,  desc: "outlines of the small gold-coloured squares seen on the picture (gold inferred from the colour; interior withheld), not connected; identity not stated [measured]"}
+  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor, no vias. AU_MARK is not a conductor (isolated square outlines).
+connectivity:
+  conductors: [M3]
+  vias: []

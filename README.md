@@ -15,6 +15,8 @@ https://outside5sigma.com/photonics-atlas/.
 
 ![Dashboard: counts, publications by year and type, fabricating organizations and vendors](docs/screenshots/dashboard.png)
 
+![Chips: a silicon AWG spectrometer die reconstructed from its published picture, in the embedded layout and LVS viewer, one spiral row selected](docs/screenshots/chips.png)
+
 - **PIC components** (couplers, splitters, resonators, WDM, phase shifters, electro-optic modulators, detectors, lasers,
   amplifiers, ...):
   long-format values with conditions, scope, basis and locator, per-class tables, plots and true-scale layouts;
@@ -26,6 +28,8 @@ https://outside5sigma.com/photonics-atlas/.
   source documents;
 - **history**: milestones from 1842 on in seven eras, with scroll-driven 3D stories that assemble landmark devices,
   processes and plots from the original publications.
+- **chips**: whole-chip layouts reconstructed from published die pictures, backed by the paper's text, shown in an
+  embedded [gdsjam](https://gdsjam.com) layout and LVS viewer (GDS, netlist manifest and layer properties on Hugging Face).
 
 All of it is one SvelteKit static app (GitHub Pages, built by `.github/workflows/deploy.yml` on every push to `main`).
 The [EO modulator atlas](https://github.com/jwt625/eo-modulator-atlas) data now live here as the `modulator` family
@@ -82,6 +86,12 @@ this repo reads it through a read-only adapter and maps its organizations into t
   people and the key figure. Story specs live in `data/history/showcases/`, scene modules in
   `app/src/lib/history/showcases/`, the runtime contract in `app/src/lib/history/showcase/README.txt`; authoring and
   audit workflow in [.claude/skills/history-showcase/SKILL.md](.claude/skills/history-showcase/SKILL.md).
+- Chips tab ([DevLog-024](DevLog/DevLog-024-pic-layout-and-lvs-viewer.md), candidates in
+  [DevLog-023](DevLog/DevLog-023-pic-micrograph-layout-candidates.md)): 3 reconstructed chips in an embedded gdsjam.com
+  viewer with the LVS view; the Infinera 1.6T PIC (from a die micrograph) plus two pilots of the paper-backed workflow,
+  a four-channel TFLN WDM transmitter (67 components, 8 nets) and a 127-arm silicon AWG spectrometer die (441
+  components). Workflow and shared harness in
+  [.claude/skills/pic-layout-reconstruct/SKILL.md](.claude/skills/pic-layout-reconstruct/SKILL.md).
 
 ## Data conventions
 
@@ -154,6 +164,13 @@ History:
 | `build_history_view.py` | `app/static/data/history.json` (eras, milestones, tags, linked components) |
 | `app/scripts/showcase-thumbs.mjs` | story thumbnails for the compact view (`app/static/data/showcases/thumbs/`, dark and light) |
 | `app/scripts/showcase-video.mjs`, `showcase_video_downsample.py`, `showcase_video_grid.py` | stories video: frame-exact capture, supersampling, grid compositor (output in git-ignored `cache/showcase_video/`) |
+
+Chips (gdsfactory, KLayout: `uv sync --extra layout`):
+
+| script | writes |
+|---|---|
+| `python -m pic_layouts.harness.run --chip pic_layouts/chips/<slug> all` | build, layout checks, LVS manifest, layer properties, negative tests (outputs git-ignored in `pic_layouts/chips/<slug>/outputs/`, published to the Hugging Face dataset `jwt625/gdsii`) and the preview in `app/static/pic_layouts/<slug>/` |
+| `build_pic_layouts.py` | `app/static/data/pic_layouts.json` from each `chip.yaml` (checks images and the paper's source row; read-only inputs) |
 
 `validate_db.py` (reader) checks everything against the schema.
 

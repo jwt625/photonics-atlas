@@ -1,0 +1,19 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py.
+date: 2026-12-10
+containers: '^(liu2023_tfln_wdm_tx|wdm|mod_ch[1-4])$'   # top + block cells
+bends:
+  min_radius_um: 90.0              # [measured: every bend on the picture 93.3-98.7 px = 89.2-94.3 um; built at 91.9 um]
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+metal:
+  min_spacing_um: 4.0              # [assumed] the only intended gap is the 5 um electrode separation [paper: p.5]
+  heater_contact_cluster_um: 2.0   # [assumed] no heaters on this chip
+  device_joins: []
+  device_same_net: []
+ports:
+  optical_open_allow: []
+  electrical_open_allow:
+    - {pattern: 'mod[1-4]_el_(top|bot)\.e1$', reason: "electrode is its own probe pad: the RF probe lands on it [paper: p.8 Methods, GS pads]; air-clad chip without passivation, so no pad opening layer"}

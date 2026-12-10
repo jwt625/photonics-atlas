@@ -1,0 +1,58 @@
+# Unit-cell parameters (assumptions only, no logic). Reader: cells/*.py. Units um unless stated.
+# Locators: Liu et al., Light: Advanced Manufacturing 4, 13 (2023); full rows in params.md.
+date: 2026-12-10
+
+mux:                                # adiabatic dual-core taper mode (de)multiplexer, waveguides A (top) and B (bottom)
+  wa1: 1.0                          # [paper: p.4]
+  wa2: 2.0                          # [paper: p.4]
+  wb1: 0.6                          # [paper: p.4]
+  wb2: 0.2                          # [paper: p.4]
+  L01: 50.0                         # [paper: p.4]
+  L12: 100.0                        # [paper: p.4]
+  L23: 50.0                         # [paper: p.4]
+  wg1: 2.0                          # [paper: p.4] gap at the start of L01 (Fig. 1(c))
+  wg2: 0.25                         # [paper: p.4] gap over L12
+  wg3: 1.25                         # [paper: p.4] gap at the end of L23
+  # A widens on its outer edge over L12, B narrows on its outer edge, the gap edges are straight over L12
+  # [paper: p.3 Fig. 1(c) drawing]; B converges over L01 and separates over L23 linearly [assumed] (drawn as smooth
+  # curves without dimensions); B ends at the end of L23 [paper: p.3 Fig. 1(b, c)].
+
+mwg_filter:                         # multimode waveguide grating of a WDM filter stage
+  W: 2.0                            # [paper: p.4] effective width (teeth protrude outward, Fig. 1(c), Fig. 3(c) SEM)
+  N: 450                            # [paper: p.5]
+  delta0: 0.640                     # [paper: p.5] maximum corrugation depth
+  b: 10                             # [paper: p.4] Gaussian apodization index, delta_i = delta0 exp(-b (i - N/2)^2 / N^2)
+  periods: [0.427, 0.434, 0.441, 0.448]   # [paper: p.5] channels 1-4
+  duty: 0.6                         # [measured: Fig. 3(c) SEM, tooth fraction 0.55-0.65]
+  offset_periods: 0.5               # [measured: Fig. 3(c) SEM, top / bottom tooth rows offset 0.47 period]
+
+mwg_fp:                             # MWG reflectors of the FP-cavity modulators
+  W: 2.0                            # [assumed] as the filter MWG and wa2 (not stated for the reflectors)
+  N: 180                            # [paper: p.5]
+  delta0: 0.600                     # [paper: p.5]
+  b: 10                             # [assumed] Fig. 1(b) draws tapered tooth depths; b stated for the filter only
+  periods: [0.427, 0.434, 0.441, 0.448]   # [assumed] channel filter periods (reflector periods not stated)
+  duty: 0.6                         # [assumed] as the filter MWG
+  offset_periods: 0.5               # [assumed] as the filter MWG
+  Lwg: 20.0                         # [paper: p.5] straight between the two reflectors
+
+electrode:
+  gap_d: 5.0                        # [paper: p.5] electrode separation, symmetric about the cavity
+  # outer edges and x extents per channel: config/placement.yaml (measured)
+
+routing:
+  width: 1.0                        # [assumed] equals wa1, the A input width the routes meet
+  taper_length: 10.0                # [assumed] gdsfactory taper default length (1 -> 0.6 um at B, 2 -> 1 um after MWGs)
+  angular_step_deg: 1.0             # [assumed] arc discretization (chord error 3.5 nm at 92 um)
+  # bend radius: placement.yaml (measured)
+
+grating_coupler:                    # straight grating at the end of a linear taper [measured: picture, 10 couplers]
+  width_grating: 16.4               # [measured: 17.2 px half-maximum width, 10 couplers, spread 0.6 px]
+  length_taper: 247.0               # [measured: 258 px, range 250-265 px, width profiles along 3 routes]
+  period: 0.75                      # [assumed] gdsfactory grating_coupler_rectangular default (not stated)
+  fill_factor: 0.5                  # [assumed] gdsfactory default
+  n_periods: 27                     # [estimate: 26-28] grating region 21.4 px = 20.4 um long [measured] / 0.75 um period [assumed]
+
+mark:
+  size: 15.0                        # [measured: 17-18 px colour-deviation boxes minus about 2 px blur]; interior withheld
+  outline_width: 0.5                # [assumed] drawing line of the outline that marks the extent; not a fabricated width

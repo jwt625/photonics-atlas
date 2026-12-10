@@ -1,0 +1,61 @@
+# AWG design and floorplan parameters (assumptions and measurements only; logic in build.py / cells/).
+# Picture positions in image px of Fig. 8 (config/scale.yaml); lengths in um. The knobs that set the total length
+# (scale in scale.yaml; group_index, spiral pitch rule, common-length rule here) are all config values.
+design:
+  n_arms: 127                      # [paper: p.3 "we chose 127 waveguides"]; 127 discs counted on Fig. 8 [measured]
+  n_outputs: 51                    # [paper: p.3 "integrated PDs (51)"]; 51 sites in the bottom row [measured]
+  fsr_ghz: 80.78                   # [paper: p.5 Fig. 9 peak label "80.78 GHz"; 81 GHz in the abstract p.1]
+  group_index: 4.2                 # [assumed] SOI strip near 1550 nm, not stated; range 3.7-4.4 (the companion paper, Gehl et al. 2017 p.5, "about 2.5 times shorter than silica", implies about 3.6-3.7; different chip)
+  arm_order: >-
+    [measured] arm length grows with disc size: left to right within a row, rows from the bottom (row 11) to the top
+    (row 1); the shortest arm is the bottom-left disc. Disc radii continue smoothly across row boundaries.
+  common_length_rule: >-
+    [estimate] the common arm length L0 is chosen so that the median spiral inner radius equals the measured dark
+    centre radius of the discs (spiral.inner_radius_px)
+xsection:
+  wg_width_um: 0.5                 # [assumed] gdsfactory strip default; not stated. The companion paper (Gehl et al. 2017 p.4, different chip) uses 1 um straights narrowed to 0.4 um in bends; the width is sub-pixel here and does not change any measured position
+  bend_radius_um: 6.0              # [assumed: companion paper Gehl et al., Opt. Express 25, 6320 (2017) p.4, 6 um bends; different chip]
+bundles:                           # the two vertical bands at the die edges: one lane per arm
+  pitch_px: 0.945                  # [measured: band width against the cumulative arm count over 10 rows, left 9.5-104 px and right 10-104.5 px for 8-108 arms; intercept 2 px]
+  left_outer_x_px: 17.5            # [measured: half-intensity outer edge of the left band, y 370-1520]
+  right_outer_x_px: 1672.0         # [measured: outer edge of the right band, 1671-1674]
+  fan_top_y_px: 1590               # [measured: top of the funnel V on both sides]
+bands:                             # horizontal waveguide bands between the disc rows (bus lines)
+  source: config/bands.yaml        # [measured] per-line pitch, inputs at the left end and outputs at the right end
+  min_samples: 10                  # ends with fewer clear samples are not resolved
+  fallback_pitch_px: 0.945         # [assumed] side-bundle pitch for unresolved ends (inputs of lines 10-11, outputs of line 12)
+  rule: >-
+    [measured] each spiral's input port is its topmost point and its output port its bottommost point, both tangent
+    to the band (no vertical connections): the inputs of row r run in the band above it, the lowest track entering the
+    next disc's top; after each disc the remaining inputs step down one pitch to the next disc's top. The outputs of
+    row r leave at the disc bottoms into the band below, the newest on the top track, the earlier ones one pitch lower
+    each. Steps are short diagonals at the midpoints between neighbouring discs [assumed: position and length]
+  jog_min_len_um: 20.0             # [assumed]
+  jog_max_slope: 0.25              # [assumed] step rise over run
+  margin_um: 0.05                  # [assumed] extra room when a rim is reduced to clear a band
+spiral:                            # one double (in-out) Archimedean spiral per arm, centre S-bend; turns not resolved
+  pitch_rule: "[estimate] spiral waveguide pitch = side-bundle pitch (0.945 px x um_per_px); the same tie fixes the scale"
+  inner_radius_px: 24.5            # [measured: half-intensity radius of the dark disc centre, rows 1-10 medians 23.7-26.0 px]
+  min_inner_radius_um: 12.0        # [assumed] keeps the centre S-bend arcs at or above the 6 um bend radius
+  angle_step_deg: 2.0              # [assumed] polyline sampling (chord error under 0.1 um)
+star_couplers:                     # slab free-propagation regions below the two funnel necks
+  left_neck_px: [71.5, 1645]       # [measured: centre of the left funnel neck, x 46-97 at y 1635-1645]
+  right_neck_px: [1615.0, 1645]    # [measured: right funnel neck x 1590-1640 at y 1640-1645]
+  right_output_face_px: [1612, 1748]   # [measured: apex of the lower inverted V (output fan), dark slab between y 1650 and 1745]
+  left_slab_rule: "[assumed] same slab length as the measured right one (the left slab is not resolved)"
+  array_pitch_um: 2.4              # [estimate: 2.35-2.6] neck width 46-51 px x 6.5 um/px over 127 arms
+  output_pitch_um: 2.4             # [assumed] equal to the array-side pitch
+  taper_length_um: 15.0            # [assumed]
+  taper_width_um: 1.5              # [assumed]
+  fan_lead_um: 20.0                # [assumed] radial straight between a slab port and the fan
+  io_stub_um: 1.0                  # [assumed] straight after each I/O taper (routes start there)
+  input_end_px: [71.5, 1770]       # [measured: faint input waveguide x 60-75, y 1740-1770 below the left slab]; its continuation to the die edge is not resolved
+output_bus:                        # the 51 output waveguides from the output star coupler to the photodiode sites
+  fan_y_px: 1795                   # [measured: ends of the lower inverted V arms]
+  fan_x_px: [1555, 1680]           # [measured: left and right arm ends of the lower inverted V]
+  source: config/strip.yaml        # [measured] bus top edge, thickness per waveguide, site positions
+  lead_um: 5.0                     # [assumed] straight after the output stub before the fan bend
+  order: >-
+    [measured] the bus runs west at the top edge y 1799 px and thins toward the west by one waveguide per site; the
+    westmost fan waveguide takes the top track and the westmost site, each waveguide drops to its site where it is
+    the lowest in the bus (no crossings)

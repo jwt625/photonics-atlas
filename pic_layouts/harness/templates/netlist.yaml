@@ -1,0 +1,73 @@
+# netlist.yaml template (schema pic-netlist/2; reader: pic_layouts/harness/schematic.py, whose docstring is the full
+# field reference). Copy to pic_layouts/chips/<slug>/netlist.yaml and replace every entry. A chip with repeated blocks
+# (many arms, channels) writes netlist.yaml from a committed generator script (`netlist_gen.py`) instead of by hand.
+# This example is a toy transmitter (laser -> SOA -> Mach-Zehnder modulator -> tap -> facet) used by the harness tests;
+# its values are placeholders tagged [assumed]. In a real chip every block, instance and connection carries `source`
+# with the strongest tag that applies: [paper: p.N Fig/Table/eq] > [atlas: component_id] > [measured: how] >
+# [estimate: range] > [assumed] (see CONVENTIONS.md).
+# Instance `id` = the GDS instance name of the cell that draws it (exact LVS match); otherwise give `gds_path`. Ids are
+# letters, digits, _ and - (no dots), unique also when case is ignored. Repeated blocks: either unique block-prefixed
+# leaf names (`mod1_mux`) or the joined id `<block instance>_<leaf>` (`ch1_mux` for leaf `mux` in block instance `ch1`);
+# a bare shared leaf name would match every copy (an LVS error).
+# `[paper: p.N ...]` needs a page locator; `[assumed]` needs its reason.
+schema: pic-netlist/2
+chip: {id: toy_tx, name: Toy transmitter}
+
+categories:
+  laser: {name: Laser, color: "#ff5252", desc: "on-chip light source"}
+  soa: {name: SOA, color: "#ffd740", desc: "semiconductor optical amplifier"}
+  split: {name: Splitter / combiner, color: "#40c4ff", desc: "MMI splitters and combiners"}
+  phase: {name: Phase shifter, color: "#69f0ae", desc: "thermo-optic or electro-optic phase sections"}
+  pd: {name: Photodetector, color: "#b388ff", desc: "monitor and signal photodetectors"}
+  io: {name: Optical I/O, color: "#90a4ae", desc: "edge couplers and grating couplers"}
+  pad: {name: Pad, color: "#ffab40", desc: "bond and probe pads"}
+  wg: {name: Waveguide, color: "#4dd0e1", desc: "routing waveguides"}
+
+blocks:
+  - {id: src, name: Source, color: "#ff5252", desc: "laser and booster", source: "[assumed] toy example", gds_path: [/src]}
+  - {id: mzm, name: Modulator, color: "#69f0ae", desc: "Mach-Zehnder modulator", source: "[assumed] toy example", gds_path: [/mzm]}
+  - {id: out, name: Output, color: "#90a4ae", desc: "tap, monitor and facet", source: "[assumed] toy example", gds_path: [/out]}
+
+instances:
+  - {id: laser, name: DFB laser, short: DFB, category: laser, block: src, symbol: laser, ports: [o1], source: "[assumed] toy example"}
+  - {id: soa, name: Booster SOA, short: SOA, category: soa, block: src, symbol: amp, ports: [o1, o2], source: "[assumed] toy example"}
+  - {id: split, name: Input 1x2 MMI, short: MMI1, category: split, block: mzm, symbol: splitter, ports: [o1, o2, o3], source: "[assumed] toy example"}
+  - {id: ps_top, name: Top arm phase shifter, short: PS1, category: phase, block: mzm, symbol: phase, ports: [o1, o2, e1, e2], source: "[assumed] toy example"}
+  - {id: ps_bot, name: Bottom arm phase shifter, short: PS2, category: phase, block: mzm, symbol: phase, ports: [o1, o2, e1, e2], source: "[assumed] toy example"}
+  - {id: comb, name: Output 2x1 MMI, short: MMI2, category: split, block: mzm, symbol: combiner, ports: [o1, o2, o3], source: "[assumed] toy example"}
+  - {id: tap, name: Monitor tap, short: TAP, category: split, block: out, symbol: coupler, ports: [o1, o2, o3], source: "[assumed] toy example"}
+  - {id: mpd, name: Monitor photodetector, short: MPD, category: pd, block: out, symbol: pd, ports: [o1], source: "[assumed] toy example"}
+  - {id: ec, name: Output edge coupler, short: EC, category: io, block: out, symbol: edge, ports: [o1], source: "[assumed] toy example"}
+  - {id: pad_top, name: Pad, top heater, short: P1, category: pad, block: mzm, symbol: pad, ports: [e1], source: "[assumed] toy example"}
+  - {id: pad_bot, name: Pad, bottom heater, short: P2, category: pad, block: mzm, symbol: pad, ports: [e1], source: "[assumed] toy example"}
+  - {id: wg_1, name: Waveguide SOA to MMI, category: wg, block: src, schematic: false, source: "[assumed] toy example"}
+  # withheld: described by the source, not drawn (plan view not fixed); LVS reports match none with this reason.
+  # count: how many physical components one aggregate entry stands for (default 1).
+  - {id: drivers, name: Heater drivers (off chip), short: DRV x2, category: pad, block: mzm, symbol: box, count: 2, withheld: "off-chip driver ICs; no plan view in the source", source: "[assumed] toy example of a withheld aggregate entry"}
+
+connections:
+  - {from: laser.o1, to: soa.o1, source: "[assumed] toy example"}
+  - {from: soa.o2, to: split.o1, via: wg_1, source: "[assumed] toy example"}
+  - {from: split.o2, to: ps_top.o1, source: "[assumed] toy example"}
+  - {from: split.o3, to: ps_bot.o1, source: "[assumed] toy example"}
+  - {from: ps_top.o2, to: comb.o1, source: "[assumed] toy example"}
+  - {from: ps_bot.o2, to: comb.o2, source: "[assumed] toy example"}
+  - {from: comb.o3, to: tap.o1, source: "[assumed] toy example"}
+  - {from: tap.o2, to: ec.o1, source: "[assumed] toy example"}
+  - {from: tap.o3, to: mpd.o1, source: "[assumed] toy example"}
+  - {from: pad_top.e1, to: ps_top.e1, kind: electrical, source: "[assumed] toy example"}
+  - {from: pad_bot.e1, to: ps_bot.e1, kind: electrical, source: "[assumed] toy example"}
+
+# Counts the paper states, checked against the instances (sum of `count` over the instances the selector picks:
+# `category` and / or `ids`, a regex on instance ids). A mismatch is a validation error.
+stated_counts:
+  phase_shifters: {count: 2, category: phase, source: "[assumed] toy example; a real chip cites the page, e.g. paper p.3"}
+  pads: {count: 2, category: pad, ids: '^pad_', source: "[assumed] toy example"}
+
+# Expected electrical net names (NET_LABEL texts, qualified by the instance path of the cell holding the label, as in the
+# LVS manifest); checks and LVS report missing and extra names.
+nets:
+  - {name: mzm/ps_top_e1, source: "[assumed] toy example"}
+  - {name: mzm/ps_bot_e1, source: "[assumed] toy example"}
+
+schematic: {dx: 110, dy: 56, block_frames: true, title: true}

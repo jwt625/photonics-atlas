@@ -1,0 +1,68 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 8 p.5 of Murakowski et al., IEEE JSTARS 17, 16100 (2024), embedded image img_p05_2.png (1700 x 2006 px),
+# colour macro photo of the passive AWG die, top view, no scale bar.
+# Image px: x right, y down. GDS um: x_um = x_px * s, y_um = (H - y_px) * s, s = um_per_px. Never hard-code s.
+um_per_px: 6.5                     # [estimate: 4.8-8.9] central value of the spiral-pitch line (below)
+um_per_px_range: [4.8, 8.9]        # [estimate] intersection of the footprint ceiling and the fingernail reading
+method: >-
+  No scale bar, no stated die size. Hard ceiling: the paper's footprint of less than 2 cm2 for the waveguide array
+  (array region measured on the picture). Central value: the delay spirals must supply the stated delay progression
+  (adjacent-arm delay 1/FSR, FSR 80.78 GHz, group index assumed), which fixes s^2 / spiral pitch from the measured disc
+  areas; tying the spiral pitch to the measured side-bundle pitch (0.945 px per waveguide, assumed equal design rule)
+  fixes s. The fingernail reading and the star-coupler neck width are consistency checks only. The paper's total of
+  about 7 m of waveguide is in tension with its FSR at any physical group index (see README) and is not used.
+date: 2026-12-09
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: footprint_ceiling
+    strength: strong (upper bound only)
+    px: [1678, 1520]               # [measured: array region x 12-1690 (die edge to die edge), y 130 (top bus line) to 1650 (star-coupler necks)]
+    physical_um2: "< 2.0e8"        # [paper: p.3 "127 waveguides ... packed into a footprint less than 2 cm2"]
+    implied_um_per_px: [0.0, 8.86, 8.86]   # s < sqrt(2e8 / (1678 * 1520))
+  - id: spiral_pitch_tie
+    strength: medium (assumption-bound)
+    inputs: >-
+      disc rim radii (rows 1-10, robust row fits): R^2 grows by 3619 px^2 from arm 20 to arm 127 [measured]; arm
+      routing grows by 2400 px over the same arms (bus-line positions) [measured]; adjacent-arm length
+      dL = c / (ng * 80.78 GHz) [paper: p.5 Fig. 9] with ng 3.7-4.4 [assumed]; spiral pitch = side-bundle pitch
+      0.945 px x s, ratio 0.5-1.5 [assumed design rule; the horizontal bands measure 0.82-0.98 px per waveguide on
+      the output side and 1.0-1.48 px on the input side (config/bands.yaml), ratios 0.87-1.57]
+    relation: "s = 0.945 c 107 dL / (pi 3619 + 0.945 c 2400), c = spiral pitch / bundle pitch"
+    implied_um_per_px: [3.4, 6.55, 10.3]   # c 0.5..1.5, ng 4.4..3.7; c = 1, ng 4.2 -> 6.55 (ng 3.7-4.4 at c = 1: 6.25-7.44)
+  - id: fingernail
+    strength: weak (reading of an idiom)
+    px: 1676                       # [measured: visible die width x 13-1689]
+    physical_um: [8000, 15000]     # [paper: p.1 "the size of a fingernail"; 8-15 mm is an assumed reading]
+    implied_um_per_px: [4.8, 6.5, 8.9]
+  - id: star_coupler_neck
+    strength: weak (consistency)
+    px: [46, 51]                   # [measured: half-intensity width of the two funnel necks at y 1635-1645, right and left]
+    physical_um: "127 array waveguides at an assumed 1.5-3 um pitch on the slab face"
+    implied_um_per_px: [3.7, 6.5, 8.3]
+  - id: photodiode_site_row
+    strength: not used
+    note: >-
+      51 bright sites at 27.67 px pitch on y 1871 (config/strip.yaml), on the die below the logos; the count matches
+      the paper's 51 photodiodes (p.3). Their physical pitch is not stated, so they give no scale.
+  - id: total_length
+    strength: not used (two paper values in tension)
+    note: >-
+      127 arms with dL = c / (ng 80.78 GHz) need 8001 dL in length increments alone (7.07 m at ng 4.2, 6.75-8.0 m for
+      ng 3.7-4.4) plus a common length per arm (routing from the star couplers to the spirals, about 1 m or more in
+      total), so the paper's "about seven meters" (p.3) and its FSR (p.5) are in tension at any physical group index;
+      the total does not constrain the scale. See README.
+  - id: no_keystone
+    strength: check
+    note: >-
+      Bus line 2 to bus line 11 spacing 1179.1 px at x 160 and 1179.4 px at x 1530; side-bundle outer edges at x 17.5
+      and 1671-1674 from y 370 to 1520 [measured]: no measurable perspective, one scale for the whole picture.
+
+image_px:
+  width: 1700                      # [measured]
+  height: 2006                     # [measured]
+die_px:                            # visible die; left, right and top edges are at the photo crop (die at least this large)
+  x: [13, 1689]                    # [measured: left edge half-step from the white figure margin at x 9-13; right: dark to white margin at 1689]
+  y: [15, 1955]                    # [measured: top: figure margin ends at y 14-15; bottom: light band y 1935-1960 read as the die edge (config/strip.yaml); the picture ends at 1992]
+image:
+  path: repo:references/murakowski2024/figures/img_p05_2.png   # local paper cache, not committed
+figure_bbox_px: [0, 0, 1700, 2006]
