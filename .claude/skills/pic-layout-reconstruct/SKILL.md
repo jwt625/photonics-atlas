@@ -176,8 +176,14 @@ upload with the printed `hf upload` command after the coordinator's acceptance a
 --chip <dir> verify` (fails when the build changed since staging; each resolve URL: HTTP 200, same size, same sha256;
 404 and network errors are FAIL lines) and record the commit and hashes in the DevLog. A changed layout or manifest is published under a new date.
 gdsjam examples: branch + PR in the gdsjam repo adding the chip to `src/lib/examples/examples.ts` (`url`, `lvsUrl`,
-`lypUrl`, `license`, `attribution`, `sourceUrl`, `fileSizeMB`, `folder: "photonics/reconstructions"`, preview); the
-owner merges and tags the release. Then set `gdsjam_example_id` in `chip.yaml`.
+`lypUrl`, `license`, `attribution`, `sourceUrl`, `fileSizeMB`, `folder: "photonics/reconstructions"`, preview
+`public/previews/<slug>.png` copied from the chip's `layout.png`), an attribution section in
+`src/lib/examples/EXAMPLES_README.md`, and the new id in the expected list of `tests/sidepanel/exampleTree.test.ts`.
+Before pushing: biome format, `pnpm check`, `pnpm test`, `pnpm build`, and a headless `vite preview` load of
+`?example=<slug>`. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
+owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
+Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
+new files. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
 
 ## Agent waves
 

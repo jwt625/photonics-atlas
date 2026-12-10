@@ -158,6 +158,7 @@ legibility, atlas rows, electrical); full records with locators in `cache/pic_la
 | D1297 | Final pre-publish audit fixes, applied by coordinator (2026-12-10): pilot 2 logo layers moved 70/0, 70/1 -> 82/0, 82/1 (70 was taken); LVS credit carries the paper DOI; spiral description states the inner radius as an estimate (the picture shows a 23-28 px flat centre); logo description lists each logo's colours plus a trademark line (logos drawn as on the pictured die, no endorsement), also in `chip.yaml` attribution; README runner commands; chip publish names use the publish date `_layout_20261210` | coordinator |
 | D1298 | HF publication (2026-12-10): 6 files to dataset `jwt625/gdsii` (commits 47fe195a, f0201d0e), each verified on its resolve URL (HTTP 200, size, sha256): liu gds 274666 B 67bbce1a328b, lvs.json 83808 B 587dba1ae8ae, lyp 1864 B c4ddf8f5dff9; murakowski gds 14018684 B 7515127f4f93, lvs.json 524910 B a7a50e837403, lyp 1863 B f98668a72058 | coordinator |
 | D1299 | gdsjam examples (2026-12-10): jwt625/gdsjam#84 (two gallery entries in Photonics / Reconstructions with LVS and layer-properties URLs, attribution sections, KLayout previews; old LVS links without an example id pinned to `infinera-pic`, which a second LVS example would otherwise break); CI pass, merged (main 88b7a4f); release `web-v0.3.7` (also ships #83); worktree and branch removed. `gdsjam_example_id` set in both chips' `chip.yaml` | owner D1292 + coordinator |
+| D1300 | Atlas release (2026-12-10): jwt625/photonics-atlas#4 merged (main f6ac66d); the repo's workflow runs only on push to main, so the gate ran locally first (pytest views + harness 79 passed, ruff clean, pnpm check 0/0, vitest 727 passed, base-path build, headless load against live gdsjam.com); Pages deploy succeeded, `/chips`, `pic_layouts.json` and previews HTTP 200 live. Skill step k now records the gdsjam release procedure (previews, EXAMPLES_README, exampleTree test list, pre-push checks, `web-vX.Y.Z` release, live bundle check) | owner D1292 + coordinator |
 | D1274 | Fidelity: block level, paper backed, then best-effort pixel patch; fewer agent waves for low-res pictures | owner Q4 |
 
 ## TODO
@@ -180,10 +181,11 @@ legibility, atlas rows, electrical); full records with locators in `cache/pic_la
 - [x] Pilot 2 audits (fidelity D1291; final pre-publish audit D1297) (2026-12-10)
 - [x] Pilot 2 fix pass incl. logos (D1294) (2026-12-10)
 - [x] README Chips sections + screenshot `docs/screenshots/chips.png` (2026-12-10)
-- [ ] Atlas PR, merge, Pages deploy check
+- [x] Atlas PR #4, merge, Pages deploy check (D1300) (2026-12-10)
 
 ## Progress log
 
+- 2026-12-10: atlas#4 merged and deployed; Chips tab live with 3 chips (D1300).
 - 2026-12-10: final audit fixes (D1297); HF upload verified (D1298); gdsjam#84 merged, web-v0.3.7 released (D1299); README Chips sections.
 - 2026-12-10: pilot 1 steps a-i done and checked by coordinator; fidelity + structure audits launched. Pilot 1 skill feedback (12 items) queued for the harness fix wave.
 - 2026-12-10: harness + skill landed (D1280-D1282); pilots launched (liu2023-tfln-wdm-tx, murakowski2024-si-awg); fresh-context audit of skill + harness launched.
