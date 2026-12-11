@@ -212,7 +212,7 @@ describe('honesty (D104)', () => {
 			const sc = buildScenes(resolve(c, VIEW)!);
 			for (const s of [sc.top, sc.xsec]) for (const sh of s.shapes) for (const ring of sh.rings) for (const p of ring) expect(Number.isFinite(p[0]) && Number.isFinite(p[1]), c.component_id + ' ' + sh.role).toBe(true);
 		}
-	});
+	}, 30_000); // loops over every served component and grows each bench day; the 5 s default timed out on CI (5.6 s)
 });
 
 describe('gallery', () => {

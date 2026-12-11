@@ -105,8 +105,13 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 11. Commit and push: `git add -A DevLog app/static data scripts references` (never `logs/`, PDFs, `text.md`,
     figures: check `git diff --cached --name-only`), one line:
     `Bench day N: <K> lit papers cached and ingested (lit_AA-lit_BB, headers lit_hX-hY, supply lit_P-Q; DAAA-DBBB), components C / metrics M`.
-12. Final report: caching table by route, ingestion counts, audit totals, benchmark cells that moved, publisher rows
-    still queued, owner decision list.
+    After the push, watch the "Deploy to GitHub Pages" run (`gh run list --limit 3`, then wait in the background
+    until it completes) and report its result; the day is not done while the deploy is red (owner 2026-12-10: day 227
+    pushed green locally, CI failed on a vitest timeout unnoticed). A local pass does not cover CI runner speed:
+    `layout.test.ts` "scene geometry is finite" loops over every served component (timeout raised to 30 s on day 227);
+    a timeout there means raise the limit, not re-run until green.
+12. Final report: caching table by route, ingestion counts, audit totals, benchmark cells that moved, deploy run result,
+    publisher rows still queued, owner decision list.
 
 ## Brief templates
 
