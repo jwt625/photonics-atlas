@@ -182,6 +182,12 @@ A dedicated vendor/press tag is a candidate harness change for later.
   (release step); lows fixed in params.md (dead crop pointer, ranges); open low: manifest edges under the dies
   duplicate per lane (netlist note replaces the port detail). Hugging Face r2 upload commit 4c3913d6, verify OK
   (gds 442742 B, lvs.json 149123 B, lyp 5595 B). gdsjam PR #91 (POET r2 files, preview).
+- 2026-12-11: owner: extra text belongs behind an "i" icon with a hover popover (like the footer), not deleted. gdsjam
+  #91 extended: optional `details` field (full credits restored), card info icon popover, side-panel Details row; memory
+  (project + global) and skill updated. Atlas 2f254cc deployed (POET r2 live, LVS 85/102). gdsjam #91 merged 2cf08c4,
+  release web-v0.3.10 deployed: live bundle names 20261211r2, footer v0.3.10 2cf08c4; headless: 5 card icons, popover
+  shows the full credit, icon click does not load the example, meta line not uppercase, 0 page errors on gdsjam and
+  both atlas chip pages (POET 85/102, rombouts 282/310).
 
 ## Learnings
 
@@ -197,3 +203,5 @@ A dedicated vendor/press tag is a candidate harness change for later.
 - The schematic was never walked lane by lane: withholding the hidden photodiodes silently broke every receive chain
   and the PD-to-TIA traces went unnoticed. Physics fixes what must connect; place hidden parts as assumed components
   and trace what the picture shows.
+- Shortening UI text must move the detail behind an info icon in the same change; dropping it from the UI is a
+  regression the owner catches at once.

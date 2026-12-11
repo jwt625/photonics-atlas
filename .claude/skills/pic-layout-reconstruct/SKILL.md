@@ -223,8 +223,9 @@ gdsjam examples: branch + PR in the gdsjam repo adding the chip to `src/lib/exam
 Before pushing: biome format, `pnpm check`, `pnpm test`, `pnpm build`, and a headless `vite preview` load of
 `?example=<slug>`. Gallery card text: `description` and `attribution` at most 15 words each (enforced by
 `tests/sidepanel/exampleCardText.test.ts`; owner 2026-12-11: the cards were "too much, and they are getting
-longer"); the full credit and what is drawn or withheld go in EXAMPLES_README.md, the atlas page and chip.yaml, never
-on the card. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
+longer"); the full credit (citation, what is measured, assumed, withheld) goes in the example's `details` field, shown
+behind the card's "i" icon popover (owner 2026-12-11: "put additional text into a "i" icon with hovering tooltip"),
+and in EXAMPLES_README.md. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
 owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
 Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
 new files. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
