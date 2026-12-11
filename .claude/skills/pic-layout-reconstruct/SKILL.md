@@ -220,7 +220,7 @@ Size the waves by what the picture resolves, not by chip complexity alone. Concu
 
 | Picture | Typical | Waves |
 |---|---|---|
-| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits |
+| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits |
 | Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry |
 | Die micrograph above 10k px, under 1 um/px | Infinera class | 5 waves: scale + catalog; unit cells by family; blocks; chip + routing + metal by region + fill; two audit rounds with fix waves. About 45 runs |
 

@@ -61,7 +61,7 @@ A dedicated vendor/press tag is a candidate harness change for later.
 - [ ] Harness: net-terminal check (swapped NET labels), all chips (deferred, D1364)
 - [ ] Coordinator inspection of both (die compare, region figures, schematic)
 - [ ] Audits (fidelity + structure) per chip; fix pass
-- [ ] Owner review; then publish (HF, gdsjam examples) on go
+- [x] Owner review; then publish (HF, gdsjam examples) on go (2026-12-11)
 
 ## Owner and coordinator findings for the fix pass (poet-800g-2xfr4-rx)
 
@@ -159,3 +159,22 @@ A dedicated vendor/press tag is a candidate harness change for later.
   Atlas: both chip.yaml `gdsjam_example_id` set, pic_layouts.json rebuilt (5 chips), chips vitest 4 pass, layout tests
   69 pass, ruff clean, hygiene scan clean; committed and pushed for deploy (the Chips tab embeds gdsjam by file URL, so
   it does not wait for the gdsjam release).
+- 2026-12-11: released (D1367). Atlas be05727 deployed (build + deploy success); live pic_layouts.json names
+  poet-800g-2xfr4-rx_layout_20261211 and rombouts2024-inp-bs-switch_layout_20261210 with gdsjam ids; new images HTTP
+  200. gdsjam#89 merged (e65b623, CI green); release web-v0.3.9 (notes: two new examples; minimap docked; AWG r4 files;
+  README refresh) deployed (run 48743033033 success); live bundle names all three file sets. Headless loads of the live
+  pages (service workers blocked, 25 s wait): gdsjam.com ?example= for both chips render, footer v0.3.9 e65b623, gallery
+  lists 5 reconstructions, 0 console errors; atlas Chips tab POET LVS 76/90 (7 blocks), rombouts 282/310, 0 console
+  errors. Known, pre-existing: the embedded layout is not re-fitted when the LVS pane narrows it.
+
+## Learnings
+
+- A blanket withheld reason ("traces not resolved") hid the most important electrical feature of the POET die; neither
+  audit nor the coordinator checked the pad-to-die region. Skill rule added: trace electrical I/O, above all high-speed
+  lines, on enhanced crops; withheld entries are specific.
+- Owner reading of vendor pictures: dark = metal on the POET interposer picture; left edge = 8 differential outputs
+  (G-S-S-G, shared grounds).
+- Coordinator die checks at 1x missed offsets of up to 33 px (lane fan); audits at 3-4x caught them: look at zoomed
+  region figures before accepting.
+- Open: harness net-terminal check (a label swap of both ends of one channel passes); short traces of the TIA top and
+  bottom pad rows still withheld on the POET chip.
