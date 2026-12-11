@@ -110,6 +110,44 @@ Request: "a crazy AWG chip from NIST ... multiple channels to resolve 1 GHz henc
 - Related but not cached: Okamoto et al., 1-GHz-spaced 16-channel silica AWG whose arrayed waveguides wind across a
   4-inch wafer (NTT, IEEE, 2002; https://ieeexplore.ieee.org/document/1007939/), paywalled.
 
+### Owner add: POET optical-interposer dies, weekly OFS #32 item 1 (2026-12-10)
+
+Request: "find my blog repo and weekly-OFS-32's first item which has three PIC images. Add them to the queue, and
+assess what they are". Source: blog post `_posts/2025-02-02-weekly-OFS-32.md` (jwt625.github.io), item "800G/400G
+Coherent Transceiver Chip Designs" (the products are IM-DD FR4 / CWDM4, not coherent), pictures from the Super Photonics
+Xiamen (SPX, the POET-Sanan joint venture) product pages; `superphotonics-ic.com` did not resolve on 2026-12-10. No
+paper: identification rests on the pictures plus POET press coverage (Lightwave 2022-2023, Compound Semiconductor 2021).
+All three are vendor marketing composites, 1181 x 464 px JPEG, die pasted over a stock background; license not stated
+(treat as restricted, local only). Coordinator read enhanced 3-5x crops.
+
+| Blog image | Product (best identification) | Seen on the picture | Scale |
+|---|---|---|---|
+| `20250125_163902_0.jpg` | POET 800G 2x400G-FR4 receive optical engine (press: octal TIA, 8 PDs, 2 demux, 15 x 5 mm) | 2 AWG demux (rainbow arm bundles, 2 dark star-coupler pads each) fed from 2 inputs on the right edge, "2XFR4" text; 8 waveguides fanned to a grey flip-chip PD-array bar (one waveguide per gap, 9 dark teardrop features beside the bar, purpose not resolved); large flip-chip die left with laser marking (TIA, backside up); pad rows on the top, bottom and left edges (not counted); a field of white square features (not counted; fill or stand-offs, not resolved); one diagonal gold line; POET logo | die 988 x 333 px, aspect 2.97 = stated 15 x 5 mm, so about 15 um/px [estimate: press die size] |
+| `20250125_163902_1.jpg` | 400G FR4 transmit engine, likely POET Infinity (press: 4 x 100G PAM4 flip-chip DMLs, DML drivers, monolithic mux, 11.5 x 4.5 mm) | 4 large bare gold flip-chip sites with pre-placed solder-bump clusters on the left (dies not mounted; laser or driver sites, not resolved); a set of parallel metal buses (not counted) turning around a large dark disc (about 240 px across, about 3 mm if the press 11.5 mm width applies; not identified; the blog's "ring resonator?" is unlikely at that size); one AWG-like rainbow arm bundle at the disc's lower edge; via columns and a dense metal fan-out to pad rows on the right (bias, per the blog note) | die aspect 2.16 vs press 2.56: does not match, product unconfirmed |
+| `20250125_164429_0.jpg` | 100G CWDM4 transmit engine (press: 4 flip-chip DFB / DML lasers, monitor PDs, integrated mux) | 4 laser sites at the left edge, labels "TX CH1..CH4", each with a V-shaped gold stray-light trench at the facet; 4 waveguides past a column of 4 small 2 x 2-bump sites (monitor PDs, likely) and looping into one AWG mux (4 in, 1 out) to the right edge; 2 more waveguides with small 2-pad devices at the right edge (not identified); 5 long gold trenches (stray light); bump field of 82 (one row of 7, five rows of 15; IC site, likely); 5 labelled pads on the bottom, 5 rounded pads in a column, 6 white square pads; "CC5" and POET logo | die 838 x 230 px, aspect 3.64; no stated size found |
+
+- Fit: complexity 2 (Rx 3), legibility 2 (waveguides visible only where not under fill; AWG arm counts, star-coupler
+  geometry and waveguide widths not resolved), reconstruct fit 2. Block-level only: topology from the picture and the
+  press descriptions, AWG and bend parameters `[assumed]`. Lowest evidence tier of the queue (no paper, no license).
+- Open: which of the three to build first, whether a vendor product without a paper is acceptable for the public
+  gallery, and the license of the pictures.
+- Owner review (2026-12-10), supersedes the table where they differ:
+  - Pictures: "pictures are fine, they are public and this is for educational purpose, all open access." Publish as for
+    the paper figures (credit + locator).
+  - 800G Rx: 2xFR4 confirmed. Each AWG has long dummy ports (back-reflection reduction and local symmetry of the real
+    output ports). Input side: three waveguides, two of them terminated. An isolation trench between the output ports
+    of the two AWGs, apparently metal-filled, against stray-light crosstalk. The second AWG has one extra port routed
+    back to the input edge. Two loopbacks with different kinds of edge coupler. Teardrops: possibly PD biasing. The
+    thin die just before the TIA is the PD-array die.
+  - 400G Tx: the small die at the bottom of each site is the EML die; the big bright square is a wire-bond pad or a
+    decoupling capacitor. Left edge: high-speed GSG traces. Laser bias by a dense wire-bond array near the bottom right
+    of each EML. A tiny monitor PD left of each laser die. The EML right ends align with the waveguides. Output facet
+    tilted (vs the Rx) against back-reflection. A loopback waveguide runs all the way around the disc from the right
+    edge; the AWG has two additional input ports.
+  - 100G CWDM4 Tx: a tap and PD with traces for each laser; a dummy / alignment waveguide from the left edge to the
+    right edge.
+  - Build order: the 800G Rx first, plus one chip from the existing queue (DevLog-027).
+
 Rejected patterns: metal or fill hides the optics (testa2018 IRIS, lu2016a, suzuki2020, abediasl2015, perez2017,
 zhang2026d, sun2015 / stojanovic2018, atabaki2018); whole-die image too small (suzuki2025, seok2016, wu2023a,
 atabaki2018); only packaged / oblique photos (gagino2024, feyisa2022, smit2019, konoike2022, lin2026, lin2024a, chen2025);
@@ -131,6 +169,7 @@ fill; Bell Labs transceiver only as a layout drawing). No OA paper in the corpus
 | D1250 | Survey is read-only on `references/`; survey artifacts kept local in `cache/pic_layout_survey/` (gitignored), not committed | coordinator |
 | D1252 | murakowski2024 cached for later ingestion (owner 2026-12-06: "cache it and queue it for ingestion later"): lists zip-backed up (`cache/literature/backup/bench_queue_20261206T085310Z.zip`); cache_list row (paper_id murakowski2024, primary_class wdm, subtype wdm.awg, classes wdm/modulator, selection_reason owner_download) and retrieval_queue row (day 200, route manual, as for zhang2026e D1067); blog PDF copied to `references/_inbox/`, `lit_ingest_inbox.py` (8 p, 45662 chars, 30 figure files, not garbled; `logs/lit_ingest_inbox_murakowski2024_*.log`); validate_db 0 errors; manual list regenerated. Not registered or distilled yet: picked up by the next ingestion of queue day 200 (`lit_register_sources.py`, `plan_batches.py 200 ...`). source.json license empty, redistribution restricted_local_only (manual-route default), although p1 prints CC-BY 4.0; the existing `blog:murakowski2024_...` registry row describes the same paper and should be reconciled at registration | owner + coordinator |
 | D1253 | (owner 2026-12-06: "downselect the top 20 ... sort by resolution, and build a simple html viewer") Top 20 = the 19 survey papers with reconstruct fit >= 3 plus murakowski2024 (gehl2017, also fit 3, left out as the 21st). Local static viewer `cache/pic_layout_survey/viewer/index.html` (open from disk, no server; data inline, images in `viewer/img/`, 44 MB, gitignored because most figures are not redistributable), built by `cache/pic_layout_survey/build_viewer.py` from `all_results.jsonl` + curated um/px, chip px and image lists, template `viewer_template.html`. Default sort um/px finest first (unknown scale last); also native chip px, fit, complexity, year; text filter, CC-BY-only toggle; hover tooltip with paper, platform, figure, scale, die size, components, notes; click opens a popup with wheel zoom, drag pan, fit / 1:1, image tabs, prev / next keys and the full record. Checked by headless screenshots (grid, hover, popup, zoom), no console errors | owner + coordinator |
+| D1254 | Three POET / SPX optical-interposer dies from weekly OFS #32 item 1 (800G 2xFR4 Rx, 400G FR4 Tx, 100G CWDM4 Tx) added to the queue as owner adds; block-level fit only, no paper, picture license not stated; pending owner review | owner + coordinator |
 | D1251 | Ranking criteria: whole die in one real optical top view > component count and variety > native legibility of routes > topology aids (schematic, layout figure) > license tier | coordinator |
 
 ## TODO
@@ -146,6 +185,7 @@ fill; Bell Labs transceiver only as a layout drawing). No OA paper in the corpus
 
 ## Progress log
 
+- 2026-12-10: OFS #32 item 1 (3 POET / SPX dies) assessed from enhanced crops and press coverage, queued (D1254).
 - 2026-12-06: top-20 local viewer built and checked (D1253).
 - 2026-12-06: murakowski2024 cached and queued (day 200, manual) for later ingestion (D1252).
 - 2026-12-06: owner identified the paper (Murakowski et al., IEEE JSTARS 2024, CC-BY); found as a blog-only registry source, Fig. 8 inspected and recorded.

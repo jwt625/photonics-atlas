@@ -1,0 +1,186 @@
+# Placement anchors in image px of the deskewed picture (config/scale.yaml). Readers: blocks/plan.py (layout),
+# netlist_gen.py (picture boxes of the netlist instances). Measurements: blob centroids and edge line fits on the
+# picture (scripts kept out of the repository), and points read on enhanced 4-8x crops with a 5-10 px grid
+# (+-1-2 px; the waveguides are about 1-2 px wide lines and the fill pattern under them limits the reading).
+date: 2026-12-10
+
+awg1:                               # upper AWG (FR4 group 1)
+  in_star: [970.0, 114.0]           # [measured: centroid of the dark star blob (grey < 30), 245 px, x 959-982, y 104-121]
+  in_axis_deg: 155                  # [measured: direction from the blob into the iridescent arm band, 8x crop, +-10 deg; degrees CCW on screen from +x]
+  out_star: [785.0, 114.9]          # [measured: dark blob centroid, 146 px, x 776-794, y 107-123]
+  out_axis_deg: 40                  # [measured: arm-band direction at the blob, 8x crop, +-10 deg]
+  apex_outer_y: 70.6                # [measured: outer edge of the iridescent arch at its top, x 876, 3.5x crop]
+  apex_inner_y: 89.0                # [measured: inner edge of the arch at its top, x 876]
+awg2:                               # lower AWG (FR4 group 2)
+  in_star: [953.7, 143.9]           # [measured: dark blob centroid, 214 px, x 940-965, y 136-150]
+  in_axis_deg: 168                  # [measured: arm-band direction at the blob, 8x crop, +-10 deg]
+  out_star: [772.7, 166.4]          # [measured: dark blob centroid, 156 px, x 762-786, y 158-174]
+  out_axis_deg: 31                  # [measured: arm-band direction at the blob, 8x crop, +-10 deg]
+  apex_outer_y: 110.6               # [measured: outer edge of the arch at its top, x 861]
+  apex_inner_y: 127.7               # [measured: inner edge of the arch at its top, x 860]
+
+# Input side (right die edge). Per AWG three waveguides leave the input star: the middle one runs to an edge coupler
+# with a bright stub, the outer two end at small gold-coloured blobs [measured: 4-8x crops; owner reading: three
+# input waveguides, two terminated].
+edge_x: 1082.9                      # [measured: die edge line fit, scale.yaml die_px]
+ec_solid_x0: 1048.0                 # [measured: start of the bright stubs, row maxima at y 141.7 / 158.5 / 191.7 / 353, all 1048 px]
+ec_solid_width_px: 1.8              # [measured: bright stub full width at half maximum, vertical profiles at x 1060-1070]
+ec_segmented_x: [1053.0, 1077.0]    # [measured: faint light dashes beside the dark line at y 195-196, x 1053-1077]
+input:
+  awg1: {ec_y: 141.7, term: [[1058.5, 130.5], [1068.0, 148.1]], run_x: [1020.0, 1038.0, 1045.0]}
+  awg2: {ec_y: 158.5, term: [[1037.8, 153.5], [1062.0, 169.4]], run_x: [1000.0, 1030.0, 1040.0]}
+  # ec_y: bright stub centre (vertical profile peak) [measured]; term: gold blob centroids (yellowness > 15, or read
+  # on the 8x crop where too faint) [measured]; run_x: x where each line (top, middle, bottom) reaches its horizontal
+  # run, read on the 6x and 8x crops [measured +-3 px]
+term_blob_px: 4.0                   # [measured: gold blob diameter, 3-5 px on the 8x crop]
+
+# Output side: the output bundle of each AWG at x 712 px (perpendicular dark-line profiles; 6 lines resolved for
+# awg1 at 3.4 px pitch, 8 for awg2 at 2.6 px pitch; the picture is at its resolution limit there).
+bundle_x: 712.0
+awg1_bundle: {y: 146.6, heading_deg: 203, n_lines: 6, pitch_px: 3.12}   # [measured: 6 lines y 138.8-154.4 (pitch 15.6 / 5); heading of the bundle, degrees CCW from +x]
+awg2_bundle: {y: 200.2, heading_deg: 210, n_lines: 8, pitch_px: 2.63}   # [measured: 8 lines y 191.0-209.4 (pitch 18.4 / 7)]
+# n_lines: the four lanes in the middle, the rest dummy outputs split evenly above and below (awg1 one per side,
+# awg2 two per side)
+dummy_end_x: 700.0                  # [estimate] the dummy output waveguides are resolved in the bundle at x 712 px; their ends are not resolved
+# Lane tracks between the photodiode die and the output bundles: the lanes leave the die horizontally, hold their
+# height and converge late. [measured: dark-line doublet centres in 5 px wide column medians at each station, seeded
+# by a slope-following tracker from the die lane y and checked on 3-6x high-pass crops; +-1.5 px. Past x 560 lanes 1
+# and 2 run 5-6 px apart and past 620 every lane converges into its bundle at the resolution limit]
+lane_exit_x: 404.0                  # [measured: the lane lines stay within 1 px of the die lane y up to x 404]
+lane_track_x: [460.0, 500.0, 540.0, 580.0, 620.0]
+lane_track_y:
+  - [128.0, 141.5, 151.5, 161.0, 164.5]
+  - [157.0, 161.5, 166.0, 169.5, 170.5]
+  - [190.5, 196.0, 200.0, 199.0, 191.5]
+  - [223.5, 227.5, 227.5, 220.0, 203.0]
+  - [256.0, 261.5, 263.5, 259.5, 246.5]
+  - [290.5, 293.0, 289.5, 277.0, 256.0]
+  - [322.5, 322.0, 310.0, 290.0, 266.5]
+  - [354.0, 344.5, 328.5, 302.0, 275.0]
+
+# Photodiode-array die (flip-chip, back side up) and its lanes
+pd_die: [359.1, 97.8, 380.2, 362.6] # [measured: half-intensity edges of the grey bar, medians over rows 110-350 / columns 362-377]
+lanes_y: [117.8, 151.0, 184.3, 217.9, 251.3, 284.7, 318.0, 351.4]   # [measured: dark-line minima at x 390-395 where each waveguide meets the die, parabolic sub-px]
+pd_bumps_x: 383.6                   # [measured: centroids of the 16 small white pads at the die's right edge]
+pd_bumps_y: [105.5, 121.6, 138.3, 155.2, 172.2, 188.5, 205.9, 221.9, 239.0, 255.5, 272.2, 290.2, 306.0, 322.5, 339.2, 354.8]
+pd_bump_px: [2.5, 5.5]              # [measured: visible part beside the die, 2-3 x 5-7 px]
+teardrops:                          # nine dark teardrop shapes beside the die [measured: dark-px (< 45) centroids, 12x crop]
+  cx: 406.3                         # disc centre x: right edge 415 px minus the disc radius
+  r: 8.7                            # disc radius: vertical extent 17-18 px
+  tip_x: 388.0                      # narrow end of the neck (12x crop)
+  tip_w: 3.0                        # neck width at the tip
+  y: [100.7, 134.2, 167.4, 200.9, 234.3, 267.9, 300.6, 334.7, 366.7]
+
+# TIA die (flip-chip, back side up, laser-marked)
+tia_die: [134.5, 91.5, 344.0, 368.7]   # [measured: half-intensity edges of the brushed back side, row / column medians]
+
+# Isolation trench between the two output bundles (gold-coloured, metal-filled appearance)
+trench: {p0: [647.0, 213.1], p1: [788.0, 131.9], width_px: 2.1}   # [measured: line fit to 530 gold px, rms 1.2 px; width 2 sigma across]
+
+# Loopbacks: two waveguides side by side from the right edge around a U-turn back to the right edge. Outer one: bright
+# stubs at both ends (edge coupler kind 1); inner one: a dark line with faint dashes beside it at the top end
+# (kind 2; the bottom end is not resolved). [measured: 4-8x crops]
+loops:
+  outer: {y_top_end: 191.7, y_top_run: 172.0, x_c: 735.0, y_left: 290.0, y_bottom: 353.0}
+  inner: {y_top_end: 197.0, y_top_run: 178.0, x_c: 740.0, y_left: 290.0, y_bottom: 347.5}
+  # y_top_end / y_bottom: stub or line y at the edge; y_top_run: the run under awg2 at x 900-940; x_c: leftmost x of
+  # the U; y_left: y of the leftmost point (rows 260-320 give the same x within 2 px)
+  sbend_x: [940.0, 1012.0]          # [measured: the top run drops from y_top_run to y_top_end between these x]
+
+# Extra port of awg2 routed back to the input edge: a single line from the lower end of the awg2 output star, down
+# around the loopbacks (leftmost x 682 at y 290) and along the bottom of the die to the right edge.
+extra:
+  x_c: 682.0                        # [measured: leftmost x, rows 285-295]
+  y_bottom: 388.0                   # [measured: line along the bottom band, y 386-390]
+  y_left: 295.0                     # [measured: leftmost point, +-10 px]
+
+# Pads and bumps
+pad_rows:                           # grey square pads with a round white bump [measured: bump centroids, pitch 24.1 px]
+  top: {y: 74.5, x: [434.2, 458.2, 482.6, 506.7, 531.3, 555.3, 579.3, 604.3, 628.2, 652.4, 676.4, 701.0, 725.2, 749.5, 773.5, 945.7, 970.0, 994.1, 1018.2, 1041.6, 1066.1]}
+  bottom: {y: 384.6, x: [434.0, 458.3, 482.1, 506.5, 530.5, 555.0, 579.3, 604.1, 628.6, 652.7, 676.8, 701.4, 725.0]}
+  bottom_right: {y: 371.7, x: [946.2, 970.4, 994.3, 1018.7, 1042.1, 1066.0]}
+pad_px: 12.5                        # [measured: grey square 12-13 px on the 10x crop]
+bump_px: 6.0                        # [measured: white bump 5-6 px]
+tia_bumps:                          # white bumps beside the TIA die [measured: bright-blob centroids]
+  top: [[126.7, 76.8], [138.7, 76.9], [156.5, 74.5], [169.2, 74.2], [183.3, 74.8], [195.0, 74.5], [209.1, 74.3], [224.4, 75.3], [239.8, 74.4], [251.9, 74.7], [263.7, 74.6], [276.1, 74.7], [288.8, 74.8], [302.6, 74.4], [312.9, 75.0], [327.0, 74.3], [339.9, 75.1]]
+  bottom: [[126.1, 383.7], [138.3, 383.4], [155.7, 385.8], [169.4, 385.5], [183.2, 384.5], [194.9, 385.6], [208.6, 385.6], [224.3, 384.7], [239.5, 384.8], [251.4, 386.1], [263.3, 384.9], [275.6, 384.8], [288.0, 384.9], [302.0, 384.9], [312.2, 385.0], [326.2, 385.0], [339.0, 385.2]]
+  side: [[138.8, 89.4], [137.7, 371.8], [119.1, 230.6], [131.2, 225.8], [131.1, 235.0]]   # [measured: bright-blob centroids, 20-24 px above the 80th percentile; two at the TIA corners, three at its left edge]
+tia_bump_px: 5.0                    # [measured: 4-6 px]
+left_pads: {x: 103.6, y0: 84.53, pitch: 13.273, n: 23, size_px: [7.5, 9.0]}   # [measured: gold-pad centroids (yellowness), line fit rms 0.42 px; size 7-8 x 8-10 px on a 4x crop]
+
+# High-speed output lines of the TIA (8 channels) between the left pad column and the TIA die's left edge. Each
+# channel is a pair of straight dark lines from two adjacent pads to the TIA edge; one single pad separates the
+# pairs (pads numbered 1-23 top-down). [measured: straight-line scans of the grey image over all angles (-60 to 60
+# deg) in x 112-130 px, lines with a contrast of 11-30 grey levels found in 8 mirror-symmetric pairs about y 230.7;
+# each line refitted in four x windows (108-115, 114-121, 120-127, 126-134 px), linear fit rms 0.06-0.52 px; dark-line
+# FWHM 1.0-1.5 px across the line (at the picture's blur limit); contrast along each line holds from x 108 (pad edge)
+# to x 134-135 (TIA edge) and ends there]
+rf_out:
+  x_pad_end: 106.6                  # line start, 0.75 px inside the pad's right edge (x 107.35) so the line lands on the pad
+  x_measured: 109.0                 # the measured straight part starts here (lines resolved from x 108)
+  x_tia: 134.5                      # TIA die left edge (tia_die x0); the lines continue under the die, hidden
+  channels:                         # pads: the two pads the lines land on; lines: [y at x 108, y at x 134.5] px
+    - {pads: [1, 2],   lines: [[88.3, 118.2], [96.7, 126.9]]}
+    - {pads: [4, 5],   lines: [[128.6, 146.8], [134.8, 153.7]]}
+    - {pads: [7, 8],   lines: [[166.5, 173.7], [172.6, 179.5]]}
+    - {pads: [10, 11], lines: [[207.4, 200.4], [213.5, 205.4]]}
+    - {pads: [13, 14], lines: [[249.1, 252.9], [254.1, 260.0]]}
+    - {pads: [16, 17], lines: [[289.3, 281.8], [294.1, 287.3]]}
+    - {pads: [19, 20], lines: [[326.2, 307.7], [332.8, 314.0]]}
+    - {pads: [22, 23], lines: [[365.6, 333.9], [373.3, 342.8]]}
+  ground_pads: [3, 6, 9, 12, 15, 18, 21]   # [measured: owner reading 2026-12-11, differential, darker region is metal] G-S-S-G with shared grounds: the single pads between the pairs; the gold bars are the outer grounds
+  pad_inset_px: 0.9                 # a line end that the fit puts outside its pad is moved onto the pad, this far inside its edge
+
+# Dark metal regions beside the TIA's left edge (on this picture dark = metal: owner reading 2026-12-11). Outlines in
+# px, drawn as polygons; edges where the TIA die covers them stop at its edge (x 134.5, y 91.5 / 368.7).
+# [measured: half-intensity edges between the dark level (45-65 grey) and the field beside it, per row or column at
+# 0.25 px steps on the grey image]
+gnd_regions:
+  corner_top:      # from the top gold bar to the TIA's top-left corner, around the three corner bumps
+    - [115.6, 73.5]   # diagonal edge: x 116.9 at y 75 to 132.2 at y 92 (0.9 px per px), extended to the bar (bar bottom y 73.4)
+    - [144.7, 73.5]   # right edge x 144.7-148.3 over y 76-91
+    - [148.0, 91.5]
+    - [134.5, 91.5]   # TIA top edge
+    - [134.5, 94.6]   # diagonal at the TIA left edge
+  middle:          # from pad 12 to the TIA's left edge, around the three side bumps
+    - [106.9, 227.1]  # left edge on pad 12 (dark starts at x 107.5, the pad's right edge); top edge y 227.1 at x 108 to 221.2 at x 134
+    - [134.5, 221.1]
+    - [134.5, 240.0]  # bottom edge y 234.8 at x 108 to 239.5-240.3 at x 130-133
+    - [106.9, 234.8]
+  corner_bottom:   # mirror of corner_top: from the bottom gold bar to the TIA's bottom-left corner
+    - [114.5, 388.5]  # diagonal edge: x 115.9 at y 387 to 133.3 at y 369, extended to the bar (bar top y 387.5-388.0)
+    - [146.3, 388.5]  # right edge x 145.4-148.3 over y 370-387
+    - [148.0, 368.7]
+    - [134.5, 368.7]  # TIA bottom edge
+    - [134.5, 367.8]  # diagonal at the TIA left edge
+
+# Gold pad ring of the TIA die (gold-coloured, on AU_PAD) [measured: yellowness (R + G) / 2 - B > 18 over the pad rows,
+# x extents per pad; single pads 7 px wide (5-8 px on a 4x crop), double pads at their measured extents]
+gold_pads:
+  bars: [[102.0, 67.0, 144.0, 74.0], [102.0, 388.0, 144.0, 395.0]]   # x0, y0, x1, y1: the bars at the top and bottom left
+  top:
+    y: [66.0, 75.0]
+    single_x: [156.0, 170.0, 208.0, 239.5, 252.5, 264.5, 277.5, 290.0, 329.5, 342.0]
+    double_x: [[181.0, 197.0], [218.0, 229.0], [303.0, 318.0]]
+  bottom:
+    y: [388.0, 396.0]
+    single_x: [157.0, 171.0, 207.5, 239.5, 253.0, 265.0, 278.0, 291.5, 329.5, 343.0]
+    double_x: [[185.0, 197.0], [218.0, 230.0], [302.0, 318.0]]
+  single_px: 7.0
+
+# Alignment crosses near the right edge [measured: 3 px light-grey arms with a dark rim; row / column profiles]
+align_marks:
+  centres: [[1068.0, 117.0], [1068.0, 224.5]]
+  length_px: 21.0                   # arm tip to tip (x 1058-1078, y 107-127 and 215-234)
+  arm_px: 3.0
+
+# Legible text of the picture (vendor font not reproduced; glyph box measured on a 6x crop)
+text:
+  - {text: 2XFR4, box: [992.5, 87.0, 1048.0, 97.0]}   # top right; a trailing mark (likely "-2") at x 1053-1075 is not certain and withheld
+
+# White hollow squares over the field (identity not stated: fill, stand-offs or bump sites)
+square_outer_px: 7.3                # [measured: half-intensity outer edge, median of 718 profiles]
+square_inner_px: 3.2                # [measured: half-intensity inner edge]
+squares: [[793.1, 80.9], [806.4, 81.1], [462.7, 94.3], [483.1, 94.1], [497.0, 94.1], [517.2, 94.3], [530.6, 94.0], [551.0, 94.1], [564.0, 93.9], [584.1, 93.8], [598.0, 93.9], [618.0, 93.9], [631.9, 94.0], [652.0, 93.9], [665.0, 93.9], [685.1, 93.9], [699.1, 94.0], [786.3, 94.0], [450.0, 94.6], [456.7, 108.0], [470.0, 107.9], [490.0, 107.9], [504.0, 107.9], [524.0, 107.9], [536.8, 108.0], [557.2, 108.1], [570.9, 108.0], [590.9, 107.8], [604.5, 108.1], [625.1, 107.8], [638.2, 107.7], [658.4, 108.0], [672.0, 107.9], [691.9, 107.8], [705.6, 107.6], [463.0, 121.1], [483.1, 120.8], [496.8, 121.1], [517.1, 121.0], [530.8, 120.8], [551.0, 120.8], [564.0, 121.1], [584.3, 120.9], [598.1, 120.9], [618.1, 121.0], [631.4, 121.2], [651.9, 121.1], [665.0, 121.0], [685.2, 120.9], [699.0, 120.8], [718.8, 120.8], [732.6, 120.9], [523.7, 133.6], [537.0, 134.3], [571.0, 134.2], [590.7, 134.1], [604.8, 134.2], [625.1, 134.3], [638.1, 133.8], [658.5, 134.1], [672.3, 134.0], [692.1, 134.2], [705.9, 134.2], [456.9, 134.8], [503.8, 134.6], [557.2, 134.6], [450.1, 147.9], [463.0, 147.9], [483.3, 148.0], [496.9, 147.9], [551.1, 148.0], [564.0, 148.0], [584.4, 147.9], [597.7, 148.0], [617.9, 148.0], [631.6, 147.9], [652.1, 148.0], [665.1, 148.1], [860.8, 160.5], [827.1, 160.7], [840.0, 160.8], [874.3, 161.0], [894.2, 160.8], [907.3, 160.8], [927.8, 160.9], [941.0, 160.8], [516.9, 174.3], [699.0, 174.3], [732.9, 174.4], [799.9, 174.2], [450.0, 174.9], [463.1, 174.9], [483.2, 174.8], [496.9, 174.7], [530.7, 174.7], [490.0, 188.0], [504.0, 187.9], [524.0, 187.9], [536.9, 188.2], [557.3, 188.1], [570.9, 188.0], [590.9, 188.0], [604.9, 188.0], [672.1, 188.3], [773.1, 187.9], [839.9, 187.6], [928.0, 187.7], [941.3, 187.7], [651.9, 200.9], [685.1, 200.9], [753.1, 201.0], [799.9, 200.8], [820.0, 200.7], [833.8, 201.0], [854.0, 200.9], [867.2, 200.9], [887.2, 200.9], [900.9, 200.9], [921.3, 200.9], [934.1, 200.7], [954.5, 200.9], [450.1, 201.5], [462.9, 201.6], [793.0, 214.4], [806.8, 214.3], [827.3, 214.5], [860.5, 214.0], [874.1, 214.4], [894.1, 214.4], [907.7, 214.0], [927.7, 214.4], [941.1, 214.3], [456.4, 215.0], [470.0, 214.9], [490.0, 215.0], [503.9, 214.9], [523.9, 214.8], [557.1, 214.9], [570.9, 215.0], [625.0, 214.8], [739.2, 215.0], [772.9, 214.7], [840.4, 214.6], [584.2, 228.1], [597.9, 227.9], [618.1, 228.0], [631.7, 228.1], [718.9, 228.0], [732.9, 228.1], [766.0, 227.9], [786.2, 228.0], [799.9, 227.9], [819.9, 227.8], [833.7, 227.9], [854.1, 227.8], [867.0, 228.0], [887.0, 227.8], [901.2, 227.8], [921.3, 227.9], [934.2, 227.8], [954.9, 228.0], [537.0, 241.1], [557.3, 241.3], [571.0, 241.4], [604.6, 241.0], [705.4, 240.9], [725.9, 241.1], [759.7, 240.9], [773.1, 240.9], [793.1, 240.9], [806.6, 240.9], [456.7, 241.7], [469.9, 241.7], [489.9, 241.5], [504.0, 241.7], [523.8, 241.6], [590.9, 241.5], [497.0, 254.9], [516.8, 255.0], [530.8, 254.9], [550.9, 254.9], [563.8, 255.0], [664.9, 254.9], [699.0, 254.9], [718.9, 254.9], [752.9, 255.0], [766.1, 254.9], [786.0, 254.8], [456.4, 267.8], [469.9, 268.0], [658.7, 267.9], [671.9, 268.1], [692.1, 268.1], [705.8, 267.9], [759.9, 267.9], [773.1, 267.9], [793.1, 268.1], [631.9, 281.2], [652.0, 281.4], [664.9, 281.2], [698.8, 281.3], [718.9, 281.4], [766.0, 281.4], [786.1, 281.4], [450.0, 281.8], [463.1, 281.8], [483.5, 281.7], [496.9, 281.8], [516.9, 281.7], [530.4, 281.7], [753.0, 281.7], [557.5, 295.0], [604.9, 295.0], [625.0, 294.9], [638.0, 294.8], [658.5, 295.0], [691.9, 295.2], [705.8, 295.0], [725.9, 295.0], [759.9, 294.8], [772.9, 294.8], [793.0, 294.8], [807.1, 294.8], [449.9, 308.0], [463.1, 308.4], [483.3, 307.9], [496.9, 308.2], [516.8, 308.0], [584.1, 308.2], [597.9, 308.0], [617.9, 307.9], [631.7, 308.1], [652.0, 307.9], [665.1, 307.9], [698.9, 308.3], [718.9, 308.0], [752.9, 307.8], [766.0, 308.0], [786.5, 307.8], [800.0, 307.8], [820.0, 307.9], [833.5, 307.9], [853.8, 307.9], [867.1, 307.9], [886.9, 307.9], [901.2, 308.0], [921.0, 307.8], [934.0, 307.9], [954.2, 308.0], [773.1, 321.4], [792.7, 321.4], [806.7, 321.2], [827.2, 321.3], [860.5, 321.4], [873.8, 321.0], [893.9, 321.2], [907.3, 321.0], [927.9, 320.8], [941.0, 320.9], [536.8, 321.9], [570.9, 322.0], [590.9, 321.7], [605.1, 322.0], [625.0, 321.8], [638.2, 321.9], [658.4, 321.7], [671.9, 321.5], [691.9, 321.6], [706.2, 321.8], [726.0, 321.5], [839.8, 321.5], [901.1, 334.5], [921.0, 334.4], [954.1, 334.5], [450.0, 334.9], [463.0, 335.1], [483.2, 335.1], [497.0, 335.0], [550.9, 334.9], [564.0, 335.1], [584.2, 335.1], [597.9, 335.1], [618.0, 334.9], [631.4, 335.0], [652.0, 335.0], [665.0, 335.1], [699.1, 334.7], [719.0, 335.1], [732.9, 335.1], [786.3, 335.0], [800.0, 335.0], [820.0, 334.8], [833.6, 334.7], [854.1, 334.8], [867.2, 334.9], [887.0, 334.9], [934.0, 334.6], [524.1, 348.3], [537.2, 348.3], [557.3, 347.8], [571.1, 348.4], [590.9, 348.3], [604.6, 348.1], [624.9, 348.1], [638.5, 348.0], [658.8, 347.9], [672.0, 348.4], [726.0, 348.1], [739.0, 348.0], [759.6, 348.0], [766.3, 361.4], [800.2, 361.4], [450.0, 361.9], [462.8, 361.9], [483.6, 362.0], [496.9, 362.0], [517.0, 361.9], [530.9, 362.0], [551.0, 362.0], [564.1, 362.2], [584.1, 362.2], [597.9, 362.0], [617.9, 361.9], [631.9, 362.0], [652.1, 361.8], [665.0, 361.8], [685.7, 361.8], [699.0, 361.7], [733.0, 361.8], [752.9, 361.7], [786.3, 361.7], [928.1, 374.5], [456.5, 374.9], [470.0, 374.9], [489.9, 375.1], [503.8, 375.0], [523.9, 375.0], [557.6, 374.9], [570.9, 375.1], [590.9, 374.9], [604.8, 375.0], [625.0, 374.9], [638.1, 375.0], [658.4, 375.1], [672.0, 375.0], [692.0, 375.1], [705.8, 375.0], [759.9, 375.0], [773.1, 375.0], [792.9, 374.9], [807.2, 374.9], [827.1, 374.8], [840.0, 374.9], [860.1, 375.0], [873.9, 374.9], [894.0, 374.8], [907.4, 374.7], [537.2, 375.5]]                        # [measured: bright-blob centroids (grey > 170, 5-9 px boxes), 358 (a bright spot inside the logo excluded)]
+
+logo_box: [825.0, 238.0, 1008.0, 293.0]   # [measured: POET Technologies logo extent, 3x crop]

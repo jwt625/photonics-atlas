@@ -1,0 +1,49 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Super Photonics Xiamen product picture of the POET 800G 2x400G-FR4 receive optical engine, as reposted in
+# "This week's outside five sigma (#32)", outside5sigma.com, 2025-02-02 (1181 x 464 px JPEG; the die is pasted on a
+# stock background). The die is turned 0.17 deg counter-clockwise on screen (die edge fits below); the local copy is
+# rotated back (picture.py). All image px below are px of the deskewed copy (same size, rotation about the image
+# centre; shifts under 1.7 px at the die corners).
+um_per_px: 15.20                   # [estimate: 14.70-15.71] die width / measured die width
+um_per_px_range: [14.70, 15.71]    # [estimate] 15 mm read as 14.5-15.5 mm (two significant digits)
+method: >-
+  One strong line: the stated die (chiplet) size of 15 x 5 mm (Lightwave 2023, POET press coverage) against the die edges
+  measured on the picture. The width (986.6 px) sets the scale; the height (336.1 px) is consistent within the
+  rounding of the stated 5 mm (it implies 14.88 um/px at exactly 5 mm, so the picture aspect 2.94 is 2 % under the
+  stated 3.0: rounding of the stated size or an anisotropic resampling of the vendor picture). No scale bar, no
+  other stated dimension.
+date: 2026-12-10
+
+evidence:
+  - id: die_width
+    strength: strong
+    px: 986.6                      # [measured: bright die-edge outline, line fits x 96.3 and 1082.9 px at mid height, 154 rows each, rms 0.14 / 0.04 px]
+    physical_um: 15000             # [estimate: Lightwave 2023 (POET press coverage), chiplet 15 x 5 mm]
+    implied_um_per_px: [14.70, 15.20, 15.71]   # 14.5-15.5 mm (two significant digits); edge fits +-0.5 px
+  - id: die_height
+    strength: consistency
+    px: 336.1                      # [measured: top and bottom outline line fits y 62.4 and 398.5 px, 322 / 318 columns, rms 0.32 / 0.30 px]
+    physical_um: 5000              # [estimate: Lightwave 2023 (POET press coverage), chiplet 15 x 5 mm]
+    implied_um_per_px: [13.39, 14.88, 16.36]   # 4.5-5.5 mm (one significant digit)
+    note: agrees with the width line within the rounding of the stated height
+  - id: die_aspect
+    strength: consistency
+    px: 2.935                      # [measured: 986.6 / 336.1]
+    physical_um: 3.0               # [estimate: Lightwave 2023 (POET press coverage), 15 / 5]
+    implied_um_per_px: null
+    note: >-
+      2.2 % under the stated aspect; the layout uses one scale for both axes, so the built die is 5.11 mm high
+      (336.1 px x 15.20 um/px), within 4.5-5.5 mm
+
+image_px:
+  width: 1181                      # [measured]
+  height: 464                      # [measured]
+die_px:                            # die edges (centre of the bright edge outline) on the deskewed copy
+  x: [96.3, 1082.9]                # [measured: line fits, see die_width]
+  y: [62.4, 398.5]                 # [measured: line fits, see die_height]
+image:
+  path: references/spx_800g_2xfr4_rx_deskewed.png   # local, made by picture.py (not committed)
+  source: references/spx_800g_2xfr4_rx.jpg          # local copy of the vendor picture (not committed)
+  deskew_deg: -0.166               # [measured: die edge line fits on the raw picture, top / bottom -0.199 / -0.201 deg, left / right 0.124 / 0.142 deg; mean of the four; residual shear 0.04 deg, under 0.7 px over the die]
+  fill: [20, 30, 60]               # [assumed] corner fill of the rotated copy (outside the die)
+figure_bbox_px: [86, 52, 1093, 409]

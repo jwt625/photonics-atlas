@@ -1,0 +1,26 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform as stated by the vendor: the POET Optical Interposer (waveguide material and layer stack not stated). One
+# optical layer is drawn; metal appears gold on the picture (pads, terminations, trench fill); flip-chip dies are
+# drawn as footprints.
+layers:
+  WG:        {layer: [1, 0],  src: generic, desc: "waveguide core (material, width and thickness not stated) [assumed]"}
+  M3:        {layer: [49, 0], src: generic, desc: "pad metal: grey square bond pads and gold pads of the interposer [measured]"}
+  FLOORPLAN: {layer: [64, 0], src: generic, desc: "die outline (15 x 5 mm stated; edges measured) [measured]"}
+  DIE_FLIP:  {layer: [84, 0], src: custom,  desc: "footprints of the flip-chip dies (TIA, photodiode array), back side up on the picture [measured]"}
+  TRENCH:    {layer: [83, 0], src: custom,  desc: "isolation trench, gold-coloured (metal-filled appearance) [measured]"}
+  TEARDROP:  {layer: [85, 0], src: custom,  desc: "dark teardrop shapes beside the photodiode die (material and purpose not resolved) [measured]"}
+  SQUARE:    {layer: [86, 0], src: custom,  desc: "white hollow squares over the field (identity not stated) [measured]"}
+  EC_MARK:   {layer: [87, 0], src: custom,  desc: "extent of the edge-coupler stubs seen on the picture (bright stub, dashed stub) [measured]"}
+  AU_BLOB:   {layer: [88, 0], src: custom,  desc: "gold-coloured blobs at the terminated input waveguides [measured]"}
+  LOGO:      {layer: [89, 0], src: custom,  desc: "outline of the vendor logo (interior withheld) [measured]"}
+  BUMP:      {layer: [91, 0], src: custom,  desc: "round white bumps on pads [measured]"}
+  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets: the eight high-speed output line pairs and the ground pads between them"}
+  ALIGN:     {layer: [92, 0], src: custom,  desc: "alignment crosses near the right edge [measured]"}
+  AU_PAD:    {layer: [93, 0], src: custom,  desc: "gold pads and bars around the TIA die, the high-speed output lines and the dark ground regions beside the TIA [measured]"}
+  TEXT_MARK: {layer: [94, 0], src: custom,  desc: "legible text of the picture, vendor font not reproduced [measured: glyph box]"}
+
+# Pads (grey M3 and gold AU_PAD) are isolated islands on this reconstruction, except the left gold pads that carry the
+# high-speed output lines (other traces run under the fill and the dies and are not resolved). No vias.
+connectivity:
+  conductors: [M3, AU_PAD]
+  vias: []

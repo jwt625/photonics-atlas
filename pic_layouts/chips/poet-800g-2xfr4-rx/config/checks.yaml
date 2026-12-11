@@ -1,0 +1,32 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py.
+date: 2026-12-10
+containers: '^(poet_800g_2xfr4_rx|demux[12]|awg[12]|loops|rx|rfout|frame)$'   # top + block cells + the AWG cells (stars and arms as siblings)
+bends:
+  min_radius_um: 100.0             # [assumed] project minimum (config/cells.yaml waveguide.min_radius_um); not stated
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:                          # centre lines of every routed waveguide: tangent breaks and local radius
+    cells: '^(demux[12]_(in|tr[12]|out[1-4]|dum[1-4]|xr)|loop[12]_route|awg[12]_arm\d\d)$'
+    window_um: 30.0                # [assumed] R_min / 3.3: inside the minimum-radius part of a 90 deg Euler bend at 100 um
+    radius_tolerance: 0.02         # [estimate] grid rounding over a 30 um window at 100 um: well under 2 %
+metal:
+  min_spacing_um: 20.0             # [assumed] the closest drawn pads (bumps beside the photodiode die) are about 150 um apart
+  floating_metal: info
+  floating_metal_reason: >-
+    The grey pad rows, the TIA pad ring and the bumps are unported islands: their traces run under the fill pattern
+    and under the flip-chip dies and are not resolved on the picture (about 15 um/px). The left edge is drawn and
+    labelled: the eight high-speed output line pairs (rfout/rf<k>_s1, rf<k>_s2 on the line and its pad), the ground
+    pads between them (gnd1..gnd7) and the gold bars with their corner ground regions (gnd_top, gnd_bottom).
+  device_joins: []
+  device_same_net: []
+ports:
+  port_groups:                     # each star coupler is one slab polygon holding all its I/O and array ports
+    - {cell: '^awg1_star_in$', groups: [[o1, o2, o3, o4, o27]], reason: "[assumed] one slab: first and last I/O and array ports on one WG polygon (24 arms, 3 inputs)"}
+    - {cell: '^awg2_star_in$', groups: [[o1, o2, o3, o4, o27]], reason: "[assumed] one slab (24 arms, 3 inputs)"}
+    - {cell: '^awg1_star_out$', groups: [[o1, o6, o7, o30]], reason: "[assumed] one slab (24 arms, 6 outputs: 4 lanes, 1 dummy per side)"}
+    - {cell: '^awg2_star_out$', groups: [[o1, o9, o10, o33]], reason: "[assumed] one slab (24 arms, 9 outputs: 4 lanes, 2 dummies per side, the extra port)"}
+  optical_open_allow: []
+  electrical_open_allow: []

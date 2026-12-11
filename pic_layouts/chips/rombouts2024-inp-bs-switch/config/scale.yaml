@@ -1,0 +1,52 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 2(a) of Rombouts et al., J. Lightwave Technol. 43(7), 3141 (2025), p.3: the embedded die photograph
+# (782 x 1452 px). Port labels and the schematic of Fig. 2 are vector content on the page, not in the image; the white
+# labels "MMI", "wg", "wg c5" and "1x8" are drawn into the raster.
+# No scale bar. Evidence: stated SOA lengths against the SOA electrode bars (horizontal lengths, butt-joint dips at
+# both ends), and the bend radius against the stated minimum radius (both axes).
+um_per_px: 2.89                    # [estimate: 2.83-2.95] central value of the SOA-length lines below
+um_per_px_range: [2.83, 2.95]      # [estimate] likely range
+method: >-
+  Intersected the two SOA-length lines (fabric SOAs, 1 x 8 SOAs): 2.875-2.898 um/px, widened to 2.83-2.95 for the
+  +-2 px uncertainty of each bar end and the +-10 um reading of the Fig. 10 length axis. The bend line is a
+  consistency check (it equals the stated minimum radius at 2.89). The stated die size (2 x 4.6 mm2, p.3) disagrees
+  with the picture at any single scale: the picture's outline aspect is 0.54, the stated one 0.43; at 2.89 um/px the
+  outline reads 2.24 x 4.17 mm. Not used; open question.
+date: 2026-12-10
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: fabric_soa_lengths
+    strength: medium               # rank-matched axis readings, not printed lengths
+    px: 2400                       # [measured: sum of the 14 SOA bar lengths in the switch fabric, butt-joint dips at both ends, +-2 px each]
+    physical_um: 6956              # [estimate: Fig. 10 p.5 SOA length axis readings 375, 400, 431, 450, 450, 500 x5, 550, 550, 600, 650 um, matched to the bars by rank; only 600 um (i3o1, p.4) and 550 um (i1o2, p.6) are printed]
+    implied_um_per_px: [2.86, 2.898, 2.94]
+  - id: test_1x8_soa_lengths
+    strength: strong
+    px: 399                        # [measured: 173 + 158 + 68 px, the 500, 450 and 200 um SOAs of the 1 x 8 structure]
+    physical_um: 1150              # [paper: p.3 Sec. II, 500, 450 and 200 um SOAs]
+    implied_um_per_px: [2.84, 2.875, 2.92]
+  - id: stated_named_soas
+    strength: medium
+    px: 395                        # [measured: 205 px (i3o1) + 190 px (i1o2)]
+    physical_um: 1150              # [paper: p.4 600 um SOA in the i3o1 path; p.6 550 um SOA in the i1o2 path]
+    implied_um_per_px: [2.88, 2.911, 2.94]
+  - id: bend_radius
+    strength: check
+    px: 34.57                      # [measured: least-squares circle fit of one clean 90 deg bend, rms 0.15 px]
+    physical_um: 100               # [paper: p.3 Sec. II, minimal bending radius 100 um for the deeply etched waveguides]
+    implied_um_per_px: [2.84, 2.893, 2.95]
+  - id: stated_die_size
+    strength: conflict
+    px: 775                        # [measured: outer die outline x 2.5-777.5 px; y 4-1446.5 px (1442.5 px)]
+    physical_um: 2000              # [paper: p.3 Sec. III, 2 x 4.6 mm2 PIC]
+    implied_um_per_px: [2.58, 2.58, 2.58]   # height gives 3.19; the two disagree with each other and with the lines above
+
+image_px:
+  width: 782                       # [measured]
+  height: 1452                     # [measured]
+die_px:                            # outer die outline (bright edge band); an inner frame line sits at x 21 / 765, y 32 / 1427
+  x: [2.5, 777.5]                  # [measured: half-intensity edge of the outer outline]
+  y: [4.0, 1446.5]                 # [measured]
+rotation_deg: 0                    # [measured: rows of the fabric are horizontal within 0.3 px over 400 px]
+image:
+  path: references/fig2a.png       # local copy of the paper's embedded image (not committed)

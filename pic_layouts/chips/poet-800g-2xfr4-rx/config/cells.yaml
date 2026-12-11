@@ -1,0 +1,46 @@
+# Unit-cell parameters (assumptions only, no logic). Reader: cells/*.py. Units um unless stated.
+# No source states a waveguide, AWG or coupler dimension of this chip; the picture (about 15 um/px) resolves none of
+# them. Rows: params.md.
+date: 2026-12-10
+
+waveguide:
+  width_um: 0.5                     # [assumed] gdsfactory strip default; the waveguide material and width are not stated
+  min_radius_um: 100.0              # [assumed] project minimum bend radius; not stated; every bend the picture resolves is several hundred um or more
+  route_radius_um: 3000.0           # [assumed] largest radius tried at a route corner (the fit takes the largest that fits)
+
+awg:
+  n_arms: 24                        # [assumed] not resolved (the arm bundle images as one iridescent band)
+  n_in: 3                           # [measured: three waveguides leave each input star] (owner reading: three input waveguides, two terminated)
+  n_out_real: 4                     # [estimate: Lightwave 2023 (POET press coverage), eight photodiodes on two demultiplexers; IEEE 802.3 400GBASE-FR4 has 4 lanes]
+  slab_length_um: 300.0             # [estimate: 280-330] dark star blobs 21-25 px long (320-380 um at 15.2 um/px) include the array tapers and the I/O tapers and stubs (70 um)
+  array_pitch_um: 8.0               # [estimate: 7-9] dark star blobs 13-15 px (200-230 um) wide across the array face: 24 arms (assumed) x 8 um plus the taper width
+  leg_pitch_um: 9.5                 # [estimate: 8.5-10] each arm turns from its radial port ray onto a parallel leg along the star axis at this pitch; the arm band is 13-15 px wide at x 945 px
+  fan_radius_um: 120.0              # [assumed] radius of the fan-in / fan-out bend right after each array taper (or the largest that fits); at least the 100 um minimum
+  io_pitch_um: 6.0                  # [assumed] I/O pitch on the Rowland circle
+  taper_length_um: 30.0             # [assumed]
+  taper_width_um: 1.8               # [assumed]
+  io_stub_um: 10.0                  # [assumed] straight after each I/O taper; routes start there
+  axis_fit_max_deg: 12.0            # [estimate] tolerance of the star-axis reading (+-10 deg) plus margin; the fitted tilt is reported in the AWG cell info
+  port_lead_um: 150.0               # [assumed] straight along the port heading before the first output-route corner
+
+edge_coupler:
+  solid_tip_um: 0.2                 # [assumed] tip of the inverse taper inside the bright stub (kind 1); taper length = measured stub length
+  segmented_n: 12                   # [assumed] segment count drawn for kind 2 (the dashes are not resolved; extent measured)
+  segmented_duty: 0.5               # [assumed]
+  facet_length_um: 150.0            # [assumed] straight to the facet where the coupler kind is not resolved (awg2 extra port)
+
+termination:
+  taper_length_um: 60.0             # [assumed] linear taper to the tip under the gold blob (the blob is the measured part)
+  tip_um: 0.1                       # [assumed]
+
+dummy:
+  taper_length_um: 60.0             # [assumed] termination taper at the end of each dummy output waveguide
+  tip_um: 0.1                       # [assumed]
+
+outline:
+  width_um: 15.0                      # [assumed] drawing width of the die and die-footprint outlines (marks extents; not a fabricated feature)
+
+pd_die:
+  wg_under_edge_um: 20.0            # [assumed] the interposer waveguide continues under the photodiode-die edge to the coupling point; its length under the die is hidden (the die is mounted face down)
+rf_line:
+  width_um: 20.0                    # [estimate: 15-23 um] high-speed output lines: dark-line FWHM 1.0-1.5 px, at the picture's blur limit, so the true width is at most this

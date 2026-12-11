@@ -36,7 +36,7 @@ tagged `[assumed]`.
 | `scale.yaml` | chipcfg | `um_per_px` + range + evidence, `image_px`, `die_px`, `rotation_deg`, `image` (path, tiles), `figure_bbox_px` |
 | `layers.yaml` | chipcfg, checks, lyp | layer map; `connectivity` (conductors, vias); validated at checks startup; list only drawn layers |
 | `render.yaml` | render, lyp | background, render classes (color, alpha, grow_px), `no_edge_classes` |
-| `checks.yaml` | checks | `containers` regex (required), `bends` (optional `smooth`: centre-line tangent-break and radius check of the cells its `cells` regex names), `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
+| `checks.yaml` | checks | `containers` regex (required), `bends` (optional `smooth`: centre-line tangent-break and radius check of the cells its `cells` regex names; a `bends.exceptions` entry with a `cell` regex and no `path` sets those cells' floor radius there too, so measured tight bends stay checked for kinks), `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
 | `lvs.yaml` | lvs_export, publish | GDS, top cell, registry / schematic source, names, provenance (`generated_at`), golden paths |
 | `lyp.yaml` | lyp, publish | KLayout layer properties: groups, patterns, visibility, output names (`output`, `hf_name`); required for publish |
 | `cells.yaml` | the chip's cells | unit-cell dimensions in um, each tagged (template pattern) |

@@ -1,0 +1,60 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-10
+containers: '^(rombouts2024_inp_bs_switch|split[1-4]|comb[1-4]|fabric|metal|t_mmi|t_mmi2|t_wg|t_wg2|t_wgc5|t_1x8|marks)$'
+bends:
+  min_radius_um: 100.0             # [paper: p.3 Sec. II, minimal bending radius 100 um for the deeply etched waveguides]
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^fan_(split[1-4]|comb[1-4])_f[ab]$'
+      min_radius_um: 30.0
+      reason: >-
+        [measured] MMI-to-MMI fans of the splitters and combiners: 22-29 px offset over a 30-33 px run between the
+        MMI bands on the picture; one Euler S-bend over that run has a minimum radius of 30-60 um, below the stated
+        100 um minimum. Drawn as the picture shows it.
+    - cell: '^fan_i[1-4]o[1-4]_w\d+$'
+      min_radius_um: 30.0
+      reason: >-
+        [measured] Fan-outs of the switch rows into the MMI ports: up to 17 px offset over the 32-40 px run where
+        the rows meet the MMI bands; minimum radius 33-95 um.
+    - cell: '^loop_t_1x8_w7$'
+      min_radius_um: 30.0
+      reason: >-
+        [measured] 1 x 8 structure, first to second MMI: the guide steps about 8.5 px over the 23 px between the MMI
+        bands (x 393-416 px); one Euler S-bend over that run has a minimum radius of about 33 um.
+    - cell: '^loop_t_'
+      min_radius_um: 50.0
+      reason: >-
+        [measured] Test-circuit loops: corners bounded by 29-30 px between the loop vertical and the MMI face (MMI
+        loop, 1 x 8 loop) and short S-bends into the MMI ports; minimum radius 55-100 um.
+  smooth:
+    # every routed waveguide cell; comb_t_wgc5 (five straight lines and a joining bar) is not one open waveguide.
+    # The fan and loop cells take their exception floor (30 / 50 um, cell-only entries above): the tangent-break
+    # limit and the radius window (floor / 3, harness default) follow that floor.
+    cells: '^(route|fan|loop)_'
+    radius_tolerance: 0.02         # [estimate] grid rounding over a floor / 3 window of an arc at the floor is far below 2 %
+metal:
+  min_spacing_um: 5.0              # [assumed] smallest intended gap between traces; the closest traces on the picture are 2 px (6 um) apart
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^(split[1-4]/split[1-4]_mmi(1|2a|2b)|comb[1-4]/comb[1-4]_mmi(1|2a|2b))\.o3$'
+      reason: >-
+        [measured] Unused upper east port of every switch MMI: the picture shows a short dark termination stub there (e.g.
+        near (723, 124) and (723, 216) px, east of the input 1 and input 2 first MMIs); the stub shape is not
+        resolved, so it is not drawn.
+    - pattern: '^(split[1-4]/split[1-4]_in\.o1|comb[1-4]/comb[1-4]_out\.o2|t_mmi2?/t_mmi2?_(p[12]\.o1|out\.o2)|t_wg2?/t_wg2?_loop\.o[12]|t_wgc5/t_wgc5_(w1\.o1|w6\.o2|l[1-5]\.o2)|t_1x8/t_1x8_(soa500|w5|w6)\.o2)$'
+      reason: >-
+        [paper: p.3 Sec. II, edge couplers on the east side] Waveguide ends at the east facet (x 762 px). The edge
+        couplers are withheld (plan view not described, not resolved); the lensed fibres couple here (p.3).
+    - pattern: '^(t_mmi2?/t_mmi2?_mmi\.o2|t_1x8/t_1x8_mmia\.o[23]|t_1x8/t_1x8_mmi3\.o[13]|t_1x8/t_1x8_mmib\.o2)$'
+      reason: >-
+        [measured] Unused ports of the test-circuit MMIs: curled termination stubs at x 272-285, y 1327-1335 px
+        and x 370-390, y 1364-1382 px between the 1 x 8 MMIs at (352, 1350) and (456.5, 1362.5) px; on the others
+        the termination is not resolved.
+  electrical_open_allow: []

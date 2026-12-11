@@ -1,0 +1,131 @@
+# Placement anchors in image px of references/fig2a.png (782 x 1452 px, rotation 0). Readers: blocks/plan.py (layout,
+# via chipcfg Frame px -> um) and netlist_gen.py (picture boxes). Every value is [measured] on the full-resolution
+# picture: dark-band centres of luminance cuts (cut = profile across the bands, centroid below half depth), bar ends
+# at the butt-joint dips, or 2-3x grid crops; +-1 px for band centres, +-2 px for ends and lane x in tight bundles.
+date: 2026-12-10
+
+facet_x: 762.0                      # [measured: waveguide ends at the east facet line (dark line at x 763-765)]
+
+mmi_x:                              # MMI centre x (all 2 x 2 MMIs are one cell, length from cells.yaml)
+  split1: 673.5                     # [measured: band ends x 632-714 (i1) and 635-715 (i2) on a 4x grid crop, centre 673.5; an earlier end-wall dip reading gave x 626 for the west end]
+  split2: 555.5                     # [measured: band ends x 516-517 to 594-595 on the four i1 / i2 second-stage bands (4x grid crop), centre 555.5; end-wall dips 518 / 592 on the i1 lower band]
+  comb2: 584.5                      # [measured: end-wall dips 541 / 628 on the o1 upper band, y 738]
+  comb1: 700.0                      # [measured: west end-wall dip x 660 on the o1 band, y 767]
+fan:
+  split_row_x: 480.0                # [measured: split rows separate west of x 480 (vertical cuts at x 470 / 505); SOA east ends at 474-477]
+  comb_row_x: 503.5                 # [measured: combiner rows still apart at x 460 (vertical cuts); MMI west face 543.5 minus a 40 px fan like the split side]
+
+inputs:                             # per input: facet row, MMI centres (y), split rows top to bottom, lanes outer to inner
+  i1: {facet: 140.7, mmi1: 140.4, mmi2: [118.0, 166.0], rows: [100.6, 127.0, 152.0, 177.8], lanes: [35.8, 45.4, 52.4, 60.8]}    # [measured: cuts x 540-585 (MMI2), x 650-670 (MMI1), x 330-400 (rows), y 450 / 700 (lanes)]
+  i2: {facet: 230.5, mmi1: 231.3, mmi2: [204.5, 256.0], rows: [193.5, 217.0, 243.0, 269.0], lanes: [111.5, 121.0, 131.0, 141.5]} # [measured: same cuts; lanes 2-3 merge in the y 680-710 cuts, +-2 px]
+  i3: {facet: 410.1, mmi1: 410.5, mmi2: [385.5, 434.5], rows: [369.5, 395.9, 420.7, 447.0], lanes: [189.6, 200.5, 210.8, 223.5]} # [measured]
+  i4: {facet: 588.9, mmi1: 587.8, mmi2: [561.0, 612.0], rows: [545.7, 572.2, 596.0, 623.0], lanes: [279.2, 289.8, 299.5, 308.5]} # [measured: lanes 2-4 merge below y 680, +-2 px]
+# The split row of the outer lane (top row) goes to o4, the inner lane (bottom row) to o1 [measured: lane following].
+
+outputs:                            # per output: facet row, MMI centres (y), combiner rows from inputs i4, i3, i2, i1 (top to bottom)
+  o1: {facet: 767.6, mmi1: 767.3, mmi2: [738.4, 789.1], rows: [722.8, 749.5, 775.4, 800.2]}    # [measured: cuts x 380-460 (rows), x 540-553 (MMI2), x 710-725 (MMI1)]
+  o2: {facet: 911.0, mmi1: 909.0, mmi2: [881.3, 930.7], rows: [867.1, 892.2, 918.5, 940.5]}    # [measured]
+  o3: {facet: 1035.7, mmi1: 1035.8, mmi2: [1007.4, 1058.7], rows: [995.6, 1018.0, 1043.5, 1070.2]}  # [measured]
+  o4: {facet: 1218.3, mmi1: 1214.0, mmi2: [1189.8, 1239.6], rows: [1171.3, 1199.0, 1219.0, 1247.0]} # [measured]
+
+soas:                               # gate SOAs: path -> {cx: bar centre x px, side: split | comb (row the SOA sits on)}; length from soa_lengths
+  i1o1: {cx: 408.0, side: comb}       # [measured: bar 323-493 px]
+  i1o2: {cx: 382.0, side: split}      # [measured: bar 287-477 px]
+  i1o3: {cx: 194.5, side: split}      # [measured: bar 101-288 px]
+  i1o4: {cx: 164.0, side: comb}       # [measured: bar 77-251 px]
+  i2o1: {cx: 256.5, side: split}      # [measured: bar 178-335 px]
+  i2o2: {cx: 407.0, side: split}      # [measured: bar 339-475 px]
+  i2o3: {cx: 248.0, side: split}      # [measured: bar 172-324 px]
+  i2o4: {cx: 347.5, side: comb}       # [measured: bar 261-434 px]
+  i3o1: {cx: 371.5, side: split}      # [measured: bar 269-474 px]
+  i3o2: {cx: 389.5, side: comb}       # [measured: bar 301-478 px]
+  i3o3: {cx: 376.5, side: comb}       # [measured: bar 291-462 px]
+  i3o4: {cx: 362.5, side: split}      # [measured: bar 250-475 px]
+  i4o2: {cx: 409.5, side: split}      # [measured: bar 343-476 px]
+  i4o4: {cx: 400.0, side: split}      # [measured: bar 325-475 px]
+soa_lengths:                        # um; [paper] where the text names the path, else the Fig. 10 axis reading matched by rank of the measured bar length
+  i1o1: 500.0                       # [paper: p.6, i1o1, i3o3 and i2o4 have equal-length SOAs] [estimate: rank match, 170 px]
+  i1o2: 550.0                       # [paper: p.6, 550 um SOA in the i1o2 path]
+  i1o3: 550.0                       # [estimate: Fig. 10 p.5 reading matched by rank, 187 px]
+  i1o4: 500.0                       # [estimate: rank match, 174 px]
+  i2o1: 450.0                       # [estimate: rank match, 157 px]
+  i2o2: 400.0                       # [estimate: rank match, 136 px]
+  i2o3: 450.0                       # [estimate: rank match, 152 px]
+  i2o4: 500.0                       # [paper: p.6 equal to i1o1 and i3o3] [estimate: rank match, 173 px]
+  i3o1: 600.0                       # [paper: p.4, 600 um SOA in the i3o1 path]
+  i3o2: 500.0                       # [estimate: rank match, 177 px]
+  i3o3: 500.0                       # [paper: p.6 equal to i1o1 and i2o4] [estimate: rank match, 171 px]
+  i3o4: 650.0                       # [estimate: rank match, 225 px]
+  i4o2: 375.0                       # [estimate: rank match, 133 px]
+  i4o4: 431.0                       # [estimate: rank match, 150 px; axis reading, a design value of 425-450 um is not excluded]
+
+pads:                               # bond pad centres (px); sizes in cells.yaml
+  north: {y: 59.5, x: [66.5, 156.0, 246.5, 341.0, 436.5, 528.0, 621.0, 713.5]}   # [measured: pad edges on 2x crops, +-1.5 px]
+  south_low: {y: 1393.0, x: [67.5, 152.5, 237.5, 319.5, 404.5, 489.5, 574.5]}     # [measured]
+  south_high: {y: 1350.0, x: [109.5, 194.5]}                                       # [measured]
+
+traces:                             # pad -> SOA, Manhattan waypoints (px) from the pad centre; the last point lands on the SOA (end: w / e = its drawn end, or an x on the bar)
+  i4o4: {pad: n1, via: [[68.0, 59.5], [68.0, 545.7]], end: w}              # [measured: 2x crops; west trace down x 66-70, east along the row]
+  i1o3: {pad: n2, via: [[156.0, 105.0], [97.0, 105.0], [97.0, 127.0]], end: w}   # [measured]
+  i1o2: {pad: n3, via: [[246.5, 105.0], [300.0, 105.0]], end: 300.0}       # [measured: lands on the bar from the north at x 300]
+  i2o3: {pad: n4, via: [[343.0, 59.5], [343.0, 120.0], [490.0, 120.0], [490.0, 217.0]], end: e}   # [measured: 3x crop]
+  i2o2: {pad: n5, via: [[436.5, 97.0], [510.0, 97.0], [510.0, 243.0]], end: e}    # [measured: 3x crop]
+  i2o1: {pad: n6, via: [[528.0, 105.0], [600.0, 105.0], [600.0, 269.0]], end: e}  # [measured: 3x crop; crosses the i1 / i2 MMIs]
+  i3o4: {pad: n7, via: [[621.0, 100.0], [694.0, 100.0], [694.0, 369.5]], end: e} # [measured]
+  i3o1: {pad: n8, via: [[713.5, 100.0], [735.0, 100.0], [735.0, 447.0]], end: e}  # [measured]
+  i4o2: {pad: s1, via: [[67.5, 1345.0], [27.0, 1345.0], [27.0, 596.0]], end: w}  # [measured: 2x / 3x crops]
+  i1o1: {pad: s2, via: [[109.5, 1310.0], [42.0, 1310.0], [42.0, 800.2]], end: w}  # [measured]
+  i3o2: {pad: s3, via: [[152.5, 1292.0], [58.0, 1292.0], [58.0, 892.2]], end: w}  # [measured]
+  i1o4: {pad: s4, via: [[194.5, 1268.0], [80.0, 1268.0], [80.0, 1247.0]], end: 80.0}  # [measured: loops from the bar's west end]
+  i2o4: {pad: s5, via: [[237.5, 1262.0], [268.0, 1262.0], [268.0, 1219.0]], end: 268.0} # [measured]
+  i3o3: {pad: s6, via: [[319.5, 1240.0], [503.0, 1240.0], [503.0, 1018.0]], end: e}    # [measured]
+  t1x8_soa200: {pad: s7, via: [[404.5, 1284.0]], end: w}                   # [measured]
+  t1x8_soa450: {pad: s8, via: [[489.5, 1315.0], [540.0, 1315.0], [540.0, 1257.0]], end: 540.0}  # [measured]
+  t1x8_soa500: {pad: s9, via: [[574.5, 1364.0]], end: w}                   # [measured]
+pad_order:                          # pad ids -> position (north: west to east; south: low row then high row, west to east)
+  north: [n1, n2, n3, n4, n5, n6, n7, n8]
+  south_low: [s1, s3, s5, s6, s7, s8, s9]
+  south_high: [s2, s4]
+
+tests:                              # test circuits on the east side; corner radius per loop
+  mmi_loop:                         # labelled "MMI" on the picture; the paper's MMI p1 / p2 test [paper: p.3, p.4]
+    mmi: [669.0, 628.7]             # [measured: band centre (cut x 650-670), end-wall dips 630 / 708; the band reads x 620-712 (92 px), longer than the 82 px cell: the cell is kept at the dips so the loop corner fits]
+    in: [615.6, 642.9]              # [measured: facet rows of MMI p1 and p2]
+    fan_x: 750.0                    # [measured: the two arms meet the MMI between x 710 and 750]
+    loop_x: 598.0                   # [measured: loop vertical, cut y 680]
+    bottom_y: 718.4                 # [measured: return arm at x 650 (cut)]
+    return: [628.0, 715.0, 740.8]   # [measured: return arm S-bend from x 628 to x 715, facet row 740.8]
+    radius_px: 29.0                 # [measured: 30 px between the loop vertical and the MMI face bounds the corner; the picture's corner is tighter than 100 um]
+  mmi_loop2:                        # unlabelled second MMI loop (not described in the paper)
+    mmi: [635.5, 276.8]             # [measured: one 14-17 px band from x 599 to 672 at y 277 (5x crop), centre 635.5; the 82 px MMI cell spans 594.5-676.5 (band lengths on this die read 73-92 px)]
+    in: [258.1, 294.5]              # [measured: facet rows]
+    fan_x: 725.0                    # [measured: the two arms leave the band at x 672-680 and reach the facet rows by x 720-730 (5x crop); about 48 px of fan]
+    loop_x: 478.0                   # [measured: loop vertical, cuts y 320 / 330]
+    bottom_y: 359.2                 # [measured: return arm at x 540-590 (cuts)]
+    return: [615.0, 680.0, 383.0]   # [measured: return arm S-bend from x 615 to x 680, facet row 383.0]
+    radius_px: 34.6                 # [measured: 100 um corners fit the picture]
+  wg_loop:                          # labelled "wg": the paper's simple loop wg c0 [paper: p.3, p.4]
+    rows: [786.1, 884.4]            # [measured: facet rows]
+    loop_x: 639.0                   # [measured: loop vertical, cuts y 830 / 850]
+    radius_px: 34.6
+  wg_loop2:                         # unlabelled second simple loop, not described in the paper (p.3 names two loops: wg c0 and wg c5)
+    rows: [464.6, 538.0]            # [measured: top facet row; bottom arm y at x 570-585 (cuts)]
+    loop_x: 539.8                   # [measured: loop vertical, cut y 500]
+    return: [600.0, 665.0, 561.6]   # [measured: bottom arm S-bend from x 600 to x 665, facet row 561.6]
+    radius_px: 34.6                 # [measured: circle fits 30.0 and 34.6 px on this loop]
+  wgc5_loop:                        # labelled "wg c5": loop with 5 shallow crossings [paper: p.3, p.4]
+    rows: [1054.5, 1196.7]          # [measured: facet rows]
+    loop_x: 639.0                   # [measured: loop vertical, cuts y 1085 / 1160 / 1170]
+    radius_px: 34.6
+    lines: [1103.6, 1114.3, 1123.0, 1132.3, 1140.5]   # [measured: five crossing test lines (cut x 540)]
+    lines_x0: 460.0                 # [measured: west ends join a short vertical bar at x 458-462]
+  t1x8:                             # 1 x 8 test structure [paper: p.3 Sec. II]
+    soa500: [675.5, 1364.0]         # [measured: bar 589-762 px at the facet, tan centre y 1364]
+    mmi_a: [352.0, 1350.0]          # [measured: band y 1350 (cuts x 345-385), x 304-400 with the trace at 316-326]
+    mmi_c: [456.5, 1362.5]          # [measured: wide band x 416-497 px (FWHM 15-17 px, rows 1355-1370; the s7 trace covers 485-497), 81 px = the MMI cell length; a second wide band 500-575 px (FWHM 12-14 px, rows 1358-1370) continues to the 500 um SOA]
+    loop_x: 253.4                   # [measured: loop vertical, cuts y 1300 / 1310]
+    mmi_b: [324.0, 1270.0]          # [measured: band y 1269-1273 (cuts x 300-365), x 276-372]
+    soa450: [614.5, 1257.0]         # [measured: bar 535-694 px, tan centre y 1256-1257]
+    soa200: [490.0, 1284.0]         # [measured: bar 456-524 px, tan centre y 1284]
+    out: [1259.3, 1278.7]           # [measured: facet rows of the two outputs]
+    radius_px: 28.0                 # [measured: 30 px between the loop vertical and the upper MMI face]

@@ -51,6 +51,11 @@ such as the fetch extra). Run from the repository root. The one way to build and
 - Components, not pixels: identify each device and build it from gdsfactory cells with parameters; never trace
   outlines or edge maps into polygons. Identity matters more than outline fit (a rectangular grating coupler that
   fits a dark square is still wrong if the paper says focusing).
+- Electrical I/O is critical, above all the high-speed lines (RF / GSG pads and their transmission lines to the dies):
+  trace them on 6-8x enhanced crops before calling anything "not resolved"; a feature a human sees on the picture is
+  drawn, not withheld under a blanket reason. Withheld entries are specific (which feature, where, why). Owner
+  2026-12-10, POET 800G Rx: "why are the high speed electrodes on the left edge ... missing?? they are one of the most
+  critical ones ... they are almost perfectly visible to me. Tell it to try harder."
 - Strongest evidence wins: `[paper]` > `[atlas]` > `[measured]` > `[estimate]` > `[assumed]` (CONVENTIONS.md).
 - User-facing text (chip.yaml, figure headers, schematic labels, manifest names and notes) in plain words and real
   citations: no decision ids, DevLog references, internal ids, agent or wave names.
@@ -58,6 +63,10 @@ such as the fetch extra). Run from the repository root. The one way to build and
 - Micrographs are published as a web copy with credit and figure locator, hidden by default in the Chips tab (owner
   2026-12-09: "publish but ugraph off by default, and show the gds2 layout instead"); record the license as printed in
   the paper in `chip.yaml` `micrograph.license`. Full-resolution pictures, tiles and crops stay local.
+- Public vendor die pictures without a paper are valid sources and publishable the same way (owner 2026-12-10:
+  "pictures are fine, they are public and this is for educational purpose, all open access"). Within the current tag
+  set: the owner's reading of the picture is `[measured: owner reading <date>, ...]`, vendor press values are
+  `[estimate: <vendor> press <year>, ...]`; chip.yaml uses `source:` instead of `citation:`.
 - Render only when asked or at an inspection point; one figure per question, looked at before it is cited.
 
 ## Workflow
@@ -121,7 +130,7 @@ radius) on every route corner by default, never `gf.path.arc`; a lateral offset 
 S-bend over the whole offset run (curvature-continuous, no arc + straight + arc); use a larger radius wherever the
 room allows (2-3x the minimum on sparse fan-outs); no tangent break anywhere, including seams between routes and cells. Exception: a bend shape measured on the source (e.g.
 circle fits of the picture's bends) is drawn as measured, with its tag. The chip checks must fail on a kink or an
-under-radius bend, with negative tests. Look at zoomed renders of a jog, a corner and a fan before publishing.
+under-radius bend, with negative tests. Name every waveguide cell (routes, fans, loops, AWG arms) in `bends.smooth.cells`; measured tight bends get a cell-only `bends.exceptions` floor, which the smooth check also applies. Look at zoomed renders of a jog, a corner and a fan before publishing.
 
 ### f. Placement, then best-effort pixel patch
 Place blocks and cells at measured anchors (px through `geom`), route with gdsfactory routing fitted to the band

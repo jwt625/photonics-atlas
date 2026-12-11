@@ -92,6 +92,8 @@
             centre line of each matching cell, rebuilt from its outline, must have no tangent break (a vertex turning
             more than sqrt(8 dbu / R_min) or max_turn_deg, plus the grid-noise bound of its segments) and no local
             radius (circle over window_um of arc length) below the minimum; chips without it are not checked.
+            A bends.exceptions entry with a `cell` regex and no `path` sets the floor radius of the matching cells
+            here too (their turn limit and default window follow that floor).
 Every exception / allowlist entry reports how often it was used (info); entries used 0 times give a WARNING.
 Containers: the checked top cell plus cells whose name matches config/checks.yaml `containers` (a regex, required:
 no default) or --containers (overrides the config).
@@ -1617,6 +1619,9 @@ def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = No
                      rounded to the grid)
       radius         circle through the centre-line points at -w/2, 0, +w/2 arc length (w = window_um) around each
                      vertex below the project minimum x (1 - radius_tolerance).
+    Cell floors: a bends.exceptions entry with a `cell` regex and no `path` replaces the project minimum for the
+    matching cells (lowest floor when several match); their tangent-break limit and default window follow that floor,
+    so a measured tight S-bend is still checked for kinks and for a radius below its own floor.
     Not configured: nothing checked (other chips are unaffected)."""
     cfg = cfg if cfg is not None else check_config()
     sc = (cfg.get("bends") or {}).get("smooth")
@@ -1627,8 +1632,18 @@ def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = No
     dbu = ly.dbu
     wli = ly.find_layer(*layer("WG"))
     rx = re.compile(sc["cells"])
+    floors = [(re.compile(e["cell"]), float(e["min_radius_um"])) for e in (cfg.get("bends") or {}).get("exceptions") or []
+              if e.get("cell") and not e.get("path") and e.get("min_radius_um") is not None]
+
+    def cell_limits(name: str) -> tuple[float, float, float]:
+        fl = [r for c_rx, r in floors if c_rx.search(name)]
+        t = min(fl) if fl else thr
+        lm = float(sc["max_turn_deg"]) if sc.get("max_turn_deg") is not None else smooth_turn_limit_deg(t, dbu)
+        return t, lm, float(sc.get("window_um", t / 3))
+
     lim = float(sc["max_turn_deg"]) if sc.get("max_turn_deg") is not None else smooth_turn_limit_deg(thr, dbu)
     win = float(sc.get("window_um", thr / 3))
+    n_floor = 0
     rtol = float(sc.get("radius_tolerance", 0.0))
     delta = dbu / math.sqrt(2)
     issues: list[str] = []
@@ -1650,6 +1665,8 @@ def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = No
                  if p.port_type in OPTICAL_TYPES]
         dt = _dtrans(t, dbu)
         n_cells += 1
+        c_thr, c_lim, c_win = cell_limits(cell.name)
+        n_floor += c_thr != thr
         for poly in kdb.Region(cell.shapes(wli)).merged().each():
             P = np.array([(q.x * dbu, q.y * dbu) for q in poly.each_point_hull()], float)
             caps = _outline_caps(P, ports)
@@ -1668,21 +1685,21 @@ def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = No
             noise = np.degrees(np.arcsin(np.minimum(1, 2 * delta / seg[:-1])) +
                                np.arcsin(np.minimum(1, 2 * delta / seg[1:])))
             n_vert += len(turn)
-            bad = np.nonzero(turn > lim + noise)[0]
+            bad = np.nonzero(turn > c_lim + noise)[0]
             k = int(np.argmax(turn - noise))
             if turn[k] - noise[k] > worst_turn[0]:
                 worst_turn = (float(turn[k] - noise[k]), cell.name, C[k + 1])
             if len(bad):
                 b = bad[np.argmax(turn[bad])]
                 q = dt * kdb.DPoint(*C[b + 1])
-                issues.append(f"tangent break: {len(bad)} vertices turn above {lim:.2f} deg (+ grid noise), max "
+                issues.append(f"tangent break: {len(bad)} vertices turn above {c_lim:.2f} deg (+ grid noise), max "
                               f"{turn[b]:.2f} deg at {_px(q.x, q.y)} in {cell.name} @ {pname}")
             s = np.r_[0.0, np.cumsum(seg)]
-            inner = (s - win / 2 >= 0) & (s + win / 2 <= s[-1])
+            inner = (s - c_win / 2 >= 0) & (s + c_win / 2 <= s[-1])
             if inner.any():
                 si = s[inner]
-                Pm = np.column_stack([np.interp(si - win / 2, s, C[:, 0]), np.interp(si - win / 2, s, C[:, 1])])
-                Pp = np.column_stack([np.interp(si + win / 2, s, C[:, 0]), np.interp(si + win / 2, s, C[:, 1])])
+                Pm = np.column_stack([np.interp(si - c_win / 2, s, C[:, 0]), np.interp(si - c_win / 2, s, C[:, 1])])
+                Pp = np.column_stack([np.interp(si + c_win / 2, s, C[:, 0]), np.interp(si + c_win / 2, s, C[:, 1])])
                 P0 = C[inner]
                 cr = np.abs((P0 - Pm)[:, 0] * (Pp - Pm)[:, 1] - (P0 - Pm)[:, 1] * (Pp - Pm)[:, 0])
                 R = np.where(cr > 1e-15, np.hypot(*(P0 - Pm).T) * np.hypot(*(Pp - P0).T) * np.hypot(*(Pm - Pp).T)
@@ -1690,14 +1707,14 @@ def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = No
                 k = int(np.argmin(R))
                 if R[k] < worst_rad[0]:
                     worst_rad = (float(R[k]), cell.name, P0[k])
-                low = np.nonzero(R < thr * (1 - rtol))[0]
+                low = np.nonzero(R < c_thr * (1 - rtol))[0]
                 if len(low):
                     q = dt * kdb.DPoint(*P0[low[np.argmin(R[low])]])
-                    issues.append(f"centre-line radius below {thr:.2f} um: {R[low].min():.3f} um over {win:g} um "
+                    issues.append(f"centre-line radius below {c_thr:.2f} um: {R[low].min():.3f} um over {c_win:g} um "
                                   f"({len(low)} vertices) at {_px(q.x, q.y)} in {cell.name} @ {pname}")
     table = [f"smooth: {n_cells} cells matching {sc['cells']!r}, {n_vert} centre-line vertices; tangent-break limit "
              f"{lim:.2f} deg per vertex (+ grid noise, dbu {dbu:g} um); radius window {win:g} um, minimum "
-             f"{thr:g} um x (1 - {rtol:g})",
+             f"{thr:g} um x (1 - {rtol:g}); {n_floor} cells at an exception floor",
              f"smooth: largest vertex turn above grid noise {worst_turn[0]:.3f} deg ({worst_turn[1]}); smallest "
              f"centre-line radius {worst_rad[0]:.3f} um ({worst_rad[1]})"]
     return issues, table
@@ -2301,6 +2318,15 @@ def _selftest(root: Path) -> bool:
         traced = any("smooth: 1 cells" in s for s in r["bend_table"])
         verdict(f"bends_smooth_{tag}", n_t == exp_t and n_r == exp_r and traced,
                 f"tangent breaks {n_t} (expect {exp_t}), under-radius {n_r} (expect {exp_r}), traced {traced}",
+                [s for s in r["bends"] + r["bend_table"] if "smooth" in s or "tangent" in s or "centre-line" in s])
+    fl_cfg = cfg_with(bends={"smooth": {"cells": "^selftest_smooth_route_", "radius_tolerance": 0.02}, "exceptions": [
+        {"cell": "^selftest_smooth_route_(tight|corner)_fl", "min_radius_um": SELFTEST_MIN_RADIUS_UM * 0.4,
+         "reason": "selftest floor"}]})
+    for tag, exp_t, exp_r in (("tight", 0, 0), ("corner", 1, 1)):
+        r = run_gds(smooth_route(tag, "_fl"), f"smooth_{tag}_floor", only=("bends", ), cfg=fl_cfg)
+        n_t, n_r = n_of(r, "bends", "tangent break"), n_of(r, "bends", "centre-line radius")
+        verdict(f"bends_smooth_{tag}_cell_floor", n_t == exp_t and n_r == exp_r,
+                f"tangent breaks {n_t} (expect {exp_t}), under-radius {n_r} (expect {exp_r}) at a cell floor of 0.4 R_min",
                 [s for s in r["bends"] + r["bend_table"] if "smooth" in s or "tangent" in s or "centre-line" in s])
     r = run_gds(smooth_route("corner", "_off"), "smooth_off", only=("bends",))
     verdict("bends_smooth_not_configured", not any("tangent" in s for s in r["bends"]) and not any(
