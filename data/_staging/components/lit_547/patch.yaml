@@ -1,0 +1,56 @@
+# Audit patch lit_547 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_547-audit.md).
+# graham2022, mehta2014a: 0 rows (confirmed, no integrated or fiber-coupled photonic component with a value).
+# zhang2014f + tang2021a: 83 metrics: 75 ok / 8 imprecise / 0 wrong; 16 components ok; 1 miss added.
+# After the patch: 16 components, 84 metrics.
+metrics:
+  cmp_lit_zhang2014f_amr_r2um-m2:
+    wavelength_nm: '1527'
+    wavelength_inferred: 'true'
+    notes: Resonance wavelength about 1527 nm read from the Fig. 3(a) axis (no wavelength printed with the FWHM).
+    why: same resonance as the Q row of this ring, which already carries 1527 nm (Fig. 3(a) render, notch at about 1527 nm);
+      the FWHM row had the wavelength only in condition text
+  cmp_lit_zhang2014f_amr_r2um-m12:
+    basis: derived
+    notes: Printed w1 = 0.3 um (um -> nm); its assignment to the bus width follows the position of the w1 marker in the inset
+      (drawn across the upper bus waveguide; not stated in words).
+    why: 'unit rescale of a printed dimension: the caption prints 0.3 um only (p.6 Fig. 3(a) caption); a stored value in another
+      unit than printed is derived with the printed value in notes. Marker position confirmed on the inset render: the w1 arrow
+      spans the upper bus'
+  cmp_lit_zhang2014f_amr_r2um-m13:
+    basis: derived
+    notes: Printed w2 = 0.46 um (um -> nm); the w2 arrow spans the narrow top section of the ring next to the upper bus.
+    why: unit rescale of a printed dimension (p.6 Fig. 3(a) caption prints 0.46 um only)
+  cmp_lit_zhang2014f_amr_r2um-m14:
+    basis: derived
+    notes: Printed w3 = 0.76 um (um -> nm); the w3 arrow spans the ring at its left side, the widest section.
+    why: unit rescale of a printed dimension (p.6 Fig. 3(a) caption prints 0.76 um only)
+  cmp_lit_zhang2014f_amr_r2um-m15:
+    basis: derived
+    notes: Printed w4 = 0.2 um (um -> nm); the w4 arrow sits between the bottom of the ring and the lower bus, so it is the
+      lower coupling gap.
+    why: unit rescale of a printed dimension (p.6 Fig. 3(a) caption prints 0.2 um only; the 200 nm gap printed on p.4 belongs
+      to the directional coupler, not to the ring)
+  cmp_lit_tang2021a_sin_ring_r500um-m7:
+    basis: derived
+    notes: Printed 2.7 um (um -> nm).
+    why: unit rescale of a printed dimension; p.2 Sec. III prints 'optimized to 2.7 um' only
+  cmp_lit_tang2021a_sin_ring_r500um-m8:
+    basis: derived
+    notes: Printed 1 um (um -> nm).
+    why: unit rescale of a printed dimension; p.3 Sec. III prints 'the gap is designed to be 1 um' only
+  cmp_lit_tang2021a_sin_wg_2p7um-m2:
+    basis: derived
+    notes: Printed 2.7 um (um -> nm).
+    why: unit rescale of a printed dimension; p.2 Sec. III prints 2.7 um only
+add_metrics:
+- metric_id: cmp_lit_zhang2014f_si_sin_transition-m3
+  component_id: cmp_lit_zhang2014f_si_sin_transition
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: silicon layer of the inverse taper (top Si of the SOI wafer)
+  basis: design_target
+  locator: p.4 Sec. 2
+  notes: The paper states 220 nm top silicon for the whole chip; the taper thickness itself is not restated.
+  why: 'miss: the cross-section of the inter-layer transition needs the Si layer thickness next to the 200 nm SiN layer already
+    entered; the starting SOI wafer has 220 nm top silicon (p.4 Sec. 2)'

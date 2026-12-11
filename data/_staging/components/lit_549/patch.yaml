@@ -1,0 +1,95 @@
+# Audit patch lit_549 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_549-audit.md).
+# yu2021, karpov2019, aflatouni2015a, wang2016f, davies2013: 51 metrics: 47 ok / 4 imprecise / 0 wrong;
+# 15 components: 14 ok / 1 imprecise (notes); 3 misses added (yu2021 mode splitting read off Fig. 2(C)).
+# After the patch: 15 components, 54 metrics.
+components:
+  cmp_lit_yu2021_phcr_ta2o5:
+    notes: 'Microring whose inner wall carries an azimuthally uniform sinusoidal nanopattern with an even number of periods
+      that opens a band gap at one azimuthal mode (pump mode, m = 163) and splits it into upper and lower modes; other modes
+      keep the ring dispersion. One row for the PhCR family of the paper (up to about 75 PhCRs per chip with swept nanopattern
+      amplitude and coupling gap; ring widths 1.3-1.5 um); the ring radius is not printed. The mode shift is printed in the
+      text only in half-linewidth units (2.2, 2.8, 3.0); the upper-to-lower splitting in GHz is read off the Fig. 2(C) points
+      for the three nanopattern amplitudes. The soliton comb generated in these rings has its own comb-source row. Fab: first-person
+      fabrication (''we fabricate our devices'', p.3) and the acknowledgment names the Boulder Microfabrication Facility (NIST)
+      as the place where the devices were fabricated (p.6) -> fab NIST, facility Boulder Microfabrication Facility; authors
+      at NIST Boulder / University of Colorado Boulder (dual), NIST Gaithersburg and JQI. The 570 nm tantala film was deposited
+      by an external supplier (not named, p.8). Values read from the arXiv v1 preprint (2002.12502, 2020-02-28) of the Nature
+      Photonics paper; journal version not read.'
+    why: the mode splitting is now entered from the Fig. 2(C) points (three added rows); the old note said it was not entered
+metrics:
+  cmp_lit_yu2021_phcr_soliton_comb-m1:
+    notes: printed '~1 THz PhCR soliton repetition frequency' (measured by EO down-conversion, exact value not printed); THz
+      -> GHz. The EO scheme (28.000 GHz drive, the +/-17th sidebands of adjacent comb lines brought together, p.7 Supp. Sect.
+      I) places the repetition rate near 34 x 28.000 GHz = 952 GHz plus a beat offset that is not printed, so '~1 THz' is a
+      rounded statement
+    why: p.7 Supp. Sect. I 'We choose the EO modulation frequency to be 28.000 GHz so the +/-17th sidebands from adjacent comb
+      lines will come into close vicinity'; users reading 1000 GHz need the context that the setup implies about 0.95 THz
+  cmp_lit_yu2021_phcr_soliton_comb-m3:
+    basis: derived
+    notes: printed 'typical lineshape with ~50 kHz linewidth' (kHz -> Hz); attributed by the authors to thermal noise and thermal
+      drift of the resonator
+    why: unit conversion of the printed value (p.5 prints '~50 kHz' only); a stored value in another unit than printed is derived
+      with the printed value in notes
+  cmp_lit_wang2016f_soliton_comb-m5:
+    basis: derived
+    notes: printed '~74 fs duration (intensity FWHM)', computed by the authors from the full measured drop-port spectrum (Fig.
+      4(a)) and the measured pump phase offset, assuming a bandwidth-limited soliton; the autocorrelation (Fig. 5(b), spectrum
+      clipped to 1535-1568 nm) agrees with a near bandwidth-limited pulse
+    why: pulse durations the authors compute from their own measured spectrum under the transform-limit assumption are entered
+      as derived in this atlas (same treatment as sech2-bandwidth pulse durations of other papers); p.8 Sec. 4 computes the
+      74 fs from the Fig. 4(a) spectrum, and the autocorrelation of p.7 Fig. 5(b) supports the bandwidth-limited assumption
+  cmp_lit_davies2013_dsdbr_laser-m1:
+    basis: derived
+    notes: printed '<200kHz' Lorentzian linewidth (kHz -> Hz); measured by dispersive FM-to-AM noise conversion whose conversion
+      factor is derived theoretically from the fiber dispersion and referenced against a DFB laser of known Lorentzian linewidth
+      (p.2); Fig. 4 plots the per-channel values in MHz
+    why: unit conversion of the printed value (abstract, p.2 and conclusion print kHz; the Fig. 4 axis is in MHz, not Hz);
+      a stored value in another unit than printed is derived with the printed value in notes
+add_metrics:
+- metric_id: cmp_lit_yu2021_phcr_ta2o5-m8
+  component_id: cmp_lit_yu2021_phcr_ta2o5
+  parameter: mode_splitting_ghz
+  value: '0.75'
+  unit: GHz
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: splitting between the upper and lower modes of the shifted resonance (mu = 0, m = 163) opened by the nanopattern;
+    nanopattern amplitude A_PhC 2.5 nm (Fig. 2(C) legend)
+  method: direct
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(C)
+  notes: Fig. 2(C) red squares at mu = 0 read about +0.37 and -0.38 GHz in Dint (reading uncertainty about +/-0.1 GHz on the
+    splitting); the shifted mode lies in the 1550 nm range (p.3), exact resonance wavelength not printed
+  why: 'miss: the measured mode splitting of the PhCR is plotted in GHz for each nanopattern amplitude (p.3 Fig. 2(C), spectroscopy
+    of the 1550 nm band, p.3); figure-read performance values are entered as extracted_from_figure; backscatter doublet splittings
+    of other rings use the same parameter'
+- metric_id: cmp_lit_yu2021_phcr_ta2o5-m9
+  component_id: cmp_lit_yu2021_phcr_ta2o5
+  parameter: mode_splitting_ghz
+  value: '2.15'
+  unit: GHz
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: splitting between the upper and lower modes of the shifted resonance (mu = 0, m = 163) opened by the nanopattern;
+    nanopattern amplitude A_PhC 4.5 nm (Fig. 2(C) legend)
+  method: direct
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(C)
+  notes: Fig. 2(C) green circles at mu = 0 read about +1.07 and -1.08 GHz in Dint (reading uncertainty about +/-0.1 GHz on
+    the splitting); the shifted mode lies in the 1550 nm range (p.3), exact resonance wavelength not printed
+  why: 'miss: as for the 2.5 nm amplitude (p.3 Fig. 2(C))'
+- metric_id: cmp_lit_yu2021_phcr_ta2o5-m10
+  component_id: cmp_lit_yu2021_phcr_ta2o5
+  parameter: mode_splitting_ghz
+  value: '3.7'
+  unit: GHz
+  qualifier: approx
+  wavelength_nm: '1550'
+  condition: splitting between the upper and lower modes of the shifted resonance (mu = 0, m = 163) opened by the nanopattern;
+    nanopattern amplitude A_PhC 6.5 nm (Fig. 2(C) legend)
+  method: direct
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(C)
+  notes: Fig. 2(C) blue diamonds at mu = 0 read about +1.85 and -1.86 GHz in Dint (reading uncertainty about +/-0.1 GHz on
+    the splitting); the shifted mode lies in the 1550 nm range (p.3), exact resonance wavelength not printed
+  why: 'miss: as for the 2.5 nm amplitude (p.3 Fig. 2(C))'

@@ -277,7 +277,7 @@ to DevLog-013; `grep -ho '^| D5[0-9]*' DevLog/*.md | sort -V | tail -1`).
    reverse bias negative (a source that prints a reverse-bias magnitude is entered negative, its wording quoted in notes).
 5. Ids: `component_id = cmp_<paper_id>_<short_label_slug>` for EO and packaging sources and
    `cmp_<corpus>_<native id slug>_<label>` for other corpora (e.g. `cmp_ofc2026_w1b3_tosa`), lowercase ascii, `_`;
-   `metric_id = <component_id>-m1, -m2, ...`. A value you compute (radius from a diameter, dB from %) is `derived`. `verified_on` = today (ISO).
+   `metric_id = <component_id>-m1, -m2, ...`. A value you compute (radius from a diameter, dB from %) is `derived`; a simulated result converted to another unit (simulated % to dB) stays `simulated`, formula in notes (D1186). `verified_on` = today (ISO).
 6. Validate: `uv run python scripts/merge_component_staging.py data/_staging/components/<batch> --dry-run` until it
    reports 0 errors. Report per paper what you did not enter and why.
 

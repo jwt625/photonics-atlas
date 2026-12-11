@@ -1,0 +1,307 @@
+# Audit patch lit_546 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_546-audit.md).
+# wu2024b: 14 metrics ok; 1 component imprecise (design B notes); 1 miss (unpoled-length design row, > 30 %).
+# dhoore2016: 34 metrics: 33 ok / 1 imprecise (whole-coupler length entered as a taper length); misses: L3 taper
+#   length on both n-InP rows, three Fig. 12(b) sibling designs of the polymer coupler (3 components, 12 metrics).
+# dave2015: 16 metrics ok, 3 components ok.
+# Before: 9 components / 64 metrics. After the patch: 13 components / 79 metrics.
+components:
+  cmp_lit_wu2024b_design_b_fixed_poling:
+    notes: 'Design proposed in the supplement (''Design B'', p.14, Supp. Fig. 2(a)): the fixed first-segment period is chosen
+      to enhance and broaden the third and fourth harmonics before the chirped segment; simulated UV power across 350-500 nm
+      more than 4 orders of magnitude above the fabricated design at 30 pJ. Platform left empty: rib or strip and film stack
+      not stated. Not entered: ''greater than 32%'' conversion into the UV (p.5), which the text gives for ''optimized designs
+      with additional high frequency poling in the first section''; that matches neither this design (15.9 % at 30 pJ) nor
+      the unpoled-length series of Supp. Fig. 2(b) (no extra poling drawn; its L = 1 mm point reads about 32 %), so the design
+      it belongs to is ambiguous. The unpoled-length variant with L = 1 mm (> 30 %, p.15) has its own design row. Mid-IR design
+      of Supp. Fig. 2(c) (anomalous dispersion, 1200 nm wide, 420 nm etch, 5 mm unpoled + 1 mm chirped 3-14.5 um, 50 pJ) has
+      only a simulated spectrum (1 to beyond 5 um; no span parameter). Cached copy: arXiv v1 preprint 2305.08006 (13 May 2023)
+      of the Nature Photonics 2024 paper of the source row; journal version unread.'
+    why: 'Supp. p.14-15 states the base of the > 30 % value: the unpoled length L of the waveguide of the main text is varied
+      (''L = 3 mm for the actual device''; Supp. Fig. 2(b) schematic: chi(3) section of length L, then linear chirping, p.16
+      render), so that value now has its own design row; the > 32 % of p.5 stays out with the reason in plain words'
+  cmp_lit_dhoore2016_polymer_coupler_tip150:
+    notes: 'Polymer waveguide post-processed after transfer printing, no III-V taper needed (p.11). Lengths in Fig. 13: 10
+      + 20 + 10 um polymer input section, 200 um Si taper. Sibling designs of Fig. 12(b) (120 nm Si tip and / or 500 um taper)
+      have their own design rows. Not entered: III-V / polymer butt-coupling optimum about 92 % (interface only, 5 um wide
+      guides, Fig. 10(b)); taper-only efficiencies of Fig. 11 (about 98-99 %); ''more than 90% of the light is coupled into
+      the fundamental mode'' (p.14, restates the efficiency). Design only: simulations (eigenmode expansion in FIMMWAVE, TE,
+      1550 nm, p.4) with no fabricated device. Target wafer: imec active silicon photonics platform (ISIPP25G+, ref. 21) with
+      160 nm poly-Si on 220 nm c-Si and a 2 um BOX; III-V stack assumed (Table 1). No fab or facility.'
+    why: the three Fig. 12(b) sibling designs (different Si tip width and / or taper length) are added as their own design
+      rows; the notes now point to them instead of listing their readings
+metrics:
+  cmp_lit_dhoore2016_ninp_coupler_tip400-m14:
+    parameter: length_um
+    condition: 'whole coupler, sum of the six Fig. 8 segments: 50 + 100 um III-V taper (L1), 30 um n-InP widening taper
+      (L2), 200 + 25 um Si taper and 30 um n-InP taper-down (L3 = 255 um)'
+    notes: sum of the Fig. 8 length labels; the coupling-section-3 taper length L3 has its own row
+    why: 435 um is the length of the whole three-section coupler (Fig. 8, p.10 render), not one taper; as taper_length_um
+      a layout would draw one 435 um taper. length_um (device length) says what it is; L3 = 255 um, the length the paper sweeps
+      as taper length (Fig. 7), is added separately
+  cmp_lit_dhoore2016_ninp_coupler_tip400-m6:
+    basis: simulated
+    why: 'coordinator ruling on the audit question: a simulation result converted to dB (printed below 1 % to > 20 dB) stays
+      simulated, as in most merged rows; the conversion formula is in notes (p.4-5)'
+  cmp_lit_dhoore2016_ninp_coupler_tip200-m5:
+    basis: simulated
+    why: 'coordinator ruling on the audit question: a simulation result converted to dB (printed below 1 % to > 20 dB) stays
+      simulated, as in most merged rows; the conversion formula is in notes (p.4-5)'
+add_components:
+- component_id: cmp_lit_wu2024b_design_unpoled_l1mm
+  source_id: lit:wu2024b
+  class: frequency_converter.other
+  label: 'Unpoled-length variant (simulated): the chirped-poling TFLN waveguide of the paper with a 1 mm unpoled input section
+    instead of 3 mm'
+  row_kind: design
+  platform: lnoi_rib
+  core_material: x-cut LiNbO3 film about 700 nm on about 4.7 um SiO2; rib 1800 nm wide, 350 nm etch (waveguide of the main
+    text); unpoled input length L = 1 mm, followed by the linearly chirped poling section
+  tags: tfln;ppln;chirped_poling;supercontinuum;uv;design
+  verified_on: '2026-12-10'
+  notes: 'Design study of the supplement (p.14-15, Supp. Fig. 2(b)): the length L of the unpoled input section of the fabricated
+    waveguide (L = 3 mm) is varied because the chi(3) broadening happens in the first few hundred microns and the pulse then
+    spreads in time; the other parameters are those of the main-text device, and the pump pulse energy of the series is
+    not stated. Supp. Fig. 2(b) points (render, +/- 1 %): L = 0.5 mm about 30 %, 1.0 mm about 32 %, 1.5 mm about 27 %, 2.0
+    mm about 18 %, 2.5 mm about 13 %; only the printed L = 1 mm bound is entered. Cross-note: the fabricated waveguide (L
+    = 3 mm) and Design B are separate rows of this paper. Cached copy: arXiv v1 preprint 2305.08006 (13 May 2023) of the
+    Nature Photonics 2024 paper of the source row; journal version unread.'
+  why: 'miss: p.15 Supp. ''for L = 1 mm a theoretical conversion efficiency of greater than 30% is possible'', with the base
+    design stated on p.14 (unpoled length of the main-text waveguide varied, ''L = 3 mm for the actual device''); a sibling
+    design of different length is its own row'
+- component_id: cmp_lit_dhoore2016_polymer_coupler_tip120
+  source_id: lit:dhoore2016
+  class: waveguide_platform.transition
+  label: III-V to SOI coupler via a butt-coupled polymer waveguide (n 1.69, 1 x 5 um) and a 200 um Si inverse taper, 120
+    nm tip (design)
+  row_kind: design
+  platform: other
+  core_material: III-V waveguide (200 nm n-InP bottom cladding, AR-coated facet) butt-coupled to a polymer waveguide (n =
+    1.69) 1 um thick and 5 um wide, 50 nm above a 220 nm Si inverse taper 120 nm to 450 nm; III-V printed with 50 nm DVS-BCB
+  cladding: DVS-BCB overcladding (n = 1.53) of the whole structure (assumed)
+  process_name: (imec ISIPP25G+ active platform cited as the target wafer, ref. 21)
+  tags: transfer_printing;heterogeneous;iii_v_on_si;polymer;inverse_taper;alignment_tolerant;design
+  verified_on: '2026-12-10'
+  notes: 'Sibling of the 150 nm tip, 200 um taper design (Fig. 13 structure) of this paper with a 120 nm Si taper tip (Fig.
+    12(b) curve ''L 200 um - 120 nm tip''); other dimensions as in Fig. 13. At 200 um the curve shows fluctuations: the taper
+    is not yet fully adiabatic (p.14). Design only: simulations (eigenmode expansion in FIMMWAVE, TE, 1550 nm, p.4) with
+    no fabricated device. Target wafer: imec active silicon photonics platform (ISIPP25G+, ref. 21) with 160 nm poly-Si on
+    220 nm c-Si and a 2 um BOX; III-V stack assumed (Table 1). No fab or facility.'
+  why: 'miss: sibling design of Fig. 12(b) (p.14), 120 nm Si tip at L = 200 um; the text discusses both tip widths and
+    both lengths (p.14 Sec. 3.3), and the n-InP coupler''s 200 nm tip sibling of Fig. 7(b) has its own row'
+- component_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500
+  source_id: lit:dhoore2016
+  class: waveguide_platform.transition
+  label: III-V to SOI coupler via a butt-coupled polymer waveguide (n 1.69, 1 x 5 um) and a 500 um Si inverse taper, 120
+    nm tip (design)
+  row_kind: design
+  platform: other
+  core_material: III-V waveguide (200 nm n-InP bottom cladding, AR-coated facet) butt-coupled to a polymer waveguide (n =
+    1.69) 1 um thick and 5 um wide, 50 nm above a 220 nm Si inverse taper 120 nm to 450 nm; III-V printed with 50 nm DVS-BCB
+  cladding: DVS-BCB overcladding (n = 1.53) of the whole structure (assumed)
+  process_name: (imec ISIPP25G+ active platform cited as the target wafer, ref. 21)
+  tags: transfer_printing;heterogeneous;iii_v_on_si;polymer;inverse_taper;alignment_tolerant;design
+  verified_on: '2026-12-10'
+  notes: 'Sibling of the 150 nm tip, 200 um taper design (Fig. 13 structure) of this paper with a 120 nm Si taper tip and
+    a 500 um taper (Fig. 12(b) curve ''L 500 um - 120 nm tip''); at 500 um the coupling is adiabatic (p.14). Design only:
+    simulations (eigenmode expansion in FIMMWAVE, TE, 1550 nm, p.4) with no fabricated device. Target wafer: imec active
+    silicon photonics platform (ISIPP25G+, ref. 21) with 160 nm poly-Si on 220 nm c-Si and a 2 um BOX; III-V stack assumed
+    (Table 1). No fab or facility.'
+  why: 'miss: sibling design of Fig. 12(b) (p.14), 120 nm Si tip at L = 500 um (p.14 Sec. 3.3 ''By increasing the length
+    to 500 um, adiabatic coupling is achieved'')'
+- component_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500
+  source_id: lit:dhoore2016
+  class: waveguide_platform.transition
+  label: III-V to SOI coupler via a butt-coupled polymer waveguide (n 1.69, 1 x 5 um) and a 500 um Si inverse taper, 150
+    nm tip (design)
+  row_kind: design
+  platform: other
+  core_material: III-V waveguide (200 nm n-InP bottom cladding, AR-coated facet) butt-coupled to a polymer waveguide (n =
+    1.69) 1 um thick and 5 um wide, 50 nm above a 220 nm Si inverse taper 150 nm to 450 nm; III-V printed with 50 nm DVS-BCB
+  cladding: DVS-BCB overcladding (n = 1.53) of the whole structure (assumed)
+  process_name: (imec ISIPP25G+ active platform cited as the target wafer, ref. 21)
+  tags: transfer_printing;heterogeneous;iii_v_on_si;polymer;inverse_taper;alignment_tolerant;design
+  verified_on: '2026-12-10'
+  notes: 'Sibling of the 150 nm tip, 200 um taper design (Fig. 13 structure) of this paper with a 500 um Si taper (Fig.
+    12(b) curve ''L 500 um - 150 nm tip''); at 500 um the coupling is adiabatic (p.14). Design only: simulations (eigenmode
+    expansion in FIMMWAVE, TE, 1550 nm, p.4) with no fabricated device. Target wafer: imec active silicon photonics platform
+    (ISIPP25G+, ref. 21) with 160 nm poly-Si on 220 nm c-Si and a 2 um BOX; III-V stack assumed (Table 1). No fab or facility.'
+  why: 'miss: sibling design of Fig. 12(b) (p.14), 150 nm Si tip at L = 500 um'
+add_metrics:
+- metric_id: cmp_lit_wu2024b_design_unpoled_l1mm-m1
+  component_id: cmp_lit_wu2024b_design_unpoled_l1mm
+  parameter: power_conversion_efficiency_pct
+  value: '30'
+  unit: '%'
+  qualifier: gt
+  condition: 1550 nm pump into the 350-490 nm band, unpoled input length L = 1 mm; pump pulse energy not stated
+  basis: simulated
+  locator: p.15 Supp. Enhanced efficiency; p.16 Supp. Fig. 2(b)
+  notes: printed 'for L = 1 mm a theoretical conversion efficiency of greater than 30% is possible'; the Supp. Fig. 2(b)
+    point at L = 1.0 mm reads about 32 % (+/- 1 %)
+  why: 'miss: p.15 Supp. (render p.16 Fig. 2(b): L = 1.0 mm point near 32 %)'
+- metric_id: cmp_lit_dhoore2016_ninp_coupler_tip400-m16
+  component_id: cmp_lit_dhoore2016_ninp_coupler_tip400
+  parameter: taper_length_um
+  value: '255'
+  unit: um
+  condition: 'coupling section 3 (L3): two-step Si taper 200 + 25 um and the 30 um n-InP taper-down; the length the paper
+    sweeps as taper length in Fig. 7(a)'
+  basis: design_target
+  locator: p.10 Fig. 7(b) caption; p.10 Fig. 8; p.11 Sec. 2.4
+  why: 'miss / role geometry: L3 = 255 um is the stated taper length of the optimised coupler (Fig. 7(b) caption ''L3 = 255
+    um'', Fig. 8 labels 200 + 25 + 30 um); the whole-coupler 435 um moved to length_um'
+- metric_id: cmp_lit_dhoore2016_ninp_coupler_tip200-m7
+  component_id: cmp_lit_dhoore2016_ninp_coupler_tip200
+  parameter: taper_length_um
+  value: '255'
+  unit: um
+  condition: coupling section 3 (L3), as for the 400 nm tip design; the length the paper sweeps as taper length in Fig. 7(a)
+  basis: design_target
+  locator: p.10 Fig. 7(b) caption; p.11 Sec. 2.4
+  why: 'miss: Fig. 7(b) is computed for both tips at L3 = 255 um (p.10 caption); the row''s label states it but no metric
+    carried it'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120-m1
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120
+  parameter: coupling_efficiency_pct
+  value: '91.8'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 200 um, 120 nm Si tip, no lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 200 um - 120 nm tip' curve at 0 nm offset (reading +/- 0.3 %)
+  why: 'miss: Fig. 12(b) render p.14, red solid curve at 0 nm about 0.918'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120-m2
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120
+  parameter: coupling_efficiency_pct
+  value: '88.6'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 200 um, 120 nm Si tip, 800 nm lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 200 um - 120 nm tip' curve at 800 nm offset (reading +/- 0.3 %); the curve fluctuates
+    between about 89 and 91.8 % over 0-700 nm (taper not fully adiabatic at 200 um, p.14)
+  why: 'miss: Fig. 12(b) render p.14, red solid curve at 800 nm about 0.886'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120-m3
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120
+  parameter: lower_tip_width_nm
+  value: '120'
+  unit: nm
+  condition: Si inverse-taper tip
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14 ''silicon taper tip widths of 120 nm and 150 nm'')'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120-m4
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120
+  parameter: taper_length_um
+  value: '200'
+  unit: um
+  condition: Si inverse taper L
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14 ''fixed taper length of 200 um and of 500 um'')'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500-m1
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500
+  parameter: coupling_efficiency_pct
+  value: '91.8'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 500 um, 120 nm Si tip, no lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 500 um - 120 nm tip' curve at 0 nm offset (reading +/- 0.3 %)
+  why: 'miss: Fig. 12(b) render p.14, blue solid curve at 0 nm about 0.918'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500-m2
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500
+  parameter: coupling_efficiency_pct
+  value: '89.5'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 500 um, 120 nm Si tip, 800 nm lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 500 um - 120 nm tip' curve at 800 nm offset (reading +/- 0.3 %)
+  why: 'miss: Fig. 12(b) render p.14, blue solid curve at 800 nm about 0.895'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500-m3
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500
+  parameter: lower_tip_width_nm
+  value: '120'
+  unit: nm
+  condition: Si inverse-taper tip
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14)'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500-m4
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip120_l500
+  parameter: taper_length_um
+  value: '500'
+  unit: um
+  condition: Si inverse taper L
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14)'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500-m1
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500
+  parameter: coupling_efficiency_pct
+  value: '90.6'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 500 um, 150 nm Si tip, no lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 500 um - 150 nm tip' curve at 0 nm offset (reading +/- 0.3 %)
+  why: 'miss: Fig. 12(b) render p.14, blue dashed curve at 0 nm about 0.906'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500-m2
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500
+  parameter: coupling_efficiency_pct
+  value: '88'
+  unit: '%'
+  qualifier: approx
+  wavelength_nm: '1550'
+  polarization: te
+  mode: TE0
+  scope: per_component
+  condition: overall coupler, L = 500 um, 150 nm Si tip, 800 nm lateral offset, polymer 1 x 5 um
+  basis: simulated
+  locator: p.14 Fig. 12(b)
+  notes: read off the Fig. 12(b) 'L 500 um - 150 nm tip' curve at 800 nm offset (reading +/- 0.3 %)
+  why: 'miss: Fig. 12(b) render p.14, blue dashed curve at 800 nm about 0.880'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500-m3
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500
+  parameter: lower_tip_width_nm
+  value: '150'
+  unit: nm
+  condition: Si inverse-taper tip
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14)'
+- metric_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500-m4
+  component_id: cmp_lit_dhoore2016_polymer_coupler_tip150_l500
+  parameter: taper_length_um
+  value: '500'
+  unit: um
+  condition: Si inverse taper L
+  basis: design_target
+  locator: p.14 Sec. 3.3; p.14 Fig. 12(b)
+  why: 'miss: defining dimension of the sibling design (p.14)'

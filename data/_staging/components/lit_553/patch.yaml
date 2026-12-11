@@ -1,0 +1,80 @@
+# Audit patch lit_553 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_553-audit.md).
+# takesue2007: 9 metrics ok, 2 components ok.
+# liu2016d: 21 metrics: 19 ok / 2 imprecise (SEM readings of the unfilled demonstration trench on the coupler row, moved
+#   to notes); trench coupler row_kind fabricated -> design (its values belong to the alumina-filled design, which was not
+#   built); switch notes follow.
+# debnath2017: 14 metrics ok; 1 miss (W0.7 group index 7.4 at the lowest-loss point).
+# masini2001: 15 metrics ok; p+ Si component notes imprecise (the abstract ties the 800 ps response to these diodes).
+# Before: 10 components / 59 metrics. After the patch: 10 components / 58 metrics.
+components:
+  cmp_lit_liu2016d_ftir_trench_coupler:
+    label: Frustrated-TIR trench coupler (45 deg alumina-filled trench about 110 nm wide at a '+' intersection of two 2 um
+      Si ribs), 3-dB design
+    row_kind: design
+    test_structure: ''
+    notes: 'Design values: 3D FDTD (RSoft FullWAVE) of an about 110 nm trench filled with alumina (n about 1.75 at 1550 nm),
+      TE (p.5). Alumina backfill by atomic layer deposition is described as possible, not as done, and no optical measurement
+      of a trench coupler is reported. Process demonstration (not this design): one unfilled trench was etched at a ''+''
+      intersection (Oxford ICP, SF6 / O2 32:10 at -110 C), about 120 nm wide (SEM, Fig. 1(c)), 2 um deep, aspect ratio above
+      16:1 (p.5); the SEM image labels the two crossing ribs 2.05 um and 2.08 um (design 2 um). Fab empty: the paper says ''we
+      fabricated a key component of trench-coupler'' (p.3) with an Oxford ICP etcher (p.5), but the authors are at Beijing
+      University of Technology and George Washington University with no contribution statement, so the fabricating org is
+      not one org. No facility acknowledged. Splitter of the designed switch row of this paper.'
+    why: 'p.5 Sec. 3: every performance value (3-dB split, ~88 % total efficiency) is FDTD for the 110 nm alumina-filled
+      design; the etched trench is unfilled (''Alumina can be backfilled'') and 120 nm wide, i.e. a different structure that
+      was only imaged (SEM, Fig. 1(c), p.4 render), so the component these values describe was not built; the SEM facts move
+      to notes'
+  cmp_lit_liu2016d_trench_mzi_to_switch:
+    notes: 'Single 2x2 switch element, simulated only (3D FDTD RSoft FullWAVE for the optics, FEM for the heater, analytical
+      heat-flow formulas for the switching power). The switch was not built; of its parts only one unfilled trench was etched
+      as a process demonstration (see the trench-coupler design row of this paper). Fab empty: the paper says ''we fabricated
+      a key component of trench-coupler'' (p.3) with an Oxford ICP etcher (p.5), but the authors are at Beijing University
+      of Technology and George Washington University with no contribution statement, so the fabricating org is not one org.
+      No facility acknowledged. The top SiO2 thickness h is measured from the ridge top to the heater (Fig. 1(b)); beside the
+      ridge the oxide fills the 1 um etch. Not entered: switching cutoff frequency about 50 kHz (Eq. 3 with an estimated thermal
+      length of 5 um; not a 3-dB response bandwidth), figure of merit about 270, required core temperature rise 49.5 C and index
+      change about 1.6 % (no registry parameter); the LH = 166 um variant (25 C rise, heater below 80 C) has no switching numbers.
+      Table 1 rows of other works are not entered.'
+    why: cross-note follows the trench coupler's change to a design row; where h is measured (Fig. 1(b), p.4 render) added
+      so the cladding row is read as the oxide above the ridge top, which is also the heater-to-waveguide distance
+  cmp_lit_masini2001_ge_nip_on_p_plus_si:
+    notes: 'Normal-incidence mesa photodiode; Fig. 6 data taken with substrate illumination by a 1.3 um semiconductor laser.
+      Mesa size of the measured devices not stated. Headline device of the paper. Fab empty: ''we fabricated a set of Ge diodes''
+      (p.3) covers authors at Roma Tre University (with INFM) and MIT, with no contribution statement; the UHV/CVD growth site
+      is not stated. Facility not entered: the work at MIT ''made use of the MRSEC Shared Facilities'' (p.1 footnote), an org
+      not in the registry. Not entered: response time 800 ps (abstract, for these n-i-p diodes on p+ Si; p.4: minimum photocurrent
+      pulse of 800 ps FWHM for 100 ps pulses at 1.32 um, capacitance-limited, device area not stated), no registry parameter
+      for an impulse-response width; diode ideality 1.2 and saturation current density 2 mA/cm2 at 0 V from the forward characteristic
+      (Fig. 5 caption; the text cites Fig. 5(b) for it, while the p+ curve is in Fig. 5(a)), read by the authors as a reverse
+      current density below 2 mA/cm2 without surface leakage (no bias). The PC-1D simulations (Figs. 2-3) are design studies
+      without rows.'
+    why: 'p.1 abstract: ''n-i-p Ge photodiodes on p+-Si substrates. These photodiodes exhibit ... response times of 800 ps'';
+      the old note said the device was not identified'
+metrics:
+  cmp_lit_liu2016d_ftir_trench_coupler-m5:
+    notes: printed for the etched demonstration trench ('overall trench depth, extending through the ridge region to cover
+      the optical mode, is 2 um', p.5); the depth the design needs to reach through the 2 um rib
+    why: the row is now a design row; the depth sentence describes the etched trench and the depth needed to cover the mode
+delete_metrics:
+- id: cmp_lit_liu2016d_ftir_trench_coupler-m4
+  why: 'SEM width (~120 nm) of the unfilled demonstration trench (p.5, Fig. 1(c)), not of the 110 nm alumina-filled design
+    the row now describes; kept in the component notes'
+- id: cmp_lit_liu2016d_ftir_trench_coupler-m6
+  why: SEM labels 2.05 / 2.08 um of the ribs at the demonstration trench (Fig. 1(c)), not a dimension of the design; kept
+    in the component notes (the design rib width 2 um is on the switch row)
+add_metrics:
+- metric_id: cmp_lit_debnath2017_srn_phc_w0p7_a580-m6
+  component_id: cmp_lit_debnath2017_srn_phc_w0p7_a580
+  parameter: group_index
+  value: '7.4'
+  unit: '1'
+  wavelength_nm: '1557'
+  wavelength_inferred: 'true'
+  polarization: te
+  condition: group index at the lowest-loss point (4.6 dB/cm), fast-light region; estimated from the Fabry-Perot fringe spacing
+  basis: derived
+  locator: p.8 Sec. 3; p.7 Fig. 5(d); p.3
+  notes: ng = lambda^2 / (2 L dlambda) on the measured fringes. The text gives no wavelength; the lowest-loss point sits
+    near 1557 +/- 2 nm in Fig. 5(d)
+  why: 'miss: ''the lowest propagation loss was 4.6 dB/cm for a group index value of 7.4'' (p.8, also p.3 and the Fig. 5
+    caption); the W1 row carries its stated group indices at the loss points, the W0.7 row lacked this one'

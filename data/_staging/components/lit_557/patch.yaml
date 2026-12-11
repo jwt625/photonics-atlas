@@ -1,0 +1,235 @@
+# Audit patch lit_557 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_557-audit.md).
+# su2020a: 8 metrics: 6 ok / 2 imprecise (basis of the % -> dB conversions); 1 component imprecise (note wording); 1 miss added.
+# emmons1992: 20 metrics: 14 ok / 6 imprecise (um -> nm conversions of Fig. 1 / Fig. 3 labels); 6 components ok; 4 misses added.
+# huang2016f: 57 metrics: 43 ok / 14 imprecise (conversions of simulated values, um -> nm, notes, one condition);
+#   10 components: 8 ok / 2 imprecise (note wording); 2 misses added.
+# liu2015: 35 metrics ok; 4 components ok.
+# dai2015: 12 metrics: 9 ok / 3 imprecise; 1 component imprecise (note wording).
+# Batch: 132 metrics: 107 ok / 25 imprecise / 0 wrong; 22 components: 18 ok / 4 imprecise; 7 misses added.
+# After the patch: 22 components, 139 metrics.
+components:
+  cmp_lit_su2020a_demux_1400_1550_a2:
+    notes: 'Source is the arXiv preprint (arXiv:1910.04829v2) of the listed Applied Physics Reviews paper; values are taken
+      from the preprint. Design only: 3D simulation of a discrete (binary) structure optimized with the SPINS library (continuous
+      relaxation, cubic-interpolation parametrization, then discrete optimization with a feature-size and curvature constraint);
+      not fabricated or measured (p.7-9). Design area 2.5 x 2.5 um for the continuous stage; the discrete stage uses an enlarged
+      area whose size is not printed, so no footprint is entered. Cladding not stated. Not entered: Device A1 (continuous
+      permittivity, 95 % at both wavelengths,
+      > 19 dB crosstalk suppression) and Device B (continuous permittivity with phase objective, 91 % / 90 %, about 19 dB),
+      which are not binary structures; the 297-run local-minimum statistics (most devices 80-90 %, Fig. 7) and the 2D design-area
+      study (Fig. 9), which are ensembles rather than one design.'
+    why: note wording referred to the atlas bookkeeping ('registry parameter'); the radius-of-curvature constraint is now
+      a metric row added by this audit (p.8 Sec. 4.4)
+  cmp_lit_huang2016f_obsf_a360_d100_n60:
+    notes: 'Design only: optical bandstop filter from a multimode one-dimensional photonic-crystal waveguide (input TE0 coupled
+      to the backward TE2 mode in the mini-stopband, TE2 radiated in the input taper); 3D FDTD, TE, Si n 3.478 / SiO2 n 1.444
+      at room temperature; not fabricated (p.3-5). Reference design of Sections 3-5 (Fig. 3; member of the N, d and a sweeps
+      of Figs. 4-6). Footprint 40 um x 1 um as printed for the proposed filter (p.1, p.12). The TE0 mode is mostly reflected
+      above 1.77 um (band gap) and transmitted with loss below 1.49 um (p.5). Minimum transmission and stopband centre are
+      read off Figs. 4(b) and 6(b) (not printed for this design). Not entered: the 3-dB stopband width of this design, which
+      the two sweep figures give differently (about 47 nm in Fig. 5(b), about 45 nm in Fig. 6(b)); transmission sidelobe level
+      -3.3 dB (p.9), for which the atlas has no parameter; the d > 100 nm statement ''minimum transmission lower than -30 dB''
+      (covers several designs, p.7).'
+    why: note wording referred to the atlas bookkeeping ('registry parameter'); updated for the two figure-read rows added
+      by this audit (Fig. 4(b), Fig. 6(b), p.7-8)
+  cmp_lit_huang2016f_obsf_apodized_n80_a340_g01:
+    notes: 'Design only: optical bandstop filter from a multimode one-dimensional photonic-crystal waveguide (input TE0 coupled
+      to the backward TE2 mode in the mini-stopband, TE2 radiated in the input taper); 3D FDTD, TE, Si n 3.478 / SiO2 n 1.444
+      at room temperature; not fabricated (p.3-5). Filter used for the thermo-optic tuning study (Fig. 9); the heated region
+      is modelled as a uniform temperature rise (thermo-optic coefficients cited, ref. 22), no heater power is given. Not
+      entered (the atlas has no parameter for these on a reflector): stopband shift 0.08 nm/K, red shifts 11 nm at +150 K and
+      23 nm at +300 K; sidelobe level > -0.3 dB.'
+    why: note wording referred to the atlas bookkeeping ('registry parameter'); rewritten in plain words, content unchanged
+  cmp_lit_dai2015_dual_layer_vertical_gc:
+    notes: 'Design only: 3D FDTD of the proposed dual-layer grating (two 150 nm Si grating layers shifted laterally by s =
+      h = 150 nm to mimic a 45 deg mirror), quasi-TE input; not fabricated (p.5-8). Not entered: the inter-layer lateral shift
+      (the atlas has no parameter for it); ''directionality'' > 78 % into air and < 10 % into the BOX over 1.5-1.6 um (the
+      paper defines it relative to the total input power in the bus waveguide, Fig. 3(b), p.4-5); tolerance statements at
+      1550 nm (10 nm period deviation lowers the efficiency by about 5 %, a 0.018 duty-cycle change has negligible impact,
+      < 6.5 nm layer misalignment costs no more than 10 %; Fig. 5, p.7), which rest on figure curves and a cited lithography
+      spec. Fab empty: nothing was fabricated.'
+    why: note wording referred to the atlas bookkeeping ('registry parameter'); rewritten in plain words, content unchanged
+metrics:
+  cmp_lit_su2020a_demux_1400_1550_a2-m1:
+    basis: simulated
+    why: 'unit conversion (% -> dB) of a simulated transmission stays simulated; formula already in notes (p.9 Sec. 4.4)'
+  cmp_lit_su2020a_demux_1400_1550_a2-m2:
+    basis: simulated
+    why: 'unit conversion (% -> dB) of a simulated transmission stays simulated; formula already in notes (p.9 Sec. 4.4)'
+  cmp_lit_emmons1992_soi_gc_20deg-m3:
+    basis: derived
+    notes: printed 0.35 um (Fig. 1 label); stored in nm.
+    why: 'Fig. 1 (p.2) labels the period 0.35 um; the nm value is a unit conversion, derived'
+  cmp_lit_emmons1992_soi_gc_20deg-m4:
+    basis: derived
+    notes: printed tg = 0.02 um (Fig. 1 label); stored in nm.
+    why: 'Fig. 1 (p.2) labels the grating depth 0.02 um; the nm value is a unit conversion, derived'
+  cmp_lit_emmons1992_soi_gc_20deg-m5:
+    basis: derived
+    notes: printed tf = 0.56 um (Fig. 1 label); stored in nm.
+    why: 'Fig. 1 (p.2) labels the Si film 0.56 um; the nm value is a unit conversion, derived'
+  cmp_lit_emmons1992_soi_gc_60deg-m3:
+    basis: derived
+    notes: printed 0.576 um (Fig. 3 caption); stored in nm.
+    why: 'Fig. 3 caption (p.7) prints 0.576 um; the nm value is a unit conversion, derived'
+  cmp_lit_emmons1992_soi_gc_substrate-m3:
+    basis: derived
+    notes: printed 0.35 um (Fig. 1 label); stored in nm.
+    why: 'Fig. 1 (p.2) labels the period 0.35 um; the nm value is a unit conversion, derived'
+  cmp_lit_emmons1992_soi_gc_half_wave_box-m2:
+    basis: derived
+    notes: printed tf = 0.56 um (Fig. 1 label); stored in nm.
+    why: 'Fig. 1 (p.2) labels the Si film 0.56 um; the nm value is a unit conversion, derived'
+  cmp_lit_huang2016f_obsf_a360_d100_n60-m1:
+    basis: simulated
+    why: 'difference of the two simulated stopband edges (p.4-5); arithmetic on simulated values stays simulated'
+  cmp_lit_huang2016f_obsf_a360_d100_n60-m3:
+    basis: simulated
+    notes: 100 x 10^(-12/10) from the printed maximum back-reflection -12 dB before apodization (simulated; p.9); the uniform
+      curve of Fig. 7(b) peaks at about -11.8 dB near 1.556 um; wavelength range = the printed stopband of this design.
+    why: 'dB -> % conversion of a simulated value stays simulated; Fig. 7(b) render (p.9) confirms the peak level'
+  cmp_lit_huang2016f_obsf_a360_d100_n60-m4:
+    basis: simulated
+    why: 'kappa is extracted from the simulated band structure (p.5 Eq. (1)); the per-cm value is a unit conversion of a simulated
+      value and stays simulated'
+  cmp_lit_huang2016f_obsf_a360_d100_n60-m8:
+    basis: derived
+    notes: printed W2 = 1 um; stored in nm.
+    why: 'p.3 prints W2 = 1 um; the nm value is a unit conversion, derived'
+  cmp_lit_huang2016f_obsf_a360_d100_n20-m2:
+    basis: simulated
+    notes: 100 x 10^(-16/10) from the printed 'center backreflection keeps nearly constant around -16 dB' over the N sweep
+      (simulated); the N = 20 point of Fig. 4(b) reads about -16.2 dB (2.4 %, reading +/- 0.2 dB). Centre wavelength not printed,
+      1575 nm is the middle of the 1553-1598 nm stopband of a = 360 nm, d = 100 nm.
+    why: 'dB -> % conversion of a simulated value stays simulated; Fig. 4(b) render (p.7) read for the N = 20 point, printed
+      sweep-wide value kept'
+  cmp_lit_huang2016f_obsf_a360_d100_n80-m2:
+    basis: simulated
+    notes: 100 x 10^(-16/10) from the printed 'center backreflection keeps nearly constant around -16 dB' over the N sweep
+      (simulated); the N = 80 point of Fig. 4(b) reads about -16.9 dB (2.0 %, reading +/- 0.2 dB). Centre wavelength not printed,
+      1575 nm is the middle of the 1553-1598 nm stopband of a = 360 nm, d = 100 nm.
+    why: 'dB -> % conversion of a simulated value stays simulated; Fig. 4(b) render (p.7): the N = 80 point sits about 0.9
+      dB below the printed sweep-wide -16 dB, recorded in notes, printed value kept'
+  cmp_lit_huang2016f_obsf_a360_d60_n60-m2:
+    basis: simulated
+    why: 'dB -> % conversion of the printed simulated -19.2 dB stays simulated (p.7)'
+  cmp_lit_huang2016f_obsf_a360_d160_n60-m2:
+    basis: simulated
+    why: 'dB -> % conversion of the printed simulated -10.4 dB stays simulated (p.7)'
+  cmp_lit_huang2016f_obsf_a300_d100_n60-m3:
+    basis: derived
+    notes: printed a = 0.30 um (p.8; Fig. 6(b) axis in um); stored in nm.
+    why: 'p.8 prints the sweep end point as 0.30 um; the nm value is a unit conversion, derived'
+  cmp_lit_huang2016f_obsf_a420_d100_n60-m3:
+    basis: derived
+    notes: printed a = 0.42 um (p.8; Fig. 6(b) axis in um); stored in nm.
+    why: 'p.8 prints the sweep end point as 0.42 um; the nm value is a unit conversion, derived'
+  cmp_lit_huang2016f_obsf_tapered_holes_dd20-m1:
+    basis: simulated
+    why: 'dB -> % conversion of the printed simulated -20 dB stays simulated (p.8)'
+  cmp_lit_huang2016f_obsf_tapered_holes_dd20-m4:
+    condition: hole number N of the uniform section; three tapered holes are added at each end (66 holes in all)
+    why: 'p.8 and Fig. 7(a) (p.9): the tapered holes are added at each side of the uniform 1D PhCW, so N = 60 counts the uniform
+      holes only'
+  cmp_lit_huang2016f_obsf_apodized_n80_a340_g01-m2:
+    basis: simulated
+    why: 'dB -> % conversion of the printed simulated < -20 dB stays simulated (p.10)'
+  cmp_lit_huang2016f_obsf_apodized_n80_a340_g01-m6:
+    basis: derived
+    notes: printed a = 0.34 um; stored in nm.
+    why: 'p.10 prints a = 0.34 um; the nm value is a unit conversion, derived'
+  cmp_lit_dai2015_dual_layer_vertical_gc-m3:
+    basis: simulated
+    why: '% -> dB conversion of the simulated reflection < 1 % stays simulated; formula already in notes (p.6)'
+  cmp_lit_dai2015_dual_layer_vertical_gc-m10:
+    basis: derived
+    notes: printed buried oxide 2000 nm; stored in um.
+    why: 'p.5 prints 2000 nm; the um value is a unit conversion, derived'
+  cmp_lit_dai2015_dual_layer_vertical_gc-m11:
+    basis: derived
+    notes: printed top oxide 250 nm; stored in um.
+    why: 'p.5 prints 250 nm; the um value is a unit conversion, derived'
+add_metrics:
+- metric_id: cmp_lit_su2020a_demux_1400_1550_a2-m9
+  component_id: cmp_lit_su2020a_demux_1400_1550_a2
+  parameter: min_feature_rule_nm
+  value: '50'
+  unit: nm
+  condition: 'optimizer constraint of the discrete stage: minimum radius of curvature'
+  basis: design_target
+  locator: p.8 Sec. 4.4
+  notes: printed as a constraint 'radius of curvature greater than 50 nm'.
+  why: 'miss: the minimum-feature-rule parameter covers any length scale imposed by an optimizer constraint, and merged rows
+    of the same inverse-design flow carry the minimum radius of curvature this way (p.8 Sec. 4.4)'
+- metric_id: cmp_lit_huang2016f_obsf_a360_d100_n60-m14
+  component_id: cmp_lit_huang2016f_obsf_a360_d100_n60
+  parameter: extinction_db
+  value: '32'
+  unit: dB
+  qualifier: approx
+  polarization: te
+  mode: TE0
+  condition: minimum stopband transmission (relative to the input)
+  basis: simulated
+  locator: p.7 Fig. 4(b)
+  notes: simulated N = 60 point of the minimum-transmission curve read off Fig. 4(b), about -31.9 dB (reading +/- 0.5 dB;
+    the printed N = 20 and N = 80 points read -7.4 / -44.1 dB against the printed -7.2 / -44.2 dB).
+  why: 'miss: the reference design (a = 360 nm, d = 100 nm, N = 60) is a point of the Fig. 4(b) sweep (p.7) and had no stopband
+    depth, the primary figure of merit of a bandstop filter'
+- metric_id: cmp_lit_huang2016f_obsf_a360_d100_n60-m15
+  component_id: cmp_lit_huang2016f_obsf_a360_d100_n60
+  parameter: center_wavelength_nm
+  value: '1574'
+  unit: nm
+  qualifier: approx
+  polarization: te
+  mode: TE0
+  condition: stopband centre wavelength
+  basis: simulated
+  locator: p.8 Fig. 6(b)
+  notes: simulated a = 0.36 um point of the centre-wavelength curve read off Fig. 6(b), about 1.574 um (reading +/- 3 nm);
+    consistent with the middle of the printed 1.553-1.598 um stopband.
+  why: 'miss: the reference design is the a = 0.36 um point of the Fig. 6(b) sweep (p.8); its centre wavelength is plotted
+    though not printed'
+- metric_id: cmp_lit_emmons1992_soi_gc_60deg-m6
+  component_id: cmp_lit_emmons1992_soi_gc_60deg
+  parameter: etch_depth_nm
+  value: '20'
+  unit: nm
+  condition: peak-to-peak depth of the sinusoidal surface grating (tg) of the Fig. 1 structure
+  basis: derived
+  locator: p.2 Fig. 1; p.6 Sec. III; p.7 Fig. 3 caption
+  notes: printed tg = 0.02 um (Fig. 1 label); curve (C) is 'that structure' with other layer thicknesses (Fig. 3 caption),
+    and the couplers of Sec. III differ only in period, film thicknesses and coupling angle (p.6); stored in nm.
+  why: 'miss: stated layout geometry of this variant (p.6 Sec. III, Fig. 3 caption)'
+- metric_id: cmp_lit_emmons1992_soi_gc_substrate-m4
+  component_id: cmp_lit_emmons1992_soi_gc_substrate
+  parameter: etch_depth_nm
+  value: '20'
+  unit: nm
+  condition: peak-to-peak depth of the sinusoidal surface grating (tg) of the Fig. 1 geometry used in Fig. 6
+  basis: derived
+  locator: p.2 Fig. 1; p.8 Fig. 6 caption
+  notes: printed tg = 0.02 um (Fig. 1 label); stored in nm.
+  why: 'miss: Fig. 6 uses the Fig. 1 geometry (p.8 caption); its grating depth was entered on the 20 deg row only'
+- metric_id: cmp_lit_emmons1992_soi_gc_half_wave_box-m3
+  component_id: cmp_lit_emmons1992_soi_gc_half_wave_box
+  parameter: period_nm
+  value: '350'
+  unit: nm
+  condition: Fig. 1 geometry used in Fig. 5
+  basis: derived
+  locator: p.2 Fig. 1; p.8 Fig. 5 caption
+  notes: printed 0.35 um (Fig. 1 label); stored in nm.
+  why: 'miss: Fig. 5 varies only the SiO2 thickness of the Fig. 1 geometry (p.8 caption); the Si film was entered, the period
+    was not'
+- metric_id: cmp_lit_emmons1992_soi_gc_half_wave_box-m4
+  component_id: cmp_lit_emmons1992_soi_gc_half_wave_box
+  parameter: etch_depth_nm
+  value: '20'
+  unit: nm
+  condition: peak-to-peak depth of the sinusoidal surface grating (tg) of the Fig. 1 geometry used in Fig. 5
+  basis: derived
+  locator: p.2 Fig. 1; p.8 Fig. 5 caption
+  notes: printed tg = 0.02 um (Fig. 1 label); stored in nm.
+  why: 'miss: Fig. 5 varies only the SiO2 thickness of the Fig. 1 geometry (p.8 caption)'

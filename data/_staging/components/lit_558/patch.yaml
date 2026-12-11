@@ -1,0 +1,705 @@
+# Audit patch lit_558 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_558-audit.md).
+# batten2009: 8 metrics: 7 ok / 1 imprecise (energy condition); 2 components ok; 3 attributes ok; 1 attribute miss (drive).
+# li2015b: 28 metrics ok; 3 components ok (control-diode note updated for its added responsivity); 2 misses (ring FSR, control-diode responsivity).
+# guo2016d: 21 metrics: 17 ok / 4 imprecise (width basis / locator); 2 components ok.
+# li2018e: 51 metrics: 50 ok / 1 imprecise (strip R 4 um read); 6 components ok; misses: 8 bend components (R 6 / 8 / 10 / 15 um, strip and rib) with 48 metrics.
+# Batch: 108 metrics: 102 ok / 6 imprecise / 0 wrong; 13 components ok; 3 attributes ok; misses 8 components, 50 metrics, 1 attribute.
+# After the patch: 21 components, 158 metrics, 4 attributes.
+components:
+  cmp_lit_li2015b_eo_tuner_diode_pd:
+    notes: 'The carrier-injection EO tuner of the square microring (same physical diode; its tuning values are on the microring
+      row), measured under -2 V as a control: its peak photocurrent is ~550-fold lower than that of the BF2-implanted monitor
+      (p.6, Fig. 5(b)); the abstract prints the same ratio for the responsivity, from which the responsivity row is computed.
+      Fab as for the ring.'
+    why: the responsivity of this diode is added from the printed 550-fold ratio (p.1 abstract); the note no longer says no
+      responsivity is available
+metrics:
+  cmp_lit_guo2016d_regular_mrr-m4:
+    basis: derived
+    notes: Printed 0.4 um (unit conversion to nm).
+    why: p.3 Sec. III prints w2 = 0.4 um and the paper never prints this width in nm; a rescaled design dimension is derived
+  cmp_lit_guo2016d_regular_mrr-m5:
+    basis: derived
+    notes: Printed 0.4 um (unit conversion to nm).
+    why: p.3 Sec. III prints w1 = 0.4 um and the paper never prints this width in nm; a rescaled design dimension is derived
+  cmp_lit_guo2016d_microdonut-m9:
+    locator: p.1 Sec. I; p.2 Sec. II
+    notes: Printed '800nm-wide multimode micro-donut waveguide' (p.1) and w2 = 0.8 um (p.2).
+    why: the introduction prints the width in nm (p.1), so the design_target basis holds with that locator
+  cmp_lit_guo2016d_microdonut-m10:
+    basis: derived
+    notes: Printed w1 = 0.4 um (unit conversion to nm).
+    why: p.2 Sec. II prints 0.4 um only; a rescaled design dimension is derived
+  cmp_lit_li2018e_strip_bend_r4-m1:
+    value: '0.13'
+    notes: 'Read off Fig. 5(a): the three R = 4 um points overlap at about 0.13-0.14 dB per bend; reading uncertainty about
+      +/- 0.01 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+    why: 'Fig. 5(a) render (p.3) at full zoom: the three R = 4 um markers sit at about 0.129, 0.134 and 0.140 dB (axis 0-0.5
+      dB over about 160 px), none near 0.12'
+  cmp_lit_batten2009_ring_modulator-m1:
+    condition: device simulations, random data at up to 10 Gb/s, poly-Si carrier lifetimes 0.1-1 ns, assuming advanced driver
+      circuits; whether the driver energy is counted is not stated
+    notes: Printed 'sub-100 fJ per bit (fJ/b)' from the authors' device simulations (p.4), 'when using advanced driver circuits';
+      what the energy counts is not stated (fJ to pJ conversion of a simulated value). The link total of 100-250 fJ/b with
+      filter and receiver (p.4) is not entered.
+    why: p.4 says the value is achievable 'when using advanced driver circuits' but does not say the driver energy is in the
+      number; the condition no longer claims the driver is included
+add_components:
+- component_id: cmp_lit_li2018e_strip_bend_r6
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si strip waveguide bend, R 6 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: Si strip, 600 nm wide, fully etched 220 nm (SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;strip_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 6 um strip bends are measured on the same three dies and plotted in Fig. 5(a) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_strip_bend_r8
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si strip waveguide bend, R 8 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: Si strip, 600 nm wide, fully etched 220 nm (SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;strip_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 8 um strip bends are measured on the same three dies and plotted in Fig. 5(a) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_strip_bend_r10
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si strip waveguide bend, R 10 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: Si strip, 600 nm wide, fully etched 220 nm (SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;strip_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 10 um strip bends are measured on the same three dies and plotted in Fig. 5(a) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_strip_bend_r15
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si strip waveguide bend, R 15 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_strip
+  core_material: Si strip, 600 nm wide, fully etched 220 nm (SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;strip_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 15 um strip bends are measured on the same three dies and plotted in Fig. 5(a) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_rib_bend_r6
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si rib waveguide bend, R 6 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_rib
+  core_material: Si rib, 600 nm wide, 130 nm etch, 90 nm slab (220 nm SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;rib_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 6 um rib bends are measured on the same three dies and plotted in Fig. 5(b) (p.3) like the entered R
+    = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_rib_bend_r8
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si rib waveguide bend, R 8 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_rib
+  core_material: Si rib, 600 nm wide, 130 nm etch, 90 nm slab (220 nm SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;rib_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 8 um rib bends are measured on the same three dies and plotted in Fig. 5(b) (p.3) like the entered R
+    = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_rib_bend_r10
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si rib waveguide bend, R 10 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_rib
+  core_material: Si rib, 600 nm wide, 130 nm etch, 90 nm slab (220 nm SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;rib_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 10 um rib bends are measured on the same three dies and plotted in Fig. 5(b) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+- component_id: cmp_lit_li2018e_rib_bend_r15
+  source_id: lit:li2018e
+  class: waveguide_platform.bend
+  label: Si rib waveguide bend, R 15 um, 600 nm wide, 2 um band, 220 nm SOI MPW
+  row_kind: fabricated
+  platform: soi_rib
+  core_material: Si rib, 600 nm wide, 130 nm etch, 90 nm slab (220 nm SOI), 2 um buried oxide
+  fab_org_ids: org_astar_ime
+  process_name: silicon photonic multi-project wafer (MPW) shuttle run, IME Singapore
+  test_structure: 'true'
+  tags: bend;rib_waveguide;2um_band;mpw
+  verified_on: '2026-12-10'
+  notes: Loss per bend from a series of long waveguides with different numbers of bends, three non-adjacent dies (p.3). The
+    bend angle per counted bend is not stated (the Fig. 5 insets show meandering S-shaped bends), so the value is entered
+    as insertion loss per bend, not per 90 degrees. Fab as for the grating coupler (same process, p.3; IME thanked for the
+    device fabrication, p.4).
+  why: 'miss: the R = 15 um rib bends are measured on the same three dies and plotted in Fig. 5(b) (p.3) like the entered
+    R = 4 um points; one row per radius as for the R = 4 and 20 um designs'
+add_metrics:
+- metric_id: cmp_lit_li2015b_ring-m22
+  component_id: cmp_lit_li2015b_ring
+  parameter: fsr_nm
+  value: '3.75'
+  unit: nm
+  qualifier: approx
+  wavelength_nm: '1542.2'
+  wavelength_max_nm: '1546'
+  polarization: te
+  condition: spacing of the two adjacent drop-port resonances, monitor at -2 V, no tuner voltage
+  basis: extracted_from_figure
+  locator: p.7 Fig. 5(b)
+  notes: 'Read off Fig. 5(b): drop-transmission and monitor photocurrent peaks at about 1542.2 and 1546.0 nm; reading uncertainty
+    about +/- 0.1 nm. Not printed in the text.'
+  why: 'miss: the measured spectrum shows two adjacent orders of the ring (Fig. 5(b), p.7); the micro-donut FSR of this batch
+    was entered the same way'
+- metric_id: cmp_lit_li2015b_eo_tuner_diode_pd-m3
+  component_id: cmp_lit_li2015b_eo_tuner_diode_pd
+  parameter: responsivity_a_per_w
+  value: '0.000006'
+  unit: A/W
+  qualifier: approx
+  wavelength_nm: '1546'
+  polarization: te
+  bias_v: '-2'
+  ref_plane: on_chip
+  condition: unimplanted PIN diode on the ring, cavity-enhanced, on resonance; responsivity of the BF2-implanted monitor (3.3
+    mA/W) divided by the printed ratio of about 550
+  basis: author_estimate
+  locator: p.1 abstract; p.6 Sec. 4.1; p.7 Fig. 5(b)
+  notes: 'Abstract: the monitor''s 3.3 mA/W upon -2 V ''is 550-fold higher than that exhibited by an unimplanted PIN diode'';
+    3.3 mA/W / 550 = 6.0 uA/W. The ratio is that of the peak photocurrents at the 1546 nm resonance (p.6, Fig. 5(b)); the
+    monitor value rests on the estimated waveguide input power (equal facet losses assumed). The abstract says 1550 nm, the
+    measurement 1546 nm.'
+  why: 'miss: the paper states the control diode responsivity as a ratio to the monitor value (p.1 abstract; p.13 conclusion)'
+- metric_id: cmp_lit_li2018e_strip_bend_r6-m1
+  component_id: cmp_lit_li2018e_strip_bend_r6
+  parameter: insertion_loss_db
+  value: '0.06'
+  value_max: '0.09'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 6 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(a)
+  notes: 'Read off Fig. 5(a): the three R = 6 um points at about 0.057, 0.074 and 0.092 dB per bend; reading uncertainty about
+    +/- 0.01 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 6 um strip bend loss of three dies read off Fig. 5(a) (p.3 render)'
+- metric_id: cmp_lit_li2018e_strip_bend_r6-m2
+  component_id: cmp_lit_li2018e_strip_bend_r6
+  parameter: min_bend_radius_um
+  value: '6'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 6 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_strip_bend_r6-m3
+  component_id: cmp_lit_li2018e_strip_bend_r6
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r6-m4
+  component_id: cmp_lit_li2018e_strip_bend_r6
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r6-m5
+  component_id: cmp_lit_li2018e_strip_bend_r6
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r8-m1
+  component_id: cmp_lit_li2018e_strip_bend_r8
+  parameter: insertion_loss_db
+  value: '0.07'
+  unit: dB
+  qualifier: approx
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 8 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(a)
+  notes: 'Read off Fig. 5(a): the three R = 8 um points at the three points overlap at about 0.065-0.07 dB per bend; reading
+    uncertainty about +/- 0.01 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 8 um strip bend loss of three dies read off Fig. 5(a) (p.3 render)'
+- metric_id: cmp_lit_li2018e_strip_bend_r8-m2
+  component_id: cmp_lit_li2018e_strip_bend_r8
+  parameter: min_bend_radius_um
+  value: '8'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 8 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_strip_bend_r8-m3
+  component_id: cmp_lit_li2018e_strip_bend_r8
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r8-m4
+  component_id: cmp_lit_li2018e_strip_bend_r8
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r8-m5
+  component_id: cmp_lit_li2018e_strip_bend_r8
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r10-m1
+  component_id: cmp_lit_li2018e_strip_bend_r10
+  parameter: insertion_loss_db
+  value: '0.05'
+  value_max: '0.07'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 10 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(a)
+  notes: 'Read off Fig. 5(a): the three R = 10 um points at about 0.047, 0.058 and 0.068 dB per bend; reading uncertainty
+    about +/- 0.01 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 10 um strip bend loss of three dies read off Fig. 5(a) (p.3 render)'
+- metric_id: cmp_lit_li2018e_strip_bend_r10-m2
+  component_id: cmp_lit_li2018e_strip_bend_r10
+  parameter: min_bend_radius_um
+  value: '10'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 10 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_strip_bend_r10-m3
+  component_id: cmp_lit_li2018e_strip_bend_r10
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r10-m4
+  component_id: cmp_lit_li2018e_strip_bend_r10
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r10-m5
+  component_id: cmp_lit_li2018e_strip_bend_r10
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r15-m1
+  component_id: cmp_lit_li2018e_strip_bend_r15
+  parameter: insertion_loss_db
+  value: '0.005'
+  value_max: '0.055'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 15 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(a)
+  notes: 'Read off Fig. 5(a): the three R = 15 um points at about 0.004, 0.041 and 0.053 dB per bend; reading uncertainty
+    about +/- 0.01 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 15 um strip bend loss of three dies read off Fig. 5(a) (p.3 render)'
+- metric_id: cmp_lit_li2018e_strip_bend_r15-m2
+  component_id: cmp_lit_li2018e_strip_bend_r15
+  parameter: min_bend_radius_um
+  value: '15'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 15 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_strip_bend_r15-m3
+  component_id: cmp_lit_li2018e_strip_bend_r15
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r15-m4
+  component_id: cmp_lit_li2018e_strip_bend_r15
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_strip_bend_r15-m5
+  component_id: cmp_lit_li2018e_strip_bend_r15
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other strip bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m1
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: insertion_loss_db
+  value: '0.36'
+  value_max: '0.4'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 6 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(b)
+  notes: 'Read off Fig. 5(b): the three R = 6 um points at about 0.36, 0.38 and 0.40 dB per bend; reading uncertainty about
+    +/- 0.03 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 6 um rib bend loss of three dies read off Fig. 5(b) (p.3 render)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m2
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: min_bend_radius_um
+  value: '6'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 6 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m3
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m4
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m5
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: etch_depth_nm
+  value: '130'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m6
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: slab_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r6-m7
+  component_id: cmp_lit_li2018e_rib_bend_r6
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m1
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: insertion_loss_db
+  value: '0.12'
+  value_max: '0.17'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 8 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(b)
+  notes: 'Read off Fig. 5(b): the three R = 8 um points at about 0.12, 0.145 and 0.17 dB per bend; reading uncertainty about
+    +/- 0.03 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 8 um rib bend loss of three dies read off Fig. 5(b) (p.3 render)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m2
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: min_bend_radius_um
+  value: '8'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 8 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m3
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m4
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m5
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: etch_depth_nm
+  value: '130'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m6
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: slab_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r8-m7
+  component_id: cmp_lit_li2018e_rib_bend_r8
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m1
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: insertion_loss_db
+  value: '0.09'
+  value_max: '0.19'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 10 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(b)
+  notes: 'Read off Fig. 5(b): the three R = 10 um points at about 0.095 and 0.19 dB, the third point hidden under the 0.095
+    dB marker per bend; reading uncertainty about +/- 0.03 dB. Not printed in the text. Wavelength of the bend study (1950
+    nm, p.2).'
+  why: 'miss: measured R = 10 um rib bend loss of three dies read off Fig. 5(b) (p.3 render)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m2
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: min_bend_radius_um
+  value: '10'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 10 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m3
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m4
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m5
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: etch_depth_nm
+  value: '130'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m6
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: slab_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r10-m7
+  component_id: cmp_lit_li2018e_rib_bend_r10
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m1
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: insertion_loss_db
+  value: '0.05'
+  value_max: '0.18'
+  unit: dB
+  statistic: range
+  n_samples: '3'
+  wavelength_nm: '1950'
+  polarization: te
+  scope: per_component
+  condition: per bend, R = 15 um; three dies
+  method: cutback
+  basis: extracted_from_figure
+  locator: p.3 Fig. 5(b)
+  notes: 'Read off Fig. 5(b): the three R = 15 um points at about 0.05, 0.09 and 0.18 dB per bend; reading uncertainty about
+    +/- 0.03 dB. Not printed in the text. Wavelength of the bend study (1950 nm, p.2).'
+  why: 'miss: measured R = 15 um rib bend loss of three dies read off Fig. 5(b) (p.3 render)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m2
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: min_bend_radius_um
+  value: '15'
+  unit: um
+  condition: bend radius
+  basis: design_target
+  locator: p.3 Sec. III; p.3 Fig. 5
+  why: 'miss: bend radius of the R = 15 um design (Fig. 5 axis, p.3)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m3
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: width_nm
+  value: '600'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m4
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. II; p.2 Fig. 4
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m5
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: etch_depth_nm
+  value: '130'
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m6
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: slab_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.2 Sec. III; p.2 Fig. 4(b)
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+- metric_id: cmp_lit_li2018e_rib_bend_r15-m7
+  component_id: cmp_lit_li2018e_rib_bend_r15
+  parameter: box_thickness_um
+  value: '2'
+  unit: um
+  basis: design_target
+  locator: p.2 Sec. II
+  why: 'miss: same cross-section as the other rib bends (p.2 Sec. II-III, Fig. 4)'
+add_attributes:
+- component_id: cmp_lit_batten2009_ring_modulator
+  attribute: drive
+  value: not_applicable
+  why: 'miss: lumped carrier-injection ring with no data demonstration or drive configuration; most merged ring modulators
+    carry drive not_applicable'

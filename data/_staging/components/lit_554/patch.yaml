@@ -1,0 +1,188 @@
+# Audit patch lit_554 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_554-audit.md).
+# zeng2014: 28 metrics: 16 ok / 12 imprecise (basis author_estimate -> simulated on the 12 predicted performance rows,
+#   recommended for the coordinator ruling on open call (a); one efficiency row also gets its pump power, the Fig. 6
+#   locator and an empty qualifier);
+#   8 components: 7 ok / 1 imprecise (duplicated note text).
+# li2016a: 7 metrics ok; 1 component ok.
+# pan2015: 21 metrics: 14 ok / 7 imprecise (width-tolerance rows: sweep span is -50 to +50 nm, not +/-40 nm; Fig. 7(b)
+#   reading on one crosstalk row); 3 components ok. The ge qualifier on the six width-tolerance rows rested on the wrong
+#   sweep end and is cleared (window kept as printed, figure readings in notes).
+# 0 wrong, 0 misses. After the patch: 12 components, 56 metrics.
+components:
+  cmp_lit_zeng2014_csi_1550_ring:
+    notes: 'Theory / design paper: no device was fabricated or measured. Single-ring cavity with a traveling-wave mode; the
+      pump, signal and idler are three consecutive longitudinal modes; dispersion and mode-shape dispersion ignored. The paper
+      states that the Table 2 cavity dimensions are not actual designs (picked to estimate the order of magnitude of the threshold).
+      Ring outer radius 3 um (Table 2) recorded here because the registry has no radius parameter for this class. Predicted
+      values rest on an assumed linear-loss Q of 1e6 and on Kerr / two-photon absorption coefficients the paper takes from
+      the literature (Table 1). Effective volume 2.1 um3 and FWM coefficient 29e6 1/J (Table 2; about 2.9e7 1/J in the text,
+      p.20; no registry parameter for an absolute volume in um3). Further printed predictions for this ring (p.20): bending-loss
+      Q of the lowest TE mode 1.7e7 (no registry parameter for a radiation-only Q) and linear minimum threshold 21 uW (two-photon
+      absorption neglected).'
+    why: >-
+      the old note listed the effective volume and FWM coefficient twice (Table 2 and p.20 text); merged into one statement,
+      content unchanged (p.19 Table 2, p.20)
+metrics:
+  cmp_lit_zeng2014_csi_1550_ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 2 ('Predicted performance'). Computed with the paper's coupled-mode model from the Table 1 nonlinear
+      coefficients ('used in simulation', Table 2 footnote a) and the assumed linear-loss Q of 1e6 (footnote c); both inputs
+      are in the condition.
+    why: 'performance computed for a stated design with the paper''s own model; Table 2 footnote a says the Table 1 parameters
+      are used in simulation (p.19). Basis for design-paper predictions with stated assumed Q and literature material constants
+      follows the merged topology-optimized SHG design rows (simulated, assumptions in conditions); every merged frequency-converter
+      design row is simulated'
+  cmp_lit_zeng2014_csi_2300_ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 2 ('Predicted performance'). Computed with the paper's coupled-mode model from the Table 1 nonlinear
+      coefficients ('used in simulation', Table 2 footnote a) and the assumed linear-loss Q of 1e6 (footnote c); both inputs
+      are in the condition.
+    why: >-
+      same basis ruling as the c-Si 1550 nm row (p.19 Table 2 footnotes a and c)
+  cmp_lit_zeng2014_asih_1550_ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 2 ('Predicted performance'). Computed with the paper's coupled-mode model from the Table 1 nonlinear
+      coefficients ('used in simulation', Table 2 footnote a) and the assumed linear-loss Q of 1e6 (footnote c); both inputs
+      are in the condition. The paper notes a Q of 1e6 may not be practical in a-Si:H (p.20).
+    why: >-
+      same basis ruling as the c-Si 1550 nm row (p.19 Table 2 footnotes a and c)
+  cmp_lit_zeng2014_sin_1550_ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 2 ('Predicted performance'). Computed with the paper's coupled-mode model from the Table 1 nonlinear
+      coefficients ('used in simulation', Table 2 footnote a) and the assumed linear-loss Q of 1e6 (footnote c); both inputs
+      are in the condition.
+    why: >-
+      same basis ruling as the c-Si 1550 nm row (p.19 Table 2 footnotes a and c)
+  cmp_lit_zeng2014_csi_1550_ring-m4:
+    basis: simulated
+    notes: >-
+      Printed 'about 0.1%' (p.5) and 'conversion efficiencies of 0.1%' (p.21); Fig. 6 (p.20), 60 ps curve, reads about
+      1e-3 at a normalized pump of 10 (0.21 mW / 21 uW). Rests on the assumed Q and an assumed free-carrier lifetime.
+    why: 'Fig. 6 is introduced as ''simulation results for the silicon microcavity at 1550 nm in Table 2'' (p.21); same basis
+      ruling as the threshold rows; Fig. 6 render checked'
+  cmp_lit_zeng2014_csi_1550_ring-m5:
+    basis: simulated
+    locator: p.5 Sec. 1; p.20 Fig. 6
+    qualifier: ''
+    condition: >-
+      power conversion efficiency = signal output power / pump input power (one of signal or idler), optimum couplings;
+      pump 0.21 mW (same sentence as the 0.1 % case), free-carrier lifetime approaching zero (no free-carrier absorption), Q
+      1e6 assumed
+    notes: >-
+      Printed 'the efficiency can reach 2%' as the free-carrier lifetime approaches zero, in the sentence on the 0.21 mW
+      pump case (p.5). Fig. 6 (p.20), zero-lifetime curve, reads about 2e-2 at a normalized pump of 10 (0.21 mW / 21 uW) and
+      keeps rising at higher pump (about 8e-2 at 400), so 2 % is the value at this pump, not an upper bound.
+    why: 'the le qualifier and ''pump power not stated'' misread the sentence: p.5 states 0.21 mW for the 0.1 % case and continues
+      ''and the efficiency can reach 2% as free-carrier-lifetime approaches zero''; the Fig. 6 render (p.20) confirms about
+      2 % at 0.21 mW on the zero-lifetime curve, which rises further with pump power'
+  cmp_lit_zeng2014_csi_2300_ring-m4:
+    basis: simulated
+    notes: >-
+      Printed 'efficiency close to 17%' for the R = 7 um ring (p.5). Rests on the assumed Q of 1e6 and literature nonlinear
+      coefficients.
+    why: >-
+      same basis ruling as the threshold rows (p.5 Sec. 1, values from the paper's model with Q 1e6 assumed)
+  cmp_lit_zeng2014_sin_1550_ring-m4:
+    basis: simulated
+    notes: >-
+      Printed 'conversion efficiencies approaching 10% at about 9mW pump power' for the R = 15 um ring (p.5); the paper
+      gives 50 % to each of signal and idler as the upper limit. Rests on the assumed Q of 1e6 and literature nonlinear coefficients.
+    why: >-
+      same basis ruling as the threshold rows (p.5 Sec. 1, values from the paper's model with Q 1e6 assumed)
+  cmp_lit_zeng2014_csi_1550_3ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 4 ('Predicted performance'), the Table 2 evaluation repeated for the three-ring cavity (p.24).
+      Computed with the paper's coupled-mode model; assumed Q of 1e6 and literature nonlinear coefficients in the condition.
+    why: >-
+      same basis ruling as the single-ring rows (p.24 text, p.25 Table 4)
+  cmp_lit_zeng2014_csi_2300_3ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 4 ('Predicted performance'), the Table 2 evaluation repeated for the three-ring cavity (p.24).
+      Computed with the paper's coupled-mode model; assumed Q of 1e6 and literature nonlinear coefficients in the condition.
+    why: >-
+      same basis ruling as the single-ring rows (p.24 text, p.25 Table 4)
+  cmp_lit_zeng2014_asih_1550_3ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 4 ('Predicted performance'), the Table 2 evaluation repeated for the three-ring cavity (p.24).
+      Computed with the paper's coupled-mode model; assumed Q of 1e6 and literature nonlinear coefficients in the condition.
+    why: >-
+      same basis ruling as the single-ring rows (p.24 text, p.25 Table 4)
+  cmp_lit_zeng2014_sin_1550_3ring-m1:
+    basis: simulated
+    notes: >-
+      Printed in Table 4 ('Predicted performance'), the Table 2 evaluation repeated for the three-ring cavity (p.24).
+      Computed with the paper's coupled-mode model; assumed Q of 1e6 and literature nonlinear coefficients in the condition.
+    why: >-
+      same basis ruling as the single-ring rows (p.24 text, p.25 Table 4)
+  cmp_lit_pan2015_tm1_mux-m3:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: coupling efficiency > 80 %; simulated span -50
+      to +50 nm'
+    notes: >-
+      Printed 'for width variation as large as +/- 40 nm, the coupling efficiency is greater than 80 %' for all three
+      devices. Fig. 8 (p.8 render): the TM1 device stays above 80 % across the whole -50 to +50 nm sweep (lowest about 0.81
+      near -31 nm), so its own window is wider than the printed one.
+    why: 'the Fig. 8 axis runs from -50 to +50 nm (p.8 render), not +/-40 nm as the old condition and note said; value and
+      the ge qualifier (inferred from the wrong sweep end) cleared: the paper prints a +/-40 nm window, kept as printed with the figure reading in notes'
+  cmp_lit_pan2015_tm2_mux-m3:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: coupling efficiency > 80 %; simulated span -50
+      to +50 nm'
+    notes: >-
+      Printed 'for width variation as large as +/- 40 nm, the coupling efficiency is greater than 80 %' for all three
+      devices. Fig. 8 (p.8 render): the TM2 device stays above 80 % across the whole -50 to +50 nm sweep (lowest about 0.83
+      at +50 nm), so its own window is wider than the printed one.
+    why: 'the Fig. 8 axis runs from -50 to +50 nm (p.8 render), not +/-40 nm as the old condition and note said; value and
+      the ge qualifier (inferred from the wrong sweep end) cleared: the paper prints a +/-40 nm window, kept as printed with the figure reading in notes'
+  cmp_lit_pan2015_tm3_mux-m3:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: coupling efficiency > 80 %; simulated span -50
+      to +50 nm'
+    notes: >-
+      Printed 'for width variation as large as +/- 40 nm, the coupling efficiency is greater than 80 %' for all three
+      devices. Fig. 8 (p.8 render): the TM3 device is about 0.84 near -41 nm and 0.85 near +38 nm and falls below 80 % just
+      beyond (about 0.74 near -44 nm, 0.75 near +44 nm, 0.52 at -50 nm), so +/-40 nm is close to its actual window.
+    why: 'the Fig. 8 axis runs from -50 to +50 nm (p.8 render), not +/-40 nm as the old condition and note said; the TM3 curve
+      sets the printed limit; value kept, the ge qualifier (inferred from the wrong sweep end) cleared'
+  cmp_lit_pan2015_tm1_mux-m4:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: crosstalk into unwanted modes < -30 dB; simulated
+      span -50 to +50 nm'
+    notes: >-
+      Printed 'lower than -30 dB for delta w from -40 nm to +40 nm in all three'. Fig. 9(a) (p.8 render): the unwanted
+      TM0 power of the TM1 device stays below about -37 dB across the whole -50 to +50 nm sweep.
+    why: 'the Fig. 9 axes run from -50 to +50 nm (p.8 render), not +/-40 nm as the old condition said; the paper prints the window ''from -40 nm to +40 nm'', so value kept and the ge qualifier (inferred from the wrong sweep end) cleared'
+  cmp_lit_pan2015_tm2_mux-m4:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: crosstalk into unwanted modes < -30 dB; simulated
+      span -50 to +50 nm'
+    notes: >-
+      Printed 'lower than -30 dB for delta w from -40 nm to +40 nm in all three'. Fig. 9(b) (p.8 render): the unwanted
+      modes of the TM2 device stay below about -32 dB across the whole -50 to +50 nm sweep (TM1 highest, about -32 dB at +50
+      nm).
+    why: 'the Fig. 9 axes run from -50 to +50 nm (p.8 render), not +/-40 nm as the old condition said; the paper prints the window ''from -40 nm to +40 nm'', so value kept and the ge qualifier (inferred from the wrong sweep end) cleared'
+  cmp_lit_pan2015_tm3_mux-m4:
+    qualifier: ''
+    condition: 'uniform width deviation of both W1 and W2 (+/-); criterion: crosstalk into unwanted modes < -30 dB; simulated
+      span -50 to +50 nm'
+    notes: >-
+      Printed 'lower than -30 dB for delta w from -40 nm to +40 nm in all three'. Fig. 9(c) (p.8 render) is marginal for
+      the TM3 device on the positive side: TM2 leakage touches about -30 dB near -12 nm and +25 to +31 nm and climbs above
+      -30 dB beyond about +35 nm (trace partly hidden by the legend; about -20 dB at +50 nm). Value kept as printed.
+    why: 'Fig. 9(c) re-read (p.8 render): the printed -30 dB window is at the edge of the plotted TM2 leakage between about +35
+      and +40 nm; the Fig. 9 axes run from -50 to +50 nm, not +/-40 nm as the old condition said; ge qualifier cleared (value as printed)'
+  cmp_lit_pan2015_tm2_mux-m2:
+    notes: >-
+      Printed 'lower than -40 dB' from 1.45 to 1.60 um for all three devices; stored as a positive suppression magnitude.
+      Fig. 7(b) (p.7 render): the TM1 leakage of the TM2 device rises from about -43 dB near 1.50 um to about -38.5 dB at 1.60
+      um, above -40 dB beyond about 1.575 um. Printed bound kept.
+    why: 'Fig. 7(b) re-read (p.7 render, crop): blue TM1 trace crosses -40 dB near 1.575 um and reaches about -38.5 dB at 1.60
+      um, so the printed bound does not hold at the long-wavelength end for this device; value kept as printed with the reading
+      in notes'

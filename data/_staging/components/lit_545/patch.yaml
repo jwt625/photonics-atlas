@@ -1,0 +1,68 @@
+# Audit patch lit_545 (fresh-context audit 2026-12-10, DevLog/audits/2026-12-10-lit_545-audit.md).
+# wu2025c: 6 metrics: 4 ok / 2 imprecise (notes); 2 components ok.
+# ishida2017: 8 metrics ok; 1 component ok; 1 miss added (straight reference waveguide transmission, own row).
+# umeki2016: 1 metric ok; 1 component ok. kato2019: 0 rows (confirmed).
+# After the patch: 5 components, 16 metrics.
+metrics:
+  cmp_lit_wu2025c_main_comb-m2:
+    notes: 2000 - 1000 nm from the printed approximate window; Fig. 2(a) render shows main-comb lines from about 950 nm (dispersive
+      wave near 980 nm) to about 2100 nm above the about -80 dBm floor, reading +/- 20 nm
+    why: 'Fig. 2(a) re-read (p.4 render): blue lines from about 950 nm to about 2100 nm; the printed ~1 um to ~2 um window
+      (p.2 Fig. 1 caption) is kept, the figure reading is added for users'
+  cmp_lit_wu2025c_vernier_comb-m2:
+    notes: 2000 - 1000 nm from the printed approximate window; Fig. 2(b) render shows Vernier-comb lines from about 1060 nm
+      to about 2100 nm above the about -80 dBm floor (reading +/- 20 nm), narrower on the short side than the main comb; the
+      introduction calls this comb 'broadband' and only the main comb 'octave-spanning' (p.3), while the results text says
+      an octave-spanning comb is generated in each ring (p.3)
+    why: 'Fig. 2(b) re-read (p.4 render): orange lines start near 1060 nm, not 1000 nm; p.3 intro ''a main octave-spanning
+      ~THz-microcomb with a secondary broadband ~THz Vernier microcomb'' vs p.3 Results ''generating an octave-spanning coherent
+      frequency comb in each''; value kept as the printed shared window, conflict and reading added to notes'
+add_components:
+- component_id: cmp_lit_ishida2017_straight_ref_wg_lens_coupling
+  source_id: lit:ishida2017
+  class: fiber_chip_coupler.edge
+  label: Lens-module coupling to an a-Si:H waveguide on Ce:YIG / SGGG, measured on the straight reference waveguide next to the
+    MZI isolator (both facets)
+  row_kind: fabricated
+  platform: other
+  core_material: hydrogenated amorphous Si (PCVD, 240 nm thick) on a 10 nm SiO2 interlayer over single-crystal Ce:YIG (250
+    nm) on a (111) SGGG substrate; width of the straight reference waveguide not stated (the isolator's access waveguides are
+    450 nm wide)
+  cladding: SiO2 2 um (PCVD) over the a-Si:H core
+  test_structure: 'true'
+  tags: magneto_optic;ce_yig;a_si_h;reference_waveguide;lens_coupling;facet
+  verified_on: '2026-12-10'
+  notes: 'Straight waveguide fabricated next to the MZI isolator on the same chip; light launched and collected with polarizer-incorporated
+    focusing lens modules at both waveguide ends (TE only). Its transmittance is the reference the paper uses to separate the
+    isolator excess loss from the fiber-waveguide coupling (isolator row). Waveguide length and propagation loss are not stated,
+    so the coupling per facet is not isolated. Fab empty: the paper says ''we fabricated'' (p.1), but the authors sit at Tokyo
+    Institute of Technology and Shibaura Institute of Technology, so the fabricating org is not one org; no facility acknowledged
+    (funding only).'
+  why: 'miss: p.8 Sec. 3.2 prints the transmittance of a straight waveguide fabricated adjacent to the MZI device as about -30
+    dB, mainly due to the coupling loss between the fiber and waveguide; a measured value of an own test structure, entered
+    as a facet-coupling row as for the merged reference-waveguide facet rows of other garnet MZI isolator papers'
+add_metrics:
+- metric_id: cmp_lit_ishida2017_straight_ref_wg_lens_coupling-m1
+  component_id: cmp_lit_ishida2017_straight_ref_wg_lens_coupling
+  parameter: insertion_loss_db
+  value: '30'
+  unit: dB
+  qualifier: approx
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: te
+  mode: TE0
+  scope: fiber_to_fiber
+  includes: lens-module to waveguide coupling at both facets and propagation through the straight a-Si:H waveguide (length
+    not stated)
+  condition: straight reference waveguide next to the MZI isolator; ASE source, polarizer-incorporated focusing lens modules
+    at both waveguide ends (TE only), spectrum analyzer
+  method: direct
+  basis: measured
+  locator: p.8 Sec. 3.2
+  notes: printed 'about -30 dB' (sign as printed, stored positive), which the paper attributes mainly to the coupling loss between
+    the fiber and waveguide; no wavelength printed with the value, C band inferred from the 1530-1570 nm measurement span of
+    Fig. 7
+  why: 'miss: p.8 Sec. 3.2 ''The transmittance of a straight waveguide fabricated adjacent to the MZI device was about -30 dB
+    which is mainly due to the coupling loss between the fiber and waveguide''; measured on an own reference structure, no
+    subtraction, so fiber_to_fiber with both facets and the straight guide included'
