@@ -56,6 +56,15 @@ such as the fetch extra). Run from the repository root. The one way to build and
   drawn, not withheld under a blanket reason. Withheld entries are specific (which feature, where, why). Owner
   2026-12-10, POET 800G Rx: "why are the high speed electrodes on the left edge ... missing?? they are one of the most
   critical ones ... they are almost perfectly visible to me. Tell it to try harder."
+- Connect the signal chain end to end, best effort, in the netlist, the schematic and the metal: every lane runs as
+  one continuous path from its optical input to its electrical output (for a receiver: coupler -> demux -> lane
+  waveguide -> photodiode -> PD-to-TIA pair -> TIA -> output pads). A component the picture hides (photodiodes under a
+  flip-chip die) is still placed as a schematic / LVS component at its lane, tagged `[assumed]` with the reason, so the
+  chain connects; only its geometry is withheld. Short die-to-die interconnects (PD die to TIA, laser to driver) are
+  high-speed lines and are traced like the edge pads. Physics tells what must connect; the picture tells where. Owner
+  2026-12-11, POET 800G Rx: "the differential pairs between the PD chip and the TIA chip are also missing ... the
+  schematics of the chip should be connected to best effort. It is obvious the PD output should go to the TIA chip,
+  and the traces are clearly identifiable on the picture."
 - Strongest evidence wins: `[paper]` > `[atlas]` > `[measured]` > `[estimate]` > `[assumed]` (CONVENTIONS.md).
 - User-facing text (chip.yaml, figure headers, schematic labels, manifest names and notes) in plain words and real
   citations: no decision ids, DevLog references, internal ids, agent or wave names.
@@ -84,7 +93,8 @@ radius, pad size, grating period, layer stack) and the die figure: page, image f
 `netlist.yaml` from the paper's block diagram and text: blocks (subsystems), instances (one per component the paper
 names or counts), ports, optical and electrical connections. Every entry has `source`: `[paper: p.3 Fig. 1(b)]` for
 stated topology, `[measured: ...]` for links only the picture shows, `[assumed]` for links neither shows (say why).
-Validator errors (pic-netlist/2; /1 files get the same rules): block / instance cycles, ids with dots or differing
+Before the validator: walk each lane / channel through the netlist from input to output and list every break; a break
+needs a specific reason the picture and physics cannot close, otherwise connect it (owner rule above). Validator errors (pic-netlist/2; /1 files get the same rules): block / instance cycles, ids with dots or differing
 only in case, an optical port in two connections, an electrical connection on an optical port (or the reverse),
 `[paper]` without a page locator, `[assumed]` without its reason. Described-but-not-drawn components carry
 `withheld: <reason>` (no layout, LVS match none with the reason); aggregates carry `count: N`. Stated counts are hard
@@ -188,7 +198,9 @@ app/static/pic_layouts/<slug>/micrograph.jpg` (at most 4096 px, quality 80). `ch
 ### j. Audit and coordinator check (before anything is published)
 Fresh-context audit agents, read-only, two lenses (fidelity; structure), each writing a report with severities:
 - Fidelity: netlist against the paper (every stated count and dimension, locators open to the cited page), component
-  identities, placement against the picture at 1:1 crops, withheld items not drawn, plain-word text.
+  identities, placement against the picture at 1:1 crops, withheld items not drawn, plain-word text, every
+  lane connected end to end in the schematic, and every electrical line the picture shows (edge pads, die-to-die
+  interconnects) drawn: list each electrical region of the die and say drawn / withheld with the reason.
 - Structure: build determinism (two builds, XOR 0), checks and self-test rerun, negative tests of the checker on this
   chip (break a via, swap a label, shift a port), manifest against the GDS, no paths / ids / emoji in committed files.
 The coordinator confirms each high finding itself before a fix wave, rules on the rest in the DevLog, and reruns the
@@ -209,7 +221,10 @@ gdsjam examples: branch + PR in the gdsjam repo adding the chip to `src/lib/exam
 `public/previews/<slug>.png` copied from the chip's `layout.png`), an attribution section in
 `src/lib/examples/EXAMPLES_README.md`, and the new id in the expected list of `tests/sidepanel/exampleTree.test.ts`.
 Before pushing: biome format, `pnpm check`, `pnpm test`, `pnpm build`, and a headless `vite preview` load of
-`?example=<slug>`. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
+`?example=<slug>`. Gallery card text: `description` and `attribution` at most 15 words each (enforced by
+`tests/sidepanel/exampleCardText.test.ts`; owner 2026-12-11: the cards were "too much, and they are getting
+longer"); the full credit and what is drawn or withheld go in EXAMPLES_README.md, the atlas page and chip.yaml, never
+on the card. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
 owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
 Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
 new files. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.

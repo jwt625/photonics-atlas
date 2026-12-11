@@ -19,12 +19,26 @@
 	let microSeen = $state(false);
 	let frame: HTMLIFrameElement | undefined = $state();
 	let fallback: ReturnType<typeof setTimeout> | null = null;
+	// chip list: width set by dragging the divider, hidden with the header toggle; both kept across visits
+	const LIST_KEY = 'chips.list';
+	const LIST_MIN = 200;
+	let listW = $state(460);
+	let listOpen = $state(true);
+	let dragging = $state(false);
+	let pageEl: HTMLDivElement | undefined = $state();
 
 	const sel = $derived<Chip | undefined>(chips.find((c) => c.slug === id) ?? chips[0]);
 	const readId = () => (id = new URLSearchParams(location.search).get('id') ?? '');
 
 	onMount(() => {
 		readId();
+		try {
+			const v = JSON.parse(localStorage.getItem(LIST_KEY) ?? 'null') as { w?: number; open?: boolean } | null;
+			if (typeof v?.w === 'number') listW = Math.max(LIST_MIN, v.w);
+			if (typeof v?.open === 'boolean') listOpen = v.open;
+		} catch {
+			/* no stored layout */
+		}
 		mounted = true;
 		const onMessage = (e: MessageEvent) => {
 			if (e.origin !== GDSJAM_ORIGIN || !frame || e.source !== frame.contentWindow) return;
@@ -67,6 +81,45 @@
 		u.searchParams.set('id', slug);
 		history.replaceState(history.state, '', u);
 	}
+	function saveList() {
+		try {
+			localStorage.setItem(LIST_KEY, JSON.stringify({ w: Math.round(listW), open: listOpen }));
+		} catch {
+			/* storage blocked */
+		}
+	}
+	function toggleList() {
+		listOpen = !listOpen;
+		saveList();
+	}
+	function dragStart(e: PointerEvent) {
+		if (e.button !== 0 || !pageEl) return;
+		const x0 = pageEl.getBoundingClientRect().left;
+		const max = () => Math.max(LIST_MIN, (pageEl?.clientWidth ?? 1200) - 320);
+		dragging = true;
+		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+		const move = (ev: PointerEvent) => (listW = Math.min(max(), Math.max(LIST_MIN, ev.clientX - x0)));
+		const up = (ev: PointerEvent) => {
+			const t = ev.currentTarget as HTMLElement;
+			t.removeEventListener('pointermove', move);
+			t.removeEventListener('pointerup', up);
+			t.removeEventListener('pointercancel', up);
+			dragging = false;
+			saveList();
+		};
+		const t = e.currentTarget as HTMLElement;
+		t.addEventListener('pointermove', move);
+		t.addEventListener('pointerup', up);
+		t.addEventListener('pointercancel', up);
+	}
+	function dragKey(e: KeyboardEvent) {
+		const step = e.shiftKey ? 80 : 20;
+		if (e.key === 'ArrowLeft') listW = Math.max(LIST_MIN, listW - step);
+		else if (e.key === 'ArrowRight') listW = listW + step;
+		else return;
+		e.preventDefault();
+		saveList();
+	}
 	function toggleMicro() {
 		micro = !micro;
 		if (micro) microSeen = true;
@@ -90,14 +143,19 @@
 	<link rel="preconnect" href="https://huggingface.co" crossorigin="anonymous" />
 </svelte:head>
 
-<div class="page">
-	<div class="left">
-		<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} rowTip={countsTip} empty="No chip yet." />
-	</div>
+<div class="page" class:closed={!listOpen} class:dragging bind:this={pageEl} style:--list-w="{listW}px">
+	{#if listOpen}
+		<div class="left">
+			<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} rowTip={countsTip} empty="No chip yet." />
+		</div>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+		<div class="split" role="separator" aria-orientation="vertical" aria-label="Resize chip list" aria-valuenow={Math.round(listW)} tabindex="0" onpointerdown={dragStart} onkeydown={dragKey} ondblclick={toggleList} data-tip="Drag to resize the chip list; double click hides it"></div>
+	{/if}
 	<section class="view">
 		{#if sel}
 			{@const href = citeHref(sel)}
 			<header class="hd">
+				<button class="tog" aria-pressed={listOpen} aria-label={listOpen ? 'Hide chip list' : 'Show chip list'} onclick={toggleList} data-tip={listOpen ? 'Hide the chip list' : 'Show the chip list'}>{listOpen ? '\u2039' : '\u203a'}</button>
 				<h1>{sel.name}</h1>
 				{#if href}<a {href} target="_blank" rel="noopener" data-tip={citeTip(sel)}>{citeLabel(sel)}{sel.citation?.year ? ` ${sel.citation.year}` : ''}</a>{:else}<span data-tip={citeTip(sel)}>{citeLabel(sel)}</span>{/if}
 				<a href={gdsjamUrl(sel, false)} target="_blank" rel="noopener" data-tip="Layout, layers and LVS cross-probe in gdsjam, in a new tab">Open in gdsjam</a>
@@ -128,8 +186,14 @@
 </div>
 
 <style>
-	.page { height: 100%; display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-	.left { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+	.page { height: 100%; display: grid; grid-template-columns: minmax(0, var(--list-w)) 5px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+	.page.closed { grid-template-columns: minmax(0, 1fr); }
+	.split { cursor: col-resize; background: var(--border); touch-action: none; }
+	.split:hover, .split:focus-visible, .dragging .split { background: var(--ink-3); outline: none; }
+	.dragging { cursor: col-resize; user-select: none; }
+	.dragging .stage { pointer-events: none; }
+	.hd .tog { flex: none; min-width: 22px; padding: 0 4px; }
+	.left { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 	.left > :global(.scroll) { flex: 1; height: auto; }
 	.view { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 	.hd { display: flex; align-items: center; gap: 12px; min-height: 32px; padding: 3px 8px; background: var(--surface); border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
@@ -148,7 +212,9 @@
 	.credit a { color: inherit; }
 	@media (max-width: 900px) {
 		.page { grid-template-columns: 1fr; grid-template-rows: 30% minmax(0, 1fr); }
-		.left { border-right: 0; border-bottom: 1px solid var(--border); }
+		.page.closed { grid-template-rows: minmax(0, 1fr); }
+		.split { display: none; }
+		.left { border-bottom: 1px solid var(--border); }
 		.cmps { display: none; }
 	}
 </style>
