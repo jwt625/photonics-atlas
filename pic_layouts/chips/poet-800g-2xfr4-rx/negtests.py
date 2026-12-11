@@ -22,6 +22,9 @@ continuity inside port faces and along two-port routes). Harness: pic_layouts/ha
     o  pad-end labels of rf3_s1 / rf3_s2 swapped  -> metal (each line island carries both names: short, and both
                                                      nets split). A swap of both ends of a channel is not caught:
                                                      the checks compare names, not which pad a name sits on
+    p  2 um gap cut across strip pd3_s1           -> metal (net pdtia/pd3_s1 split: photodiode-end and TIA-end labels
+                                                     on two islands)
+    q  AU_PAD bridge across pair 2 (s1 to s2)     -> metal (short: pd2_s1 and pd2_s2 on one island)
 Run from the repository root:
     uv run python -m pic_layouts.chips.poet-800g-2xfr4-rx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -158,6 +161,35 @@ def rf_swap_pad_end(k: int):
     return f
 
 
+def _pdtia_px(k: int):
+    plan = importlib.import_module("pic_layouts.chips.poet-800g-2xfr4-rx.blocks.plan")
+    pdtia = importlib.import_module("pic_layouts.chips.poet-800g-2xfr4-rx.blocks.pdtia")
+    chipcfg.use(CHIP)
+    return plan, pdtia.pair_boxes_px(plan.raw())[k - 1]
+
+
+def pdtia_cut(k: int, s: int):
+    """Cut a 2 um gap across strip s of pair k at its middle (the cut box spans that strip only)."""
+    def f(v: Variant) -> None:
+        plan, pr = _pdtia_px(k)
+        (x0, x1), (y0, y1) = pr["x"], pr["strips"][s - 1]
+        xa, ya = plan.P((x0 + x1) / 2, y1)
+        _, yb = plan.P((x0 + x1) / 2, y0)
+        v.cut_metal(f"pd_pair{k}_lines", "AU_PAD", (float(xa) - 1.0, float(ya), float(xa) + 1.0, float(yb)))
+    return f
+
+
+def pdtia_short(k: int):
+    """AU_PAD box over the middle of pair k from its upper strip to its lower strip (across the thin line)."""
+    def f(v: Variant) -> None:
+        plan, pr = _pdtia_px(k)
+        (x0, x1), (a, b) = pr["x"], pr["strips"]
+        xm = (x0 + x1) / 2
+        (xa, ya), (xb, yb) = plan.P(xm - 2.0, b[0] + 2.0), plan.P(xm + 2.0, a[1] - 2.0)
+        v.add_box("pdtia", "AU_PAD", (float(xa), float(ya), float(xb), float(yb)))
+    return f
+
+
 def pad_spacing(v: Variant) -> None:
     bb = v.inst("frame", "pads_top").dbbox()
     y = (bb.bottom + bb.top) / 2
@@ -180,6 +212,8 @@ CASES = [
     Case("m", "metal", "2 um gap across output line rf3_s1", rf_cut(3, 1)),
     Case("n", "metal", "AU_PAD bridge from line rf1_s2 to ground pad 3", rf_short),
     Case("o", "metal", "pad-end labels of rf3_s1 and rf3_s2 swapped", rf_swap_pad_end(3)),
+    Case("p", "metal", "2 um gap across strip pd3_s1", pdtia_cut(3, 1)),
+    Case("q", "metal", "AU_PAD bridge across pair 2", pdtia_short(2)),
 ]
 
 

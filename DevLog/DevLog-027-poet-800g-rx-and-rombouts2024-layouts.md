@@ -45,6 +45,8 @@ A dedicated vendor/press tag is a candidate harness change for later.
 | D1360 | Build `poet-800g-2xfr4-rx` (owner pick) and rombouts2024 (next in the queue: CC-BY InP runner-up of D1275) in parallel | owner + coordinator |
 | D1361 | No-paper sourcing within the current tag set (above) | coordinator |
 | D1368 | POET left edge is differential (G-S-S-G, shared grounds); on this picture dark = metal, so the wide dark metal regions (top-left band, around the top bumps, left-middle triangle) are drawn; middle pairs accepted as drawn; both chips release together; POET files named 20261211 | owner |
+| D1369 | POET: the 8 PD-to-TIA differential pairs are drawn and every lane is connected end to end in the schematic (coupler -> demux -> PD -> pair -> TIA -> edge pads); hidden photodiodes placed as `[assumed]` components so the chain connects; rerelease as 20261211r2 | owner |
+| D1370 | gdsjam gallery card `description` and `attribution` at most 15 words each (test enforced), no uppercase meta line; Chips tab chip list resizable and collapsible, persisted | owner |
 | D1367 | Release both chips when done: Hugging Face upload + verify, atlas commit and deploy, gdsjam examples entries + README refresh with new screenshots, merged and released as the next `web-v*` | owner |
 | D1366 | POET left edge: 8 high-speed channels, GSG each, traced on enhanced crops and drawn as coplanar lines from the left pad column to the TIA edge with labelled nets; blanket "traces not resolved" withheld entry replaced by specific entries | owner |
 | D1365 | rombouts2024 fix pass: fidelity F1-F9 and structure S1, S3-S7; third 1x8 MMI routed in the netlist (drawn only if located); visible text and marks drawn; edge couplers stay withheld with their measured extent; stated die size kept out of the scale | coordinator, from audits |
@@ -166,6 +168,20 @@ A dedicated vendor/press tag is a candidate harness change for later.
   pages (service workers blocked, 25 s wait): gdsjam.com ?example= for both chips render, footer v0.3.9 e65b623, gallery
   lists 5 reconstructions, 0 console errors; atlas Chips tab POET LVS 76/90 (7 blocks), rombouts 282/310, 0 console
   errors. Known, pre-existing: the embedded layout is not re-fitted when the LVS pane narrows it.
+- 2026-12-11: owner review of the live pages: Chips tab left panel not resizable or collapsible; gdsjam gallery
+  card credits too long and shown in caps. Fixed: Chips tab splitter + hide toggle (atlas 8133f6f); gdsjam #90 (cards
+  at most 15 words, test, no uppercase; merged 54a85c9). Release held for the POET fix below.
+- 2026-12-11: owner: the PD-to-TIA differential pairs on POET are missing and the schematic must be connected end to
+  end. Layout agent sent (draw the 8 pairs, connect every lane, files 20261211r2). Skill rules added: end-to-end signal
+  chain, die-to-die interconnects traced like edge pads, audit lists every electrical region; 15-word card limit.
+- 2026-12-11: layout agent done: block `pdtia`, 16 strips (median 199 um wide) + 8 thin centre lines on AU_PAD, 16 pad
+  marks on BUMP, 16 nets labelled at both ends; lanes continuous AWG -> PD -> pair -> TIA -> rf_out -> pads; hidden
+  photodiodes placed as assumed schematic components. 129 cells, 102 components, 104 manifest connections, 41 nets,
+  LVS 85 exact / 17 withheld, all runs pass. Coordinator viewed the 4x overlay and die compare: pairs on the picture.
+  Fresh-context audit: continuity, geometry (edges within 0.3 px), manifest all pass; medium = chip.yaml not yet at r2
+  (release step); lows fixed in params.md (dead crop pointer, ranges); open low: manifest edges under the dies
+  duplicate per lane (netlist note replaces the port detail). Hugging Face r2 upload commit 4c3913d6, verify OK
+  (gds 442742 B, lvs.json 149123 B, lyp 5595 B). gdsjam PR #91 (POET r2 files, preview).
 
 ## Learnings
 
@@ -178,3 +194,6 @@ A dedicated vendor/press tag is a candidate harness change for later.
   region figures before accepting.
 - Open: harness net-terminal check (a label swap of both ends of one channel passes); short traces of the TIA top and
   bottom pad rows still withheld on the POET chip.
+- The schematic was never walked lane by lane: withholding the hidden photodiodes silently broke every receive chain
+  and the PD-to-TIA traces went unnoticed. Physics fixes what must connect; place hidden parts as assumed components
+  and trace what the picture shows.

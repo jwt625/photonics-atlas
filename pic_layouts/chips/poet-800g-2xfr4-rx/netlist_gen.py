@@ -20,6 +20,7 @@ import yaml
 from pic_layouts.harness import chipcfg, geom
 from pic_layouts.harness.chipcfg import ChipConfig
 
+from .blocks.pdtia import pair_boxes_px
 from .blocks.rfout import pad_y, rf_lines_px
 
 CHIP = Path(__file__).resolve().parent
@@ -29,6 +30,9 @@ GRID = "[assumed] standard grid: FR4 lanes 1271 / 1291 / 1311 / 1331 nm"
 RF = ("[measured: owner reading 2026-12-10, 8 high-speed channels on the left edge] [measured: 8 mirror-symmetric "
       "pairs of straight dark lines, straight-line scans and window refits, rms 0.06-0.52 px]")
 DIFF = "[measured: owner reading 2026-12-11, differential, darker region is metal]"
+PDT = ("[measured: owner reading 2026-12-11, 8 differential pairs between the photodiode die and the TIA] [measured: "
+       "16 dark strips at 16.6 px pitch in the gap x 344.0-359.1 px, half-intensity edges of row profiles over x "
+       "346-355; pairs bounded by single light lines, split by double light lines]")
 
 
 def _flow(d: dict[str, Any]) -> str:
@@ -77,8 +81,9 @@ def main() -> None:
 # Source: Super Photonics Xiamen product picture (no paper); Lightwave 2023 (POET press coverage) for the counts. Instance id =
 # GDS instance name. bbox_px: image px of the deskewed picture, from the measured anchors (config/placement.yaml), not
 # from the built layout. The eight photodiodes sit on the face of the flip-chip die, which faces the interposer: they
-# are withheld (not drawn). Electrical connections photodiode -> TIA are schematic-only (bumps not traced). The TIA's
-# eight high-speed outputs run as line pairs from the left pad column to the TIA edge (block rfout, labelled nets).
+# are withheld (not drawn) but kept in the schematic at their lanes, so each lane reads end to end: AWG output, lane
+# waveguide, photodiode, photodiode-to-TIA line pair (block pdtia), TIA input, TIA output, output line pair (block
+# rfout), two left signal pads. The links through the bumps under the two flip-chip dies are hidden (schematic only).
 schema: pic-netlist/2
 chip: {id: poet_800g_2xfr4_rx, name: "POET 800G 2x400G-FR4 receive optical engine"}
 
@@ -90,6 +95,7 @@ categories:
   pd: {name: Photodiode, color: "#ce93d8", desc: "photodiodes on the face of the flip-chip die"}
   pad: {name: Pad / bump, color: "#ffab40", desc: "bond pads and bumps (aggregates)"}
   rf: {name: High-speed output, color: "#ff8a80", desc: "TIA output line pairs from the left pads to the TIA die edge"}
+  pdlink: {name: Photodiode-to-TIA pair, color: "#f48fb1", desc: "differential line pairs from the photodiode die to the TIA inputs"}
   mark: {name: Feature, color: "#80cbc4", desc: "marks and features: teardrops, white squares, logo, alignment crosses, text, fill"}
   trench: {name: Isolation trench, color: "#ffd740", desc: "gold-coloured, metal-filled trench between the output bundles"}
   outline: {name: Die outline, color: "#78909c", desc: "die edge"}
@@ -101,11 +107,12 @@ blocks:
   - {id: loops, name: Loopbacks, color: "#90a4ae", desc: "two waveguides from the right edge around a U-turn back to the right edge", source: "{owner}", gds_path: [/loops]}
   - {id: rx, name: Receiver dies, color: "#b388ff", desc: "photodiode-array die, TIA die, teardrops and bumps", source: "{press} {owner}", gds_path: [/rx]}
   - {id: rfout, name: High-speed outputs, color: "#ff8a80", desc: "eight TIA output channels: line pairs from the left gold pads to the TIA die edge", source: "{rf}", gds_path: [/rfout]}
+  - {id: pdtia, name: Photodiode-to-TIA pairs, short: PD-TIA pairs, color: "#f48fb1", desc: "eight differential line pairs between the photodiode die and the TIA die, and the photodiode die's left pad marks", source: "{pdt}", gds_path: [/pdtia]}
   - {id: frame, name: Die field, color: "#78909c", desc: "die outline, pad rows, gold pad ring, bumps, white squares, logo, alignment crosses, text", source: "{owner}", gds_path: [/frame]}
   - {id: isolation, name: Isolation trench, color: "#ffd740", desc: "trench between the two output bundles", source: "{owner}"}
 
 instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
-      .replace("{rf}", RF))
+      .replace("{rf}", RF).replace("{pdt}", PDT))
 
     for k in (1, 2):
         pre = f"demux{k}"
@@ -194,14 +201,19 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
          desc="footprint only; the lanes meet its right edge at the measured lane y")
     for i in range(1, 9):
         inst(f"pd{i}", name=f"Photodiode {i}", short=f"PD{i}", category="pd", block="rx", symbol="pd",
-             ports={"optical": ["o1"], "electrical": ["e1"]}, parent="pd_die",
+             ports={"optical": ["o1"], "electrical": ["e1", "e2"]}, parent="pd_die", conf="I",
+             bbox_px=[_r(pl["pd_die"][0]), _r(lanes[i - 1] - 4), _r(pl["pd_die"][2]), _r(lanes[i - 1] + 4)],
              withheld="on the face of the flip-chip die, which faces the interposer; not visible in plan view",
-             source=f"{PRESS} lane {i} [measured: lane y at the die edge]; wavelength order across the lanes "
-                    "[assumed] not resolved")
+             source=f"{PRESS} lane {i} [measured: lane y at the die edge]; position [assumed] at the lane across the "
+                    "die width (the device faces the interposer, its outline is not visible); wavelength order "
+                    "across the lanes [assumed] not resolved",
+             desc="e1 upper pad, e2 lower pad (anode / cathode order not resolved)")
     inst("tia", name="Octal TIA die (flip-chip, back side up)", short="TIA", category="die", block="rx", symbol="box",
-         ports={"electrical": [f"e{i}" for i in range(1, 17)]}, conf="L", bbox_px=[_r(v) for v in pl["tia_die"]],
+         ports={"electrical": [f"e{i}" for i in range(1, 33)]}, conf="L", bbox_px=[_r(v) for v in pl["tia_die"]],
          source=f"{PRESS} {OWNER} [measured: edges of the laser-marked back side]",
-         desc="e1-e8 photodiode inputs, e9-e16 high-speed outputs (channel k on e(8+k))")
+         desc="e1-e16 differential photodiode inputs (channel k on e(2k-1), e(2k), from its right edge), e17-e32 "
+              "differential high-speed outputs (channel k on e(16+2k-1), e(16+2k), to its left edge); input k "
+              "drives output k, top-down on both edges [assumed] (the TIA circuit faces the interposer)")
     td = pl["teardrops"]
     for i, y in enumerate(td["y"], start=1):
         inst(f"tear{i}", name=f"Teardrop feature {i}", short=f"TD{i}", category="mark", block="rx", symbol="box",
@@ -224,11 +236,11 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
         a, b = ch["pads"]
         pts = [q for line in pair for q in line] + [(lp["x"] - hp, pad_y(pl, a)[1]), (lp["x"] - hp, pad_y(pl, b)[2])]
         inst(f"rf_out{k}", name=f"High-speed output {k} (line pair)", short=f"RF{k}", category="rf", block="rfout",
-             symbol="pad", ports={"electrical": ["e1", "e2"]}, conf="L", bbox_px=_box(pts),
+             symbol="pad", ports={"electrical": ["e1", "e2", "e3", "e4"]}, conf="L", bbox_px=_box(pts),
              source=f"{RF} pads {a} and {b} (1-23 top-down); lines at x 108 px y {ch['lines'][0][0]} / "
                     f"{ch['lines'][1][0]}, at the TIA edge y {ch['lines'][0][1]} / {ch['lines'][1][1]} px; "
                     "line width [estimate: 15-23 um] at the picture's blur limit",
-             desc="e1 TIA end, e2 pad end; a differential pair: two signal lines on two adjacent pads, ground pads "
+             desc="e1 / e2 TIA ends of the upper / lower line, e3 / e4 their pad ends; a differential pair: two signal lines on two adjacent pads, ground pads "
                   "between the pairs (G-S-S-G, shared grounds, the gold bars as the outer grounds); nets rf<k>_s1 "
                   "(upper line) and rf<k>_s2 (lower line)")
     inst("rf_under_tia", name="Output lines under the TIA die", short="RF hidden", category="rf", block="rfout",
@@ -251,6 +263,41 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
                   "level of the metal regions; no further ground edge is resolved at about 15 um/px",
          source="[measured: 8x crops, CLAHE and dark-ridge maps of x 96-142, y 60-400 px]")
 
+    w("  # photodiode-to-TIA pairs")
+    pt = pl["pd_tia"]
+    for k, pr in enumerate(pair_boxes_px(pl), start=1):
+        (x0, x1), (a, b) = pr["x"], pr["strips"]
+        inst(f"pd_pair{k}", name=f"Photodiode-to-TIA pair {k} (line pair)", short=f"PT{k}", category="pdlink",
+             block="pdtia", symbol="pad", ports={"electrical": ["e1", "e2", "e3", "e4"]}, conf="L",
+             bbox_px=[_r(x0), _r(a[0]), _r(x1), _r(b[1])],
+             source=f"{PDT} {DIFF} lane {k}: strips y {a[0]}-{a[1]} and {b[0]}-{b[1]} px, thin dark line at y "
+                    f"{pt['centre_y'][k - 1]} between them (width [estimate: 8-23 um], at the blur limit)",
+             desc="e1 / e2 photodiode ends of the upper / lower strip, e3 / e4 their TIA ends; strips about 200 um "
+                  "wide, 230 um visible between the dies; the thin line inside the pair has no net (role not "
+                  "resolved); nets pd<k>_s1 (upper strip) and pd<k>_s2 (lower strip)")
+    pp = pt["pd_pads"]
+    inst("pd_pads_left", name="Pad marks at the photodiode die's left edge", short="B x16", category="pad",
+         block="pdtia", symbol="pad", count=len(pp["y"]), conf="L", schematic=False,
+         bbox_px=[_r(pp["x"][0]), _r(pp["y"][0] - pp["h_px"] / 2), _r(pp["x"][1]), _r(pp["y"][-1] + pp["h_px"] / 2)],
+         source="[measured: light C-shaped marks beside the die's left edge, one per strip; bar midpoints and "
+                "bright-excess centroids]")
+    inst("pd_pairs_hidden", name="Photodiode-to-TIA strips under the dies", short="PT hidden", category="pdlink",
+         block="pdtia", symbol="box", schematic=False,
+         withheld="the strips continue under the flip-chip TIA die (to its input bumps) and under the photodiode die "
+                  "(to its pads); both die back sides hide them",
+         source=f"{PDT} the strip contrast ends at the TIA edge (x 343.7-344.35 px) and at the pad marks (x 356.4 px)")
+    inst("pdtia_end_bands", name="Dark bands beyond the outer pairs", short="bands", category="pdlink",
+         block="pdtia", symbol="box", schematic=False,
+         withheld="mid-dark bands 3-5 px high above pair 1 (y 94-96 px, x 346-352) and below pair 8 (y 364-368 px, "
+                  "x 345-358), 40-62 grey; they join the dark edge lines of the photodiode die's top and bottom ends, "
+                  "so metal and die-edge shading are not separable at about 15 um/px",
+         source="[measured: grey values of rows 88-100 and 360-373 px over x 344-400]")
+    inst("pdtia_mid_spot", name="Bright spot between pairs 4 and 5", short="spot", category="mark", block="pdtia",
+         symbol="box", schematic=False,
+         withheld="a bright elongated spot (peak 174 grey) in the single light line between pairs 4 and 5 at the "
+                  "die's symmetry line; identity (a mark, a bump or a reflection) not resolved",
+         source="[measured: row profile peak at y 230 px over x 345-356]")
+
     w("  # die field")
     dx, dy = cfg.load("scale.yaml")["die_px"]["x"], cfg.load("scale.yaml")["die_px"]["y"]
     inst("outline", name="Die outline", short="DIE", category="outline", block="frame", symbol="box", conf="L",
@@ -271,8 +318,10 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
              source="[measured: bright-blob centroids beside the TIA die]")
     lp = pl["left_pads"]
     pts = [(lp["x"], lp["y0"] + i * lp["pitch"]) for i in range(int(lp["n"]))]
+    sig = sorted(int(p) for ch in rf["channels"] for p in ch["pads"])
     inst("pads_left", name="Gold pads along the left edge", short=f"P x{lp['n']}", category="pad", block="frame",
-         symbol="pad", count=int(lp["n"]), conf="L", bbox_px=_box(pts, (lp["size_px"][0] / 2, lp["size_px"][1] / 2)),
+         symbol="pad", count=int(lp["n"]), conf="L", ports={"electrical": [f"e{p}" for p in sig]},
+         desc="ports e<n> = signal pad n (1-23 top-down); the ground pads between the pairs carry the nets gnd1..gnd7", bbox_px=_box(pts, (lp["size_px"][0] / 2, lp["size_px"][1] / 2)),
          source="[measured: gold-pad centroids, line fit; size 7-8 x 8-10 px]")
     gp = pl["gold_pads"]
     inst("tia_row_traces", name="Traces between the TIA pad rows and the die", short="TR rows", category="pad",
@@ -360,17 +409,26 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
             con(f"{pre}_awg.o{4 + n_real + 2 * n_dum}", "demux2_ec_x.o1", f"{OWNER} extra port", via="demux2_xr")
     for n in (1, 2):
         con(f"loop{n}_ec_a.o1", f"loop{n}_ec_b.o1", f"{OWNER} loopback", via=f"loop{n}_wg")
-    for i in range(1, 9):
-        con(f"pd{i}.e1", f"tia.e{i}", f"{PRESS} one TIA channel per photodiode", kind="electrical",
-            note="schematic-only: through the flip-chip bumps, not traced")
     for k in range(1, 9):
-        con(f"tia.e{8 + k}", f"rf_out{k}.e1", f"{RF} channel {k}", kind="electrical",
-            note="the lines end at the TIA die edge; the bumps under the die are hidden")
+        for s2 in (1, 2):
+            con(f"pd{k}.e{s2}", f"pd_pair{k}.e{s2}", f"{PDT} lane {k} strip {s2} to the photodiode die pad",
+                kind="electrical", note="under the photodiode die: hidden")
+            con(f"pd_pair{k}.e{2 + s2}", f"tia.e{2 * k - 2 + s2}", f"{PDT} {PRESS} lane {k} strip {s2} to the TIA "
+                "input; one TIA channel per photodiode", kind="electrical", note="under the TIA die: hidden")
+    for k, ch in enumerate(rf["channels"], start=1):
+        for s2, pad in enumerate(ch["pads"], start=1):
+            con(f"tia.e{16 + 2 * k - 2 + s2}", f"rf_out{k}.e{s2}", f"{RF} channel {k} line {s2}", kind="electrical",
+                note="the lines end at the TIA die edge; the bumps under the die are hidden")
+            con(f"rf_out{k}.e{2 + s2}", f"pads_left.e{pad}", f"{RF} {DIFF} channel {k} line {s2} on pad {pad}",
+                kind="electrical")
 
     w("\nnets:")
     for k, ch in enumerate(rf["channels"], start=1):
         for s2, pad in enumerate(ch["pads"], start=1):
             w(f"  - {_flow({'name': f'rfout/rf{k}_s{s2}', 'source': f'{RF} {DIFF} channel {k} line {s2}, pad {pad}'})}")
+    for k in range(1, 9):
+        for s2 in (1, 2):
+            w(f"  - {_flow({'name': f'pdtia/pd{k}_s{s2}', 'source': f'{PDT} lane {k} strip {s2}'})}")
     for j, pad in enumerate(rf["ground_pads"], start=1):
         src = f"{DIFF} single pad {pad} between the line pairs" + (", with the middle ground region" if pad == 12 else "")
         w(f"  - {_flow({'name': f'rfout/gnd{j}', 'source': src})}")

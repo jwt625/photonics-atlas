@@ -86,6 +86,25 @@ edge; one single pad separates the pairs. Pads numbered 1-23 top-down (x 103.6, 
 | Pad ends | each line meets its pad at the corner nearest the other pad of its pair; the fit puts three line ends just outside their pad (channel 3 lower line 1.6 px, channel 5 upper 1.5 px, channel 6 upper 2.5 px at x 106.6): drawn moved onto the pad, 0.9 px inside its edge | [measured]; drawing rule |
 | Nets | rfout/rf<k>_s1 (upper line and its pad), rfout/rf<k>_s2 (lower), each labelled on the pad and at the TIA end; rfout/gnd1..gnd7 on the single pads (the middle ground region is on pad 12, net gnd4); rfout/gnd_top and gnd_bottom on the gold bars with their corner regions | drawing |
 
+## Photodiode-to-TIA line pairs (image px)
+
+Eight differential pairs, one per photodiode lane, between the TIA die's right edge (x 344.0) and the photodiode
+die's left edge (x 359.1): 15.1 px (230 um) visible ([measured: owner reading 2026-12-11, 8 differential pairs between
+the photodiode die and the TIA]; on this picture dark = metal). Measured on row profiles averaged over x 346-355 (0.05 px
+steps), 6-12x enhanced crops (local, not committed).
+
+| Item | Value | Tag |
+|---|---|---|
+| Strips | 16 dark strips (49-52 grey) at 16.6 px pitch, horizontal (positions in four x windows 345-356 agree within 0.5 px); each spans the gap from the TIA edge (half intensity x 343.7-344.35, median 344.0) to the photodiode die's pad marks (x 356.4) and the die edge | [measured] |
+| Strip edges (y, top-down) | 98.6-111.5, 116.0-130.2, 131.9-144.9, 149.4-162.2, 165.5-178.4, 182.7-195.7, 198.6-211.9, 216.0-229.1, 231.9-245.1, 249.6-262.7, 265.0-278.5, 282.9-295.8, 298.4-311.7, 316.1-329.5, 331.3-345.3, 349.6-362.6 | [measured: half intensity between the strip level and each light peak] |
+| Strip width | 12.8-14.3 px (195-217 um), median 13.1 px (199 um) | [measured] |
+| Grouping | pair k = strips 2k-1 and 2k. The light lines alternate: a single narrow line between pairs (y 98, 131, 164, 197, 230, 264, 297, 330, 363; pitch 33.1 px; the photodiode die's top and bottom edges at the first and last) and a double line inside each pair. Lane y at the die's right edge lies 3.4-4.4 px below each pair centre; the other grouping leaves half strips at both ends | [measured] |
+| Gap between pairs | single light line, 1.4-3.3 px at half intensity (22-50 um; drawn 1.7-3.3 px), at the blur limit | [measured] |
+| Inside a pair | 4.0-4.5 px (61-68 um) between the strips: two light lines 2.85-3.10 px apart with a dark line between them as dark as the strips (35-51 grey); the dark line is drawn as a thin metal line, 15 um wide, without a net (its role, a shield or bias line, is not resolved) | [measured]; width [estimate: 8-23 um] |
+| Pad marks | 16 light C-shaped marks beside the photodiode die's left edge, x 356.4-359.1, 6 px high, one per strip at y 106.0, 121.5, 139.1, 155.0, 172.6, 188.2, 206.4, 221.9, 239.7, 254.7, 273.7, 288.3, 306.3, 321.9, 339.6, 355.2 (+-1 px); the mirror of the 16 bumps at its right edge (same y within 0.5-1.6 px) | [measured: bar midpoints and bright-excess centroids] |
+| Lane order | pair k = photodiode lane k = TIA input k = TIA output channel k = left-edge channel k, all top-down | [measured] pair to lane; [assumed] TIA input to output order (circuit faces the interposer) |
+| Nets | pdtia/pd<k>_s1 (upper strip), pdtia/pd<k>_s2 (lower strip), each labelled at the photodiode end and the TIA end | drawing |
+
 ## Dimensions (none stated; all `[assumed]` or `[estimate]`, see config/cells.yaml)
 
 | Item | Value | Tag |
@@ -100,14 +119,18 @@ edge; one single pad separates the pairs. Pads numbered 1-23 top-down (x 103.6, 
 | Dummy ends | 60 um taper to 0.1 um | [assumed] |
 | Waveguide under the photodiode die | 20 um past the die edge | [assumed] hidden (die face down) |
 | High-speed output lines | 20 um wide on the gold pad layer, straight, pad edge to TIA edge | [estimate: 15-23 um] |
+| Photodiode-to-TIA strips | measured edges on the gold pad layer, TIA edge to photodiode die edge; thin line inside each pair 15 um | [measured]; [estimate: 8-23 um] thin line |
 
 ## Withheld (not drawn)
 
 | Item | Reason |
 |---|---|
-| Photodiodes pd1-pd8 | on the face of the flip-chip die, which faces the interposer |
+| Photodiodes pd1-pd8 | on the face of the flip-chip die, which faces the interposer; kept in the schematic and the LVS manifest at their lanes (box across the die width at the lane y, [assumed]), so each lane connects end to end |
 | TIA circuits, die pads, bumps under the dies | face down, hidden |
 | Output lines under the TIA | the line pairs continue under the flip-chip TIA die to its output bumps; the die back side hides them |
+| Photodiode-to-TIA strips under the dies | the strips continue under the TIA die (to its input bumps) and under the photodiode die (to its pads); both die back sides hide them |
+| Dark bands beyond the outer pairs | mid-dark bands 3-5 px high above pair 1 (y 94-96, x 346-352) and below pair 8 (y 364-368, x 345-358), 40-62 grey; they join the dark edge lines of the photodiode die's ends, so metal and die-edge shading are not separable |
+| Bright spot between pairs 4 and 5 | elongated bright spot (peak 174 grey) in the single light line at y 230, the die's symmetry line; identity (a mark, a bump or a reflection) not resolved |
 | Other ground metal of the output lines | between and beside the line pairs the field is hatched and striped tiles of mid grey, not the dark level of the metal regions; no further ground edge is resolved at about 15 um/px |
 | Traces between the TIA pad rows and the die | short light strips (about 16 px, 240 um) between the top / bottom pad rows and the TIA edges, partly under the bumps; straight-line scans give angles from -48 to +47 deg that do not map one to one onto the pads |
 | Traces from the grey pad rows | short vertical stubs leave some pads and merge into the striped fill within 1-2 pad widths (7x enhanced crops of x 425-560 at both rows); no path is traceable at about 15 um/px |

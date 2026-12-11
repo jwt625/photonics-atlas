@@ -2,7 +2,8 @@
 
 Hierarchy = netlist blocks: top `poet_800g_2xfr4_rx` > blocks demux1, demux2 (AWG demultiplexers, their input and
 output routing), loops (two loopbacks), rx (photodiode-array and TIA die footprints, teardrops, bumps), rfout (the
-TIA's eight high-speed output line pairs and their net labels), frame (die outline, pads, white squares, logo extent)
+TIA's eight high-speed output line pairs and their net labels), pdtia (the eight
+photodiode-to-TIA line pairs and their net labels), frame (die outline, pads, white squares, logo extent)
 and the isolation trench > unit cells. Instance names = netlist ids.
 Block seams: demux<k>.o_lane<i> meet rx.o_lane<4(k-1)+i> (blocks/demux.py, blocks/rx.py).
 
@@ -28,6 +29,7 @@ def build() -> gf.Component:
     from .blocks.demux import demux_block
     from .blocks.frame import frame_block
     from .blocks.loops import loops_block
+    from .blocks.pdtia import pdtia_block
     from .blocks.plan import L, P, raw
     from .blocks.rfout import rfout_block
     from .blocks.rx import rx_block
@@ -44,6 +46,7 @@ def build() -> gf.Component:
                 raise ValueError(f"seam demux{k}.o_lane{i} {a.center} != rx {b.center}")
     top.add_ref(loops_block(), name="loops")
     top.add_ref(rfout_block(), name="rfout")
+    top.add_ref(pdtia_block(), name="pdtia")
     tr = raw()["trench"]
     top.add_ref(dies.trench("isolation_trench", tuple(P(*tr["p0"])), tuple(P(*tr["p1"])), L(tr["width_px"])),
                 name="trench")

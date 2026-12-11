@@ -131,6 +131,42 @@ rf_out:
   ground_pads: [3, 6, 9, 12, 15, 18, 21]   # [measured: owner reading 2026-12-11, differential, darker region is metal] G-S-S-G with shared grounds: the single pads between the pairs; the gold bars are the outer grounds
   pad_inset_px: 0.9                 # a line end that the fit puts outside its pad is moved onto the pad, this far inside its edge
 
+# Photodiode-to-TIA line pairs: the gap between the TIA die's right edge (tia_die x1, 344.0) and the photodiode die's
+# left edge (pd_die x0, 359.1), 15.1 px (230 um). On this picture dark = metal (owner reading 2026-12-11): the gap holds
+# 16 dark strips (49-52 grey) at 16.6 px pitch, one per photodiode die pad, separated by light lines that alternate:
+# a single narrow light line (between pairs, at y 98, 131, ... 363, pitch 33.1 px, the photodiode die's top and bottom
+# edges at the first and last) and a double light line (inside each pair: two light lines 2.85-3.10 px apart with a
+# dark line between them, as dark as the strips, 35-51 grey). Pair k = strips 2k-1 and 2k = lane k (lane y 117.8 at the
+# die's right edge lies 3.4 px below the pair centre 114.4; the other grouping, strips around the single lines, leaves
+# half strips at both ends and its centres sit 12-13 px off the lanes). [measured: row profiles averaged over x 346-355
+# (0.05 px steps, cubic interpolation); strip edges at half intensity between the strip level and each light peak; the
+# light lines are horizontal (positions in four x windows 345-356 agree within 0.5 px); TIA edge per strip at half
+# intensity x 343.7-344.35 (median 344.0); strip dark from x 345 to 356, then the pad marks]
+pd_tia:
+  strips:                           # [y_top, y_bottom] px, top-down; pair k = strips 2k-1, 2k
+    - [98.6, 111.5]
+    - [116.0, 130.2]
+    - [131.9, 144.9]
+    - [149.4, 162.2]
+    - [165.5, 178.4]
+    - [182.7, 195.7]
+    - [198.6, 211.9]
+    - [216.0, 229.1]
+    - [231.9, 245.1]
+    - [249.6, 262.7]
+    - [265.0, 278.5]
+    - [282.9, 295.8]
+    - [298.4, 311.7]
+    - [316.1, 329.5]
+    - [331.3, 345.3]
+    - [349.6, 362.6]
+  centre_y: [113.8, 147.0, 180.5, 213.8, 247.1, 280.8, 314.0, 347.4]   # [measured: dark-dip minimum (parabolic) inside each double light line, pair 1-8]
+  pd_pads:                          # light C-shaped pad marks beside the photodiode die's left edge, one per strip (the
+                                    # visible part of the die's pads, the mirror of the 16 bumps at its right edge)
+    x: [356.4, 359.1]               # [measured: half intensity of the mark's rise at x 356.4 (strip 51 grey, mark 100); right end at the die edge]
+    h_px: 6.0                       # [measured: the C's top and bottom bars 4.4-4.9 px apart, plus one bar width (about 1.5 px)]
+    y: [106.0, 121.5, 139.1, 155.0, 172.6, 188.2, 206.4, 221.9, 239.7, 254.7, 273.7, 288.3, 306.3, 321.9, 339.6, 355.2]   # [measured: mean of the bright-excess centroid and the bar midpoint per strip, +-1 px; right-edge bumps at the same y within 0.5-1.6 px]
+
 # Dark metal regions beside the TIA's left edge (on this picture dark = metal: owner reading 2026-12-11). Outlines in
 # px, drawn as polygons; edges where the TIA die covers them stop at its edge (x 134.5, y 91.5 / 368.7).
 # [measured: half-intensity edges between the dark level (45-65 grey) and the field beside it, per row or column at
