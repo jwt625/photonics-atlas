@@ -88,6 +88,10 @@
             curvature radius estimated from the polygon edges) against the project minimum from config/checks.yaml
             (bends.min_radius_from -> cells_passives.yaml xsection.radius_px); exceptions per cell / instance path
             with a reason and a floor radius in config/checks.yaml bends.exceptions.
+            Optional bends.smooth {cells: regex, max_turn_deg, window_um, radius_tolerance} (smooth_report): the
+            centre line of each matching cell, rebuilt from its outline, must have no tangent break (a vertex turning
+            more than sqrt(8 dbu / R_min) or max_turn_deg, plus the grid-noise bound of its segments) and no local
+            radius (circle over window_um of arc length) below the minimum; chips without it are not checked.
 Every exception / allowlist entry reports how often it was used (info); entries used 0 times give a WARNING.
 Containers: the checked top cell plus cells whose name matches config/checks.yaml `containers` (a regex, required:
 no default) or --containers (overrides the config).
@@ -121,7 +125,8 @@ should run only the class they target: --only wg | optical | metal | ports | ben
 Exit code 1 if any issue: WG overlap, optical port without WG / broken route WG / broken or joined port group, metal
 short (labelled, unlabelled, across device) / split / open / floating terminal / floating piece / spacing / heater
 contact / unplaced label / net missing or extra versus the netlist, unmated optical port not allowlisted, optical port
-width mismatch, electrical port without metal, bend below the project minimum without an exception. Warnings (join
+width mismatch, electrical port without metal, bend below the project minimum without an exception, tangent break or
+centre-line radius below the minimum (bends.smooth). Warnings (join
 names that match nothing, expected when checking a subsystem alone; allowlist entries used 0 times) do not fail.
 """
 
@@ -264,6 +269,18 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
         r = mc.get("floating_metal_reason")
         if not isinstance(r, str) or not r.strip():
             raise ValueError(f"{where}: metal.floating_metal: info needs a metal.floating_metal_reason")
+    sm = (cfg.get("bends") or {}).get("smooth")
+    if sm is not None:
+        if not isinstance(sm, dict) or not isinstance(sm.get("cells"), str) or not sm["cells"]:
+            raise ValueError(f"{where}: bends.smooth needs a `cells` regex (cell names of the routed waveguides)")
+        try:
+            re.compile(sm["cells"])
+        except re.error as err:
+            raise ValueError(f"{where}: bends.smooth.cells {sm['cells']!r} is not a valid regex ({err})") from None
+        for f in ("max_turn_deg", "window_um", "radius_tolerance"):
+            v = sm.get(f)
+            if v is not None and not (_is_num(v) and v >= 0 and (f == "radius_tolerance" or v > 0)):
+                raise ValueError(f"{where}: bends.smooth.{f} must be a positive number, got {v!r}")
     wt = (cfg.get("ports") or {}).get("width_tol_um")
     if wt is not None and not (_is_num(wt) and wt >= 0):
         raise ValueError(f"{where}: ports.width_tol_um must be a number >= 0, got {wt!r}")
@@ -1533,6 +1550,159 @@ def bend_report(top, min_radius_um: float | None = None, cfg: dict | None = None
     return issues, rows
 
 
+def _outline_centre_line(P: np.ndarray, caps: list[int]) -> np.ndarray:
+    """Centre line of an open waveguide outline (closed polygon P, cap edges caps = [i, j]: edge k joins P[k] and
+    P[k + 1]): the vertices of the longer side chain, each paired with its nearest point on the other side chain,
+    midpoints from the first cap to the second."""
+    from scipy.spatial import cKDTree
+
+    i, j = sorted(caps)
+    A = P[i + 1:j + 1]
+    B = np.vstack([P[j + 1:], P[:i + 1]])[::-1]
+    if len(B) > len(A):
+        A, B = B[::-1], A[::-1]
+    if len(B) < 2:
+        return A
+    k = cKDTree(B).query(A)[1]
+    best = np.full(len(A), np.inf)
+    Q = np.empty_like(A)
+    for s in (k - 1, k):
+        s = np.clip(s, 0, len(B) - 2)
+        a, b = B[s], B[s + 1]
+        d = b - a
+        L2 = np.maximum((d * d).sum(1), 1e-30)
+        t = np.clip(((A - a) * d).sum(1) / L2, 0, 1)
+        q = a + t[:, None] * d
+        dist = np.hypot(*(A - q).T)
+        m = dist < best
+        best[m], Q[m] = dist[m], q[m]
+    C = 0.5 * (A + Q)
+    keep = np.r_[True, np.hypot(*np.diff(C, axis=0).T) > 1e-6]
+    return C[keep]
+
+
+def _outline_caps(P: np.ndarray, ports: list[tuple[np.ndarray, float]]) -> list[int]:
+    """Indices of the two end-cap edges of an open waveguide outline: the edges centred on an optical port (within
+    10 nm, length = port width within 10 %); without two such edges, edges 0.05-2 um long turning about 90 deg the
+    same way at both ends (a U-turn; a 1 nm grid step turns +90 then -90)."""
+    E = np.roll(P, -1, 0) - P
+    L = np.hypot(*E.T)
+    mid = P + E / 2
+    caps = [k for k in range(len(P)) if any(np.hypot(*(mid[k] - c)) < 0.01 and abs(L[k] - w) <= 0.1 * w
+                                            for c, w in ports)]
+    if len(caps) == 2:
+        return caps
+    ang = np.arctan2(E[:, 1], E[:, 0])
+    th = np.degrees((ang - np.roll(ang, 1) + np.pi) % (2 * np.pi) - np.pi)
+    return [k for k in range(len(P)) if 0.05 <= L[k] <= 2.0 and abs(abs(th[k]) - 90) < 15
+            and abs(abs(th[(k + 1) % len(P)]) - 90) < 15 and th[k] * th[(k + 1) % len(P)] > 0]
+
+
+def smooth_turn_limit_deg(min_radius_um: float, dbu: float) -> float:
+    """Default tangent-break limit: sqrt(8 g / R_min) rad. A bend of radius R_min turning theta departs from its
+    corner by about R_min theta^2 / 8, so below this turn it is under the drawing grid g and is one vertex anyway;
+    curves sampled at chord sagitta <= g turn at most this much per vertex (6 um, 1 nm grid: 2.09 deg)."""
+    return math.degrees(math.sqrt(8 * dbu / min_radius_um))
+
+
+def smooth_report(top, min_radius_um: float | None = None, cfg: dict | None = None) -> tuple[list[str], list[str]]:
+    """Return (issues, table): centre-line smoothness of the routed waveguides named by checks.yaml bends.smooth
+    (`cells` regex on the cell name; optional max_turn_deg, window_um (default R_min / 3: inside the minimum-radius
+    arc of a 90 deg Euler bend, p 0.5, and a chord sagitta of R_min / 72, far above the grid), radius_tolerance).
+    Per cell with WG polygons:
+    the centre line is rebuilt from each merged outline (split at its two port caps, side vertices paired with the
+    nearest point on the other side); then
+      tangent break  a vertex turning more than max_turn_deg (default smooth_turn_limit_deg) plus the grid-noise
+                     bound of its two segments (asin(2 d / a) + asin(2 d / b), d = dbu / sqrt 2: outline vertices are
+                     rounded to the grid)
+      radius         circle through the centre-line points at -w/2, 0, +w/2 arc length (w = window_um) around each
+                     vertex below the project minimum x (1 - radius_tolerance).
+    Not configured: nothing checked (other chips are unaffected)."""
+    cfg = cfg if cfg is not None else check_config()
+    sc = (cfg.get("bends") or {}).get("smooth")
+    if not sc:
+        return [], []
+    thr = float(min_radius_um) if min_radius_um is not None else project_min_radius_um(cfg)
+    ly = top.kcl.layout
+    dbu = ly.dbu
+    wli = ly.find_layer(*layer("WG"))
+    rx = re.compile(sc["cells"])
+    lim = float(sc["max_turn_deg"]) if sc.get("max_turn_deg") is not None else smooth_turn_limit_deg(thr, dbu)
+    win = float(sc.get("window_um", thr / 3))
+    rtol = float(sc.get("radius_tolerance", 0.0))
+    delta = dbu / math.sqrt(2)
+    issues: list[str] = []
+    n_cells = n_vert = 0
+    worst_turn, worst_rad = (0.0, "", None), (math.inf, "", None)
+    if wli is None:
+        return [], ["smooth: no WG layer"]
+    placed: dict[int, tuple[kdb.ICplxTrans, str]] = {}
+    for c, t, path in _walk(top, lambda ci: rx.search(ly.cell(ci).name) is not None):
+        ci = c.cell_index()
+        if rx.search(c.name) and ci not in placed:
+            placed[ci] = (t, "/".join(path) or "<top>")
+    for ci, (t, pname) in placed.items():
+        cell = ly.cell(ci)
+        if cell.shapes(wli).is_empty():
+            continue
+        kc = top.kcl[ci]
+        ports = [(np.array([p.dcenter[0], p.dcenter[1]], float), float(p.dwidth)) for p in kc.ports
+                 if p.port_type in OPTICAL_TYPES]
+        dt = _dtrans(t, dbu)
+        n_cells += 1
+        for poly in kdb.Region(cell.shapes(wli)).merged().each():
+            P = np.array([(q.x * dbu, q.y * dbu) for q in poly.each_point_hull()], float)
+            caps = _outline_caps(P, ports)
+            if len(caps) != 2:
+                q = dt * kdb.DPoint(*P[0])
+                issues.append(f"smooth: outline of {cell.name} @ {pname} is not one open waveguide ({len(caps)} end "
+                              f"caps found) at {_px(q.x, q.y)}: centre line not traced")
+                continue
+            C = _outline_centre_line(P, caps)
+            if len(C) < 3:
+                continue
+            d = np.diff(C, axis=0)
+            seg = np.hypot(*d.T)
+            ang = np.arctan2(d[:, 1], d[:, 0])
+            turn = np.degrees(np.abs((np.diff(ang) + np.pi) % (2 * np.pi) - np.pi))
+            noise = np.degrees(np.arcsin(np.minimum(1, 2 * delta / seg[:-1])) +
+                               np.arcsin(np.minimum(1, 2 * delta / seg[1:])))
+            n_vert += len(turn)
+            bad = np.nonzero(turn > lim + noise)[0]
+            k = int(np.argmax(turn - noise))
+            if turn[k] - noise[k] > worst_turn[0]:
+                worst_turn = (float(turn[k] - noise[k]), cell.name, C[k + 1])
+            if len(bad):
+                b = bad[np.argmax(turn[bad])]
+                q = dt * kdb.DPoint(*C[b + 1])
+                issues.append(f"tangent break: {len(bad)} vertices turn above {lim:.2f} deg (+ grid noise), max "
+                              f"{turn[b]:.2f} deg at {_px(q.x, q.y)} in {cell.name} @ {pname}")
+            s = np.r_[0.0, np.cumsum(seg)]
+            inner = (s - win / 2 >= 0) & (s + win / 2 <= s[-1])
+            if inner.any():
+                si = s[inner]
+                Pm = np.column_stack([np.interp(si - win / 2, s, C[:, 0]), np.interp(si - win / 2, s, C[:, 1])])
+                Pp = np.column_stack([np.interp(si + win / 2, s, C[:, 0]), np.interp(si + win / 2, s, C[:, 1])])
+                P0 = C[inner]
+                cr = np.abs((P0 - Pm)[:, 0] * (Pp - Pm)[:, 1] - (P0 - Pm)[:, 1] * (Pp - Pm)[:, 0])
+                R = np.where(cr > 1e-15, np.hypot(*(P0 - Pm).T) * np.hypot(*(Pp - P0).T) * np.hypot(*(Pm - Pp).T)
+                             / (2 * np.maximum(cr, 1e-15)), np.inf)
+                k = int(np.argmin(R))
+                if R[k] < worst_rad[0]:
+                    worst_rad = (float(R[k]), cell.name, P0[k])
+                low = np.nonzero(R < thr * (1 - rtol))[0]
+                if len(low):
+                    q = dt * kdb.DPoint(*P0[low[np.argmin(R[low])]])
+                    issues.append(f"centre-line radius below {thr:.2f} um: {R[low].min():.3f} um over {win:g} um "
+                                  f"({len(low)} vertices) at {_px(q.x, q.y)} in {cell.name} @ {pname}")
+    table = [f"smooth: {n_cells} cells matching {sc['cells']!r}, {n_vert} centre-line vertices; tangent-break limit "
+             f"{lim:.2f} deg per vertex (+ grid noise, dbu {dbu:g} um); radius window {win:g} um, minimum "
+             f"{thr:g} um x (1 - {rtol:g})",
+             f"smooth: largest vertex turn above grid noise {worst_turn[0]:.3f} deg ({worst_turn[1]}); smallest "
+             f"centre-line radius {worst_rad[0]:.3f} um ({worst_rad[1]})"]
+    return issues, table
+
+
 # --- (e) optical continuity -----------------------------------------------------------------------------------
 def optical_continuity(top, containers: str | None = None, eps_um: float = EPS_UM,
                        cfg: dict | None = None) -> tuple[list[str], list[str]]:
@@ -1655,6 +1825,9 @@ def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
             res["ports"], res["ports_info"] = unconnected_ports(top, containers, cfg=cfg)
         if "bends" in only:
             res["bends"], res["bend_table"] = bend_report(top, min_radius, cfg)
+            si, st = smooth_report(top, min_radius, cfg)
+            res["bends"] += si
+            res["bend_table"] += st
     finally:
         _CTX.clear()
     if verbose:
@@ -2104,6 +2277,34 @@ def _selftest(root: Path) -> bool:
             f"{len(r['bends'])} violation (expect 1: path matches, cell filter does not)")
     r = run_gds(tight_arc(200.0), "noinfo_bend_R200", only=("bends",))
     verdict("bends_noinfo_R200", not r["bends"], f"{len(r['bends'])} violations (expect 0)", r["bend_table"][:2])
+    # centre-line smoothness (bends.smooth): an Euler-cornered route passes; a 10 deg corner is a tangent break; a
+    # smooth Euler route at half the minimum radius is under-radius only; not configured -> not checked
+    def smooth_route(mode: str, sfx: str = ""):
+        if mode == "corner":
+            pth = gf.Path(np.array([(0.0, 0.0), (200.0, 0.0), (400.0, 200 * math.tan(math.radians(10)))]))
+        else:
+            rr = SELFTEST_MIN_RADIUS_UM * (0.5 if mode == "tight" else 1.0)
+            pth = gf.path.smooth(np.array([(0.0, 0.0), (300.0, 0.0), (300.0, 300.0), (600.0, 300.0)]), radius=rr,
+                                 bend=gf.path.euler, p=0.5)
+        r_c = gf.path.extrude(pth, width=0.5, layer=layer("WG"))
+        r_c.name = f"selftest_smooth_route_{mode}{sfx}"
+        c = gf.Component(f"ss_selftest_smooth_{mode}{sfx}")
+        i = c.add_ref(r_c, name="r")
+        c.add_port("a", port=i.ports["o1"])
+        c.add_port("b", port=i.ports["o2"])
+        return c
+
+    sm_cfg = cfg_with(bends={"smooth": {"cells": "^selftest_smooth_route_", "radius_tolerance": 0.02}})
+    for tag, exp_t, exp_r in (("euler", 0, 0), ("corner", 1, 1), ("tight", 0, 1)):
+        r = run_gds(smooth_route(tag), f"smooth_{tag}", only=("bends",), cfg=sm_cfg)
+        n_t, n_r = n_of(r, "bends", "tangent break"), n_of(r, "bends", "centre-line radius")
+        traced = any("smooth: 1 cells" in s for s in r["bend_table"])
+        verdict(f"bends_smooth_{tag}", n_t == exp_t and n_r == exp_r and traced,
+                f"tangent breaks {n_t} (expect {exp_t}), under-radius {n_r} (expect {exp_r}), traced {traced}",
+                [s for s in r["bends"] + r["bend_table"] if "smooth" in s or "tangent" in s or "centre-line" in s])
+    r = run_gds(smooth_route("corner", "_off"), "smooth_off", only=("bends",))
+    verdict("bends_smooth_not_configured", not any("tangent" in s for s in r["bends"]) and not any(
+        s.startswith("smooth") for s in r["bend_table"]), "no smooth findings or rows without bends.smooth")
     # ports + bends: a dangling MMI output and a tight route (gdsfactory info radius 5)
     def ports_bends(tag: str):
         c = gf.Component(f"ss_selftest_ports_bends_{tag}")

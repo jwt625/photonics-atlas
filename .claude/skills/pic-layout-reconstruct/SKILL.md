@@ -116,6 +116,12 @@ exactly. Repeated blocks are one cell instanced (mirrored where the picture is m
 Ports named per CONVENTIONS.md; block ports are the seams between agents and are listed in the block docstring.
 Dimensions (um, tagged) go in `config/cells.yaml`, picture anchors (image px, measured) in `config/placement.yaml`
 (templates in `harness/templates/config/`).
+Waveguide bends (owner, 2026-12-10): Euler bends (gdsfactory `euler`, p = 0.5, minimum radius = the chip's bend
+radius) on every route corner by default, never `gf.path.arc`; a lateral offset between parallel runs is ONE
+S-bend over the whole offset run (curvature-continuous, no arc + straight + arc); use a larger radius wherever the
+room allows (2-3x the minimum on sparse fan-outs); no tangent break anywhere, including seams between routes and cells. Exception: a bend shape measured on the source (e.g.
+circle fits of the picture's bends) is drawn as measured, with its tag. The chip checks must fail on a kink or an
+under-radius bend, with negative tests. Look at zoomed renders of a jog, a corner and a fan before publishing.
 
 ### f. Placement, then best-effort pixel patch
 Place blocks and cells at measured anchors (px through `geom`), route with gdsfactory routing fitted to the band
@@ -132,7 +138,7 @@ or allowlisted, `port_groups` intact, metal SHORT / split / OPEN / FLOATING / SP
 reason, electrical ports on metal, bends at or above the minimum or excepted. Port findings (unmated, width) count
 under `ports`. Startup errors, no silent defaults: missing `containers`, an allowlist entry without `reason`, a bad
 layers.yaml, a picture not `image_px`, no `die_px`. Layers absent from layers.yaml are skipped (info). Every entry
-reports its use count; unused entries warn. `checks --selftest` (62 cases, about 3 s) must pass after any harness
+reports its use count; unused entries warn. `checks --selftest` (66 cases, about 3 s) must pass after any harness
 change. A new failure class found by an audit gets a negative self-test case first, then the fix.
 Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip: negative tests run `--only <class>`.
 `negtests.py` lists `negtest.Case(tag, expect, note, edit)` with edits on a GDS copy (`delete_instance` with prune,

@@ -14,7 +14,8 @@ design:
     centre radius of the discs (spiral.inner_radius_px)
 xsection:
   wg_width_um: 0.5                 # [assumed] gdsfactory strip default; not stated. The companion paper (Gehl et al. 2017 p.4, different chip) uses 1 um straights narrowed to 0.4 um in bends; the width is sub-pixel here and does not change any measured position
-  bend_radius_um: 6.0              # [assumed: companion paper Gehl et al., Opt. Express 25, 6320 (2017) p.4, 6 um bends; different chip]
+  bend_radius_um: 6.0              # [assumed: companion paper Gehl et al., Opt. Express 25, 6320 (2017) p.4, 6 um bends; different chip] minimum radius of every route bend
+  bend_shape: euler                # [assumed] partial Euler bend, p = 0.5 (gdsfactory euler with use_eff False: the bend radius is the minimum radius), at most 1 deg per vertex (cells/euler.py); the picture does not resolve bend shapes
 bundles:                           # the two vertical bands at the die edges: one lane per arm
   pitch_px: 0.945                  # [measured: band width against the cumulative arm count over 10 rows, left 9.5-104 px and right 10-104.5 px for 8-108 arms; intercept 2 px]
   left_outer_x_px: 17.5            # [measured: half-intensity outer edge of the left band, y 370-1520]
@@ -29,14 +30,20 @@ bands:                             # horizontal waveguide bands between the disc
     to the band (no vertical connections): the inputs of row r run in the band above it, the lowest track entering the
     next disc's top; after each disc the remaining inputs step down one pitch to the next disc's top. The outputs of
     row r leave at the disc bottoms into the band below, the newest on the top track, the earlier ones one pitch lower
-    each. Steps are short diagonals at the midpoints between neighbouring discs [assumed: position and length]
+    each. Each step is one S-bend centred at the midpoint between neighbouring discs and spanning the whole step run:
+    two opposite Euler halves (p = 0.5) meeting at the inflection, no straight between them, minimum radius set by
+    run and rise (at least bend_radius_um) [assumed: position, length and bend shape]
   jog_min_len_um: 20.0             # [assumed]
   jog_max_slope: 0.25              # [assumed] step rise over run
   margin_um: 0.05                  # [assumed] extra room when a rim is reduced to clear a band
 spiral:                            # one double (in-out) Archimedean spiral per arm, centre S-bend; turns not resolved
+  sbend_rule: >-
+    [assumed] curvature-continuous centre S-bend: each half has curvature (1 - s/L)(kappa_A + c s/L), from the
+    Archimedean arm's curvature at its inner end to zero at the centre (the inflection), L and c solved so it ends at
+    the centre (cells/spiral.py); the picture does not resolve the centre
   pitch_rule: "[estimate] spiral waveguide pitch = side-bundle pitch (0.945 px x um_per_px); the same tie fixes the scale"
   inner_radius_px: 24.5            # [measured: half-intensity radius of the dark disc centre, rows 1-10 medians 23.7-26.0 px]
-  min_inner_radius_um: 12.0        # [assumed] keeps the centre S-bend arcs at or above the 6 um bend radius
+  min_inner_radius_um: 15.0        # [assumed] keeps the centre S-bend (minimum radius about r_in / 2.37) at or above the 6 um bend radius (14.5 um gives 6.1 um); no arm reaches it
   angle_step_deg: 2.0              # [assumed] polyline sampling (chord error under 0.1 um)
 star_couplers:                     # slab free-propagation regions below the two funnel necks
   left_neck_px: [71.5, 1645]       # [measured: centre of the left funnel neck, x 46-97 at y 1635-1645]
@@ -54,7 +61,8 @@ output_bus:                        # the 51 output waveguides from the output st
   fan_y_px: 1795                   # [measured: ends of the lower inverted V arms]
   fan_x_px: [1555, 1680]           # [measured: left and right arm ends of the lower inverted V]
   source: config/strip.yaml        # [measured] bus top edge, thickness per waveguide, site positions
-  lead_um: 5.0                     # [assumed] straight after the output stub before the fan bend
+  lead_um: 20.0                    # [assumed] straight after the output stub before the fan bend; as fan_lead_um (was 5 um until r3: an 18 um first fan corner fits on 15 um or more, 5 um left 43 of 51 at 6 um)
+  pd_radius_steps_um: [18.0, 12.0]  # [assumed: 3x and 2x bend_radius_um] Euler minimum radius of each fan corner: the largest that fits on its segments and keeps neighbours no closer than with 6 um corners, else the next, else bend_radius_um
   order: >-
     [measured] the bus runs west at the top edge y 1799 px and thins toward the west by one waveguide per site; the
     westmost fan waveguide takes the top track and the westmost site, each waveguide drops to its site where it is

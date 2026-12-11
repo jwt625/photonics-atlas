@@ -36,7 +36,7 @@ tagged `[assumed]`.
 | `scale.yaml` | chipcfg | `um_per_px` + range + evidence, `image_px`, `die_px`, `rotation_deg`, `image` (path, tiles), `figure_bbox_px` |
 | `layers.yaml` | chipcfg, checks, lyp | layer map; `connectivity` (conductors, vias); validated at checks startup; list only drawn layers |
 | `render.yaml` | render, lyp | background, render classes (color, alpha, grow_px), `no_edge_classes` |
-| `checks.yaml` | checks | `containers` regex (required), `bends`, `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
+| `checks.yaml` | checks | `containers` regex (required), `bends` (optional `smooth`: centre-line tangent-break and radius check of the cells its `cells` regex names), `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
 | `lvs.yaml` | lvs_export, publish | GDS, top cell, registry / schematic source, names, provenance (`generated_at`), golden paths |
 | `lyp.yaml` | lyp, publish | KLayout layer properties: groups, patterns, visibility, output names (`output`, `hf_name`); required for publish |
 | `cells.yaml` | the chip's cells | unit-cell dimensions in um, each tagged (template pattern) |
@@ -73,10 +73,11 @@ WG overlap between siblings; optical continuity (WG inside each port face, two-p
 nets (SHORT, split, OPEN, FLOATING, SPACING, HEATER contact; HEATER is a resistor, so its two ends are two nets);
 unmated optical ports and mated ports of different width (under `ports`); port groups of multi-port cells;
 electrical ports without metal; floating metal islands (no label, no terminal); expected netlist `nets` against the
-label names; bends below the project minimum radius. Every exception or allowlist entry carries a reason (startup
-error otherwise) and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
+label names; bends below the project minimum radius; with `bends.smooth`, tangent breaks and local radius on the
+rebuilt centre lines of the named cells. Every exception or allowlist entry carries a reason (startup error otherwise)
+and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
 or a wrong picture size raise. Net names: `checks.net_label(component, "name", (x_um, y_um))`, qualified by the holding
-instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 62 known-bad /
+instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 66 known-bad /
 known-good cases in a temp folder. Negative tests: `harness/negtest.py` (GDS / config copies under
 `<chip>/.scratch/negtests/`, removed by the helper when every case is caught, kept otherwise), `--only <class>`.
 

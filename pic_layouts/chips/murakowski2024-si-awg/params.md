@@ -49,19 +49,22 @@ tags: `config/awg.yaml`, `config/scale.yaml`, `config/checks.yaml`, `config/disc
 | Group index | 4.2 (range 3.7-4.4) | `[assumed]` SOI strip near 1550 nm; not stated; the companion paper implies about 3.6-3.7 (below) |
 | Adjacent arm length step dL | 883.62 um | `[estimate]` c / (ng FSR) with 80.78 GHz and ng 4.2; 843-1003 um over ng 3.7-4.4 |
 | Waveguide width | 0.5 um | `[assumed]` gdsfactory strip default; the companion paper uses 1 um straights and 0.4 um bends; sub-pixel here |
-| Bend radius | 6 um | `[assumed: companion paper, different chip]` |
+| Bend radius | 6 um, the minimum radius of every route bend | `[assumed: companion paper, different chip]` |
+| Bend shape | partial Euler bend, p = 0.5 (the curve of gdsfactory `euler` with the radius as minimum radius), at most 1 deg per vertex; 762 arm-route corners of 0.02-90 deg | `[assumed]` the picture does not resolve bend shapes; Euler bends by default (no curvature jump at the bend ends) |
+| Photodiode route corners | 18 um minimum radius (3x the bend radius), partial Euler, p = 0.5: all 204 corners of the 51 routes; the straight after each output stub is 20 um (as the arm fan leads) so the first corner fits | `[assumed]` the picture does not resolve the radius; rule: the largest of 18 and 12 um that fits on its segments and keeps each pair of neighbouring routes no closer than with 6 um corners |
+| Spiral centre S-bend | curvature continuous: each half goes from the arm's curvature at its inner end to zero at the centre; minimum radius 54.6 um over the 127 spirals | `[assumed]` the picture does not resolve the centre |
 | Scale | 6.5 um/px (4.8-8.9) | `[estimate]` see `config/scale.yaml` |
 | Spiral waveguide pitch | 6.143 um | `[estimate]` equal to the side-bundle pitch 0.945 px x 6.5 um/px |
-| Common arm length L0 | 18.156 mm | `[estimate]` set so the median spiral inner radius equals the measured dark disc centre (24.5 px) |
-| Spiral inner radius | 20.0-29.4 px | `[estimate: solved for the arm length; the picture shows a 23-28 px flat centre]` |
+| Common arm length L0 | 18.179 mm | `[estimate]` set so the median spiral inner radius equals the measured dark disc centre (24.5 px) |
+| Spiral inner radius | 19.95-29.45 px | `[estimate: solved for the arm length; the picture shows a 23-28 px flat centre]` |
 | Band pitch, unresolved ends | 0.945 px | `[assumed]` side-bundle pitch (inputs of lines 10-11, outputs of lines 11-12) |
-| Band steps | short diagonals at the midpoints between discs, at least 20 um long, slope at most 0.25 | `[assumed]` not resolved |
+| Band steps | one S-bend per step at the midpoint between discs, at least 20 um long, rise over run at most 0.25: two opposite Euler halves (p = 0.5) meeting at the inflection, no straight between (1432 steps: run 20.0-73.1 um, minimum radius 14.25-2051 um, length 20.0-76.5 um) | `[assumed]` not resolved |
 | Star-coupler array pitch | 2.4 um | `[estimate: 2.35-2.6]` funnel neck width 46-51 px over 127 arms |
 | Input slab length | 669.5 um | `[assumed]` equal to the measured output slab; the input slab is not resolved |
 | Slab arc shape | Rowland geometry | `[assumed]` |
 | Taper length / width | 15 um / 1.5 um | `[assumed]` |
 | Output pitch | 2.4 um | `[assumed]` equal to the array pitch |
-| Output bus track pitch and fan bends | 1.224 px per waveguide (from the bus envelope), 6 um bends | `[assumed]` tracks not resolved |
+| Output bus track pitch and fan bends | 1.224 px per waveguide (from the bus envelope), Euler bends of 6 um minimum radius | `[assumed]` tracks not resolved |
 
 ## Measured on the picture
 
@@ -101,4 +104,4 @@ both `[assumed: companion paper, different chip]`.
   the array region).
 - About seven meters: two paper values in tension. The length increments alone sum to 8001 dL = 7.07 m at ng 4.2
   (6.75-8.0 m for ng 3.7-4.4); the routing from the star couplers to the spirals adds about 1 m or more; drawn total
-  9.376 m (common length 18.156 mm per arm). The stated total may count the increments only [speculation].
+  9.379 m (common length 18.179 mm per arm). The stated total may count the increments only [speculation].

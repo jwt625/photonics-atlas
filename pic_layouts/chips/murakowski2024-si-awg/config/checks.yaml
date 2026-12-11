@@ -2,12 +2,18 @@
 date: 2026-12-10
 containers: '^(murakowski2024_si_awg|star_in|star_out|pd_bus|logos|row(0[1-9]|1[01]))$'   # top + 15 block cells (set explicitly)
 bends:
-  min_radius_um: 6.0               # [paper: Gehl et al., Opt. Express 25, 6320 (2017) p.4, r = 6 um; related design] route bends; spiral S-bends are larger
+  min_radius_um: 6.0               # [paper: Gehl et al., Opt. Express 25, 6320 (2017) p.4, r = 6 um; related design] minimum radius of the route Euler bends; spiral S-bends are larger
   geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
   geometry_window_um: 3.0          # [assumed]
   geometry_corner_deg: 10.0        # [assumed]
   info_tolerance: 0.005            # [assumed]
   exceptions: []
+  smooth:                          # centre line of every routed waveguide and spiral: tangent breaks and local radius
+    cells: '^(route_(in|out)_arm\d{3}|route_pd_\d\d|straight_input_waveguide|spiral_double_arm\d{3})$'
+    # max_turn_deg not set: sqrt(8 g / R_min) = 2.09 deg at g = 1 nm, R_min = 6 um (a 6 um bend turning less departs
+    # from its corner by under 1 nm); route bends are drawn at <= 1 deg per vertex, spirals at <= 2 deg
+    window_um: 2.0                 # [assumed] inside the 4.7 um minimum-radius part of a 90 deg Euler bend (p 0.5, 6 um)
+    radius_tolerance: 0.02         # [estimate] 1 nm grid rounding over a 2 um window at 6 um (sagitta 83 nm): under 2 %
 metal:                             # no metal on the pictured die (wafer pulled before metal, p.4)
   min_spacing_um: 1.0              # [assumed]
   heater_contact_cluster_um: 2.0   # [assumed]

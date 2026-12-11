@@ -14,6 +14,9 @@ Hierarchy (instance names = netlist ids):
 Arm k route: input slab port -> left bundle lane -> band above its row, stepping down after each disc so that the
 lowest track meets the next disc's topmost point -> spiral (input port at the top, output port at the bottom, both
 tangent to the bands) -> band below the row, joining on the top track -> right bundle lane -> output slab port.
+Every route corner (90 deg turns, fan corners) is a partial Euler bend (p = 0.5, minimum radius =
+xsection.bend_radius_um, cells/euler.py); a band step is one S-bend over the whole step run (two opposite Euler halves
+meeting at the inflection). The photodiode fan corners take output_bus.pd_radius_steps_um where they fit.
 Arm lengths L_k = L0 + k dL with dL = c / (ng FSR); each spiral's inner radius is solved so its arm hits L_k exactly.
 Where a band needs more room than the measured rims leave, the rims involved are reduced (reported per row).
 """
@@ -37,7 +40,8 @@ import gdsfactory as gf  # noqa: E402
 import numpy as np  # noqa: E402
 import plan  # noqa: E402
 import yaml  # noqa: E402
-from cells import logos, spiral, star_coupler  # noqa: E402
+from cells import euler, logos, spiral, star_coupler  # noqa: E402
+from scipy.spatial import cKDTree  # noqa: E402
 
 from pic_layouts.harness import chipcfg  # noqa: E402
 
@@ -257,6 +261,42 @@ def main() -> int:
     sc_out.move(fr.px_to_um(*st["right_neck_px"]))
 
     # ---- arm routes -----------------------------------------------------------------------------------------------
+    # every corner is a partial Euler bend (cells/euler.py, p = 0.5) whose minimum radius is the bend radius; a jog is
+    # one S-bend over the whole jog run (two opposite Euler halves meeting at the inflection, no straight between)
+    corner_deg: list[float] = []
+    jog_stats: list[tuple[float, float, float, float]] = []
+
+    def corners(pts: np.ndarray) -> np.ndarray:
+        d = np.diff(pts, axis=0)
+        h = np.arctan2(d[:, 1], d[:, 0])
+        t = np.degrees(np.abs((np.diff(h) + np.pi) % (2 * np.pi) - np.pi))
+        corner_deg.extend(t.tolist())
+        return pts
+
+    def route(pts: list, jogs: list[int]) -> gf.Path:
+        """pts[i] -> pts[i + 1] is an S-bend for i in jogs (horizontal at both ends), otherwise a polyline whose corners
+        get Euler bends."""
+        out: list[np.ndarray] = []
+        cut = [-1] + sorted(jogs) + [len(pts) - 1]
+        for n_, (i0, i1) in enumerate(zip(cut[:-1], cut[1:], strict=True)):
+            a0 = i0 + 1 if n_ else 0
+            if n_:                                            # the S-bend pts[i0] -> pts[i0 + 1]
+                (x0, y0), (x1, y1) = pts[i0], pts[i0 + 1]
+                assert x1 > x0
+                if abs(y1 - y0) > 1e-9:
+                    q, R, S = euler.sbend(x1 - x0, y1 - y0)
+                    jog_stats.append((x1 - x0, abs(y1 - y0), R, S))
+                    out.append(q + np.array([x0, y0]))
+                else:
+                    out.append(np.array([pts[i0], pts[i0 + 1]], float))
+            piece = corners(_clean(pts[a0:i1 + 1]))
+            if len(piece) > 2:
+                piece = gf.path.smooth(piece, radius=rb, bend=euler.bend).points
+            out.append(np.asarray(piece, float))
+        P = np.vstack(out)
+        keep = np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 1e-9]
+        return gf.Path(P[keep])
+
     yft = y_um(bu["fan_top_y_px"])
     lead = float(st["fan_lead_um"])
     for r in range(1, 12):
@@ -276,17 +316,21 @@ def main() -> int:
             q = pf + lead * np.array([math.cos(ang), math.sin(ang)])
             xl = lane_x("L", a["lane"])
             pts = [tuple(pf), tuple(q), (xl, yft), (xl, T[0] + j * pi)]
+            jogs = []
             for sg in range(j):
                 y0, y1 = T[sg] + (j - sg) * pi, T[sg + 1] + (j - sg - 1) * pi
                 jl = jog_len(y1 - y0)
+                jogs.append(len(pts))
                 pts += [(Ji[sg] - jl / 2, y0), (Ji[sg] + jl / 2, y1)]
             pts.append(P1[j])
-            a["path_in"] = gf.path.smooth(_clean(pts), radius=rb, bend=gf.path.arc)
+            a["path_in"] = route(pts, jogs)
             # output: disc j's bottom port -> top track of the band below -> steps -> right lane -> output slab port
             pts = [P2[j]]
+            jogs = []
             for sg in range(j, n - 1):
                 y0, y1 = Bm[sg] - (sg - j) * po, Bm[sg + 1] - (sg + 1 - j) * po
                 jl = jog_len(y1 - y0)
+                jogs.append(len(pts))
                 pts += [(Jo[sg] - jl / 2, y0), (Jo[sg] + jl / 2, y1)]
             ylast = Bm[n - 1] - (n - 1 - j) * po
             xr = lane_x("R", a["lane"])
@@ -294,7 +338,7 @@ def main() -> int:
             ang2 = math.radians(sc_out.ports[a["sc_out_port"]].orientation)
             q2 = pf2 + lead * np.array([math.cos(ang2), math.sin(ang2)])
             pts += [(xr, ylast), (xr, yft), tuple(q2), tuple(pf2)]
-            a["path_out"] = gf.path.smooth(_clean(pts), radius=rb, bend=gf.path.arc)
+            a["path_out"] = route(pts, jogs)
             a["route_um"] = a["path_in"].length() + a["path_out"].length()
 
     # ---- arm lengths: L_k = L0 + k dL; L0 from the measured dark-centre radius ---------------------------------
@@ -325,13 +369,22 @@ def main() -> int:
     blocks: dict[int, gf.Component] = {r: gf.Component(name=f"row{r:02d}") for r in range(1, 12)}
     for a in arms:
         blk = blocks[a["row"]]
-        pts = spiral.points(a["r_out_um"], a["r_in_um"], pitch_s, float(sp["angle_step_deg"]))
-        short = a["S_target_um"] - float(np.hypot(*np.diff(pts, axis=0).T).sum())
-        a["r_in_um"], a["status"] = spiral.solve_inner_radius(a["r_out_um"], pitch_s, a["S_target_um"] + short,
-                                                              r_in_min)
+        # the drawn polyline is shorter than the analytic length (chords): re-solve on the drawn length until it
+        # matches the target
+        corr = 0.0
+        for _ in range(8):
+            pts = spiral.points(a["r_out_um"], a["r_in_um"], pitch_s, float(sp["angle_step_deg"]))
+            err = a["S_target_um"] - float(np.hypot(*np.diff(pts, axis=0).T).sum())
+            if abs(err) < 1e-5:
+                break
+            corr += err
+            a["r_in_um"], a["status"] = spiral.solve_inner_radius(a["r_out_um"], pitch_s, a["S_target_um"] + corr,
+                                                                  r_in_min)
+        a["sbend_rmin_um"] = spiral.sbend_min_radius(a["r_in_um"], pitch_s)
         cell = spiral.spiral_double(f"spiral_double_arm{a['k'] + 1:03d}", a["r_out_um"], a["r_in_um"], pitch_s, w,
                                     WG, float(sp["angle_step_deg"]))
-        a["S_drawn_um"] = cell.info["length_um"]
+        a["S_drawn_um"] = float(np.hypot(*np.diff(spiral.points(a["r_out_um"], a["r_in_um"], pitch_s,
+                                                                float(sp["angle_step_deg"])), axis=0).T).sum())
         ref = blk.add_ref(cell, name=a["spiral"])
         ref.move((a["xc"], a["yc"]))
         for key, pth in (("wg_in", a["path_in"]), ("wg_out", a["path_out"])):
@@ -355,6 +408,10 @@ def main() -> int:
     pd_bus = gf.Component(name="pd_bus")
     fx0, fx1 = ob["fan_x_px"]
     pd_routes = []
+    # each fan corner takes the largest of pd_radius_steps (Euler minimum radius) that fits on its segments and keeps
+    # every pair of neighbouring routes at least as far apart as with bend_radius_um corners
+    steps = [float(v) for v in ob["pd_radius_steps_um"]]
+    pd_pts = []
     for i in range(plan.N_OUT):
         port = sc_out.ports[f"o{plan.N_ARMS + 1 + i}"]
         p0 = np.array(port.center)
@@ -365,8 +422,61 @@ def main() -> int:
         yb = y_um(y_bus0 + p_bus * i)
         xs_ = x_um(sites["x0_px"] + sites["pitch_px"] * i)
         ys = y_um(sites["y_px"])
-        pth = gf.path.smooth(_clean([tuple(p0), tuple(p0b), (xf, yf), (xf, yb), (xs_, yb), (xs_, ys)]), radius=rb,
-                             bend=gf.path.arc)
+        pd_pts.append(_clean([tuple(p0), tuple(p0b), (xf, yf), (xf, yb), (xs_, yb), (xs_, ys)]))
+
+    def pd_line(i: int, radii: list[float]) -> np.ndarray:
+        while True:
+            try:
+                return euler.smooth(pd_pts[i], radii)
+            except euler.CornerFit as e:               # lower the larger-radius corner on the short segment
+                assert radii[e.k] > rb, (i, e.k)
+                radii[e.k] = max(v for v in steps + [rb] if v < radii[e.k])
+
+    def dense(P: np.ndarray, h: float = 0.1) -> np.ndarray:
+        seg = [np.linspace(a_, b_, max(2, math.ceil(np.hypot(*(b_ - a_)) / h)), endpoint=False)
+               for a_, b_ in zip(P[:-1], P[1:], strict=True)]
+        return np.vstack(seg + [P[-1:]])
+
+    def gap(A: np.ndarray, B: np.ndarray) -> tuple[float, np.ndarray]:
+        dA, dB = dense(A), dense(B)
+        d, idx = cKDTree(dB).query(dA)
+        m = int(np.argmin(d))
+        return float(d[m]), dA[m]
+
+    n_c = [len(q) - 2 for q in pd_pts]
+    base = [pd_line(i, [rb] * n_c[i]) for i in range(plan.N_OUT)]
+    base_gap = [gap(base[i], base[i + 1])[0] for i in range(plan.N_OUT - 1)]
+    pd_radii = [[max(steps)] * n_c[i] for i in range(plan.N_OUT)]
+    pd_why = [["fits"] * n_c[i] for i in range(plan.N_OUT)]
+    lines = [pd_line(i, pd_radii[i]) for i in range(plan.N_OUT)]
+    for i in range(plan.N_OUT):
+        for k in range(n_c[i]):
+            if pd_radii[i][k] < max(steps):
+                pd_why[i][k] = "segment too short"
+    for _ in range(4 * plan.N_OUT):
+        bad = None
+        for i in range(plan.N_OUT - 1):
+            g, at = gap(lines[i], lines[i + 1])
+            if g < base_gap[i] - 1e-3:
+                bad = (i, at)
+                break
+        if bad is None:
+            break
+        i, at = bad
+        # lower the corner (of either route) nearest the closest approach that is still above the bend radius
+        cand = [(float(np.hypot(*(pd_pts[m][k + 1] - at))), m, k) for m in (i, i + 1) for k in range(n_c[m])
+                if pd_radii[m][k] > rb]
+        assert cand, ("pd routes", i, "too close even at the bend radius")
+        _, m, k = min(cand)
+        pd_radii[m][k] = max(v for v in steps + [rb] if v < pd_radii[m][k])
+        pd_why[m][k] = f"neighbour gap (routes {i + 1}/{i + 2})"
+        lines[m] = pd_line(m, pd_radii[m])
+    else:
+        raise AssertionError("pd radius selection did not settle")
+    pd_gap_min = min(gap(lines[i], lines[i + 1])[0] for i in range(plan.N_OUT - 1))
+    for i in range(plan.N_OUT):
+        port = sc_out.ports[f"o{plan.N_ARMS + 1 + i}"]
+        pth = gf.Path(lines[i])
         rc = gf.path.extrude(pth, width=w, layer=WG)
         rc.name = f"route_pd_{i + 1:02d}"
         rr = pd_bus.add_ref(rc, name=f"wg_pd_{i:02d}")
@@ -396,7 +506,7 @@ def main() -> int:
     # ---- report ----------------------------------------------------------------------------------------------------
     with (out.parent / "arms.csv").open("w", newline="", encoding="utf-8") as f:
         cols = ["k", "row", "j", "x_px", "y_px", "r_px", "r_meas_um", "r_out_um", "clip_px", "r_in_um", "route_um",
-                "S_target_um", "S_drawn_um", "L_um", "status"]
+                "S_target_um", "S_drawn_um", "L_um", "sbend_rmin_um", "status"]
         wr = csv.writer(f)
         wr.writerow(["arm"] + cols[1:])
         for a in arms:
@@ -415,7 +525,28 @@ def main() -> int:
     print("neighbour clip px per row (max):", {r: round(max(a["hclip_px"] for a in by_row[r]), 2) for r in range(1, 12)})
     print(f"slab length {slab_px} px = {L_slab:.1f} um; input waveguide {in_len:.1f} um; "
           f"output waveguides {min(pd_routes) / 1e3:.2f}-{max(pd_routes) / 1e3:.2f} mm")
-    print("max |S_drawn - S_target| um:", round(max(abs(a["S_drawn_um"] - a["S_target_um"]) for a in arms), 3))
+    print("max |L_drawn - L_target| um (route + spiral centre lines):",
+          f"{max(abs(a['route_um'] + a['S_drawn_um'] - a['L_um']) for a in arms):.2e}")
+    print(f"spiral centre S-bend min radius {min(a['sbend_rmin_um'] for a in arms):.2f} um (arm "
+          f"{min(arms, key=lambda a: a['sbend_rmin_um'])['k'] + 1}); route corners {len(corner_deg)}: Euler p "
+          f"{euler.P_EULER}, min radius {rb} um, turn {min(corner_deg):.3f}-{max(corner_deg):.3f} deg "
+          f"({sum(1 for t in corner_deg if t > 45)} above 45 deg)")
+    print(f"jogs {len(jog_stats)} (one S-bend each, Euler p {euler.P_EULER}): run "
+          f"{min(j[0] for j in jog_stats):.2f}-{max(j[0] for j in jog_stats):.2f} um, rise "
+          f"{min(j[1] for j in jog_stats):.3f}-{max(j[1] for j in jog_stats):.3f} um, min radius "
+          f"{min(j[2] for j in jog_stats):.2f}-{max(j[2] for j in jog_stats):.1f} um, length "
+          f"{min(j[3] for j in jog_stats):.2f}-{max(j[3] for j in jog_stats):.2f} um")
+    tally: dict[tuple[int, float, str], int] = {}
+    for i in range(plan.N_OUT):
+        for k in range(n_c[i]):
+            key = (k + 1, pd_radii[i][k], pd_why[i][k].split(" (")[0])
+            tally[key] = tally.get(key, 0) + 1
+    print("pd corners (corner, min radius um, reason): routes", {f"{k[0]}/{k[1]:g}/{k[2]}": v for k, v in
+                                                               sorted(tally.items())})
+    for i in range(plan.N_OUT):
+        if any(r_ < max(steps) for r_ in pd_radii[i]):
+            print(f"  route_pd_{i + 1:02d}", [f"{r_:g}:{y_}" for r_, y_ in zip(pd_radii[i], pd_why[i], strict=True)])
+    print(f"pd neighbour centre-line gap min {pd_gap_min:.3f} um (bend-radius baseline {min(base_gap):.3f} um)")
     print("wrote", out)
     return 0
 
