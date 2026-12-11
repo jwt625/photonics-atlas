@@ -31,6 +31,26 @@ citations (no decision ids, DevLog references or internal ids in text fields); d
 | `gdsjam_example_id` | no | str | Id in the gdsjam.com examples gallery |
 | `date` | yes | date | Date of the published GDS / LVS files |
 
+## Netlist schematic options
+
+The chip's `netlist.yaml` (schema `pic-netlist/2`, full reference in the docstring of `harness/schematic.py`) sets the
+LVS schematic in its `schematic:` mapping: `dx`, `dy` (column and row pitch), `block_frames`, `title`, and `views`.
+`views: true` writes a hierarchical schematic (gdsjam C4 amendment "schematic views"): a root view with one subsystem
+box per top-level block (name, component count, an "opens" glyph) and wires merged per block pair (labelled `xN`),
+plus one view per block with its own instances, nested blocks as boxes and boundary ports labelled with the outside
+block or instance. Each view stays within 1:3 to 3:1. Use it above about 60 drawn instances or when the flat
+schematic is beyond 1:3; without it the flat schematic is unchanged. Views are sized for the gdsjam pane: `pane`
+(default `[540, 250]` css px, the Chips-tab embed at a 1600 x 900 window) and `min_px` (default `[9, 7]`: block,
+device and port labels, then counts and `xN`) set the per-view font search, which tries label wrapping and
+sub-column wraps and keeps the smallest font that meets `min_px` when the view is fitted (contain) into `pane`,
+preferring 1.5:1 to 2.5:1. A block's optional `short:` is the label drawn on its box and boundary ports (e.g.
+`Spiral row 5`); the full `name` stays as the hover title. An instance's `short:` labels its device box.
+A stack of 3 or more parallel members fed by one source and/or draining into one sink is drawn Simulink style: a
+thick trunk (`xN` of all members), one vertical bus per sub-column (its own `xN` when wrapped), a short tap per member.
+Trunks and buses carry no components; each tap carries its member wire's components (e.g. a via waveguide) and
+highlights the path back to the trunk. Isolated nodes (e.g. logos) sit at the bottom left. Views draw no title
+(the gdsjam view-path bar shows each view's `title`); the flat schematic keeps its drawn title.
+
 ## Images
 
 - `preview`: rendered from the published GDS with its `.lyp` by KLayout, so it matches what the gdsjam viewer shows:

@@ -14,7 +14,8 @@ needs a page locator `p.N`, `[assumed]` needs its reason):
       soa: {name: SOA, color: "#ffd740", desc: "..."}
     blocks:                          # subsystems, in display order (top to bottom in the schematic)
       - {id: boost, name: Booster SOAs, parent: null, color: "#...", desc: "...", source: "[paper: p.2 Fig. 1]",
-         gds_path: [/boost]}         # gds_path: optional hierarchy layout block(s)
+         gds_path: [/boost]}         # gds_path: optional hierarchy layout block(s); short: optional label for
+                                     # boxes and ports of hierarchical views (default: name)
     instances:
       - id: boost_soa1               # GDS instance name (leaf), or the instance path joined with "_" (joined id:
                                      # `<block instance>_<leaf>` for a leaf shared by repeated block copies);
@@ -48,7 +49,13 @@ needs a page locator `p.N`, `[assumed]` needs its reason):
       arms: {count: 127, category: delay, source: "[paper: p.3]"}       # selector: category and / or ids (regex)
     nets:                            # optional expected electrical net names (NET_LABEL, instance-path qualified)
       - {name: mod1/ch1_electrode_upper, source: "[paper: p.5]"}
-    schematic: {dx: 110, dy: 56, block_frames: true, title: true}
+    schematic: {dx: 110, dy: 56, block_frames: true, title: true, views: false, pane: [540, 250], min_px: [9, 7]}
+                                     # views: true = hierarchical schematic (gdsjam C4 amendment "schematic views"):
+                                     # a root view of the top-level blocks and one view per block, opened from its
+                                     # block item (build_views); use it above about 60 drawn instances or when the
+                                     # flat view is beyond 1:3. Without it the flat output is unchanged. pane / min_px
+                                     # (views only): fit target, text sizes chosen so main / secondary text reach
+                                     # min_px css px with the view fitted into the pane
 
 Repeated structures (127 arms, 4 channels): write netlist.yaml from a committed generator script in the chip folder
 (`netlist_gen.py`, header "generated, do not edit"); there is no repeat construct in the schema.
@@ -60,7 +67,8 @@ text; no style, href, url, on*), devices and wires drawn with currentColor (the 
 
 CLI (repository root):
     uv run python -m pic_layouts.harness.schematic NETLIST [--svg OUT.svg] [--json OUT.json] [--png OUT.png]
-    (validates first; --png rasterizes the preview SVG with PyMuPDF, see write_png)
+    (validates first; --png rasterizes the preview SVG with PyMuPDF, see write_png; with views, the root view goes to
+    OUT and view <id> to OUT's stem + .<id>, e.g. out.row05.png)
 """
 
 from __future__ import annotations
@@ -231,6 +239,9 @@ def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
             check_source(f"{kind}.{xid}", x.get("source"))
     bids = {b["id"] for b in blocks if isinstance(b.get("id"), str)}
     for b in blocks:
+        if "short" in b and (not isinstance(b["short"], str) or not b["short"].strip()):
+            err.append(f"blocks.{b.get('id')}: short must be a non-empty label")
+    for b in blocks:
         if b.get("parent") not in (None, *bids) or b.get("parent") == b.get("id"):
             err.append(f"blocks.{b.get('id')}: parent {b.get('parent')!r} is not another block")
     for c in _cycles({b["id"]: b.get("parent") for b in blocks if isinstance(b.get("id"), str)}):
@@ -327,6 +338,15 @@ def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
             for n in lst:
                 if isinstance(n, dict) and "source" in n:
                     check_source(f"nets.{n['name']}", n["source"])
+    scv = (nl.get("schematic") or {}).get("views") if isinstance(nl.get("schematic"), dict) else None
+    if scv is not None and not isinstance(scv, bool):
+        err.append("schematic.views must be true or false")
+    if isinstance(nl.get("schematic"), dict):
+        for key in ("pane", "min_px"):
+            val = nl["schematic"].get(key)
+            if val is not None and not (isinstance(val, list) and len(val) == 2
+                                        and all(isinstance(q, (int, float)) and q > 0 for q in val)):
+                err.append(f"schematic.{key} must be two positive numbers")
     return err, warn
 
 
@@ -583,8 +603,11 @@ def _ports_y(box: tuple[float, float, float, float], n: int, k: int) -> float:
 
 
 def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
-    """{viewBox [x, y, w, h], items: [{kind, comps, anchor, bbox, draw, hit, highlight}]} (lvs_export input)."""
+    """{viewBox [x, y, w, h], items: [{kind, comps, anchor, bbox, draw, hit, highlight}]} (lvs_export input).
+    With `schematic: {views: true}`: the root view of top-level blocks plus `title` and `views` (build_views)."""
     sc = nl.get("schematic") or {}
+    if sc.get("views"):
+        return build_views(nl)
     dy = float(sc.get("dy", 56))
     boxes, blocks = layout_nodes(nl)
     by = {x["id"]: x for x in nl.get("instances") or []}
@@ -710,16 +733,1080 @@ def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
     return {"viewBox": vb, "items": items}
 
 
-def standalone_svg(nl: dict[str, Any], sch: dict[str, Any] | None = None, literal_colors: bool = False) -> str:
+# ------------------------------------------------------------------------------------------------------------------
+# hierarchical views (netlist `schematic: {views: true}`; gdsjam C4 amendment "schematic views")
+#
+# Root view: top-level blocks as `block` items (and instances without a block as `device` items). One view per block
+# with anything to draw: its own drawn instances as `device` items, child blocks as `block` items, connections that
+# cross the block boundary as `port` items on the left (into the block) and right (out of it) edges, labelled with the
+# outside node as seen from the nearest common parent view. A connection is cut into segments between the nodes of a
+# view; a `via` waveguide is drawn as the wire of the view of its own block (the wire's comps) and elsewhere only
+# counts. Segments without their own waveguide are merged per (from, to, kind) into one wire labelled "xN" (N > 1).
+# Labels: block `short` (else its name) on blocks and ports, the full name in an SVG <title> in the draw (not in the hit); device `short`. No drawn view title.
+# Layout: columns by longest optical path (as the flat schematic), left ports in the first and right ports in the last
+# column, rows by predecessor centres, sources re-centred on their successors; slots on each side sorted by the other
+# end, turns staggered per gap so wires of a fan do not cross; the largest column can wrap into sub-columns (wires
+# reach the inner sub-columns through channels between the grid rows, crossing-free).
+# Buses (Simulink style): a column of at least BUS_MIN parallel members (no wires among them) fed by one source and/or
+# draining into one sink (one wire per member and side) is drawn as a thick trunk from the source, one vertical bus
+# per sub-column just left of its members and a short tap into each member, mirrored on the out side; wrapped, the in
+# trunk feeds a line above the sub-columns and the out buses join a line below them. Trunks carry the total xN, each
+# bus of a wrapped column its own xN, taps the member's xN (in side only when the out side repeats it). Trunks and
+# buses carry no comps; a tap carries its member wire's comps (e.g. a via) and highlights the path back to the trunk.
+# Isolated nodes go to the bottom left. Above STROKE_F the strokes scale with the font (constant width in the pane).
+# Readability: each view is fitted (contain) into the pane `schematic.pane` [w, h] (default 540 x 250 css px, the gdsjam
+# LVS pane in the atlas Chips embed). Main text (block, device and port labels) has font F, secondary text (component
+# counts, xN) 0.8 F; for each layout variant (block labels wrapped at 20 or 11 characters, or short labels on one line
+# with the count; wrap 1-4 sub-columns) the smallest F
+# whose fitted size reaches `schematic.min_px` [main, secondary] (default 9, 7 px) is found, and the variant that
+# reaches it with the aspect closest to 2:1 wins (else the one with the largest main text). Geometry that carries no
+# text (wire gaps, slot pitch, channels) stays fixed, so larger text costs less than it gains. Aspect clamp 1:3-3:1
+# (padding).
+TEXT_EM = 0.575       # text width per character, in units of the font size (label extent estimate)
+BLOCK_CHARS = {"wide": 20, "narrow": 11, "inline": 11}  # block label wrap width (characters) per label mode
+# label mode "fit": wrap at the width of the block's component count line (at least the longest word)
+INLINE_CHARS = 14     # label mode "inline": labels up to this length on one line with the count
+PORT_W = 12.0
+SLOT = 5.0            # wire slot pitch on a node side
+TRACK = 3.5           # channel track spacing of a wrapped column
+WIRE_STEP = 3.5       # spacing of staggered vertical wire segments in a gap
+GAP_MIN = 28.0        # minimum column gap
+VGAP = 6.0            # vertical gap between nodes of a column
+SUB_GAP = 16.0        # gap between sub-columns of a wrapped column
+BUS_MIN = 3           # parallel members drawn with a bus (trunk, one vertical bus per sub-column, taps)
+BUS_W = 2.5           # trunk and bus stroke width
+BUS_GAP = 10.0        # gap between the out-bus of a sub-column and the in-bus of the next
+TAP_MIN = 8.0         # shortest tap (bus to member)
+TRUNK_IN = 12.0       # wrapped bus column: trunk turn to the first in-bus (and last out-bus to its trunk turn)
+STROKE_F = 9.0        # above this main font, stroke widths scale with F (constant width in the fitted pane)
+MARGIN = 12.0
+MAX_ASPECT = 3.0
+SECONDARY = 0.8       # secondary font / main font
+VIEW_PANE = (540.0, 250.0)
+VIEW_MIN_PX = (9.0, 7.0)
+PORT_FILL = "#9aa0aa"
+
+
+def _wrap_words(s: str, n: int) -> list[str]:
+    lines: list[str] = []
+    cur = ""
+    for w in s.split():
+        if cur and len(cur) + 1 + len(w) > n:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = f"{cur} {w}".strip()
+    if cur:
+        lines.append(cur)
+    if len(lines) > 1 and len(lines[-1]) <= 3:  # no orphan number or short word on its own line ("Spiral row 1")
+        lines[-2:] = [f"{lines[-2]} {lines[-1]}"]
+    return lines or [""]
+
+
+class _Hier:
+    """Block tree, instance membership and connection segments per view."""
+
+    def __init__(self, nl: dict[str, Any]):
+        bl = nl.get("blocks") or []
+        self.chip = nl.get("chip") or {}
+        self.blocks = [b["id"] for b in bl]
+        self.bname = {b["id"]: str(b["name"]) for b in bl}
+        self.bshort = {b["id"]: str(b.get("short") or b["name"]) for b in bl}
+        self.bpar: dict[str, Any] = {b["id"]: b.get("parent") for b in bl}
+        self.insts = list(nl.get("instances") or [])
+        self.by = {x["id"]: x for x in self.insts}
+        self.conns = normalize_connections(nl)
+        self.vias = {c["via"] for c in self.conns if c["via"]}
+        self.drawn = {x["id"] for x in self.insts if x.get("schematic", True) and x["id"] not in self.vias}
+        self.kids: dict[Any, list[str]] = defaultdict(list)
+        for b in self.blocks:
+            self.kids[self.bpar[b]].append(b)
+        self.direct: dict[Any, list[str]] = defaultdict(list)
+        for x in self.insts:
+            self.direct[x.get("block")].append(x["id"])
+
+    def chain(self, bid: Any) -> list[Any]:
+        """[bid, parent, ..., None]."""
+        out: list[Any] = []
+        cur = bid
+        while cur is not None and cur not in out:
+            out.append(cur)
+            cur = self.bpar.get(cur)
+        return [*out, None]
+
+    def subtree(self, bid: str) -> list[str]:
+        return [bid] + [s for k in self.kids.get(bid, []) for s in self.subtree(k)]
+
+    def members(self, bid: str) -> list[str]:
+        """Every instance id inside the block, recursively, in netlist order."""
+        sub = set(self.subtree(bid))
+        return [x["id"] for x in self.insts if x.get("block") in sub]
+
+    def has_view(self, bid: str) -> bool:
+        return any(i in self.drawn or i in self.vias for i in self.members(bid))
+
+    def loc(self, view: Any, x: str, as_via: bool) -> tuple[str, Any] | None:
+        """Where instance x sits in the view of block `view` (None = root): ("node", id) a child block or drawn
+        instance, ("wire", id) a via drawn as wire here, ("out", (kind, id)) outside the view, None = not drawn."""
+        blk = self.by[x].get("block")
+        ch = self.chain(blk)
+        if view in ch:
+            if blk == view:
+                if as_via:
+                    return ("wire", x)
+                return ("node", x) if x in self.drawn else None
+            return ("node", ch[ch.index(view) - 1])
+        for a in self.chain(view)[1:]:
+            if a in ch:
+                return ("out", ("inst", x) if blk == a else ("block", ch[ch.index(a) - 1]))
+        return None  # unreachable: None (root) is in every chain
+
+    def segments(self, view: Any, c: dict[str, Any]) -> list[tuple[Any, Any, list[str]]]:
+        """[(from anchor, to anchor, via ids drawn as this wire)] of connection c in the view."""
+        st = [(c["from"], False)] + ([(c["via"], True)] if c["via"] else []) + [(c["to"], False)]
+        locs = [self.loc(view, x, v) for x, v in st]
+        if any(lc is None for lc in locs):
+            return []
+        seq: list[tuple[str, Any]] = []
+        i = 0
+        while i < len(locs):
+            lc = locs[i]
+            assert lc is not None
+            if lc[0] != "out":
+                seq.append(lc)
+                i += 1
+                continue
+            j = i
+            while j + 1 < len(locs) and (locs[j + 1] or ("",))[0] == "out":
+                j += 1
+            run = locs[i:j + 1]
+            start, end = i == 0, j == len(locs) - 1
+            if start and end:
+                return []  # entirely outside this view
+            if start:
+                seq.append(run[-1])  # type: ignore[arg-type]
+            elif end:
+                seq.append(run[0])  # type: ignore[arg-type]
+            i = j + 1  # a run between two inside stations (out and back in) is dropped
+        segs: list[tuple[Any, Any, list[str]]] = []
+        prev: tuple[str, Any] | None = None
+        wires: list[str] = []
+        for e in seq:
+            if e[0] == "wire":
+                wires.append(e[1])
+                continue
+            if prev is not None and prev != e:
+                segs.append((prev, e, wires))
+            prev, wires = e, []
+        return segs
+
+    def out_label(self, key: tuple[str, str]) -> str:
+        kind, i = key
+        return self.bname[i] if kind == "block" else str(self.by[i].get("name") or i)
+
+    def out_short(self, key: tuple[str, str]) -> str:
+        kind, i = key
+        return self.bshort[i] if kind == "block" else str(self.by[i].get("short") or i)
+
+
+def _text_w(s: str, size: float) -> float:
+    return len(s) * TEXT_EM * size
+
+
+def build_views(nl: dict[str, Any]) -> dict[str, Any]:
+    """Root view plus one view per block: {viewBox, items, title, views: [{id, parent, title, viewBox, items}]}.
+    Each view dict also carries `fit` (pane fit metrics; dropped by lvs_export)."""
+    hy = _Hier(nl)
+    root = _build_view(nl, hy, None, str(hy.chip.get("name", "")))
+    views: list[dict[str, Any]] = []
+
+    def walk(parent: Any) -> None:
+        for b in hy.kids.get(parent, []):
+            if hy.has_view(b):
+                v = _build_view(nl, hy, b, hy.bname[b])
+                views.append({"id": b, "parent": parent, "title": hy.bname[b], "viewBox": v["viewBox"],
+                              "items": v["items"], "fit": v["fit"]})
+                walk(b)
+
+    walk(None)
+    return {"viewBox": root["viewBox"], "items": root["items"], "title": str(hy.chip.get("name", "")),
+            "views": views, "fit": root["fit"]}
+
+
+def _view_graph(hy: _Hier, view: Any) -> tuple[dict[str, dict[str, Any]], list[str], list[dict[str, Any]]]:
+    """Nodes (child blocks, own drawn instances, ports), node order, wires of the view of block `view`."""
+    nodes: dict[str, dict[str, Any]] = {}
+    for b in hy.kids.get(view, []):
+        nodes[b] = {"id": b, "kind": "block", "comps": hy.members(b), "open": b if hy.has_view(b) else None,
+                    "text": hy.bshort[b], "full": hy.bname[b]}
+    for i in hy.direct.get(view, []):
+        if i in hy.drawn:
+            nodes[i] = {"id": i, "kind": "device", "text": str(hy.by[i].get("short") or i)}
+    wires: list[dict[str, Any]] = []
+    merged: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    def node_id(a: tuple[str, Any], side: str) -> str:
+        if a[0] == "node":
+            return str(a[1])
+        nid = f"{side}:{a[1][0]}:{a[1][1]}"
+        if nid not in nodes:
+            nodes[nid] = {"id": nid, "kind": "port", "side": side, "label": hy.out_label(a[1]),
+                          "text": hy.out_short(a[1]), "comps": [a[1][1]] if a[1][0] == "inst" else []}
+        return nid
+
+    for c in hy.conns:
+        for a, b, vw in hy.segments(view, c):
+            s, t = node_id(a, "in"), node_id(b, "out")
+            if vw:
+                wires.append({"src": s, "dst": t, "kind": c["kind"], "comps": list(vw), "n": 1})
+                continue
+            key = (s, t, c["kind"])
+            if key in merged:
+                merged[key]["n"] += 1
+            else:
+                merged[key] = {"src": s, "dst": t, "kind": c["kind"], "comps": [], "n": 1}
+                wires.append(merged[key])
+    rank = {b: k for k, b in enumerate(hy.blocks)}
+    rank.update({x["id"]: len(hy.blocks) + k for k, x in enumerate(hy.insts)})
+    ports = sorted((n for n in nodes if nodes[n]["kind"] == "port"),
+                   key=lambda n: (nodes[n]["side"] != "in", rank[n.split(":", 2)[2]]))
+    order = [n for n in nodes if nodes[n]["kind"] != "port"] + ports  # ports in netlist order of the outside node
+    return nodes, order, wires
+
+
+def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[str, Any]:
+    """Search the layout variants and the main font size for the pane fit target (see the section comment)."""
+    sc = nl.get("schematic") or {}
+    pane = tuple(float(v) for v in sc.get("pane", VIEW_PANE))
+    min_px = tuple(float(v) for v in sc.get("min_px", VIEW_MIN_PX))
+    nodes, order, wires = _view_graph(hy, view)
+    if not order:
+        return {"viewBox": [0, 0, 100, 100], "items": [], "fit": {}}
+    has_blocks = any(n["kind"] == "block" for n in nodes.values())
+    cols_n = _inner_column_sizes(nodes, order, wires)
+    big = max(cols_n.values()) if cols_n else 0
+    variants = [(mode, m) for mode in (("wide", "narrow", "fit", "inline") if has_blocks else ("wide",))
+                for m in range(1, 5) if m == 1 or big >= 2 * m]
+
+    def ok(r: dict[str, Any]) -> bool:
+        f = r["fit"]
+        return bool(f["main_px"] >= min_px[0] - 1e-9 and (f["secondary_px"] is None
+                                                          or f["secondary_px"] >= min_px[1] - 1e-9))
+
+    best: tuple[Any, ...] | None = None
+    for mode, m in variants:
+        def render(F: float, mode: str = mode, m: int = m) -> dict[str, Any]:
+            return _render_view(nodes, order, wires, hy, title, F, mode, m, pane)
+
+        lo, hi = 6.0, 48.0
+        r_hi = render(hi)
+        if not ok(r_hi):
+            r = r_hi
+        else:  # smallest F on a 0.5 grid that reaches the target (fitted text size grows with F)
+            a, b = int(lo * 2), int(hi * 2)
+            while b - a > 1:
+                mid = (a + b) // 2
+                if ok(render(mid / 2)):
+                    b = mid
+                else:
+                    a = mid
+            r = render(b / 2)
+        asp = r["viewBox"][2] / r["viewBox"][3]
+        key = (not ok(r), not (1.5 <= asp <= 2.5), abs(math.log(asp / 2.0)) if ok(r) else -r["fit"]["main_px"], m,
+               mode)
+        if best is None or key < best[0]:
+            best = (key, r)
+    assert best is not None
+    return best[1]
+
+
+def _inner_column_sizes(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]]) -> dict[int,
+                                                                                                                 int]:
+    """Linked nodes per column that may wrap: inner columns, and port columns drawn with a bus."""
+    col = _view_columns(nodes, order, wires)
+    bus_cols = set(_buses(nodes, order, wires, col))
+    out: dict[int, int] = defaultdict(int)
+    linked = {w["src"] for w in wires} | {w["dst"] for w in wires}
+    for n in order:
+        if (nodes[n]["kind"] != "port" or col[n] in bus_cols) and n in linked:
+            out[col[n]] += 1
+    return dict(out)
+
+
+def _view_columns(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]]) -> dict[str, int]:
+    """Column per node: longest optical path; left ports first, right ports last, electrical-only sources one column
+    before their first target, isolated nodes in the first inner column."""
+    opt = [(w["src"], w["dst"]) for w in wires if w["kind"] == "optical" and w["src"] != w["dst"]]
+    col = _columns(order, opt)
+    linked = {w["src"] for w in wires} | {w["dst"] for w in wires}
+    lp = [n for n in order if nodes[n]["kind"] == "port" and nodes[n]["side"] == "in"]
+    rp = [n for n in order if nodes[n]["kind"] == "port" and nodes[n]["side"] == "out"]
+    iso = [n for n in order if n not in linked]
+    inner = [n for n in order if n not in lp and n not in rp and n not in iso]
+    for n in lp:
+        col[n] = 0
+    if lp and inner and min(col[n] for n in inner) == 0:
+        for n in inner:
+            col[n] += 1
+    if rp:
+        last = max([col[n] for n in inner + lp] or [0]) + 1
+        for n in rp:
+            col[n] = last
+    opt_nodes = {a for e in opt for a in e}
+    for n in inner:
+        tg = [col[w["dst"]] for w in wires if w["src"] == n and w["kind"] == "electrical"]
+        if n not in opt_nodes and tg:
+            col[n] = max(min(tg) - 1, 1 if lp else 0)
+    for n in iso:
+        col[n] = min([col[n] for n in inner] or [0])
+    return col
+
+
+def _buses(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]],
+           col: dict[str, int]) -> dict[int, dict[str, Any]]:
+    """Columns drawn with buses: at least BUS_MIN parallel members (no wires among them) whose every input comes from
+    one source in the previous column (in-bus) and/or every output goes to one sink in the next column (out-bus), one
+    wire per member and side; a side is either such a bus or has no wires."""
+    linked = {w["src"] for w in wires} | {w["dst"] for w in wires}
+    cols = sorted(set(col.values()))
+    out: dict[int, dict[str, Any]] = {}
+    for k, c in enumerate(cols):
+        mem = [n for n in order if col[n] == c and n in linked]
+        if len(mem) < BUS_MIN:
+            continue
+        ms = set(mem)
+        sides: dict[str, Any] = {}
+        ok = True
+        for side, end, other, nb in (("in", "dst", "src", cols[k - 1] if k else None),
+                                     ("out", "src", "dst", cols[k + 1] if k + 1 < len(cols) else None)):
+            ks = [i for i, w in enumerate(wires) if w[end] in ms]
+            if not ks:
+                sides[side] = None
+                continue
+            ends = {wires[i][other] for i in ks}
+            per = defaultdict(int)
+            for i in ks:
+                per[wires[i][end]] += 1
+            if (len(ends) != 1 or next(iter(ends)) in ms or nb is None or col[next(iter(ends))] != nb
+                    or any(wires[i]["kind"] != "optical" for i in ks) or set(per) != ms
+                    or any(v != 1 for v in per.values())):
+                ok = False
+                break
+            sides[side] = {"node": next(iter(ends)), "wires": {wires[i][end]: i for i in ks}}
+        if ok and (sides["in"] or sides["out"]):
+            out[c] = {"members": mem, "in": sides["in"], "out": sides["out"]}
+    return out
+
+
+def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]], hy: _Hier,
+                 title: str, F: float, mode: str, m: int, pane: tuple[float, ...]) -> dict[str, Any]:
+    """One layout of a view at main font F, block label mode (wide, narrow, inline), wrap m sub-columns."""
+    f = SECONDARY * F
+    kq = max(1.0, F / STROKE_F)  # strokes keep their pane width at large F
+    kg = math.sqrt(kq)  # bus gaps and taps grow more slowly (they cost width)
+    gq = min(kq, 2.0)  # "opens" glyph: grows a little (its width is reserved in the block)
+    glyphs: dict[str, str] = {}
+    nodes = {k: dict(v) for k, v in nodes0.items()}
+    n_in: dict[str, int] = defaultdict(int)
+    n_out: dict[str, int] = defaultdict(int)
+    buses = _buses(nodes, order, wires, _view_columns(nodes, order, wires))
+    bus_in = {i for b in buses.values() if b["in"] for i in b["in"]["wires"].values()}
+    bus_out = {i for b in buses.values() if b["out"] for i in b["out"]["wires"].values()}
+    for k, w in enumerate(wires):  # a trunk takes one slot on its source / sink
+        if k not in bus_in:
+            n_out[w["src"]] += 1
+        if k not in bus_out:
+            n_in[w["dst"]] += 1
+    for b in buses.values():
+        if b["in"]:
+            n_out[b["in"]["node"]] += 1
+        if b["out"]:
+            n_in[b["out"]["node"]] += 1
+    for n in nodes.values():
+        k = max(n_in[n["id"]], n_out[n["id"]], 1)
+        slots_h = SLOT * k + 6
+        n["below"] = 0.0
+        if n["kind"] == "device":
+            sym = hy.by[n["id"]].get("symbol", "box")
+            tw = _text_w(n["text"], F)
+            if sym in ("box", "mmi"):  # label inside the box
+                bw, bh = max(30.0, tw + 10), max(F + 8, slots_h)
+                n["inside"] = True
+            else:
+                bw, bh = SIZES.get(sym, (40, 26))
+                if sym in ("splitter", "combiner", "coupler", "awg"):
+                    bh = max(bh, slots_h)
+                n["below"] = F + 4
+                n["inside"] = False
+            n["cw"] = max(float(bw), tw + 4)
+        elif n["kind"] == "block":
+            n["count"] = f"{len(n['comps'])} component{'s' if len(n['comps']) != 1 else ''}"
+            glyph = 14.0 * gq if n["open"] else 0.0
+            n["inline"] = mode == "inline" and len(n["text"]) <= INLINE_CHARS
+            if n["inline"]:
+                n["lines"] = [n["text"]]
+                bw = _text_w(n["text"], F) + 8 + _text_w(n["count"], f) + 14 + glyph
+                bh = max(F + 10, slots_h)
+            else:
+                chars = BLOCK_CHARS.get(mode) or max(math.floor(_text_w(n["count"], f) / (TEXT_EM * F)),
+                                                     max(len(t) for t in n["text"].split()))
+                n["lines"] = _wrap_words(n["text"], chars)
+                bw = max(max(_text_w(x, F) for x in n["lines"]) + glyph, _text_w(n["count"], f)) + 16
+                bh = max(8 + 1.2 * F * len(n["lines"]) + 1.2 * f + 4, slots_h)
+            n["cw"] = bw
+        else:
+            bw, bh = PORT_W, max(F + 4, slots_h)
+            n["cw"] = bw
+        n["w"], n["h"] = float(bw), float(bh)
+        n["S"] = bh + n["below"] + VGAP
+    for w in wires:  # where the xN label goes: the end with fewer slots on its side
+        w["label_at"] = "t" if n_in[w["dst"]] <= n_out[w["src"]] else "s"
+    pos = _place_view(nodes, order, wires, m, F, f, buses, kg)
+    if pos is None:  # no column to wrap
+        pos = _place_view(nodes, order, wires, 1, F, f, buses, kg)
+    assert pos is not None
+    items = _route_view(nodes, wires, pos, f)
+    sec = any(w["n"] > 1 for w in wires) or any(n["kind"] == "block" for n in nodes.values()) or bool(buses)
+    for nid in order:
+        n = nodes[nid]
+        x, y, w, h = pos["box"][nid]
+        if n["kind"] == "device":
+            inst = hy.by[nid]
+            lab = _esc(n["text"])
+            if n["inside"]:
+                txt = (f'<text x="{_f(x + w / 2)}" y="{_f(y + h / 2 + 0.35 * F)}" font-size="{_f(F)}" '
+                       f'fill="currentColor" text-anchor="middle">{lab}</text>')
+                bb = [x, y, x + w, y + h]
+            else:
+                txt = (f'<text x="{_f(x + w / 2)}" y="{_f(y + h + F)}" font-size="{_f(F)}" fill="currentColor" '
+                       f'text-anchor="middle">{lab}</text>')
+                tw = _text_w(n["text"], F)
+                bb = [min(x, x + w / 2 - tw / 2), y, max(x + w, x + w / 2 + tw / 2), y + h + F + 3]
+            draw = symbol_svg(inst.get("symbol", "box"), x, y, w, h) + txt
+            hit = (f'<rect x="{_f(x - 2)}" y="{_f(y - 2)}" width="{_f(w + 4)}" height="{_f(h + 4)}" '
+                   f'fill="transparent" pointer-events="all"/>')
+            hl = (f'<rect x="{_f(x - 3)}" y="{_f(y - 3)}" width="{_f(w + 6)}" height="{_f(h + 6)}" '
+                  f'fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.2"/>')
+            items.append({"kind": "device", "comps": [nid], "anchor": [round(x + w / 2, 1), round(y + h / 2, 1)],
+                          "bbox": bb, "draw": draw, "hit": hit, "highlight": hl})
+        elif n["kind"] == "block":
+            full = _esc(n["full"])
+            draw = f'<title>{full}</title><rect x="{_f(x)}" y="{_f(y)}" width="{_f(w)}" height="{_f(h)}" {_shape_attrs()}/>'
+            if n["inline"]:
+                ty = y + h / 2 + 0.35 * F
+                draw += (f'<text x="{_f(x + 7)}" y="{_f(ty)}" font-size="{_f(F)}" fill="currentColor" '
+                         f'text-anchor="start" font-weight="600">{_esc(n["lines"][0])}</text>'
+                         f'<text x="{_f(x + 7 + _text_w(n["lines"][0], F) + 8)}" y="{_f(ty)}" font-size="{_f(f)}" '
+                         f'fill="currentColor" text-anchor="start" opacity="0.8">{_esc(n["count"])}</text>')
+            else:
+                cx = x + (w - (14.0 * gq if n["open"] else 0.0)) / 2
+                nl_ = len(n["lines"])
+                block_h = 1.2 * F * nl_ + 1.2 * f
+                ty = y + (h - block_h) / 2 + F
+                draw += "".join(f'<text x="{_f(cx)}" y="{_f(ty + 1.2 * F * k)}" font-size="{_f(F)}" '
+                                f'fill="currentColor" text-anchor="middle" font-weight="600">{_esc(t)}</text>'
+                                for k, t in enumerate(n["lines"]))
+                draw += (f'<text x="{_f(cx)}" y="{_f(ty + 1.2 * F * (nl_ - 1) + 1.2 * f)}" font-size="{_f(f)}" '
+                         f'fill="currentColor" text-anchor="middle" opacity="0.8">{_esc(n["count"])}</text>')
+            if n["open"]:  # subsystem glyph: a small window with an arrow out of its corner ("opens")
+                gx, gy, u = x + w - 11 * gq, y + 3 * gq, gq
+                glyphs[nid] = (f'<rect x="{_f(gx)}" y="{_f(gy)}" width="{_f(8 * u)}" height="{_f(8 * u)}" fill="none" '
+                         f'stroke="currentColor" stroke-width="{_f(0.9 * u)}"/><polyline points="'
+                         f'{_pts([(gx + 2.5 * u, gy + 5.5 * u), (gx + 6 * u, gy + 2 * u)])}" '
+                         f'fill="none" stroke="currentColor" stroke-width="{_f(0.9 * u)}"/><polyline points="'
+                         f'{_pts([(gx + 3.5 * u, gy + 2 * u), (gx + 6 * u, gy + 2 * u), (gx + 6 * u, gy + 4.5 * u)])}" '
+                         f'fill="none" stroke="currentColor" stroke-width="{_f(0.9 * u)}"/>')
+            hit = (f'<rect x="{_f(x - 2)}" y="{_f(y - 2)}" width="{_f(w + 4)}" height="{_f(h + 4)}" '
+                   f'fill="transparent" pointer-events="all"/>')
+            hl = (f'<rect x="{_f(x - 3)}" y="{_f(y - 3)}" width="{_f(w + 6)}" height="{_f(h + 6)}" '
+                  f'fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="2.2"/>')
+            it = {"kind": "block", "comps": list(n["comps"]), "anchor": [round(x + w / 2, 1), round(y + h / 2, 1)],
+                  "bbox": [x, y, x + w, y + h], "draw": draw, "hit": hit, "highlight": hl, "hier": nid}
+            if n["open"]:
+                it["open"] = n["open"]
+            items.append(it)
+        else:
+            cy = y + h / 2
+            mx = x + w / 2  # flow chevron inside the port box (Simulink inport / outport)
+            chev = [(mx - 2, cy - 3.5), (mx + 2, cy), (mx - 2, cy + 3.5)]
+            tw = _text_w(n["text"], F)
+            if n["side"] == "in":
+                tx, anchor, bb = x - 4, "end", [x - 4 - tw, min(y, cy - F), x + w, max(y + h, cy + F / 2)]
+            else:
+                tx, anchor, bb = x + w + 4, "start", [x, min(y, cy - F), x + w + 4 + tw, max(y + h, cy + F / 2)]
+            draw = (f'<title>{_esc(n["label"])}</title><rect x="{_f(x)}" y="{_f(y)}" width="{_f(w)}" '
+                    f'height="{_f(h)}" stroke="{PORT_FILL}" stroke-width="{SW}" fill="{PORT_FILL}" fill-opacity="0.13"/>'
+                    f'<polyline points="{_pts(chev)}" fill="none" stroke="{PORT_FILL}" stroke-width="1"/>'
+                    f'<text x="{_f(tx)}" y="{_f(cy + 0.35 * F)}" font-size="{_f(F)}" fill="{LABEL_FILL}" '
+                    f'text-anchor="{anchor}">{_esc(n["text"])}</text>')
+            items.append({"kind": "port", "comps": list(n["comps"]), "anchor": [round(mx, 1), round(cy, 1)],
+                          "bbox": bb, "draw": draw, "hit": "", "highlight": "", "label": n["label"]})
+    if kq > 1:
+        def scale_sw(mo: re.Match[str]) -> str:
+            return f'stroke-width="{_f(float(mo.group(1)) * kq)}"'
+        for it in items:
+            for key in ("draw", "hit", "highlight"):
+                it[key] = re.sub(r'stroke-width="([0-9.]+)"', scale_sw, it[key])
+    for it in items:  # the glyph keeps its own thin strokes
+        if it["kind"] == "block" and it["hier"] in glyphs:
+            it["draw"] += glyphs[it["hier"]]
+    all_bb = [it["bbox"] for it in items]
+    x0 = min(b[0] for b in all_bb) - MARGIN
+    y0 = min(b[1] for b in all_bb) - MARGIN
+    x1 = max(b[2] for b in all_bb) + MARGIN
+    y1 = max(b[3] for b in all_bb) + MARGIN
+    # no drawn title: the viewer's view-path bar shows each view's `title`
+    w_, h_ = round(x1 - x0, 1), round(y1 - y0, 1)
+    if w_ > MAX_ASPECT * h_:  # pad to 3:1 (below / right of the content)
+        h_ = math.ceil(w_ / MAX_ASPECT * 10) / 10
+    elif h_ > MAX_ASPECT * w_:
+        w_ = math.ceil(h_ / MAX_ASPECT * 10) / 10
+    for it in items:
+        it["bbox"] = [round(v, 1) for v in it["bbox"]]
+    s = min(pane[0] / w_, pane[1] / h_)
+    fit = {"font": F, "secondary_font": round(f, 2), "scale": round(s, 4), "main_px": round(F * s, 2),
+           "secondary_px": round(f * s, 2) if sec else None, "wrap": pos["wrap"][1] if pos["wrap"] else 1,
+           "labels": mode}
+    return {"viewBox": [round(x0, 1), round(y0, 1), w_, h_], "items": items, "fit": fit}
+
+
+def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]], m: int, F: float,
+                f: float, buses: dict[int, dict[str, Any]], kq: float = 1.0) -> dict[str, Any] | None:
+    """Columns, rows (px) and boxes; with m > 1 the largest inner column becomes a grid of m sub-columns (None when
+    no column has 2 m nodes). A bus column's sub-columns are separate parallel groups (no routing channels); other
+    wrapped columns get a routing channel above every grid row."""
+    col = dict(_view_columns(nodes, order, wires))
+    linked = {w["src"] for w in wires} | {w["dst"] for w in wires}
+    iso = [n for n in order if n not in linked]
+    preds: dict[str, list[str]] = defaultdict(list)
+    succs: dict[str, list[str]] = defaultdict(list)
+    for w in wires:
+        if w["src"] != w["dst"]:
+            preds[w["dst"]].append(w["src"])
+            succs[w["src"]].append(w["dst"])
+    idx = {n: k for k, n in enumerate(order)}
+    wrap: tuple[int, int] | None = None
+    if m > 1:
+        sizes = _inner_column_sizes(nodes, order, wires)
+        c_big = max(sizes, key=lambda c: (sizes[c], -c)) if sizes else None
+        if c_big is None or sizes[c_big] < 2 * m:
+            return None
+        wrap = (c_big, m)
+    cols = sorted({col[n] for n in order if n not in iso})
+    for n in iso:  # bottom left, out of the signal path (placed after the others)
+        col[n] = cols[0] if cols else 0
+    cols = sorted(set(col.values()))
+    bus_k = {i for b in buses.values() for sd in ("in", "out") if b[sd] for i in b[sd]["wires"].values()}
+    top: dict[str, float] = {}
+    grid: dict[str, tuple[int, int]] = {}
+    sub: dict[str, int] = {}
+    geo = {"chan": 0.0, "pitch": 0.0, "smax": 0.0, "g0": 0.0}
+
+    def centre(n: str) -> float:
+        return top[n] + nodes[n]["S"] / 2
+
+    def avg(lst: list[str]) -> float | None:
+        v = [centre(p) for p in lst if p in top]
+        return sum(v) / len(v) if v else None
+
+    for c in cols:
+        lst = sorted([n for n in order if col[n] == c and n not in iso],
+                     key=lambda n: (avg(preds[n]) if avg(preds[n]) is not None else 1e18, idx[n]))
+        if wrap and c == wrap[0]:
+            q = math.ceil(len(lst) / m)
+            smax = max(nodes[n]["S"] for n in lst)
+            if c in buses:  # sub-column j holds members j q .. j q + q - 1, rows at the largest node pitch
+                for k, n in enumerate(lst):
+                    j, r = divmod(k, q)
+                    sub[n] = j
+                    top[n] = r * smax + (smax - nodes[n]["S"]) / 2
+                continue
+            chan = 2 * TRACK * (m - 1) + 6  # grid: sub-column j, row r; a routing channel above every row
+            geo.update(chan=chan, smax=smax, pitch=smax + chan)
+            for k, n in enumerate(lst):
+                j, r = divmod(k, q)
+                grid[n] = (j, r)
+                top[n] = chan + r * geo["pitch"] + (smax - nodes[n]["S"]) / 2
+            continue
+        nxt = 0.0
+        wants: list[float] = []
+        for n in lst:
+            a = avg(preds[n])
+            want = a - nodes[n]["S"] / 2 if a is not None else nxt
+            top[n] = max(want, nxt)
+            nxt = top[n] + nodes[n]["S"]
+            if a is not None:
+                wants.append(want - top[n])
+        if wants:  # centre the packed column on what its nodes want (packing only pushes down)
+            d = sum(wants) / len(wants)
+            for n in lst:
+                top[n] += d
+    for c in reversed(cols):  # sources re-centred on their successors (columns without predecessors)
+        lst = [n for n in order if col[n] == c and n not in iso]
+        if not lst or any(preds[n] for n in lst) or (wrap and c == wrap[0]):
+            continue
+        sc_ = {n: [centre(s) for s in succs[n]] for n in lst}
+        nxt = 0.0
+        wants = []
+        for n in sorted(lst, key=lambda n: ((sum(sc_[n]) / len(sc_[n])) if sc_[n] else 1e18, idx[n])):
+            want = sum(sc_[n]) / len(sc_[n]) - nodes[n]["S"] / 2 if sc_[n] else nxt
+            top[n] = max(want, nxt)
+            nxt = top[n] + nodes[n]["S"]
+            if sc_[n]:
+                wants.append(want - top[n])
+        if wants:
+            d = sum(wants) / len(wants)
+            for n in lst:
+                top[n] += d
+    lo = min(top.values()) if top else 0.0
+    top = {n: t - lo for n, t in top.items()}
+    geo["g0"] = -lo
+    # x: column widths, gaps sized by the wires turning in them, the xN labels at their ends and the bus trunks
+    content = [n for n in order if n not in iso]
+    colw = {c: max([nodes[n]["cw"] for n in content if col[n] == c] or [0.0]) for c in cols}
+    sub_w = 0.0
+    if grid:
+        sub_w = colw[wrap[0]]  # type: ignore[index]
+        colw[wrap[0]] = m * sub_w + (m - 1) * SUB_GAP  # type: ignore[index]
+
+    def lab_w(n: int) -> float:
+        return _text_w(f"x{n}", f) + 6
+
+    def blab_w(n: int) -> float:  # bus geometry scales with the stroke factor kq
+        return _text_w(f"x{n}", f) + 6 * kq
+
+    bus: dict[int, dict[str, Any]] = {}
+    for c, b in buses.items():
+        mem = b["members"]
+        js = {n: sub.get(n, 0) for n in mem}
+        mm = max(js.values()) + 1  # sub-columns in use
+        g: dict[str, Any] = {"mm": mm, "sub": js, "sub_w": colw[c], "kq": kq}
+        if all(nodes[n]["kind"] == "port" for n in mem):  # port labels inside the cell, beside the port box
+            g["sub_w"] = max(PORT_W + 4 + _text_w(nodes[n]["text"], F) for n in mem)
+        # an out tap repeats no count its member's in tap already shows
+        g["outlab"] = not (b["in"] and b["out"] and all(
+            wires[b["in"]["wires"][n]]["n"] == wires[b["out"]["wires"][n]]["n"] for n in mem))
+        for sd in ("in", "out"):
+            if not b[sd]:
+                g["z" + sd], g["N" + sd], g["Nj" + sd] = 0.0, 0, []
+                continue
+            ns = {n: wires[k]["n"] for n, k in b[sd]["wires"].items()}
+            g["z" + sd] = max([TAP_MIN * kq] + [blab_w(v) for v in ns.values()
+                                                if v > 1 and (sd == "in" or g["outlab"])])
+            g["N" + sd] = sum(ns.values())
+            g["Nj" + sd] = [sum(v for n, v in ns.items() if js[n] == j) for j in range(mm)]
+        g["cell"] = g["zin"] + g["sub_w"] + g["zout"]
+        colw[c] = mm * g["cell"] + (mm - 1) * BUS_GAP * kq
+        bus[c] = g
+    gap: dict[int, float] = {}
+    for k, c in enumerate(cols[:-1]):
+        nxt_c = cols[k + 1]
+        into = [w for i, w in enumerate(wires) if col[w["dst"]] == nxt_c and w["kind"] == "optical" and i not in bus_k]
+        zt = max([lab_w(w["n"]) for w in into if w["n"] > 1 and w["label_at"] == "t"] or [0])
+        zs = max([lab_w(w["n"]) for i, w in enumerate(wires) if col[w["src"]] == c and w["n"] > 1
+                  and w["label_at"] == "s" and i not in bus_k] or [0])
+        ele = any(w["kind"] == "electrical" and col[w["src"]] == c for w in wires)
+        zb = 0.0  # trunk label, plus the first or last bus label of a wrapped bus column
+        if nxt_c in bus and buses[nxt_c]["in"]:
+            g = bus[nxt_c]
+            zb += blab_w(g["Nin"]) + (TRUNK_IN * kq if g["mm"] > 1 else 0)
+        if c in bus and buses[c]["out"]:
+            g = bus[c]
+            zb += blab_w(g["Nout"]) + (TRUNK_IN * kq if g["mm"] > 1 else 0)
+        busy = into or zs or ele or zb
+        gap[c] = max(GAP_MIN, 12 + WIRE_STEP * len(into) + zt + zs + (12 if ele else 0) + zb) if busy else GAP_MIN
+    colx: dict[int, float] = {}
+    x = 0.0
+    for c in cols:
+        colx[c] = x
+        x += colw[c] + gap.get(c, 0)
+    box: dict[str, tuple[float, float, float, float]] = {}
+    for n in content:
+        c = col[n]
+        if c in bus:
+            g = bus[c]
+            x0 = colx[c] + g["sub"][n] * (g["cell"] + BUS_GAP * kq)
+            if nodes[n]["kind"] == "port":  # box at the bus side, label on the far side
+                bx = x0 + g["zin"] + (0.0 if nodes[n]["side"] == "out" else g["sub_w"] - nodes[n]["w"])
+            else:
+                bx = x0 + g["zin"] + (g["sub_w"] - nodes[n]["w"]) / 2
+        elif n in grid:
+            bx = colx[c] + grid[n][0] * (sub_w + SUB_GAP) + (sub_w - nodes[n]["w"]) / 2
+        else:
+            bx = colx[c] + (colw[c] - nodes[n]["w"]) / 2
+        box[n] = (bx, top[n] + VGAP / 2, nodes[n]["w"], nodes[n]["h"])
+    for c, g in bus.items():
+        g["xin"] = [colx[c] + j * (g["cell"] + BUS_GAP * kq) for j in range(g["mm"])]
+        g["xout"] = [v + g["cell"] for v in g["xin"]]
+        mb = [box[n] for n in buses[c]["members"]]
+        g["ytop"] = min(b[1] for b in mb) - 6 * kq
+        g["ybot"] = max(b[1] + b[3] for b in mb) + 6 * kq
+    # isolated nodes: bottom left, bottom-aligned with the content when that corner is free, else below everything
+    bottom = max([box[n][1] + box[n][3] + nodes[n]["below"] for n in content] or [0.0])
+    for c, g in bus.items():
+        if g["mm"] > 1 and buses[c]["out"]:
+            bottom = max(bottom, g["ybot"] + f + 4 * kq)
+    x_lim = colx[cols[1]] if len(cols) > 1 else math.inf
+    y = bottom
+    for n in reversed(iso):
+        w_, h_ = nodes[n]["w"], nodes[n]["h"] + nodes[n]["below"]
+        cand = (colx[cols[0]], y - h_)
+        hits = any(cand[0] < b[0] + b[2] + 6 and b[0] < cand[0] + w_ + 6 and cand[1] < b[1] + b[3] + 6
+                   and b[1] < cand[1] + h_ + 6 for k, b in box.items() if k not in iso)
+        if hits or cand[0] + w_ > x_lim - 6:
+            break
+        box[n] = (cand[0], cand[1], nodes[n]["w"], nodes[n]["h"])
+        y = cand[1] - 2 * VGAP
+    y = bottom + 2 * VGAP
+    for n in iso:
+        if n not in box:
+            box[n] = (colx[cols[0]], y, nodes[n]["w"], nodes[n]["h"])
+            y += nodes[n]["h"] + nodes[n]["below"] + VGAP
+    return {"col": col, "cols": cols, "box": box, "grid": grid, "wrap": wrap, "geo": geo, "colx": colx,
+            "colr": {c: colx[c] + colw[c] for c in cols}, "bus": bus, "buses": buses}
+
+
+def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], pos: dict[str, Any],
+                f: float) -> list[dict[str, Any]]:
+    """Wire items (drawn first, below the nodes)."""
+    box, col, grid, geo = pos["box"], pos["col"], pos["grid"], pos["geo"]
+    m = pos["wrap"][1] if pos["wrap"] else 1
+
+    def cy(n: str) -> float:
+        return box[n][1] + box[n][3] / 2
+
+    def band_top(r: int) -> float:
+        return geo["g0"] + geo["chan"] + r * geo["pitch"]
+
+    def track_in(n: str) -> float:  # channel track above the node's grid row, wire into sub-column j >= 1
+        j, r = grid[n]
+        return band_top(r) - 3 - TRACK * (j - 1)
+
+    def track_out(n: str) -> float:  # channel track below the node's grid row, wire out of sub-column j <= m - 2
+        j, r = grid[n]
+        return band_top(r) + geo["smax"] + 3 + TRACK * (m - 2 - j)
+
+    def wrapped_in(n: str) -> bool:
+        return n in grid and grid[n][0] >= 1
+
+    def wrapped_out(n: str) -> bool:
+        return n in grid and grid[n][0] <= m - 2
+
+    def eff_dst_y(w: dict[str, Any]) -> float:
+        return track_in(w["dst"]) if wrapped_in(w["dst"]) else cy(w["dst"])
+
+    def eff_src_y(w: dict[str, Any]) -> float:
+        return track_out(w["src"]) if wrapped_out(w["src"]) else cy(w["src"])
+
+    bus, buses = pos["bus"], pos["buses"]
+    bus_k = {i for b in buses.values() for sd in ("in", "out") if b[sd] for i in b[sd]["wires"].values()}
+
+    def bus_y(c: int, sd: str) -> float:  # where a trunk meets its buses
+        g = bus[c]
+        if g["mm"] > 1:
+            return float(g["ytop"] if sd == "in" else g["ybot"])
+        ys = [cy(n) for n in buses[c]["members"]]
+        return (min(ys) + max(ys)) / 2
+
+    right: dict[str, list[Any]] = defaultdict(list)
+    left: dict[str, list[Any]] = defaultdict(list)
+    bottom: dict[str, list[Any]] = defaultdict(list)
+    for k, w in enumerate(wires):
+        if k in bus_k:
+            continue
+        right[w["src"]].append(k)
+        (bottom if w["kind"] == "electrical" else left)[w["dst"]].append(k)
+    for c, b in buses.items():  # one slot per trunk
+        if b["in"]:
+            right[b["in"]["node"]].append(("bus", c))
+        if b["out"]:
+            left[b["out"]["node"]].append(("bus", c))
+
+    def rkey(k: Any) -> tuple[float, float, int]:
+        if isinstance(k, tuple):
+            return (bus_y(k[1], "in"), bus[k[1]]["xin"][0], -1)
+        return (eff_dst_y(wires[k]), box[wires[k]["dst"]][0], k)
+
+    def lkey(k: Any) -> tuple[float, float, int]:
+        if isinstance(k, tuple):
+            return (bus_y(k[1], "out"), bus[k[1]]["xout"][-1], -1)
+        return (eff_src_y(wires[k]), box[wires[k]["src"]][0], k)
+
+    for n in right:
+        right[n].sort(key=rkey)
+    for n in left:
+        left[n].sort(key=lkey)
+    for n in bottom:
+        bottom[n].sort(key=lambda k: (box[wires[k]["src"]][0], k))
+
+    def slot_y(n: str, lst: list[Any], k: Any) -> float:
+        return _ports_y(box[n], len(lst), lst.index(k))
+
+    def zone(w: dict[str, Any]) -> float:
+        return _text_w(f"x{w['n']}", f) + 6 if w["n"] > 1 else 0.0
+
+    # main-gap turn x per wire: grouped by the target column, staggered so a fan does not cross itself
+    turn: dict[int, float] = {}
+    groups: dict[int, list[tuple[float, float, int]]] = defaultdict(list)
+    ends: dict[int, tuple[float, float, float, float]] = {}
+    for k, w in enumerate(wires):
+        s, t = w["src"], w["dst"]
+        if w["kind"] == "electrical" or col[t] <= col[s] or k in bus_k:
+            continue
+        x1 = pos["colr"][col[s]] if wrapped_out(s) else box[s][0] + box[s][2]
+        y1 = track_out(s) if wrapped_out(s) else slot_y(s, right[s], k)
+        x2 = pos["colx"][col[t]] if wrapped_in(t) else box[t][0]
+        y2 = track_in(t) if wrapped_in(t) else slot_y(t, left[t], k)
+        ends[k] = (x1, y1, x2, y2)
+        groups[col[t]].append((y1, y2, k))
+    for c, lst in groups.items():
+        prev = [cc for cc in pos["cols"] if cc < c]
+        xa = (pos["colr"][prev[-1]] if prev else min(ends[k][0] for _, _, k in lst)) + 6
+        xb = pos["colx"][c] - 6
+        xa += max([zone(wires[k]) for _, _, k in lst if wires[k]["label_at"] == "s"] or [0])
+        xb -= max([zone(wires[k]) for _, _, k in lst if wires[k]["label_at"] == "t"] or [0])
+        if xb - xa < 2:
+            xa = xb = (xa + xb) / 2
+        lst.sort()
+        down = [k for y1, y2, k in lst if y2 > y1 + 0.05]
+        up = [k for y1, y2, k in lst if y2 < y1 - 0.05]
+        for q, k in enumerate(down):
+            turn[k] = xb - (q + 0.5) * (xb - xa) / len(down)
+        for q, k in enumerate(up):
+            turn[k] = xa + (q + 0.5) * (xb - xa) / len(up)
+    items: list[dict[str, Any]] = []
+    for k, w in enumerate(wires):
+        if k in bus_k:
+            continue
+        s, t = w["src"], w["dst"]
+        bs, bt = box[s], box[t]
+        if w["kind"] == "electrical":
+            x1 = bs[0] + bs[2]
+            y1 = slot_y(s, right[s], k)
+            q = bottom[t].index(k)
+            xe = bt[0] + 4 + 4 * q
+            ye = bt[1] + bt[3]
+            cyt = bt[1] + bt[3] / 2
+            under = [b[1] + b[3] + nodes[o]["below"] for o, b in box.items()
+                     if abs(b[1] + b[3] / 2 - cyt) < bt[3] / 2 + 4 and b[0] < xe and b[0] + b[2] > x1]
+            lane = max([ye, *under]) + 6 + 3 * q
+            pts = [(x1, y1), (x1 + 6, y1), (x1 + 6, lane), (xe, lane), (xe, ye)]
+        elif k in ends:
+            x1, y1, x2, y2 = ends[k]
+            pre: list[tuple[float, float]] = []
+            post: list[tuple[float, float]] = []
+            if wrapped_out(s):  # out of an inner sub-column: into the sub-gap, down to the channel track
+                ys = slot_y(s, right[s], k)
+                xg = bs[0] + bs[2] + 4
+                pre = [(bs[0] + bs[2], ys), (xg, ys), (xg, y1)]
+            if wrapped_in(t):  # along the channel track to the sub-gap before the target, down into it
+                yt = slot_y(t, left[t], k)
+                xg = bt[0] - 4
+                post = [(xg, y2), (xg, yt), (bt[0], yt)]
+            xm = turn.get(k, (x1 + x2) / 2)
+            main = [(x1, y1), (xm, y1), (xm, y2), (x2, y2)] if abs(y1 - y2) > 0.05 else [(x1, y1), (x2, y2)]
+            pts = _dedupe(pre + main + post)
+        else:  # back edge or same column: loop above both boxes
+            x1 = bs[0] + bs[2]
+            y1 = slot_y(s, right[s], k)
+            x2 = bt[0]
+            y2 = slot_y(t, left[t], k)
+            top_ = min(bs[1], bt[1]) - 12
+            pts = [(x1, y1), (x1 + 8, y1), (x1 + 8, top_), (x2 - 8, top_), (x2 - 8, y2), (x2, y2)]
+        p = _pts(pts)
+        dash = ' stroke-dasharray="4 3"' if w["kind"] == "electrical" else ""
+        draw = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.75" '
+                f'stroke-linejoin="round"{dash}/>')
+        xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
+        bb = [min(xs_), min(ys_), max(xs_), max(ys_)]
+        if w["n"] > 1:
+            lab = f"x{w['n']}"
+            tw = _text_w(lab, f)
+            if w["label_at"] == "s" and k in ends and wrapped_out(s):  # beside the column, clear of the channel
+                lx, ly, anc = pos["colr"][col[s]] + 3, ends[k][1] - 2.5, "start"
+            elif w["label_at"] == "t" and k in ends and wrapped_in(t):
+                lx, ly, anc = pos["colx"][col[t]] - 3, ends[k][3] - 2.5, "end"
+            else:
+                lx, ly, anc = _label_spot(pts, tw, w["label_at"])
+            x_lo = lx if anc == "start" else lx - tw
+            bb = [min(bb[0], x_lo), min(bb[1], ly - f), max(bb[2], x_lo + tw), bb[3]]
+            draw += (f'<text x="{_f(lx)}" y="{_f(ly)}" font-size="{_f(f)}" fill="currentColor" '
+                     f'text-anchor="{anc}">{lab}</text>')
+        comps = list(w["comps"])
+        hit = f'<polyline points="{p}" fill="none" stroke="transparent" stroke-width="8" pointer-events="stroke"/>'
+        hl = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="6" opacity="0.3" '
+              f'stroke-linejoin="round"/><polyline points="{p}" fill="none" stroke="currentColor" stroke-width="2.2" '
+              f'stroke-linejoin="round"/>')
+        mid = pts[len(pts) // 2]
+        items.append({"kind": "wire", "comps": comps, "anchor": [round(mid[0], 1), round(mid[1], 1)], "bbox": bb,
+                      "draw": draw, "hit": hit if comps else "", "highlight": hl if comps else ""})
+    for c, b in buses.items():
+        items += _bus_items(c, b, bus[c], wires, box, f,
+                            slot_y(b["in"]["node"], right[b["in"]["node"]], ("bus", c)) if b["in"] else 0.0,
+                            slot_y(b["out"]["node"], left[b["out"]["node"]], ("bus", c)) if b["out"] else 0.0)
+    return items
+
+
+def _wire_item(pts: list[tuple[float, float]], comps: list[str], f: float, label: str = "",
+               lab: tuple[float, float, str] | None = None, width: float = 1.3,
+               hl_pts: list[tuple[float, float]] | None = None) -> dict[str, Any]:
+    """One wire item: polyline (stroke `width`), optional xN label at lab = (x, baseline y, anchor); a comps-bearing
+    wire highlights hl_pts (default its own points)."""
+    p = _pts(pts)
+    draw = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="{_f(width)}" opacity="0.75" '
+            f'stroke-linejoin="round"/>')
+    xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
+    bb = [min(xs_), min(ys_), max(xs_), max(ys_)]
+    if label and lab:
+        lx, ly, anc = lab
+        tw = _text_w(label, f)
+        x_lo = lx if anc == "start" else lx - tw
+        bb = [min(bb[0], x_lo), min(bb[1], ly - f), max(bb[2], x_lo + tw), max(bb[3], ly + 0.25 * f)]
+        draw += (f'<text x="{_f(lx)}" y="{_f(ly)}" font-size="{_f(f)}" fill="currentColor" '
+                 f'text-anchor="{anc}">{label}</text>')
+    hit = hl = ""
+    if comps:
+        q = _pts(hl_pts or pts)
+        hit = f'<polyline points="{p}" fill="none" stroke="transparent" stroke-width="8" pointer-events="stroke"/>'
+        hl = (f'<polyline points="{q}" fill="none" stroke="currentColor" stroke-width="6" opacity="0.3" '
+              f'stroke-linejoin="round"/><polyline points="{q}" fill="none" stroke="currentColor" stroke-width="2.2" '
+              f'stroke-linejoin="round"/>')
+    mid = ((pts[0][0] + pts[-1][0]) / 2, (pts[0][1] + pts[-1][1]) / 2) if len(pts) == 2 else pts[len(pts) // 2]
+    return {"kind": "wire", "comps": list(comps), "anchor": [round(mid[0], 1), round(mid[1], 1)], "bbox": bb,
+            "draw": draw, "hit": hit, "highlight": hl}
+
+
+def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[str, Any]],
+               box: dict[str, tuple[float, float, float, float]], f: float, sy: float,
+               ty: float) -> list[dict[str, Any]]:
+    """Trunk, one vertical bus per sub-column and one tap per member, on the in side and the out side of bus column
+    c. Trunks and buses carry no comps; a tap carries its member wire's comps and highlights the whole path back to
+    the trunk end. Wrapped: the in trunk feeds a line above the sub-columns, the out buses join a line below them."""
+    out: list[dict[str, Any]] = []
+    mm = g["mm"]
+    by_j: dict[int, list[str]] = defaultdict(list)
+    for n in b["members"]:
+        by_j[g["sub"][n]].append(n)
+
+    def ycen(n: str) -> float:
+        return box[n][1] + box[n][3] / 2
+
+    def x(n: int) -> str:
+        return f"x{n}"
+
+    kq = g["kq"]
+    up, dx = 2.5 * kq, 3 * kq  # label baseline above its line, label offset from its line end
+    if b["in"]:
+        s = b["in"]["node"]
+        sx = box[s][0] + box[s][2]
+        if mm == 1:
+            xb = g["xin"][0]
+            trunk = [(sx, sy), (xb, sy)]
+            heads = {0: trunk}
+            ys = [ycen(n) for n in b["members"]] + [sy]
+            out.append(_wire_item(trunk, [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W))
+            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W))
+        else:
+            xt = g["xin"][0] - TRUNK_IN * kq
+            yt = g["ytop"]
+            trunk = [(sx, sy), (xt, sy), (xt, yt), (g["xin"][-1], yt)]
+            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W))
+            heads = {}
+            for j in range(mm):
+                xb = g["xin"][j]
+                heads[j] = [(sx, sy), (xt, sy), (xt, yt), (xb, yt)]
+                yl = max(ycen(n) for n in by_j[j])
+                out.append(_wire_item([(xb, yt), (xb, yl)], [], f, x(g["Njin"][j]), (xb + dx, yt - up, "start"),
+                                      BUS_W))
+        for n in b["members"]:
+            w = wires[b["in"]["wires"][n]]
+            j, yn, bl = g["sub"][n], ycen(n), box[n][0]
+            xb = g["xin"][j]
+            tap = [(xb, yn), (bl, yn)]
+            out.append(_wire_item(tap, w["comps"], f, x(w["n"]) if w["n"] > 1 else "", (bl - dx, yn - up, "end"),
+                                  hl_pts=_dedupe(heads[j] + [(xb, yn), (bl, yn)])))
+    if b["out"]:
+        t = b["out"]["node"]
+        tx = box[t][0]
+        if mm == 1:
+            xb = g["xout"][0]
+            trunk = [(xb, ty), (tx, ty)]
+            tails = {0: trunk}
+            ys = [ycen(n) for n in b["members"]] + [ty]
+            out.append(_wire_item(trunk, [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W))
+            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W))
+        else:
+            xt = g["xout"][-1] + TRUNK_IN * kq
+            yb = g["ybot"]
+            trunk = [(g["xout"][0], yb), (xt, yb), (xt, ty), (tx, ty)]
+            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W))
+            tails = {}
+            for j in range(mm):
+                xb = g["xout"][j]
+                tails[j] = [(xb, yb), (xt, yb), (xt, ty), (tx, ty)]
+                yf = min(ycen(n) for n in by_j[j])
+                out.append(_wire_item([(xb, yf), (xb, yb)], [], f, x(g["Njout"][j]),
+                                      (xb - dx, yb + 0.72 * f + dx, "end"), BUS_W))
+        for n in b["members"]:
+            w = wires[b["out"]["wires"][n]]
+            j, yn, br = g["sub"][n], ycen(n), box[n][0] + box[n][2]
+            xb = g["xout"][j]
+            tap = [(br, yn), (xb, yn)]
+            out.append(_wire_item(tap, w["comps"], f, x(w["n"]) if w["n"] > 1 and g["outlab"] else "",
+                                  (br + dx, yn - up, "start"),
+                                  hl_pts=_dedupe([(br, yn), (xb, yn)] + tails[j])))
+    return out
+
+
+def _label_spot(pts: list[tuple[float, float]], tw: float, at: str) -> tuple[float, float, str]:
+    """(x, y, anchor) of an xN label: above the first horizontal segment from the labelled end that is long enough,
+    against that end; else at the end point."""
+    segs = list(zip(pts, pts[1:], strict=False))
+    order = list(reversed(segs)) if at == "t" else segs
+    for a, b in order:
+        if abs(a[1] - b[1]) < 1e-6 and abs(a[0] - b[0]) >= tw + 6:
+            if at == "t":
+                return max(a[0], b[0]) - 3, a[1] - 2.5, "end"
+            return min(a[0], b[0]) + 3, a[1] - 2.5, "start"
+    if at == "t":
+        return pts[-1][0] - 3, pts[-1][1] - 2.5, "end"
+    return pts[0][0] + 3, pts[0][1] - 2.5, "start"
+
+
+def _dedupe(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Drop repeated points and middle points of collinear runs."""
+    out: list[tuple[float, float]] = []
+    for p in pts:
+        if out and abs(p[0] - out[-1][0]) < 1e-6 and abs(p[1] - out[-1][1]) < 1e-6:
+            continue
+        if len(out) >= 2:
+            a, b = out[-2], out[-1]
+            if (abs(a[0] - b[0]) < 1e-6 and abs(b[0] - p[0]) < 1e-6) or (
+                    abs(a[1] - b[1]) < 1e-6 and abs(b[1] - p[1]) < 1e-6):
+                out[-1] = p
+                continue
+        out.append(p)
+    return out
+
+
+def standalone_svg(nl: dict[str, Any], sch: dict[str, Any] | None = None, literal_colors: bool = False,
+                   pane: tuple[float, float] | None = None) -> str:
     """Preview SVG of the schematic with category colours (dark background), for review outside gdsjam.
     literal_colors: write each item's colour in place of currentColor (rasterizers without CSS colour inheritance,
-    e.g. MuPDF, draw currentColor black)."""
+    e.g. MuPDF, draw currentColor black). pane: (w, h) px; the viewBox fitted (contain, centred) into a pane of that
+    size, as the gdsjam LVS pane shows it."""
     sch = sch or build_schematic(nl)
     by = {x["id"]: x for x in nl.get("instances") or []}
     cats = nl.get("categories") or {}
-    vb = sch["viewBox"]
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(_f(v) for v in vb)}" '
-           f'width="{_f(vb[2] * 1.5)}" height="{_f(vb[3] * 1.5)}" font-family="sans-serif">',
+    vb = list(sch["viewBox"])
+    size = (vb[2] * 1.5, vb[3] * 1.5)
+    if pane:
+        s = min(pane[0] / vb[2], pane[1] / vb[3])
+        w, h = pane[0] / s, pane[1] / s
+        vb = [vb[0] - (w - vb[2]) / 2, vb[1] - (h - vb[3]) / 2, w, h]
+        size = pane
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(f"{v:.3f}" if pane else _f(v) for v in vb)}" '
+           f'width="{_f(size[0])}" height="{_f(size[1])}" font-family="sans-serif">',
            f'<rect x="{_f(vb[0])}" y="{_f(vb[1])}" width="{_f(vb[2])}" height="{_f(vb[3])}" fill="#1a1a1a"/>']
     for it in sch["items"]:
         color = "#9aa0aa"
@@ -832,11 +1919,14 @@ def svg_issues(fragment: str) -> list[str]:
     return out
 
 
-def write_png(nl: dict[str, Any], sch: dict[str, Any], out: str | Path, zoom: float = 2.0) -> Path:
+def write_png(nl: dict[str, Any], sch: dict[str, Any], out: str | Path, zoom: float = 2.0,
+              pane: tuple[float, float] | None = None) -> Path:
     """Raster preview of the schematic. Method: the standalone SVG with literal colours, rasterized by PyMuPDF (MuPDF's
     SVG renderer; no browser, no ImageMagick fonts, works the same on every OS). Fallback on macOS without PyMuPDF:
-    Quick Look (`qlmanage -t`)."""
-    svg = standalone_svg(nl, sch, literal_colors=True)
+    Quick Look (`qlmanage -t`). pane: render at exactly that pane size (zoom 1), the view fitted as in gdsjam."""
+    svg = standalone_svg(nl, sch, literal_colors=True, pane=pane)
+    if pane:
+        zoom = 1.0
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -868,6 +1958,8 @@ def main() -> int:
     ap.add_argument("--png", help="write a PNG preview (PyMuPDF; macOS Quick Look fallback)")
     ap.add_argument("--svg", help="write a standalone preview SVG (category colours)")
     ap.add_argument("--json", help="write the schematic block (viewBox, items) as JSON")
+    ap.add_argument("--pane", action="store_true",
+                    help="with --png: also write <stem>[.<id>].pane.png at the netlist's pane size (views)")
     a = ap.parse_args()
     nl = yaml.safe_load(Path(a.netlist).read_text(encoding="utf-8")) or {}
     err, warn = validate_netlist(nl)
@@ -878,18 +1970,38 @@ def main() -> int:
     if err:
         return 1
     sch = build_schematic(nl)
-    bad = [(i, f, w) for i, it in enumerate(sch["items"]) for f in ("draw", "hit", "highlight")
+    views = [("", sch)] + [(v["id"], v) for v in sch.get("views", [])]
+    bad = [(vid, i, f, w) for vid, v in views for i, it in enumerate(v["items"]) for f in ("draw", "hit", "highlight")
            for w in svg_issues(it[f])]
-    for i, f, w in bad:
-        print(f"ERROR items[{i}].{f}: {w}")
+    for vid, i, f, w in bad:
+        print(f"ERROR {f'views.{vid}.' if vid else ''}items[{i}].{f}: {w}")
     print(f"netlist ok: {len(nl.get('instances') or [])} instances, {len(nl.get('blocks') or [])} blocks, "
           f"{len(normalize_connections(nl))} connections; schematic {len(sch['items'])} items, viewBox {sch['viewBox']}")
+    for vid, v in views:
+        if "fit" not in v:
+            continue
+        vb, ft = v["viewBox"], v["fit"]
+        print(f"  view {vid or '(root)'}: {len(v['items'])} items, viewBox {vb}, w:h {vb[2] / vb[3]:.2f}, fit scale "
+              f"{ft['scale']}, main {ft['font']} -> {ft['main_px']} px, secondary "
+              f"{ft['secondary_font'] if ft['secondary_px'] is not None else '-'} -> {ft['secondary_px'] or '-'} px, "
+              f"wrap {ft['wrap']}, block labels {ft['labels']}")
+
+    def named(path: str, vid: str) -> Path:  # root view at the given path, view <id> at <stem>.<id><suffix>
+        p = Path(path)
+        return p if not vid else p.with_name(f"{p.stem}.{vid}{p.suffix}")
+
     if a.svg:
-        Path(a.svg).write_text(standalone_svg(nl, sch), encoding="utf-8")
+        for vid, v in views:
+            named(a.svg, vid).write_text(standalone_svg(nl, v), encoding="utf-8")
     if a.json:
         Path(a.json).write_text(json.dumps(sch, indent=1) + "\n", encoding="utf-8")
     if a.png:
-        print("png", write_png(nl, sch, a.png))
+        pane = tuple(float(x) for x in (nl.get("schematic") or {}).get("pane", VIEW_PANE))
+        for vid, v in views:
+            print("png", write_png(nl, v, named(a.png, vid)))
+            if a.pane:
+                p = named(a.png, vid)
+                print("png", write_png(nl, v, p.with_name(f"{p.stem}.pane{p.suffix}"), pane=(pane[0], pane[1])))
     return 1 if bad else 0
 
 

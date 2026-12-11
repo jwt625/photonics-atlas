@@ -30,6 +30,11 @@ Strict mode (default; `--lenient` turns these into warnings, e.g. for the Infine
   - an exact match on a located (conf L) component whose picture box IoU is below geometry.iou_low_note;
   - a hierarchy block whose layout paths hold fewer than all its mapped member paths;
   - netlist `nets:` names missing from or extra to the NET_LABEL nets.
+Schematic views (netlist `schematic: {views: true}`, C4 amendment "schematic views"): `schematic.title` and
+`schematic.views` [{id, parent, title, viewBox, groups, items}] are passed through, groups per view; `block` items
+carry `hier` and `open`, `port` items `label`. Always errors (check_views): a drawn component without exactly one
+`device` item across all views, block comps not equal to the block's members, an `open` target that is not a view,
+a view id that is not a hierarchy node, view parents that do not form a tree under the root view.
 Always errors: C4 shape problems, case-insensitive duplicate component ids, a stated count the instances do not meet
 (netlist validation), a GDS BOUNDARY above 8190 vertices (GDSII record limit; only multi-XY records can hold one).
 provenance.generatedAt: `--date`, else lvs.yaml provenance.generated_at, else the YYYYMMDD in published_gds_name; never
@@ -88,8 +93,12 @@ C4_KEYS = {
     "layout": ["paths", "match", "note"],
     "connection": ["from", "to", "note"],
     "schematic": ["viewBox", "groups", "items"],
+    "schematic_views": ["viewBox", "groups", "items", "title", "views"],  # C4 amendment "schematic views"
+    "view": ["id", "parent", "title", "viewBox", "groups", "items"],
     "group": ["id", "bbox"],
     "item": ["comps", "anchor", "draw", "hit", "highlight"],
+    "item_block": ["comps", "anchor", "draw", "hit", "highlight", "kind", "hier", "open"],  # open optional
+    "item_port": ["comps", "anchor", "draw", "hit", "highlight", "kind", "label"],
     "layoutOnly": ["path", "kind"],
     "net": ["name", "kind", "labels"],
     "label": ["path", "xy"],
@@ -137,9 +146,9 @@ class LvsSettings:
         elif self.provenance.get("generated_at"):
             v = str(self.provenance["generated_at"])
         else:
-            m = re.search(r"_(\d{4})(\d{2})(\d{2})\.gds$", self.gds_file)
+            m = re.search(r"_(\d{4})(\d{2})(\d{2})(?:r[1-9]\d*)?\.gds$", self.gds_file)
             if not m:
-                raise KeyError("lvs.yaml: no provenance.generated_at and no _YYYYMMDD.gds in published_gds_name; "
+                raise KeyError("lvs.yaml: no provenance.generated_at and no _YYYYMMDD[rN].gds in published_gds_name; "
                                "pass --date (generatedAt is never today's date)")
             v = "-".join(m.groups())
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", v):
@@ -567,7 +576,92 @@ def schematic_section(sch: dict[str, Any], reg: dict[str, dict[str, Any]], hiera
         group_bb[h["id"]] = (bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad)
     groups = [{"id": h["id"], "bbox": [round(v, 3) for v in group_bb[h["id"]]]}
               for h in hierarchy if h["id"] in group_bb]
-    return {"viewBox": sch["viewBox"], "groups": groups, "items": items}
+    if "views" not in sch:
+        return {"viewBox": sch["viewBox"], "groups": groups, "items": items}
+    return views_section(sch, reg, hierarchy, pad)
+
+
+def _view_items(sch_items: list[dict[str, Any]], reg: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+    items = []
+    for it in sch_items:
+        comps = [c for c in it["comps"] if c in reg]
+        bb = it.get("bbox")
+        anchor = it.get("anchor") or ([(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2] if bb else [0, 0])
+        x = {"comps": comps, "anchor": anchor, "draw": it["draw"], "hit": it["hit"] if comps else "",
+             "highlight": it["highlight"] if comps else "", "kind": it["kind"]}
+        if it["kind"] == "block":
+            x["hier"] = it["hier"]
+            if it.get("open"):
+                x["open"] = it["open"]
+        elif it["kind"] == "port":
+            x["hit"] = x["highlight"] = ""  # a port is not selectable on its own
+            x["label"] = it.get("label", "")
+        items.append(x)
+    return items
+
+
+def view_groups(sch_items: list[dict[str, Any]], reg: dict[str, dict[str, Any]], hierarchy: list[dict[str, Any]],
+                pad: float, view: str | None) -> list[dict[str, Any]]:
+    """Groups of one view: a block item is the group of its hierarchy node, device items group by subsystem; a
+    subsystem inside the view (the view's own node or below it; every subsystem in the root view) also unites its
+    child groups (padded again)."""
+    parent = {h["id"]: h["parent"] for h in hierarchy}
+    kind = {h["id"]: h["kind"] for h in hierarchy}
+    bb: dict[str, Any] = {}
+    for it in sch_items:
+        b = it.get("bbox")
+        if not b:
+            continue
+        if it["kind"] == "block":
+            bb[it["hier"]] = bbox_union(bb.get(it["hier"]), tuple(b))
+        elif it["kind"] == "device" and it["comps"] and it["comps"][0] in reg:
+            s = reg[it["comps"][0]]["sub"]
+            bb[s] = bbox_union(bb.get(s), tuple(b))
+    group_bb = {k: (v[0] - pad, v[1] - pad, v[2] + pad, v[3] + pad) for k, v in bb.items()}
+
+    def above_view(n: str) -> bool:  # n is a strict ancestor of the view's node
+        if view is None:
+            return False
+        cur = parent.get(view)
+        while cur is not None:
+            if cur == n:
+                return True
+            cur = parent.get(cur)
+        return False
+
+    depth: dict[str, int] = {}
+
+    def dep(n: str) -> int:
+        if n not in depth:
+            p = parent.get(n)
+            depth[n] = 0 if p is None else dep(p) + 1
+        return depth[n]
+
+    for h in sorted((h for h in hierarchy if h["kind"] == "subsystem"), key=lambda h: -dep(h["id"])):
+        if above_view(h["id"]):
+            continue
+        kids = [group_bb[k] for k, p in parent.items() if p == h["id"] and k in group_bb and k != h["id"]
+                and kind.get(k) == "subsystem"]
+        if not kids:
+            continue
+        u = group_bb.get(h["id"])
+        for k in kids:
+            u = bbox_union(u, k)
+        group_bb[h["id"]] = (u[0] - pad, u[1] - pad, u[2] + pad, u[3] + pad)
+    return [{"id": h["id"], "bbox": [round(v, 3) for v in group_bb[h["id"]]]}
+            for h in hierarchy if h["id"] in group_bb]
+
+
+def views_section(sch: dict[str, Any], reg: dict[str, dict[str, Any]], hierarchy: list[dict[str, Any]],
+                  pad: float) -> dict[str, Any]:
+    """C4 schematic with the "schematic views" amendment: root view + title + views, groups per view."""
+    out: dict[str, Any] = {"viewBox": sch["viewBox"], "groups": view_groups(sch["items"], reg, hierarchy, pad, None),
+                           "items": _view_items(sch["items"], reg), "title": sch["title"], "views": []}
+    for v in sch["views"]:
+        out["views"].append({"id": v["id"], "parent": v["parent"], "title": v["title"], "viewBox": v["viewBox"],
+                             "groups": view_groups(v["items"], reg, hierarchy, pad, v["id"]),
+                             "items": _view_items(v["items"], reg)})
+    return out
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -811,6 +905,118 @@ def export(st: LvsSettings) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------------------------------------------------
 # validation
+def nl_drawn(st: LvsSettings) -> set[str] | None:
+    """Component ids the netlist draws as schematic devices (schematic not false, not a via waveguide); None when the
+    registry is not a netlist."""
+    nl = load_netlist_raw(st)
+    if nl is None:
+        return None
+    from .schematic import normalize_connections
+
+    vias = {c["via"] for c in normalize_connections(nl) if c["via"]}
+    return {x["id"] for x in nl.get("instances") or [] if x.get("schematic", True) and x["id"] not in vias}
+
+
+def nl_vias(st: LvsSettings) -> set[str] | None:
+    """Component ids the netlist draws only as wires (via waveguides of connections); None when the registry is not a
+    netlist."""
+    nl = load_netlist_raw(st)
+    if nl is None:
+        return None
+    from .schematic import normalize_connections
+
+    return {c["via"] for c in normalize_connections(nl) if c["via"]}
+
+
+def check_views(s: dict[str, Any], hierarchy: list[dict[str, Any]], comps: list[dict[str, Any]],
+                drawn: set[str] | None, vias: set[str] | None = None) -> list[str]:
+    """Strict checks of the "schematic views" amendment: view ids are unique hierarchy node ids, parents exist and
+    form a tree rooted at the root view, each view is opened by a block in its parent view, `open` targets exist,
+    each block's comps equal its members (the components whose subsystem is the block or below it), every drawn
+    component has exactly one device item and every wire-only component (via) exactly one comps-bearing non-block
+    item across all views."""
+    err: list[str] = []
+    hid = {h["id"] for h in hierarchy}
+    hpar = {h["id"]: h["parent"] for h in hierarchy}
+
+    def under(sub: Any, n: str) -> bool:  # subsystem `sub` is n or below it in the hierarchy
+        seen: set[Any] = set()
+        while sub is not None and sub not in seen:
+            if sub == n:
+                return True
+            seen.add(sub)
+            sub = hpar.get(sub)
+        return False
+
+    def members(n: str) -> set[str]:
+        return {c["id"] for c in comps if under(c.get("subsystem"), n)}
+
+    views = s["views"]
+    vid = [v["id"] for v in views]
+    if len(vid) != len(set(vid)):
+        err.append(f"schematic.views: duplicate ids {sorted({x for x in vid if vid.count(x) > 1})}")
+    vset = set(vid)
+    for v in views:
+        if v["id"] not in hid:
+            err.append(f"schematic.views.{v['id']}: id is not a hierarchy node")
+        if v["parent"] is not None and v["parent"] not in vset:
+            err.append(f"schematic.views.{v['id']}: parent {v['parent']!r} is not a view")
+    par = {v["id"]: v["parent"] for v in views}
+    for v in views:  # parents reach the root (null) without a cycle
+        seen, cur = [], v["id"]
+        while cur is not None and cur in par and cur not in seen:
+            seen.append(cur)
+            cur = par[cur]
+        if cur is not None and cur in seen:
+            err.append(f"schematic.views.{v['id']}: parent cycle")
+    by_view = {None: s, **{v["id"]: v for v in views}}
+    opened: dict[str, list[Any]] = defaultdict(list)
+    device: Counter[str] = Counter()
+    carried: Counter[str] = Counter()  # comps-bearing non-block items per component
+    for where, v in by_view.items():
+        name = "schematic" if where is None else f"schematic.views.{where}"
+        for i, it in enumerate(v["items"]):
+            k = it.get("kind")
+            if k == "device":
+                device.update(it["comps"])
+            if k != "block":
+                carried.update(set(it.get("comps") or []))
+            if k != "block":
+                continue
+            if it["hier"] not in hid:
+                err.append(f"{name}.items[{i}]: block hier {it['hier']!r} not in hierarchy")
+                continue
+            want = members(it["hier"])
+            if set(it["comps"]) != want or len(it["comps"]) != len(want):
+                miss, extra = sorted(want - set(it["comps"])), sorted(set(it["comps"]) - want)
+                err.append(f"{name}.items[{i}]: block {it['hier']} comps differ from its members (missing "
+                           f"{miss[:5]}, extra {extra[:5]})")
+            if "open" in it:
+                if it["open"] not in vset:
+                    err.append(f"{name}.items[{i}]: block {it['hier']} opens {it['open']!r}, not a view")
+                else:
+                    opened[it["open"]].append(where)
+    for v in views:
+        if opened.get(v["id"]) != [v["parent"]]:
+            err.append(f"schematic.views.{v['id']}: opened from {opened.get(v['id'], [])}, expected one block in "
+                       f"its parent view {v['parent']!r}")
+    for c, n in sorted(device.items()):
+        if n > 1:
+            err.append(f"schematic views: component {c} has {n} device items (one home view each)")
+    if drawn is not None:
+        miss = sorted(drawn - set(device))
+        extra = sorted(set(device) - drawn)
+        if miss:
+            err.append(f"schematic views: drawn components without a device item: {miss[:10]}")
+        if extra:
+            err.append(f"schematic views: device items for components the netlist does not draw: {extra[:10]}")
+    if vias is not None:
+        bad = sorted(f"{c} ({carried[c]})" for c in vias if carried[c] != 1)
+        if bad:
+            err.append(f"schematic views: wire-only components not in exactly one comps-bearing item: {bad[:10]}")
+    return err
+
+
 def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = True) -> bool:
     """Validate the manifest and golden list against the GDS (C4 shape, paths, strict rules); write the report when
     `write` (the export), print only otherwise (`--check` writes no file). True when there are no errors."""
@@ -911,35 +1117,60 @@ def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = Tr
                 errors.append(f"connections[{i}].{end} {x[end]} not a component")
     s = m["schematic"]
     n_items = n_sch_comps = 0
-    if s is not None:
-        keys(s, "schematic", "schematic")
-        vb = s["viewBox"]
+    m_by_id = {c["id"]: c for c in m["components"]}
+
+    def check_view(v: dict[str, Any], where: str, with_views: bool) -> None:
+        vb = v["viewBox"]
         if not (isinstance(vb, list) and len(vb) == 4 and vb[2] > 0 and vb[3] > 0):
-            errors.append("schematic.viewBox must be [x, y, w, h] with w, h > 0")
-        for g in s["groups"]:
-            keys(g, "group", f"schematic.groups.{g.get('id')}")
+            errors.append(f"{where}.viewBox must be [x, y, w, h] with w, h > 0")
+            return
+        for g in v["groups"]:
+            keys(g, "group", f"{where}.groups.{g.get('id')}")
             if g["id"] not in hid:
-                errors.append(f"schematic.groups.{g['id']} not in hierarchy")
+                errors.append(f"{where}.groups.{g['id']} not in hierarchy")
             b = g["bbox"]
             if not (b[0] < b[2] and b[1] < b[3] and vb[0] <= b[0] and b[2] <= vb[0] + vb[2] and vb[1] <= b[1]
                     and b[3] <= vb[1] + vb[3]):
-                errors.append(f"schematic.groups.{g['id']}: bbox not [x0, y0, x1, y1] inside the viewBox")
-        m_by_id = {c["id"]: c for c in m["components"]}
-        for i, it in enumerate(s["items"]):
-            keys({k: v for k, v in it.items() if k != "kind"}, "item", f"schematic.items[{i}]")
-            if it.get("kind", "device") not in ("device", "wire", "label", "frame"):
-                errors.append(f"schematic.items[{i}].kind")
-            if it.get("kind") == "wire" and it["comps"] and not all(
+                errors.append(f"{where}.groups.{g['id']}: bbox not [x0, y0, x1, y1] inside the viewBox")
+        kinds = ("device", "wire", "label", "frame") + (("block", "port") if with_views else ())
+        for i, it in enumerate(v["items"]):
+            k = it.get("kind", "device")
+            if with_views and k == "block":
+                exp = [x for x in C4_KEYS["item_block"] if x != "open" or "open" in it]
+                if list(it.keys()) != exp:
+                    errors.append(f"{where}.items[{i}]: keys {list(it.keys())} != {exp}")
+            elif with_views and k == "port":
+                if list(it.keys()) != C4_KEYS["item_port"]:
+                    errors.append(f"{where}.items[{i}]: keys {list(it.keys())} != {C4_KEYS['item_port']}")
+                if it["hit"] or it["highlight"]:
+                    errors.append(f"{where}.items[{i}]: port with hit / highlight (ports are not selectable)")
+            else:
+                keys({kk: vv for kk, vv in it.items() if kk != "kind"}, "item", f"{where}.items[{i}]")
+            if k not in kinds:
+                errors.append(f"{where}.items[{i}].kind")
+            if k == "wire" and it["comps"] and not all(
                     m_by_id[c]["category"] in st.wire_categories for c in it["comps"] if c in m_by_id):
-                errors.append(f"schematic.items[{i}]: wire item with non-waveguide components")
+                errors.append(f"{where}.items[{i}]: wire item with non-waveguide components")
             for c in it["comps"]:
                 if c not in cset:
-                    errors.append(f"schematic.items[{i}].comps {c}")
+                    errors.append(f"{where}.items[{i}].comps {c}")
             for f in ("draw", "hit", "highlight"):
                 for why in svg_issues(it[f]):
-                    errors.append(f"schematic.items[{i}].{f}: {why}")
+                    errors.append(f"{where}.items[{i}].{f}: {why}")
+
+    if s is not None:
+        with_views = "views" in s
+        keys(s, "schematic_views" if with_views else "schematic", "schematic")
+        check_view(s, "schematic", with_views)
         n_items = len(s["items"])
         n_sch_comps = len({c for it in s["items"] for c in it["comps"]})
+        if with_views:
+            errors += check_views(s, m["hierarchy"], m["components"], nl_drawn(st), nl_vias(st))
+            for v in s["views"]:
+                keys(v, "view", f"schematic.views.{v.get('id')}")
+                check_view(v, f"schematic.views.{v['id']}", True)
+            n_items += sum(len(v["items"]) for v in s["views"])
+            n_sch_comps = len({c for v in [s, *s["views"]] for it in v["items"] for c in it["comps"]})
     lo_res = 0
     for i, x in enumerate(m["layoutOnly"]):
         keys(x, "layoutOnly", f"layoutOnly[{i}]")
@@ -1075,6 +1306,9 @@ def write_report(st: LvsSettings, m: dict[str, Any], size: int, counts: Counter[
              f"{stt['schematic_comps']} components drawn |",
              f"| Schematic item kinds (optional) | "
              f"{', '.join(f'{k} {v}' for k, v in sorted(Counter(it.get('kind') for it in sch['items']).items()))} |",
+             *([f"| Schematic views (root + nested; items, components counted over all views) | "
+                f"{1 + len(m['schematic']['views'])} views |"] if m["schematic"] and "views" in m["schematic"]
+               else []),
              f"| Subsystem nodes with color / desc (optional) | {sum(1 for h in m['hierarchy'] if 'color' in h)} / "
              f"{sum(1 for h in m['hierarchy'] if 'desc' in h)} |",
              f"| layoutOnly paths resolve | {stt['layout_only_resolved']} of {len(m['layoutOnly'])} |",

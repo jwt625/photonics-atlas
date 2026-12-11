@@ -23,6 +23,7 @@ C=pic_layouts/chips/<slug>
 uv run python -m pic_layouts.harness.run --chip $C all                               # build, checks, lvs, lyp, preview, negtests
 uv run python -m pic_layouts.harness.run --chip $C build checks                      # single steps; logs in $C/.scratch/
 uv run python -m pic_layouts.harness.schematic $C/netlist.yaml --svg <out.svg>       # validate netlist, preview schematic
+                                                     # (with schematic.views: one file per view, <out>.<view id>.svg)
 uv run python -m pic_layouts.harness.checks --chip $C $C/outputs/layout.gds         # layout checks (exit 1 on issues)
 uv run python -m pic_layouts.harness.checks --selftest                              # checker self-test (62 cases)
 uv run python -m pic_layouts.harness.render --chip $C $C/outputs/layout.gds --die-compare --out <png>

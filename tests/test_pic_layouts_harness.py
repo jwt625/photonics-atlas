@@ -439,6 +439,225 @@ def test_schematic_png(tmp_path: Path) -> None:
     assert (0x69, 0xF0, 0xAE) in colors  # phase-shifter category colour drawn (currentColor resolved)
 
 
+# --- hierarchical schematic views (netlist `schematic: {views: true}`) --------------------------------------------
+# sha256 of json.dumps(build_schematic(template netlist)) before the views amendment (2026-12-10): the flat output
+# without the flag must stay byte-identical
+FLAT_TOY_SHA256 = "fb37d0d47a91ce639a0bc3e7ec0e2b4c7fe6eb94ed375524976cb771cf136685"
+
+
+def _views_nl() -> dict[str, Any]:
+    nl = _nl()
+    nl["schematic"] = {**(nl.get("schematic") or {}), "views": True}
+    return nl
+
+
+def _all_views(s: dict[str, Any]) -> list[tuple[str | None, dict[str, Any]]]:
+    return [(None, s)] + [(v["id"], v) for v in s["views"]]
+
+
+def test_schematic_flat_byte_identical_without_views() -> None:
+    import hashlib
+
+    sch = _mod("schematic")
+    flat = sch.build_schematic(_nl())
+    assert "views" not in flat and "title" not in flat
+    assert hashlib.sha256(json.dumps(flat).encode()).hexdigest() == FLAT_TOY_SHA256
+    nl = _nl()
+    nl["schematic"] = {**(nl.get("schematic") or {}), "views": False}
+    assert json.dumps(sch.build_schematic(nl)) == json.dumps(flat)
+
+
+def test_schematic_views_toy() -> None:
+    sch = _mod("schematic")
+    nl = _views_nl()
+    assert sch.validate_netlist(nl) == ([], [])
+    s = sch.build_schematic(nl)
+    assert s["title"] == "Toy transmitter"
+    assert [(v["id"], v["parent"]) for v in s["views"]] == [("src", None), ("mzm", None), ("out", None)]
+    blocks = {it["hier"]: it for it in s["items"] if it["kind"] == "block"}
+    assert set(blocks) == {"src", "mzm", "out"} and all(b["open"] == k for k, b in blocks.items())
+    assert blocks["mzm"]["comps"] == ["split", "ps_top", "ps_bot", "comb", "pad_top", "pad_bot", "drivers"]
+    assert not [it for it in s["items"] if it["kind"] == "device"]  # every toy instance sits in a block
+    # two block-to-block wires at the root (src -> mzm, mzm -> out); the via waveguide is the wire of src's view
+    assert sum(1 for it in s["items"] if it["kind"] == "wire") == 2
+    views = dict(_all_views(s))
+    assert [it["comps"] for it in views["src"]["items"] if it["kind"] == "wire" and it["comps"]] == [["wg_1"]]
+    ports = {(v, it["label"]) for v, vw in views.items() if v for it in vw["items"] if it["kind"] == "port"}
+    assert ports == {("src", "Modulator"), ("mzm", "Source"), ("mzm", "Output"), ("out", "Modulator")}
+    drawn = {x["id"] for x in nl["instances"] if x.get("schematic", True) and x["id"] != "wg_1"}
+    devs = [c for _v, vw in _all_views(s) for it in vw["items"] if it["kind"] == "device" for c in it["comps"]]
+    assert sorted(devs) == sorted(drawn)  # exactly one device item per drawn component
+    for _v, vw in _all_views(s):
+        x, y, w, h = vw["viewBox"]
+        assert 1 / 3 - 1e-6 <= w / h <= 3 + 1e-6, vw["viewBox"]
+        for it in vw["items"]:
+            assert all(sch.svg_issues(it[k]) == [] for k in ("draw", "hit", "highlight")), it
+            b = it["bbox"]
+            assert x <= b[0] <= b[2] <= x + w and y <= b[1] <= b[3] <= y + h, (it["kind"], b, vw["viewBox"])
+
+
+def test_schematic_views_merge_and_wrap() -> None:
+    """127-arm style: a splitter block, one block of N parallel lanes, a combiner block. The root merges the N
+    connections per block pair into one wire labelled xN; the lane view wraps into sub-columns to stay within 3:1."""
+    sch = _mod("schematic")
+    n = 64
+    nl: dict[str, Any] = {
+        "schema": "pic-netlist/2", "chip": {"id": "lanes_chip", "name": "Lanes"},
+        "categories": {"s": {"name": "Star", "color": "#40c4ff"}, "d": {"name": "Delay", "color": "#ffd740"},
+                       "wg": {"name": "Waveguide", "color": "#4dd0e1"}},
+        "blocks": [{"id": b, "name": nm, "source": "[assumed] test"}
+                   for b, nm in (("a", "Splitter"), ("lanes", "Lanes"), ("b", "Combiner"))],
+        "instances": [{"id": "sp", "name": "Splitter", "category": "s", "block": "a", "symbol": "splitter",
+                       "source": "[assumed] test"},
+                      {"id": "cb", "name": "Combiner", "category": "s", "block": "b", "symbol": "combiner",
+                       "source": "[assumed] test"}]
+        + [{"id": f"d{k}", "name": f"Delay {k}", "category": "d", "block": "lanes", "source": "[assumed] test"}
+           for k in range(n)]
+        + [{"id": f"w{k}", "name": f"Route {k}", "category": "wg", "block": "lanes", "schematic": False,
+            "source": "[assumed] test"} for k in range(n)],
+        "connections": [{"from": "sp", "to": f"d{k}", "via": f"w{k}", "source": "[assumed] test"} for k in range(n)]
+        + [{"from": f"d{k}", "to": "cb", "source": "[assumed] test"} for k in range(n)],
+        "schematic": {"dx": 130, "dy": 40, "views": True},
+    }
+    assert sch.validate_netlist(nl) == ([], [])
+    s = sch.build_schematic(nl)
+    wires = [it for it in s["items"] if it["kind"] == "wire"]
+    assert len(wires) == 2 and all(f">x{n}<" in it["draw"] for it in wires)
+    lanes = next(v for v in s["views"] if v["id"] == "lanes")
+    x, y, w, h = lanes["viewBox"]
+    assert 1 / 3 <= w / h <= 3, lanes["viewBox"]
+    xs = {it["bbox"][0] for it in lanes["items"] if it["kind"] == "device"}
+    assert len(xs) >= 2  # wrapped into sub-columns
+    assert sum(1 for it in lanes["items"] if it["kind"] == "wire" and it["comps"]) == n  # one tap per route
+    # parallel lanes as buses: per side one trunk plus one bus per sub-column (no comps); out taps have no via
+    plain = [it for it in lanes["items"] if it["kind"] == "wire" and not it["comps"]]
+    assert len(plain) in {n + 2 + 2 * mm for mm in range(2, 5)}, len(plain)
+    assert sum(1 for it in plain if f">x{n}<" in it["draw"]) == 2  # trunk labels
+    assert sch._wrap_words("Spiral row 1", 11) == ["Spiral row 1"]  # no orphan number line
+
+
+def _views_manifest(tmp: Path) -> tuple[Any, dict[str, Any]]:
+    import yaml
+
+    chip_dir = make_chip(tmp / "chip")
+    p = chip_dir / "netlist.yaml"
+    nl = yaml.safe_load(p.read_text())
+    nl["schematic"] = {**(nl.get("schematic") or {}), "views": True}
+    p.write_text(yaml.safe_dump(nl, sort_keys=False))
+    lvs = _mod("lvs_export")
+    st = lvs.LvsSettings(_mod("chipcfg").use(chip_dir))
+    lvs.export(st)
+    return st, json.loads(st.manifest.read_text())
+
+
+def test_lvs_views_export_and_strict_checks(tmp_path: Path) -> None:
+    import contextlib
+    import io
+
+    lvs = _mod("lvs_export")
+    st, m = _views_manifest(tmp_path)
+    s = m["schematic"]
+    assert list(s) == ["viewBox", "groups", "items", "title", "views"]
+    assert [list(v) for v in s["views"]] == [["id", "parent", "title", "viewBox", "groups", "items"]] * 3
+    assert {g["id"] for g in s["groups"]} == {"src", "mzm", "out"}
+    assert [g["id"] for g in s["views"][1]["groups"]] == ["mzm"]
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert lvs.check(st, None)
+    drawn = lvs.nl_drawn(st)
+    assert lvs.check_views(s, m["hierarchy"], m["components"], drawn) == []
+
+    def broken(edit: Any) -> str:
+        s2 = json.loads(json.dumps(s))
+        edit(s2)
+        return "\n".join(lvs.check_views(s2, m["hierarchy"], m["components"], drawn))
+
+    dev = next(it for it in s["views"][0]["items"] if it["kind"] == "device")
+    assert "2 device items" in broken(lambda x: x["views"][1]["items"].append(dev))
+    assert "without a device item" in broken(lambda x: x["views"][0]["items"].remove(
+        next(it for it in x["views"][0]["items"] if it["kind"] == "device")))
+    blk = next(i for i, it in enumerate(s["items"]) if it["kind"] == "block")
+    assert "comps differ" in broken(lambda x: x["items"][blk]["comps"].pop())
+    assert "not a view" in broken(lambda x: x["items"][blk].update(open="nowhere"))
+    assert "not a hierarchy node" in broken(lambda x: x["views"][0].update(id="ghost"))
+    assert "parent cycle" in broken(lambda x: [x["views"][0].update(parent="mzm"), x["views"][1].update(parent="src")])
+    assert "duplicate ids" in broken(lambda x: x["views"].append(x["views"][0]))
+    # block members by subsystem membership, not by hierarchy node ids: a component without its own hierarchy node
+    # still belongs to its subsystem's block
+    mzm_i = next(i for i, it in enumerate(s["items"]) if it["kind"] == "block" and it["hier"] == "mzm")
+    gone = s["items"][mzm_i]["comps"][0]
+    h2 = [h for h in m["hierarchy"] if h["id"] != gone]
+    assert lvs.check_views(s, h2, m["components"], drawn) == []
+    s3 = json.loads(json.dumps(s))
+    s3["items"][mzm_i]["comps"].remove(gone)
+    assert "comps differ" in "\n".join(lvs.check_views(s3, h2, m["components"], drawn))
+    # wire-only components (vias): exactly one comps-bearing item across all views
+    vias = lvs.nl_vias(st)
+    assert vias and lvs.check_views(s, m["hierarchy"], m["components"], drawn, vias) == []
+    via = sorted(vias)[0]
+
+    def via_items(x: dict[str, Any]) -> list[dict[str, Any]]:
+        return [it for v in [x, *x["views"]] for it in v["items"] if it["kind"] == "wire" and via in it["comps"]]
+
+    def drop_via(x: dict[str, Any]) -> None:
+        for it in via_items(x):
+            it["comps"] = []
+
+    def dup_via(x: dict[str, Any]) -> None:
+        x["items"].append(json.loads(json.dumps(via_items(x)[0])))
+
+    for edit in (drop_via, dup_via):
+        s4 = json.loads(json.dumps(s))
+        edit(s4)
+        assert "wire-only components" in "\n".join(lvs.check_views(s4, m["hierarchy"], m["components"], drawn, vias))
+    # the same through the manifest file: check() fails
+    s["views"][1]["items"].append(dev)
+    st.manifest.write_text(json.dumps(m))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert not lvs.check(st, None, write=False)
+    assert "2 device items" in out.getvalue()
+
+
+def test_lvs_generated_at_revision_suffix() -> None:
+    """generatedAt from published_gds_name: `_YYYYMMDD.gds` or `_YYYYMMDDr<N>.gds` with N >= 1, as publish stage."""
+    lvs = _mod("lvs_export")
+    st = lvs.LvsSettings.__new__(lvs.LvsSettings)
+    st.date, st.provenance = None, {}
+    for name, ok in (("x_layout_20261210.gds", True), ("x_layout_20261210r2.gds", True),
+                     ("x_layout_20261210r12.gds", True), ("x_layout_20261210r0.gds", False),
+                     ("x_layout_20261210r01.gds", False)):
+        st.gds_file = name
+        try:
+            assert st.generated_at() == "2026-12-10"
+            assert ok, name
+        except KeyError:
+            assert not ok, name
+
+
+def test_publish_stage_revision_suffix(tmp_path: Path) -> None:
+    import yaml
+
+    chip_dir = make_chip(tmp_path / "chip")
+    for name, key, ext in (("lvs.yaml", "published_gds_name", "gds"), ("lyp.yaml", "hf_name", "lyp")):
+        p = chip_dir / "config" / name
+        d = yaml.safe_load(p.read_text())
+        d[key] = f"toy_tx_layout_20260101r2.{ext}"
+        p.write_text(yaml.safe_dump(d, sort_keys=False))
+    for mod in ("pic_layouts.harness.lvs_export", "pic_layouts.harness.lyp"):
+        r = _cli(mod, "--chip", str(chip_dir))
+        assert r.returncode == 0, r.stdout + r.stderr
+    m = json.loads((chip_dir / "outputs" / "lvs" / "toy_tx.lvs.json").read_text())
+    assert m["provenance"]["generatedAt"] == "2026-01-01" and m["design"]["gdsFile"] == "toy_tx_layout_20260101r2.gds"
+    r = _cli("pic_layouts.harness.publish", "--chip", str(chip_dir), "stage", "--date", "2026-01-01")
+    assert r.returncode == 0, r.stdout + r.stderr
+    rec = json.loads((chip_dir / "outputs" / "publish" / "publish.json").read_text())
+    assert sorted(f["name"] for f in rec["files"]) == ["toy_tx_layout_20260101r2.gds",
+                                                       "toy_tx_layout_20260101r2.lvs.json",
+                                                       "toy_tx_layout_20260101r2.lyp"]
+    r = _cli("pic_layouts.harness.publish", "--chip", str(chip_dir), "stage", "--date", "2026-01-02")
+    assert r.returncode != 0 and "r<N>" in r.stdout + r.stderr
+
+
 # --- negative-test helper and chip runner -------------------------------------------------------------------------
 
 

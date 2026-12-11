@@ -149,6 +149,18 @@ strict findings as warnings (legacy builds only), `--check` verifies without wri
 `provenance.generated_at`, else the date in `published_gds_name`; never today, so reruns are byte-identical. Target:
 every drawn instance `exact`; `alias` only with a note; `geometry` (picture box IoU) a fallback. Look at the schematic
 in the report and in gdsjam. Net names come from NET_LABEL texts on metal.
+Hierarchical schematic: set netlist `schematic: {views: true}` (in the generator for generated netlists) when the chip
+has more than about 60 drawn instances or the flat schematic is beyond 1:3 (the flat AWG view was 1:13.6). The export
+then writes a root view of block boxes (wires merged per block pair, `xN`) and one view per block with boundary ports;
+strict checks: one `device` item per drawn component across all views, block comps equal to their members, `open`
+targets exist, view ids are hierarchy nodes, parents form a tree. Render every view and look at each:
+`schematic <netlist> --png <out.png>` writes `<out>.png` (root) and `<out>.<block id>.png`; add `--pane` for
+`<out>[.<id>].pane.png` at exactly the gdsjam pane fit (540 x 250 css px), and read the printed per-view fit lines
+(viewBox, w:h, fit scale, main and secondary px; target >= 9 and >= 7 px). Look at the pane PNGs, not only the large
+ones: give long block names a `short:` label (full name stays the hover title). A long stack of parallel lanes is
+drawn with buses (trunk, one bus per sub-column, taps) and wraps into separate sub-column groups; check that each
+group reads as parallel, not as a series chain. A view still beyond 3:1 is padded and should be split into child
+blocks instead.
 
 ### i. Previews and chip.yaml
 `lyp --chip <dir>` writes, `--check` verifies the file against the config without rewriting it (KLayout round
@@ -170,7 +182,9 @@ pilots came back with real errors.
 
 ### k. Publish and gdsjam examples PR
 Names: `<slug>_layout_<YYYYMMDD>.{gds,lvs.json,lyp}` (`lvs.yaml` `published_gds_name`, `lyp.yaml` `hf_name`; the
-manifest's `design.gdsFile` must name the GDS). `publish --chip <dir> stage --date YYYY-MM-DD` (lyp.yaml required;
+manifest's `design.gdsFile` must name the GDS). A changed file set republished on a day already used carries a
+revision suffix on all three names, `<slug>_layout_<YYYYMMDD>r<N>` (N = 2, 3, ...); names already on Hugging Face or in
+a gdsjam release are never overwritten. `publish --chip <dir> stage --date YYYY-MM-DD` (lyp.yaml required;
 the names must carry that date) copies the three files to `outputs/publish/` and records size, sha256 and source;
 upload with the printed `hf upload` command after the coordinator's acceptance and the owner's go; then `publish
 --chip <dir> verify` (fails when the build changed since staging; each resolve URL: HTTP 200, same size, same sha256;

@@ -1,9 +1,12 @@
 """Stage and verify the published files of a chip: `<base>.gds`, `<base>.lvs.json`, `<base>.lyp` on the Hugging Face
-dataset `jwt625/gdsii`, with `<base>` = lvs.yaml `published_gds_name` without `.gds` (`<slug>_layout_<YYYYMMDD>`).
+dataset `jwt625/gdsii`, with `<base>` = lvs.yaml `published_gds_name` without `.gds` (`<slug>_layout_<YYYYMMDD>`, or
+`<slug>_layout_<YYYYMMDD>r<N>` for revision N of a changed file set published again on a day already used: names
+already on Hugging Face and in gdsjam releases are never overwritten).
 
     stage --date YYYY-MM-DD
             the publish date names the files: lvs.yaml published_gds_name, lyp.yaml hf_name and the manifest's
-            design.gdsFile must all carry `_<YYYYMMDD>` of that date (set them and re-export when the date moves). Copies
+            design.gdsFile must all end in `_<YYYYMMDD>` or `_<YYYYMMDD>r<N>` of that date (set them and re-export
+            when the date moves). Copies
             the GDS (lvs.yaml gds), the LVS manifest and the .lyp (lyp.yaml output; lyp.yaml and hf_name are required)
             to outputs/publish/ under the published names and writes outputs/publish/publish.json (name, bytes, sha256,
             source path, resolve URL). Prints the upload command; uploads nothing.
@@ -71,9 +74,10 @@ def stage(cfg: ChipConfig, date: str) -> dict[str, Any]:
         raise ValueError(f"--date {date!r} is not an ISO date")
     base, src = sources(cfg)
     stamp = date.replace("-", "")
-    if not base.endswith(f"_{stamp}"):
-        raise ValueError(f"publish date {date}: published_gds_name / hf_name base {base!r} does not end in _{stamp}; "
-                         "set lvs.yaml published_gds_name and lyp.yaml hf_name to that date and re-export")
+    if not re.search(rf"_{stamp}(r[1-9]\d*)?$", base):
+        raise ValueError(f"publish date {date}: published_gds_name / hf_name base {base!r} does not end in _{stamp} "
+                         f"or _{stamp}r<N>; set lvs.yaml published_gds_name and lyp.yaml hf_name to that date and "
+                         "re-export")
     m = json.loads(src[".lvs.json"].read_text(encoding="utf-8"))
     if m["design"]["gdsFile"] != f"{base}.gds":
         raise ValueError(f"manifest design.gdsFile {m['design']['gdsFile']!r} != {base}.gds: re-export the manifest")

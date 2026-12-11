@@ -55,7 +55,7 @@ def main() -> int:
         "blocks": [{"id": "star_in", "name": "Input star coupler", "color": "#40c4ff",
                     "desc": "single input waveguide into a 1 x 127 slab star coupler",
                     "source": "[paper: p.2 Fig. 2; p.3 single optical input]", "gds_path": ["/star_in"]}]
-        + [{"id": f"row{r:02d}", "name": f"Arrayed waveguides, spiral row {r}",
+        + [{"id": f"row{r:02d}", "name": f"Arrayed waveguides, spiral row {r}", "short": f"Spiral row {r}",
             "color": "#ffd740",
             "desc": (f"{sum(1 for a in arms if a['row'] == r)} arms with their delay spirals; row {r} of 11 counted "
                      "from the top of the picture"),
@@ -64,7 +64,8 @@ def main() -> int:
         + [{"id": "star_out", "name": "Output star coupler", "color": "#40c4ff",
             "desc": "127 x 51 slab star coupler with 51 output waveguides",
             "source": "[paper: p.2 Fig. 2; p.3 51 photodiodes]", "gds_path": ["/star_out"]},
-           {"id": "pd_bus", "name": "Output waveguides to the photodiode sites", "color": "#4dd0e1",
+           {"id": "pd_bus", "name": "Output waveguides to the photodiode sites", "short": "Output waveguides",
+            "color": "#4dd0e1",
             "desc": ("51 waveguides from the output star coupler down the output fan, west along the output bus and "
                      "down to the 51 photodiode sites near the bottom edge of the die"),
             "source": "[paper: p.3 51 photodiodes] [measured: output fan, bus band and site row, Fig. 8 p.5] "
@@ -73,7 +74,8 @@ def main() -> int:
            {"id": "logos", "name": "Logos", "color": "#05bcc3",
             "desc": "four logos below the spiral rows, rebuilt shape by shape from the picture",
             "source": "[measured: Fig. 8 p.5]", "gds_path": ["/logos"]},
-           {"id": "active", "name": "Active devices (described, not drawn)", "color": "#b388ff",
+           {"id": "active", "name": "Active devices (described, not drawn)", "short": "Active devices",
+            "color": "#b388ff",
             "desc": f"described in the paper; {NOT_ON_WAFER}",
             "source": "[paper: p.3; p.4 Section IV-B]"}],
         "instances": [],
@@ -83,7 +85,7 @@ def main() -> int:
                      "source": "[paper: p.3 \"we chose 127 waveguides\"] one delay spiral per arm"},
             "photodiodes": {"count": plan.N_OUT, "category": "pd", "source": "[paper: p.3 integrated PDs (51)]"},
         },
-        "schematic": {"dx": 130, "dy": 40, "block_frames": True, "title": True},
+        "schematic": {"dx": 130, "dy": 40, "block_frames": True, "title": True, "views": True},
     }
     inst = nl["instances"]
     conns = nl["connections"]
