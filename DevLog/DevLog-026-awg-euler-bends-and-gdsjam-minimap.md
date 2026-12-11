@@ -51,7 +51,7 @@ Created 2026-12-10. Decision range reserved: D1340-D1359.
 - [x] Coordinator view of the zoomed geometry (D1344) (2026-12-10)
 - [x] Stream I r4: S-bend offsets, larger PD radius, staged (D1345, D1346) (2026-12-10)
 - [x] Owner review of the r2 | r3 | r4 comparison ("Great. release r4") (2026-12-10)
-- [ ] HF upload r4 + verify; atlas r4 commit + deploy check; gdsjam examples entry to r4 on main
+- [x] HF upload r4 + verify; atlas r4 commit + deploy check; gdsjam examples entry to r4 on main (D1347) (2026-12-10)
 - [x] Stream J: gdsjam minimap docked by default, merged to main (no release) (D1343) (2026-12-10)
 - [x] Skill and memory: bend rule recorded (D1342) (2026-12-10)
 
@@ -62,3 +62,4 @@ Created 2026-12-10. Decision range reserved: D1340-D1359.
 - 2026-12-10: stream I done (D1344); release held for the owner's answer on corner radius.
 - 2026-12-10: owner reviewed the comparison; r4 requested (D1345); agent resumed.
 - 2026-12-10: r4 staged and viewed (D1346); comparison table sent to the owner.
+- 2026-12-10: r4 released (D1347): atlas 1db24e5 deployed (first try), live pic_layouts.json names r4, headless load of the live Chips tab shows LVS 439/441 and the root view; jwt625/gdsjam#87 merged (2a4e71c, CI green), no gdsjam release (web-v0.3.8 still latest; the gallery entry and the docked minimap go live with the next one).
