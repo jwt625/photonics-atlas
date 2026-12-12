@@ -1,0 +1,31 @@
+# Audit patch lit_562 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_562-audit.md).
+# kharel2016: 0 rows (confirmed). puttnam2022: 0 rows (confirmed).
+# dutt2015: 13 metrics ok; 2 components ok.
+# yamada1998: 9 metrics: 8 ok / 1 imprecise (Fig. 2 minimum re-read); 2 components ok (both kept).
+# karim2000: 11 metrics ok; 3 components ok; 1 miss added (Fig. 3 threshold at 85 C).
+# After the patch: 7 components, 34 metrics.
+metrics:
+  cmp_lit_yamada1998_gain_equalizer-m7:
+    value: '2.3'
+    wavelength_nm: '1607'
+    notes: Read off the Fig. 2 'Gain equalizer' curve at its minimum (centre of the plotted line, flat between about 1603
+      and 1611 nm); reading uncertainty about +/- 0.2 dB and +/- 3 nm.
+    why: 'Fig. 2 re-read (p.2 render, axis ticks 1520-1630 nm and 0-30 dB located in pixels): the thick equalizer line is
+      centred at about 2.25-2.3 dB between about 1603 and 1611 nm, lowest near 1607 nm; the batch value 2.5 dB at 1606 nm
+      sits at the top edge of the stated uncertainty'
+add_metrics:
+- metric_id: cmp_lit_karim2000_vcsel_family-m8
+  component_id: cmp_lit_karim2000_vcsel_family
+  parameter: threshold_ma
+  value: '4.3'
+  unit: mA
+  qualifier: approx
+  temperature_k: '358.15'
+  condition: CW, 85 C ambient (highest curve temperature of the L-I family); device size not stated
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3
+  notes: Read off the Fig. 3 85 C L-I curve at the onset of the steep rise (about 0.003 mW below threshold); reading uncertainty
+    about +/- 0.2 mA. The same family runs from 10 C to 85 C on one unnamed device.
+  why: 'miss: Fig. 3 (p.2) plots CW L-I curves of one device from 10 C to 85 C; the threshold at the record 85 C operating
+    point is the paper''s headline condition and is readable (kink near 4.3 mA, digitized from the figure image); lower-temperature
+    thresholds of the same curves are not added (the 20 C and best thresholds are already in printed form)'

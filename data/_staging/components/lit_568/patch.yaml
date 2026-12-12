@@ -1,0 +1,78 @@
+# Audit patch lit_568 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_568-audit.md).
+# xu2019e: 27 metrics: 21 ok / 6 imprecise / 0 wrong; 5 components: 2 ok / 3 imprecise.
+# komljenovic2018a: 12 metrics ok; 2 components ok. aihara2019: 24 metrics ok; 4 components: 2 ok / 2 imprecise.
+# kohno2019: 15 metrics ok; 3 components ok. No misses. After the patch: 14 components, 78 metrics.
+components:
+  cmp_lit_xu2019e_input_gc:
+    test_structure: 'true'
+    why: 'p.12: the grating-coupler loss ("approximately 6 dB/facet") was "measured in other reference devices", not on the
+      OPA chip; the curved-array row of the same paper already carries test_structure true for its reference device'
+  cmp_lit_xu2019e_mmi_stage:
+    test_structure: 'true'
+    why: 'p.12: the 0.4 dB/stage MMI value was "measured in other reference devices", not on the OPA chip'
+  cmp_lit_xu2019e_si_wg:
+    test_structure: 'true'
+    why: 'p.12: the 3 dB/cm waveguide loss was "measured in other reference devices", not on the OPA chip'
+  cmp_lit_aihara2019_siox_ssc:
+    platform: silica
+    notes: 'Fab org_ntt: first-person fabrication (''To fabricate the BH ... we used direct wafer bonding and regrowth by
+      metalorganic vapor phase epitaxy'', p.1) with all authors at NTT Device Technology Labs, NTT Corporation (p.1).
+      Platform silica: the fiber-facing layer is the SiOx waveguide, formed in the back-end process the paper takes from
+      its ref. 5 (silica-based optical devices, p.6); unlike silicon-rich oxide cores, no higher index is stated. SiOx index
+      and dimensions not printed. Designed for low loss to a single-mode high-numerical-aperture fiber (HNAF) (p.4).'
+    why: 'p.6 Sec. 3: "the SiOx waveguide coupled with the Si taper was formed in the back-end process [5]", ref. 5 being
+      the silica-based device integration of the same lab; a SiOx (silicon oxide) core with no stated silicon-rich index is a
+      silica waveguide, as for the merged rows of that NTT SiOx technology (silica); the silicon-rich SiOx coupler used as
+      the reason for other had a stated index near 1.6'
+  cmp_lit_aihara2019_siox_wg:
+    platform: silica
+    notes: 'Fab org_ntt: first-person fabrication (''To fabricate the BH ... we used direct wafer bonding and regrowth by
+      metalorganic vapor phase epitaxy'', p.1) with all authors at NTT Device Technology Labs, NTT Corporation (p.1).
+      Platform silica: SiOx waveguide from the back-end process the paper takes from its ref. 5 (silica-based optical
+      devices, p.6); index not printed. Only calculated substrate leakage is reported. The paper also prints 2 dB/mm (20
+      dB/cm) for a 1 um BOX, a design that was not fabricated (it chose 2 um BOX for this reason, p.7).'
+    why: 'p.6 Sec. 3: the SiOx waveguide is the silica-based back-end waveguide of ref. 5; same reasoning as the SiOx
+      spot-size converter row'
+metrics:
+  cmp_lit_xu2019e_opa16_cwa_cavity-m1:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'Printed ''-32 deg ~ 32 deg'' (p.1, p.12) and about 64 deg in Fig. 12(d). Wavelength not printed for the
+      beam-steering measurement; 1550 nm inferred: design wavelength of the chip (half wavelength 0.775 um, p.4); the
+      crosstalk of the reference device is printed at 1550 nm (p.12).'
+    why: 'p.12-13: the far-field experiment states no wavelength, while the device is designed for 1550 nm (p.4) and the
+      loss rows of this paper already carry 1550 nm inferred; the operating band is stated, so the wavelength is entered as
+      inferred rather than left empty'
+  cmp_lit_xu2019e_opa16_cwa_cavity-m2:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'The paper calls it the far-field addressability (p.1). Wavelength not printed for the measurement; 1550 nm
+      inferred from the design wavelength (half wavelength 0.775 um, p.4).'
+    why: 'p.13: no wavelength with the measured FWHM; the device operating band is stated (p.4), so 1550 nm inferred'
+  cmp_lit_xu2019e_opa16_cwa_cavity-m3:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'Fig. 12(a) label of the numerical-simulation curve. Wavelength not printed with it; 1550 nm inferred (the
+      simulations of the paper use 1.55 um by default, p.5).'
+    why: 'p.13 Fig. 12(a): theoretical prediction with no wavelength; p.5 Sec. 3 sets 1.55 um as the default simulation
+      wavelength, so 1550 nm inferred'
+  cmp_lit_xu2019e_opa16_cwa_cavity-m4:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'Printed ''worst-case noise suppression ratio of 9.37 dB''; Fig. 12(e) plots it as a negative dB value. Wavelength
+      not printed for the measurement; 1550 nm inferred from the design wavelength (half wavelength 0.775 um, p.4).'
+    why: 'p.13: no wavelength with the measured suppression ratio; the device operating band is stated (p.4), so 1550 nm
+      inferred'
+  cmp_lit_xu2019e_opa16_cwa_cavity-m5:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'Read off the Fig. 12(e) median line at about -10.5 dB; reading uncertainty about +/- 0.2 dB. Wavelength not
+      printed for the measurement; 1550 nm inferred from the design wavelength (half wavelength 0.775 um, p.4).'
+    why: 'p.13 Fig. 12(e): no wavelength for the measurement; the device operating band is stated (p.4), so 1550 nm
+      inferred'
+  cmp_lit_xu2019e_opa16_cwa_cavity-m6:
+    wavelength_nm: '1550'
+    notes: 'Printed ''The noise crosstalk level is around -12 dB'' (simulation, Sec. 3.2); the simulations of Sec. 3 run at
+      1.55 um unless stated otherwise (''By default, the simulation wavelength is 1.55 um'', p.5).'
+    why: 'p.5 Sec. 3 states 1.55 um as the default simulation wavelength for the section that holds the Fig. 9 simulation
+      (p.10), so the wavelength is stated, not inferred'

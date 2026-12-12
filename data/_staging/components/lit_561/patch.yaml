@@ -1,0 +1,72 @@
+# Audit patch lit_561 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_561-audit.md).
+# xue2021a: 13 metrics: 8 ok / 5 imprecise (4 unit-rescale bases, 1 figure reading in notes) / 0 wrong; 2 components ok;
+#   1 miss added (slab thickness from the printed film and etch depth).
+# levy1996: 12 metrics: 8 ok / 4 imprecise (unit-rescale bases) / 0 wrong; 1 component ok.
+# chembo2013, haus1998: 0 rows (confirmed).
+# After the patch: 3 components, 26 metrics.
+metrics:
+  cmp_lit_xue2021a_ppln_spdc_waveguide-m2:
+    basis: derived
+    notes: Printed as 4 uW; uW -> mW. SH wavelength is half the printed 1471.52 nm fundamental (the paper sets the SPDC pump
+      at 735.76 nm from this test). Measured value; whether it is on-chip or after the output optics is not stated.
+    why: 'p.5 Sec. III prints ''a maximum SHG light power of 4 uW''; the stored 0.004 mW is a prefix rescale of the printed
+      number and the paper prints no mW form, so the basis is derived with the printed value in notes (atlas unit-conversion
+      convention, as for other uW / nW output-power rows)'
+  cmp_lit_xue2021a_ppln_spdc_waveguide-m4:
+    locator: p.4 Sec. II; p.17 Fig. 1(b)
+    notes: Printed 'about -60 fs2/mm' at the 1475 nm working wavelength (p.4), the same value used as the input of the calculated
+      SPDC spectrum (p.13); 1 fs2/mm = 1 ps2/km, so the number is unchanged. The Fig. 1(b) red trace reads about -50 fs2/mm
+      at 1475 nm (reading +/- 5), crossing zero near 1300 nm; the printed value is kept.
+    why: 'p.17 Fig. 1(b) render re-read by pixel calibration (y ticks 50 / 0 / -50 at 21-22 px per 50 fs2/mm, x ticks 1200
+      / 1600 nm; blue bulk curve crosses zero at about 1928 nm, matching the printed 1.92 um): the red LNOI trace sits at
+      about -52 fs2/mm at 1475 nm, not -25 to -35 as the staged note says, so the figure is close to the printed -60; locator
+      gets the page of the figure'
+  cmp_lit_xue2021a_ppln_spdc_waveguide-m6:
+    basis: derived
+    notes: Printed 6 mm (poling region); mm -> um. Design length of the poled section; chip about 8 mm long.
+    why: 'p.5 Sec. II prints ''the poling region length is 6 mm''; the stored 6000 um is a unit rescale and the paper prints
+      no um form, so derived with the printed value in notes'
+  cmp_lit_xue2021a_ppln_spdc_waveguide-m7:
+    basis: derived
+    notes: Printed w = 1.4 um (Fig. 1(a) caption) and 1.4 um at the taper start (p.5); um -> nm. Design width; no SEM value
+      is given.
+    why: 'p.5 Sec. II and p.17 Fig. 1(a) caption print 1.4 um only; the stored 1400 nm is a unit rescale, so derived with the
+      printed value in notes'
+  cmp_lit_xue2021a_output_taper_fiber_coupling-m2:
+    basis: derived
+    notes: Printed 4.5 um; um -> nm. Design width at the output port; taper length not stated.
+    why: 'p.5 Sec. II prints ''linearly tapered from 1.4 um to 4.5 um at the output port''; the stored 4500 nm is a unit rescale,
+      so derived with the printed value in notes'
+  cmp_lit_levy1996_biyig_isolator_smco_7p5um-m8:
+    basis: derived
+    notes: Printed 3.5 mm; mm -> um. Sample cut to this length for 45 deg Faraday rotation.
+    why: 'p.1 prints ''cut to a length of 3.5 mm''; the stored 3500 um is a unit rescale, so derived with the printed value
+      in notes'
+  cmp_lit_levy1996_biyig_isolator_smco_7p5um-m9:
+    basis: derived
+    notes: Printed 9 um; um -> nm. Design ridge width.
+    why: 'p.1 prints ''Ridge waveguides, 9 um wide''; the stored 9000 nm is a unit rescale, so derived with the printed value
+      in notes'
+  cmp_lit_levy1996_biyig_isolator_smco_7p5um-m10:
+    basis: derived
+    notes: Printed 0.5 um ridge height; um -> nm. Ridge formed by selective wet etching of an implanted region, so the ridge
+      height is the etch depth.
+    why: 'p.1 prints ''0.5 um high''; the stored 500 nm is a unit rescale, so derived with the printed value in notes'
+  cmp_lit_levy1996_biyig_isolator_smco_7p5um-m11:
+    basis: derived
+    notes: Printed 'approximately 3.5 um' per epilayer; um -> nm. The waveguide core is the top layer of the three.
+    why: 'p.1 prints ''Each layer is approximately 3.5 um thick''; the stored 3500 nm is a unit rescale, so derived with the
+      printed value in notes'
+add_metrics:
+- metric_id: cmp_lit_xue2021a_ppln_spdc_waveguide-m12
+  component_id: cmp_lit_xue2021a_ppln_spdc_waveguide
+  parameter: slab_thickness_nm
+  value: '250'
+  unit: nm
+  condition: remaining LN slab beside the ridge
+  basis: derived
+  locator: p.5 Sec. II; p.17 Fig. 1(a)
+  notes: 600 nm film minus 350 nm etch (h2 - h1 in Fig. 1(a)); not printed as a number.
+  why: 'miss: p.5 prints the 600 nm LN film and the 350 nm ICP etch, and the Fig. 1(a) cross-section draws h2 (film) and h1
+    (etch) on a rib with a remaining slab; the rib layout needs the slab, entered derived as for the other rib designs
+    distilled in this round'

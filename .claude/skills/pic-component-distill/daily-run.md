@@ -52,6 +52,10 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 - IEEE `--max` is capped at 30 per launch (session cap). More rows (a held backlog day): launch twice in one tmux
   session, `--paper-ids <first 30>` then, after `sleep 900`, `--paper-ids <rest>`; the saved cookies carry the
   sign-in to the second launch (day 218: 27 + 30, no sign-in).
+- Reading the IEEE log for sign-ins: `restored N saved cookies` followed by a failed `access` probe and then
+  `access after sign-in wait ... ok True` means the owner signed in during the wait; never report it as "cookies
+  reused, no sign-in" (owner 2026-12-11, day 228: "i signed in ieee right after you loaded the page"). Only an `access`
+  probe that is `ok True` on the first try, with no sign-in wait line, means the cookies carried the session.
 - IEEE crash on the first home-page `goto` (`net::ERR_ABORTED; maybe frame was detached`, day 203) is transient:
   relaunch the same command once; it found institutional access 12 s later.
 - Progress: `grep -c "\] ok" logs/lit_bench_dN_ieee_*.log`; `cat logs/lit_optica_oa_dN_2*.log`. Wait with a
@@ -72,7 +76,9 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
    DevLogs, so take a free gap, never a used id: list the gaps with
    `grep -ho '^| D[0-9]*' DevLog/*.md | sed 's/| D//' | sort -n | uniq | awk 'NR>1 && $1-p>1 {print p+1"-"$1-1} {p=$1}'`
    and check a candidate is referenced nowhere (`grep -rlw D9xx DevLog .claude config scripts`). D883-D899 and D915-D917
-   were used on day 218; free after that: D918, D935-D949, D976-D979, D1045-D1099 (D1200+ belongs to DevLog-019).
+   were used on day 218. Gaps in D1200-D1379 are reserved blocks of DevLog-019 to DevLog-027 (each DevLog states its
+   range in its header), not free ids. Day 228 used the last low gap D1196-D1199 and opened D1380-D1399 for the
+   lit stream (D1380-D1390 used); continue there, then take the next block above the highest reserved range.
    Combine audit rulings of several batches into one decision row when ids are short (day 218: 3-6 batches per row).
 4. Backup and side batches: `zip -qr $S/components_before_lit<NN>_$TS.zip data/components`;
    `uv run python $SK/scripts/write_header_batches.py $S/batches_dN.json <next hNN>` (next hNN:
@@ -103,7 +109,9 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 10. DevLogs: DevLog-007 (decisions, progress, session close), DevLog-019 (day line, wrong benchmark-list resolutions),
     DevLog-003 (supply decision), DevLog-011 (people decision).
 11. Commit and push: `git add -A DevLog app/static data scripts references` (never `logs/`, PDFs, `text.md`,
-    figures: check `git diff --cached --name-only`), one line:
+    figures: check `git diff --cached --name-only`). When `git status` shows another session's uncommitted work
+    (day 228: a layout DevLog, `pic_layouts/chips/*`, `app/static/pic_layouts/*`, another skill), add only the day's
+    own files by path and leave theirs unstaged; never `git add -N` a whole folder. One line:
     `Bench day N: <K> lit papers cached and ingested (lit_AA-lit_BB, headers lit_hX-hY, supply lit_P-Q; DAAA-DBBB), components C / metrics M`.
     After the push, watch the "Deploy to GitHub Pages" run (`gh run list --limit 3`, then wait in the background
     until it completes) and report its result; the day is not done while the deploy is red (owner 2026-12-10: day 227

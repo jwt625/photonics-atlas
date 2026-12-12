@@ -1,0 +1,47 @@
+# Audit patch lit_567 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_567-audit.md).
+# todaro2021: 10 metrics ok; 1 component ok. sharma2020: 0 rows (confirmed).
+# takagi1992: 81 metrics ok; 12 components: 11 ok / 1 imprecise (UA notes).
+# zadka2018: 18 metrics: 16 ok / 2 imprecise (divergence level); 2 components ok.
+# dainesi2000: 13 metrics: 12 ok / 1 imprecise (Vpi condition and notes); 4 components ok; 7 attributes ok.
+# No misses. After the patch: 19 components, 122 metrics, 7 attributes.
+components:
+  cmp_lit_takagi1992_dc_ua:
+    notes: "Wavelength-flattened 50 % coupler design the authors proposed earlier (refs. [12], [13]); fabricated for L =
+      0.6, 0.9, 1.2 and 1.5 mm (Fig. 3(b)). The 50 % +/- 5 % flattened coupling ratio at L = 0.9 mm (over 1.3-1.6 um in
+      the text, 1.3-1.55 um in the Fig. 3(b) caption, p.6) is credited in the caption to the authors' earlier papers
+      (refs. [12], [13]): not entered. Which L the 0.7 dB loss refers to is not stated. Fabricated gap 3.0 um vs 3.5 um in
+      the BPM design (fabrication error, p.6). Input / output S-bends of 50 mm radius; Ls = 1.2 mm. TE-TM coupling-ratio
+      difference below 0.5 % for the couplers (p.10; no registry parameter). Fab: 'We fabricated four types of
+      waveguide-type directional coupler' (p.5), all authors at NTT Opto-electronics Laboratories (p.1)."
+    why: "p.6 render: body text 'coupling ratios of 50% +/-5% over the wide range of 1.3 um-1.6 um were obtained at L =
+      0.9 mm' and Fig. 3(b) caption '50% +/- 5% flattened over the range of 1.3 um-1.55 um [12], [13]'; the old note
+      described a text-extraction artifact (+/- 3 %) as if it were a second printed value, and missed the 1.6 / 1.55 um
+      range difference"
+metrics:
+  cmp_lit_dainesi2000_mod_mzi-m1:
+    condition: forward voltage drop at the 102 mA injection current that gives a pi phase shift through the
+      plasma-dispersion effect; one arm driven (no push-pull); current drive, Fig. 4 shows a 100 mA, 15 kHz square-wave
+      drive
+    notes: "Printed as the voltage drop needed to inject the 102 mA (p.3). The 102 mA pi
+      current is the one the paper uses for its measured plasma-dispersion efficiency (8.83 pi A^-1 mm^-1, Eq. (5)); the
+      slower thermo-optic phase shift of about 0.5 pi of opposite sign at the same drive (Fig. 4) is told apart by its
+      rise time and is not part of this pi. Current-driven forward-biased device. Measurement wavelength not printed."
+    why: "p.3: 'The injected current for a pi phase shift was 102 mA which yields to a measured plasma dispersion effect
+      efficiency', 'In the same Fig. 4 a 0.5-pi phase shift due to the thermooptic effect is observable', 'The voltage drop
+      necessary to inject the 102 mA mentioned above is 2.06 V'; the old note said the thermo-optic counter-shift was not
+      removed, but the pi refers to the plasma-dispersion part; the condition tied the 102 mA to the Fig. 4 drive, which
+      is 100 mA (caption)"
+  cmp_lit_zadka2018_grating_apodized-m1:
+    condition: far-field divergence along theta (grating axis); the width arrows in Fig. 4(c) sit at about half of the
+      peak (FWHM reading); the level is not stated in the text
+    notes: "Printed 0.089 deg, 'diffraction limited' (p.1, p.5-6; Fig. 4(c) p.5). The Fig. 4(c) arrows marking the
+      0.089 deg width are drawn at about 0.48 relative intensity (p.5 render, +/- 0.03). No wavelength printed."
+    why: "p.5 Fig. 4(c) render: arrows at y = 923 px on an axis with 1.0 at 802 px and 0.0 at 1035 px, about 0.48 of the
+      peak; tells users the printed width is a half-maximum width, not 1/e2"
+  cmp_lit_zadka2018_grating_constant-m1:
+    condition: far-field divergence along theta (grating axis); the width arrows in Fig. 4(a) sit at about half of the
+      peak (FWHM reading); the level is not stated in the text
+    notes: "Printed 0.096 deg (p.6; Fig. 4(a) p.5). The Fig. 4(a) arrows marking the 0.096 deg width are drawn at about
+      0.50 relative intensity (p.5 render, +/- 0.03). No wavelength printed."
+    why: "p.5 Fig. 4(a) render: arrows at y = 593 px on an axis with 1.0 at 477 px and 0.0 at 711 px, about 0.50 of the
+      peak; same reading as the apodized grating"

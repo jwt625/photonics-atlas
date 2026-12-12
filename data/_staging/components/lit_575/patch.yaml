@@ -1,0 +1,159 @@
+# Audit patch lit_575 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_575-audit.md).
+# shin2018: 17 metrics ok; 1 component ok.
+# khan2020: 29 metrics: 20 ok / 8 imprecise / 1 wrong (deleted); 4 components: 2 ok / 2 imprecise; 3 misses added.
+# zhang2017h: 41 metrics ok; 7 components: 3 ok / 4 imprecise.
+# hammond2022a: 21 metrics: 15 ok / 6 imprecise; 6 components ok.
+# Batch: 108 metrics: 93 ok / 14 imprecise / 1 wrong; 18 components: 12 ok / 6 imprecise; 3 misses added.
+# After the patch: 18 components, 110 metrics.
+components:
+  cmp_lit_khan2020_capped_fiber_taper_coupler:
+    notes: 'Values from the arXiv v1 preprint (2020-01-21) of the APL Photonics paper. Fab is borderline: the capped-fiber
+      process is described in the first person (''In this work we extend this fabrication'', p.3) and all authors are at
+      NIST; SiN deposition and chip processing are passive with no site named. The conventional taper gives the larger bandwidth
+      but is more sensitive to alignment than the fork (p.1, p.3). The fabricated taper coupler is drawn with the same dimensions
+      as the EME simulation geometry (0.3 um tip, 300 um length, 1.5 um end; Fig. 2(a), p.3: the couplers used in this report).'
+    why: 'p.3 Fig. 2(a) labels 0.3 um / 300 um / 1.5 um for the taper coupler "used in this report" (p.3 text); the note said
+      the fabricated dimensions were not stated'
+  cmp_lit_khan2020_sin_ring_r250:
+    notes: 'Values from the arXiv v1 preprint (2020-01-21) of the APL Photonics paper. Used to extract propagation loss (curve
+      on the SiN waveguide row). Fab empty (passive deposition statement). The paper states an extinction ratio of more than
+      30 dB (p.4, Fig. 5(b) caption), but in Fig. 5(b) the thru port is flat near -13 dB with no visible dip and the drop-port
+      peaks rise only about 18 dB above the drop floor (about -66 to -48 dB); the only ratios above 30 dB are between the
+      two ports, so the extinction is not entered.'
+    why: 'p.5 Fig. 5(b) render (pixel read): drop peaks -47.7 dB, floor -65.9 dB, thru flat at -13 dB; the printed > 30 dB
+      matches no notch depth or on/off contrast; the statement moves to the notes (extinction row deleted)'
+  cmp_lit_zhang2017h_lens_taper_rect_l21p5:
+    notes: Simulation-only paper (Lumerical FDTD); nothing was fabricated or measured. Lens between the multimode waveguide
+      and the taper. The lens focal length in the taper is about 12 um with less than 2 um variation over the band (Fig. 8);
+      not entered (the atlas has no focal-length field for tapers).
+    why: note wording referred to the atlas class bookkeeping; rewritten in plain words, content unchanged
+  cmp_lit_zhang2017h_taper_nolens_l21p5:
+    core_material: Si 220 nm top layer of SOI on 2 um silica; fully etched (220 nm); conventional taper without a lens
+    tags: taper;simulated;reference
+    why: 'the reference taper has no lens (p.7, Fig. 7(b)); core_material and tags described the lens'
+  cmp_lit_zhang2017h_lens_taper_circ_l21p5:
+    core_material: Si 220 nm top layer of SOI on 2 um silica; waveguide and lens etched through the full 220 nm in one step;
+      lens of 20 cells (period 500 nm) with circular air holes whose diameters follow the cell filling factors (Fig. 10(a))
+    why: 'p.9 Fig. 9 caption / Fig. 10(a): circular air holes sized by the filling factor, not graded rectangular slits of
+      thickness d'
+  cmp_lit_zhang2017h_lens_taper_l22p5:
+    notes: 'Simulation-only paper (Lumerical FDTD); nothing was fabricated or measured. Slit shape of the length sweep (Fig.
+      11) not stated. Fig. 11: more than 93 % for L 21.5-25.5 um and more than 90 % within about 6 um around the optimum (p.9).
+      On the Fig. 11 render the highest point is about 95.4 % at 23.5 um (24.5 and 25.5 um about 95 %), while 22.5 um reads
+      about 94.2 %; the text, abstract and summary name 22.5 um for 95.4 %, kept as printed. The 21.5 um point (about 93 %)
+      is close to the circular-hole design of Fig. 9 (about 94 %) and far from the rectangular slits (87.3 %), so the sweep
+      probably uses circular holes (not stated).'
+    why: 'p.10 Fig. 11 render, marker pixel reads 0.932 / 0.942 / 0.954 / 0.949 / 0.952 at 21.5-25.5 um; the note now gives
+      the read values of the conflict'
+metrics:
+  cmp_lit_khan2020_capped_fiber_fork_coupler-m1:
+    notes: Printed as the minimum measured loss per coupler after correcting for propagation loss; the per-coupler curve is
+      the corrected two-coupler transmission halved (Fig. 5(d) caption). Wavelength read at the peak of the Fig. 5(d) corrected
+      curve (about 1569 nm; the text gives no wavelength). The text's 1460-1510 nm normalization range does not match the
+      1510-1640 nm axis of Fig. 5.
+    why: note wording referred to a table flag; plain words, peak position from the pixel read
+  cmp_lit_khan2020_capped_fiber_fork_coupler-m2:
+    condition: printed 3-dB bandwidth of the fork coupler; which spectrum and level it was taken from is not stated
+    notes: 'Printed 90 nm (p.4, abstract). On Fig. 5(d) the propagation-corrected per-coupler curve (peak about -1.13 dB
+      near 1569 nm) stays within 3 dB of its peak from below 1510 nm (plot edge, about -3.8 dB) to about 1626 nm, more than
+      116 nm; its 1.5-dB width (the 3-dB width of the corrected two-coupler transmission) is about 83 nm and the raw two-coupler
+      3-dB width about 78 nm (pixel reads, +/- 3 nm). Kept as printed; derived because the spectra are propagation-corrected
+      two-coupler measurements.'
+    why: 'p.5 Fig. 5(d) pixel trace: the condition said 3-dB width of the per-coupler spectrum, which is > 116 nm on the plot;
+      90 nm matches no curve exactly'
+  cmp_lit_khan2020_capped_fiber_fork_coupler-m3:
+    wavelength_nm: '1595'
+    notes: 'Abstract: coupling loss in the packaged device 1.3 dB. Fig. 8 after-cure peak about -1.30 dB near 1595 nm (a
+      second maximum near 1603 nm); before the epoxy about -1.27 dB near 1577 nm (the shift is a small longitudinal fiber
+      movement, p.5). How the per-coupler value was isolated for the packaged device is not stated.'
+    why: 'p.6 Fig. 8 pixel read: the after-cure (red) maximum is at about 1595 nm, not 1580-1590 nm'
+  cmp_lit_khan2020_capped_fiber_taper_coupler-m3:
+    notes: Printed as the minimum measured loss per coupler after correcting for propagation loss (abstract 1.4 dB); the per-coupler
+      curve is the corrected two-coupler transmission halved. Wavelength read at the peak of the Fig. 5(d) corrected curve
+      (flat within about 0.1 dB from about 1550 to 1585 nm; the text gives no wavelength). The text's 1460-1510 nm normalization
+      range does not match the 1510-1640 nm axis of Fig. 5.
+    why: note wording referred to a table flag; plain words, flatness of the curve from the pixel read
+  cmp_lit_khan2020_capped_fiber_taper_coupler-m11:
+    condition: SiN taper start width of the taper coupler (Fig. 2(a) drawing of the coupler used; same value as the EME simulation)
+    locator: p.2 Sec. II; p.3 Fig. 2(a)
+    why: p.3 Fig. 2(a) labels the fabricated coupler with the same 0.3 um tip; the condition said the fabricated dimensions
+      were not stated
+  cmp_lit_khan2020_capped_fiber_taper_coupler-m12:
+    condition: SiN taper end width of the taper coupler (Fig. 2(a) drawing of the coupler used; same value as the EME simulation)
+    locator: p.2 Sec. II; p.3 Fig. 2(a)
+    why: p.3 Fig. 2(a) labels the fabricated coupler with the same 1.5 um end width; the condition said the fabricated dimensions
+      were not stated
+  cmp_lit_khan2020_capped_fiber_taper_coupler-m13:
+    condition: SiN taper length of the taper coupler (Fig. 2(a) drawing of the coupler used; same value as the EME simulation)
+    locator: p.2 Sec. II; p.3 Fig. 2(a)
+    why: p.3 Fig. 2(a) labels the fabricated coupler with the same 300 um length; the condition said the fabricated dimensions
+      were not stated
+  cmp_lit_khan2020_sin_waveguide-m3:
+    notes: 'Read off Fig. 5(a): about 1.0 dB for 1.8 mm at about 1568 nm (+/- 0.02 dB), / 0.18 cm = 5.6 dB/cm. Q and ng are
+      not printed, so the value rests on inputs the paper does not give. Wavelength read from the plot axis.'
+    why: note named the basis value instead of the reason in plain words
+  cmp_lit_hammond2022a_3way_splitter_mls60-m1:
+    notes: -10 log10(1 - 0.06) = 0.27 dB, converted from the printed percentage. The text (p.9) words it as no more than 6 %
+      insertion loss across the band.
+    why: note wording cited the distill convention; plain words
+  cmp_lit_hammond2022a_3way_splitter_mls90-m1:
+    notes: -10 log10(1 - 0.06) = 0.27 dB, converted from the printed percentage. The text (p.9) words it as no more than 6 %
+      insertion loss across the band.
+    why: note wording cited the distill convention; plain words
+  cmp_lit_hammond2022a_3way_splitter_mls120-m1:
+    notes: -10 log10(1 - 0.06) = 0.27 dB, converted from the printed percentage. The text (p.9) words it as no more than 6 %
+      insertion loss across the band.
+    why: note wording cited the distill convention; plain words
+  cmp_lit_hammond2022a_3way_splitter_mls150-m1:
+    notes: -10 log10(1 - 0.06) = 0.27 dB, converted from the printed percentage. The text (p.9) words it as no more than 6 %
+      insertion loss across the band.
+    why: note wording cited the distill convention; plain words
+  cmp_lit_hammond2022a_pol_splitter-m1:
+    value: '1.1'
+    value_max: '1.3'
+    notes: Read off Fig. 5(b) left panel (gridlines every 10 dB), reading uncertainty about +/- 0.1 dB; about 1.3 dB at 1.50
+      um, about 1.1 dB from about 1.53 to 1.60 um.
+    why: 'p.12 Fig. 5(b) pixel trace of the |S21|2 line centre: -1.26 dB at 1.50 um, -1.08 dB from 1.53 um on (was 1.0-1.2)'
+  cmp_lit_hammond2022a_pol_splitter-m2:
+    value: '1.4'
+    value_max: '1.8'
+    notes: Read off Fig. 5(b) right panel (gridlines every 10 dB), reading uncertainty about +/- 0.1 dB; about 1.8 dB at 1.50
+      um, about 1.4 dB from about 1.53 to 1.60 um.
+    why: 'p.12 Fig. 5(b) pixel trace of the |S31|2 line centre: -1.84 dB at 1.50 um, -1.43 dB from 1.53 um on (was 1.4-1.7)'
+delete_metrics:
+- id: cmp_lit_khan2020_sin_ring_r250-m1
+  why: 'p.4 / p.5 Fig. 5(b): the printed "extinction ratio of more than 30 dB" matches no notch depth or on/off contrast in
+    the figure (thru port flat near -13 dB, drop-port on/off about 18 dB); the only > 30 dB ratios are between the two ports.
+    Statement kept in the component notes'
+add_metrics:
+- metric_id: cmp_lit_khan2020_capped_fiber_fork_coupler-m10
+  component_id: cmp_lit_khan2020_capped_fiber_fork_coupler
+  parameter: tip_width_nm
+  value: '300'
+  unit: nm
+  condition: SiN width at the ends of the fork arms and at the start of the central taper (Fig. 2(b) drawing of the coupler
+    used)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(b)
+  notes: Dimension labelled in the Fig. 2(b) drawing (0.3 um at both places); no reading uncertainty.
+  why: 'miss: Fig. 2(b) labels the fork coupler used in this report (p.3 text); template dimension of the coupler drawing'
+- metric_id: cmp_lit_khan2020_capped_fiber_fork_coupler-m11
+  component_id: cmp_lit_khan2020_capped_fiber_fork_coupler
+  parameter: taper_length_um
+  value: '400'
+  unit: um
+  condition: length of the central SiN taper after the fork junction (Fig. 2(b) drawing of the coupler used)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(b)
+  notes: Dimension labelled in the Fig. 2(b) drawing; no reading uncertainty.
+  why: 'miss: Fig. 2(b) labels the fork coupler used in this report (p.3 text); template dimension of the coupler drawing'
+- metric_id: cmp_lit_khan2020_capped_fiber_fork_coupler-m12
+  component_id: cmp_lit_khan2020_capped_fiber_fork_coupler
+  parameter: width_nm
+  value: '1500'
+  unit: nm
+  condition: SiN waveguide width at the end of the central taper (Fig. 2(b) drawing of the coupler used)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 2(b)
+  notes: Dimension labelled in the Fig. 2(b) drawing; no reading uncertainty.
+  why: 'miss: Fig. 2(b) labels the fork coupler used in this report (p.3 text); template dimension of the coupler drawing'

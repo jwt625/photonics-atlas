@@ -1,0 +1,41 @@
+# Audit patch lit_571 (fresh-context audit 2026-12-11, DevLog/audits/2026-12-11-lit_571-audit.md).
+# dong2022 35 metrics ok; ladouceur1995 31 metrics ok (one component note completed); sattari2019 20 ok / 1 imprecise
+# (+1 miss); tang2002 6 ok. After the patch: 18 components, 94 metrics.
+components:
+  cmp_lit_ladouceur1995_sbend_arc_optimized:
+    notes: 'Design-only row: the paper reports numerical results only (mode solver with overlap integrals and 2-D BPM on the
+      effective-index slab, TE, 1.55 um); test masks were designed at LETI but results were left to a later paper (p.11). No
+      fabrication. S-bend of Fig. 10 (lateral offset and length only drawn, about 4 mm long; not printed as numbers). Lowest
+      total of Table III (widening 2.00 um, offsets 0.65 / 1.30 um); the 2.50 um row is nearly equal (0.103 dB, BPM 0.08 dB).
+      The other widening / offset rows of Table III (0.5-3.5 um widening) give 0.103-0.177 dB by the mode solver, with no
+      BPM value except the 2.5 um row. The paper does not say which pair Fig. 10(a) draws.'
+    why: 'p.10 Table III (render read): widening rows 0.50 / 1.00 / 1.50 / 2.50 / 3.00 / 3.50 um give mode-solver totals
+      0.177 / 0.133 / 0.111 / 0.103 / 0.110 / 0.125 dB; the report says the sweep is summarized in the optimized rows'' notes,
+      but only the 90 deg bend row carried the range'
+  cmp_lit_sattari2019_mems_vertical_coupler_ps:
+    core_material: Si 220 nm bus rib (600 nm wide, 60 nm partial etch, 160 nm slab) on 3 um BOX; suspended 300 nm polysilicon
+      waveguide above (ridge from a 200 nm partial etch), adiabatically tapered 150 nm -> 1 um -> 150 nm over 2L = 60 um;
+      vertical gap 1 um (OFF) set by a sacrificial oxide, 185 nm (ON) set by mechanical stoppers
+    why: 'p.4 Sec. 2: the suspended layer is patterned with a partial 200 nm and a full 300 nm etch; p.3 Fig. 1(c) labels the
+      200 nm ridge height of the suspended waveguide above its slab; the cross-section text omitted it'
+metrics:
+  cmp_lit_sattari2019_mems_vertical_coupler_ps-m8:
+    notes: 'Printed minimum transmission 95 % at 1.55 um; stored as -10 log10(0.95) = 0.22 dB. Fig. 4(b) at 1.55 um reads about
+      -0.21 dB for the 185 nm gap and about -0.28 dB for the 166 nm gap (+/- 0.01 dB), so the printed 95 % matches the 185 nm
+      state; the 166 nm state is about 94 % there.'
+    why: 'p.7 Fig. 4(b) (400 dpi crop): at 1.55 um the solid 185 nm curve is near -0.21 dB and the dashed 166 nm curve near
+      -0.28 dB; the printed bound holds for the 185 nm state only, so the note says so (value kept as printed)'
+add_metrics:
+- metric_id: cmp_lit_sattari2019_mems_vertical_coupler_ps-m22
+  component_id: cmp_lit_sattari2019_mems_vertical_coupler_ps
+  parameter: etch_depth_nm
+  value: '200'
+  unit: nm
+  condition: partial etch of the second device layer (300 nm suspended polysilicon) forming the tapered ridge
+  basis: design_target
+  locator: p.4 Sec. 2; p.3 Fig. 1(c)
+  notes: The platform description lists a partial 200 nm and a full 300 nm etch for the suspended layer; Fig. 1(c) labels the
+    200 nm ridge height above the suspended slab. The bus-layer partial etch (60 nm) is a separate row.
+  why: 'miss: p.4 Sec. 2 ''the vertically movable waveguides can be patterned on the second device layer (suspended) with a
+    partial 200 nm and a full 300 nm etching steps''; p.3 Fig. 1(c) labels the 200 nm ridge of the suspended waveguide; the
+    bus etch depth was entered, this one was not'
