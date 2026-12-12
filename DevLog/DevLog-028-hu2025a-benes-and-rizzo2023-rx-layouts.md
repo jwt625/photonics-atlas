@@ -52,7 +52,8 @@ its receiver named a runner-up in D1275). gehl2017 (19) and chen2012a (18) are O
 - [x] Coordinator inspection of both (die compare, 3-4x region figures, schematic lane walk, electrical regions)
 - [x] Audits (fidelity + structure + final) per chip; fix passes; coordinator acceptance (2026-12-12)
 - [ ] Harness: GDS port-connectivity compare in strict LVS + net-terminal check, all chips (deferred, D1383 / D1364)
-- [ ] Owner review; publish (HF, gdsjam examples, release) on go
+- [x] Publish on owner go (D1387): HF, atlas deploy, gdsjam #92 / #93, web-v0.3.11 / v0.3.12 (2026-12-12)
+- [ ] Owner review of the live chips
 
 ## Progress log
 
@@ -194,6 +195,23 @@ its receiver named a runner-up in D1275). gehl2017 (19) and chen2012a (18) are O
 - 2026-12-12: atlas: chip.yaml `gdsjam_example_id` set for both, pic_layouts.json rebuilt (7 chips), layout tests 69
   pass, chips vitest 4 pass, ruff clean, hygiene scan of the 67 committed files clean; gdsjam examples PR and release
   web-v0.3.11 delegated.
+- 2026-12-12: atlas 845c872 deployed (run 48951708781 success); live pic_layouts.json lists both chips with gdsjam ids,
+  new images HTTP 200. Headless loads of the live Chips tab (service workers blocked, 60 s): hu2025a LVS 6727/6727,
+  7 blocks, 0 console errors; rizzo2023 LVS 409/415, 10 blocks, 0 console errors.
+- 2026-12-12: gdsjam PR jwt625/gdsjam#92 (both examples, previews, details, README 16 rows; biome, pnpm check 0/0, 683
+  tests, build, headless vite preview 0 errors) merged 431322a, release web-v0.3.11, deploy run 48952447416 success;
+  live: version.json v0.3.11 431322a, bundle names all six files, hu2025a 6727/6727 matched, 8836/8836 connections
+  (LVS view about 49 s for the 11 MB manifest), rizzo2023 409/415, 449/449, 0 console errors, footer v0.3.11.
+  Follow-up: sourceUrl and README "Atlas page:" set to the atlas chip pages as for the earlier entries (the brief had
+  asked for the DOI); release web-v0.3.12.
+- 2026-12-12: gdsjam#93 (atlas page links) CI green, merged dcb9132, release web-v0.3.12, deploy run 48953241934
+  success. Live: version.json v0.3.12 dcb9132, bundle names both atlas chip URLs; headless loads of gdsjam.com
+  ?example= (service workers blocked): hu2025a layout 1.9 s, LVS 38 s, 6727/6727 matched, 8836/8836 connections;
+  rizzo2023 LVS 6.2 s, 409/415 (6 withheld), 449/449; 0 console errors, footer v0.3.12. Released (D1387).
+- Open: gdsjam minimap draws only a sparse subset of the rizzo2023 die (about 270k fill squares; main view complete);
+  harness port-connectivity compare and net-terminal check (D1383 / D1364); schematic bundle-label overlap (D1385);
+  hu2025a source figure license CC BY-NC-ND recorded as printed, derived reconstruction published for education
+  (owner's earlier ruling D1362), flagged for owner review; rizzo2023 de-interleaver ring withheld (open question).
 
 ## Learnings
 
