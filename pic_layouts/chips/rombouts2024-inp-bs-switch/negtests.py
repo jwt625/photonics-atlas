@@ -13,6 +13,12 @@ check class to fail (exit 1 with a non-zero count). Harness: pic_layouts/harness
 Kinks g and h sit in the middle of the cell's longest straight: on the dense 0.5 um vertices of a tight curve the grid-
 noise allowance (about 0.3 deg per vertex) plus the floor limit exceeds 1 deg, so a 1 deg tent there is below the check.
     i  fan_split1_fa redrawn as an S-bend over half its run -> bends (radius below the 30 um fan floor)
+    j  names of fan_i1o1_w1 and fan_i1o2_w1 swapped, geometry kept -> conn (each via lies on the other's connection)
+    k  crossing x_i4o4_i2o2 replaced by a bar (o1-o4, o2-o3), ports kept -> conn (its core joins its ports unlike the
+       built-in crossing rule; every port still mates)
+    m  the shared crossing cell redrawn as a bar, all 41 instances -> conn (each one against the crossing rule)
+    l  labels soa_i1o1 and soa_i2o2 swapped (both names stay, consistent swap) -> nets (the trace of path i1o1 carries
+       soa_i2o2; the name-set compare of `nets:` passes)
 Run from the repository root:
     uv run python -m pic_layouts.chips.rombouts2024-inp-bs-switch.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -96,6 +102,12 @@ CASES = [
     Case("g", "bends", "1 deg kink in fan_i1o3_w1", kink("fan_i1o3_w1", "i1o3_w1")),
     Case("h", "bends", "1 deg kink in loop_t_wg_loop", kink("loop_t_wg_loop", "t_wg_loop")),
     Case("i", "bends", "fan_split1_fa squeezed to half its run", squeeze_fan),
+    Case("j", "conn", "names i1o1_w1 and i1o2_w1 swapped", lambda v: v.swap_names("fabric", "i1o1_w1", "i1o2_w1")),
+    Case("k", "conn", "crossing x_i4o4_i2o2 replaced by a bar",
+         lambda v: v.rewire("fabric", "x_i4o4_i2o2", [("o1", "o4"), ("o2", "o3")], width=WG_WIDTH)),
+    Case("l", "nets", "labels soa_i1o1 and soa_i2o2 swapped", lambda v: v.swap_labels("metal", "soa_i1o1", "soa_i2o2")),
+    Case("m", "conn", "shared crossing cell redrawn as a bar",
+         lambda v: v.rewire("fabric", "x_i4o4_i2o2", [("o1", "o4"), ("o2", "o3")], width=WG_WIDTH, shared=True)),
 ]
 
 

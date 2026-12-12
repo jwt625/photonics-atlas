@@ -94,6 +94,23 @@
             radius (circle over window_um of arc length) below the minimum; chips without it are not checked.
             A bends.exceptions entry with a `cell` regex and no `path` sets the floor radius of the matching cells
             here too (their turn limit and default window follow that floor).
+  (f) conn  optical connections against the netlist (lvs_conn.py): wire pieces (optical core outside the netlist
+            device cells) and port mates extracted from the geometry must join exactly the ports of each netlist
+            connection (a withheld end at one parent port: `parent_port`, else the nearest), each drawn `via` must lie
+            on its connection's piece, every id of an optical connection must be drawn (MISSING), the GDS top must be
+            lvs.yaml top_cell (TOP), and device kinds must join their optical ports as their rule says (conn.kinds,
+            built-in crossing rule) or, without a rule, alike (checks.yaml conn: {layers, kinds, kind_allow}).
+  (g) nets  electrical connections against the netlist (lvs_conn.py): a connection's `net:` must be a NET_LABEL on the
+            metal island of each drawn end (a consistent net-name swap fails); an end without a terminal whose
+            instance metal touches 2+ labelled islands is AMBIGUOUS; `net:` required when the netlist lists `nets:` and
+            the ends' metal is labelled; without `net:` the drawn ends must share one island.
+  (h) etch  layers over the optical core (conn.layers, default WG): gdsjam paints layers in (layer, datatype) order, so
+            a layer over the core hides it. Etch layers (layers.yaml `role: etch`, or no role and a name ending in
+            ETCH) must not overlap the core except inside cells of etch.overlap_allow [{cells: regex, reason, layers,
+            max_area_um2}] (grating teeth); any other layer over the core needs an `over_core:` reason in layers.yaml
+            (COVER otherwise; such a layer is then not measured). Pieces thinner than etch.sliver_um (default 0.01 um,
+            at most 0.05; grid rounding at diagonal edges) are counted as info. Polygons with holes or keyhole cut lines
+            fail on the core layers (KEYHOLE) and are WARNING lines on the others (gdsjam fills some keyholes solid).
 Every exception / allowlist entry reports how often it was used (info); entries used 0 times give a WARNING.
 Containers: the checked top cell plus cells whose name matches config/checks.yaml `containers` (a regex, required:
 no default) or --containers (overrides the config).
@@ -102,14 +119,16 @@ metal) live in the chip's config/checks.yaml; declared net joins in any config/*
 positions are image px of the chip picture (config/scale.yaml) when the chip has a scale.yaml, um only when it has
 none (a scale.yaml without um_per_px / image_px raises).
 Validation at startup (run(), well under 1 s; ValueError naming the file and the entry):
-  layers.yaml  `layers` maps names to [L, D] ints, no two names on one (L, D), WG and NET_LABEL present;
+  layers.yaml  `layers` maps names to [L, D] ints, no two names on one (L, D), WG and NET_LABEL present, `role`
+               etch | other where given;
                `connectivity` conductors a non-empty list of layer names, vias a list ([] for none) of
                [lower, via, upper] layer names with lower / upper conductors;
   checks.yaml  `containers` present (unless --containers); every entry of ports.optical_open_allow,
                ports.electrical_open_allow, ports.port_groups, metal.device_joins, metal.device_same_net,
-               metal.floating_metal_allow and bends.exceptions has a non-empty `reason` and its required keys
-               (regexes compile, bends exceptions name a path or a cell); metal.floating_metal is issue | info
-               (info needs floating_metal_reason); --only names known check classes.
+               metal.floating_metal_allow, bends.exceptions, conn.kind_allow and etch.overlap_allow has a non-empty
+               `reason` and its required keys (regexes compile, bends exceptions name a path or a cell);
+               metal.floating_metal is issue | info (info needs floating_metal_reason); etch.sliver_um > 0; --only
+               names known check classes.
 Info only (counted or listed, never a failure): electrical ports on non-conductor layers; port mating inside
 composite device cells (non-container cells with ported children); WG continuity between the ports of devices and
 3+ port cells not named in ports.port_groups (probed per port only); floating pieces under metal.floating_metal:
@@ -117,18 +136,21 @@ info; labels without a layer suffix over 2+ conductors (bound to the topmost); e
 no `nets:`; sub-checks skipped for absent optional layers; the bend table.
 
 CLI (repository root):
-      uv run python -m pic_layouts.harness.checks --chip DIR GDS [--cell NAME] [--only wg,optical,metal,ports,bends]
+      uv run python -m pic_layouts.harness.checks --chip DIR GDS [--cell NAME]
+             [--only wg,optical,metal,ports,bends,conn,nets,etch]
              [--containers REGEX] [--min-radius UM] [--tol 0.005] [--flat-names] [--no-joins]
       uv run python -m pic_layouts.harness.checks --selftest   (known-bad and known-good cases, own temp config)
 --containers overrides config/checks.yaml `containers`; --flat-names compares bare label names (also against the
 netlist `nets:`); --no-joins ignores declared net_joins. A full run on a large chip can take minutes (the 441-instance
 AWG chip takes about 130-150 s), so negative tests (a copy of the GDS or config broken on purpose)
-should run only the class they target: --only wg | optical | metal | ports | bends.
+should run only the class they target: --only wg | optical | metal | ports | bends | conn | nets | etch.
 Exit code 1 if any issue: WG overlap, optical port without WG / broken route WG / broken or joined port group, metal
 short (labelled, unlabelled, across device) / split / open / floating terminal / floating piece / spacing / heater
 contact / unplaced label / net missing or extra versus the netlist, unmated optical port not allowlisted, optical port
 width mismatch, electrical port without metal, bend below the project minimum without an exception, tangent break or
-centre-line radius below the minimum (bends.smooth). Warnings (join
+centre-line radius below the minimum (bends.smooth), a drawn connection, via or device kind unlike the netlist
+(conn), an electrical connection whose `net:` is not on its metal or is missing (nets), etch over the optical core
+outside the allowlist (etch). Warnings (polygons with holes or keyholes; join
 names that match nothing, expected when checking a subsystem alone; allowlist entries used 0 times) do not fail.
 """
 
@@ -139,6 +161,7 @@ import math
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -208,7 +231,11 @@ def check_config(config_dir: Path | None = None) -> dict:
 # allowlist / exception lists in checks.yaml: every entry is a mapping with a non-empty `reason`
 REASON_LISTS = (("ports", "optical_open_allow"), ("ports", "electrical_open_allow"), ("ports", "port_groups"),
                 ("metal", "device_joins"), ("metal", "device_same_net"), ("metal", "floating_metal_allow"),
-                ("bends", "exceptions"))
+                ("bends", "exceptions"), ("conn", "kind_allow"), ("etch", "overlap_allow"))
+# keys allowed in the new sections and their entries (older sections keep their open schema)
+SECTION_KEYS = {"conn": {"layers", "kind_allow", "kinds"}, "etch": {"sliver_um", "overlap_allow"}}
+ENTRY_KEYS = {"kind_allow": {"ids", "reason"}, "overlap_allow": {"cells", "reason", "layers", "max_area_um2"}}
+SLIVER_MAX_UM = 0.05  # etch.sliver_um upper bound: a grid sliver, never a real overlap
 
 
 def _is_num(v: object) -> bool:
@@ -221,7 +248,7 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
     the caller passes its own regex); floating_metal mode and width tolerance well formed."""
     if not isinstance(cfg, dict):
         raise ValueError(f"{where}: not a mapping")
-    for sec in ("ports", "metal", "bends"):
+    for sec in ("ports", "metal", "bends", "conn", "etch"):
         if cfg.get(sec) is not None and not isinstance(cfg[sec], dict):
             raise ValueError(f"{where}: `{sec}` is not a mapping")
     for sec, key in REASON_LISTS:
@@ -239,11 +266,20 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
                 raise ValueError(f"{tag} has no reason (every allowlist / exception entry needs one): {e!r}")
             need = {"optical_open_allow": ("pattern",), "electrical_open_allow": ("pattern",),
                     "device_joins": ("ports",), "device_same_net": ("ports",), "port_groups": ("cell", "groups"),
-                    "floating_metal_allow": ("bbox_px",)}.get(key, ())
+                    "floating_metal_allow": ("bbox_px",), "kind_allow": ("ids",),
+                    "overlap_allow": ("cells",)}.get(key, ())
             for f in need:
                 if e.get(f) in (None, "", []):
                     raise ValueError(f"{tag} has no `{f}`: {e!r}")
-            for f in ("pattern", "cell", "path", "ports"):  # regexes (device_joins ports: a list of names)
+            for f in ("pattern", "cell", "path", "ids", "cells"):
+                if f in e and not isinstance(e[f], str):
+                    raise ValueError(f"{tag}: {f} must be a regex string, got {e[f]!r}")
+            if key == "device_same_net" and not isinstance(e.get("ports"), str):
+                raise ValueError(f"{tag}: ports must be a regex string, got {e.get('ports')!r}")
+            if key in ENTRY_KEYS and set(e) - ENTRY_KEYS[key]:
+                raise ValueError(f"{tag}: unknown keys {sorted(set(e) - ENTRY_KEYS[key])} (allowed "
+                                 f"{sorted(ENTRY_KEYS[key])})")
+            for f in ("pattern", "cell", "path", "ports", "ids", "cells"):  # regexes (device_joins ports: a list of names)
                 if isinstance(e.get(f), str):
                     try:
                         re.compile(e[f])
@@ -283,6 +319,50 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
             v = sm.get(f)
             if v is not None and not (_is_num(v) and v >= 0 and (f == "radius_tolerance" or v > 0)):
                 raise ValueError(f"{where}: bends.smooth.{f} must be a positive number, got {v!r}")
+    cl = (cfg.get("conn") or {}).get("layers")
+    if cl is not None and not (isinstance(cl, list) and cl and all(isinstance(n, str) for n in cl)):
+        raise ValueError(f"{where}: conn.layers must be a non-empty list of layer names (optical core), got {cl!r}")
+    for n in cl or []:
+        if n not in layer_map():
+            raise ValueError(f"{where}: conn.layers names {n!r}, not a layers.yaml layer")
+    for sec, keys in SECTION_KEYS.items():
+        extra = set(cfg.get(sec) or {}) - keys
+        if extra:
+            raise ValueError(f"{where}: {sec}: unknown keys {sorted(extra)} (allowed {sorted(keys)})")
+    sv = (cfg.get("etch") or {}).get("sliver_um")
+    if sv is not None and not (_is_num(sv) and 0 < sv <= SLIVER_MAX_UM):
+        raise ValueError(f"{where}: etch.sliver_um must be a number in (0, {SLIVER_MAX_UM}] um (grid slivers only), "
+                         f"got {sv!r}")
+    for k, e in enumerate((cfg.get("etch") or {}).get("overlap_allow") or []):
+        lv = e.get("layers")
+        if lv is not None and not (isinstance(lv, list) and lv and all(isinstance(n, str) and n in layer_map()
+                                                                        for n in lv)):
+            raise ValueError(f"{where}: etch.overlap_allow[{k}].layers must be a non-empty list of layers.yaml "
+                             f"names, got {lv!r}")
+        ma = e.get("max_area_um2")
+        if ma is not None and not (_is_num(ma) and ma > 0):
+            raise ValueError(f"{where}: etch.overlap_allow[{k}].max_area_um2 must be a positive number, got {ma!r}")
+    for k, r in enumerate((cfg.get("conn") or {}).get("kinds") or []):
+        tag = f"{where}: conn.kinds[{k}]"
+        if not isinstance(r, dict):
+            raise ValueError(f"{tag} is not a mapping: {r!r}")
+        if set(r) - {"symbol", "category", "groups", "free_pieces", "reason"}:
+            raise ValueError(f"{tag}: unknown keys {sorted(set(r) - {'symbol', 'category', 'groups', 'free_pieces', 'reason'})}")
+        if not (isinstance(r.get("reason"), str) and r["reason"].strip()):
+            raise ValueError(f"{tag} has no reason: {r!r}")
+        if not any(isinstance(r.get(f), str) and r[f] for f in ("symbol", "category")):
+            raise ValueError(f"{tag} names neither a symbol nor a category: {r!r}")
+        g = r.get("groups")
+        if not (isinstance(g, list) and g and all(isinstance(x, list) and x and all(isinstance(n, str) for n in x)
+                                                  for x in g)):
+            raise ValueError(f"{tag}: groups must be a list of non-empty port-name lists: {r!r}")
+        fp = r.get("free_pieces")
+        if fp is not None and not (isinstance(fp, int) and not isinstance(fp, bool) and fp >= 0):
+            raise ValueError(f"{tag}: free_pieces must be an integer >= 0: {r!r}")
+    bad_core = set(cl or ["WG"]) & set(etch_layers())
+    if bad_core:
+        raise ValueError(f"{where}: {sorted(bad_core)} is both the optical core (conn.layers) and an etch layer "
+                         "(layers.yaml role etch or a name ending in ETCH); set role: other")
     wt = (cfg.get("ports") or {}).get("width_tol_um")
     if wt is not None and not (_is_num(wt) and wt >= 0):
         raise ValueError(f"{where}: ports.width_tol_um must be a number >= 0, got {wt!r}")
@@ -307,6 +387,15 @@ def validate_layers(cc: chipcfg.ChipConfig | None = None) -> None:
         if not (isinstance(ld, list | tuple) and len(ld) == 2
                 and all(isinstance(i, int) and not isinstance(i, bool) and i >= 0 for i in ld)):
             raise ValueError(f"{f}: layers.{name}: layer must be [L, D] (two non-negative integers), got {ld!r}")
+        role = v.get("role")
+        if role is not None and role not in LAYER_ROLES:
+            raise ValueError(f"{f}: layers.{name}: role must be one of {list(LAYER_ROLES)}, got {role!r}")
+        oc = v.get("over_core")
+        if oc is not None and not (isinstance(oc, str) and oc.strip()):
+            raise ValueError(f"{f}: layers.{name}: over_core must be a reason (text), got {oc!r}")
+        if oc is not None and role == "etch":
+            raise ValueError(f"{f}: layers.{name}: an etch layer over the core is allowlisted in checks.yaml "
+                             "etch.overlap_allow, not by over_core")
         key = (ld[0], ld[1])
         if key in seen:
             raise ValueError(f"{f}: layers.{seen[key]} and layers.{name} share {list(key)} (one name per GDS layer)")
@@ -479,6 +568,190 @@ def wg_overlaps(top, containers: str | None = None, layers=("WG",), tol_um: floa
                 issues.append(f"WG overlap in {cont.name}: {groups[i][0]} x {groups[j][0]} "
                               f"area {poly.area() * ly.dbu ** 2:.3f} um2 at {where}")
     return issues
+
+
+# --- (h) etch over the optical core; polygons with holes -----------------------------------------------------
+ETCH_NAME = re.compile(r"(^|_)ETCH$")  # ETCH, SHALLOW_ETCH, FULL_ETCH... are etch layers unless `role` says otherwise
+LAYER_ROLES = ("etch", "other")
+
+
+def etch_layers(cc: chipcfg.ChipConfig | None = None) -> list[str]:
+    """Etch layers of config/layers.yaml: `role: etch`, or no `role` and a name ending in ETCH."""
+    lay = (cc or active()).load("layers.yaml")["layers"]
+    return [n for n, v in lay.items() if v.get("role", "etch" if ETCH_NAME.search(n) else "other") == "etch"]
+
+
+def etch_report(top, cfg: dict | None = None) -> tuple[list[str], list[str]]:
+    """Layers drawn over the optical core (conn.layers, default WG); a renderer that paints layers in (layer, datatype)
+    order hides the core under them. Etch layers (etch_layers()): every overlap fails unless drawn inside a cell of
+    etch.overlap_allow [{cells, reason, layers, max_area_um2}] (grating teeth; layers: only those etch layers;
+    max_area_um2: the overlap of one placement may not exceed it); overlaps between such a cell and its surroundings
+    fail. Other layers (metal, marks, markers): an overlap fails unless the layer carries an `over_core:` reason in
+    layers.yaml. Pieces thinner than etch.sliver_um (grid rounding at diagonal edges) are counted, not reported."""
+    cfg = cfg if cfg is not None else check_config()
+    ly = top.kcl.layout
+    ec = cfg.get("etch") or {}
+    core_names = list((cfg.get("conn") or {}).get("layers") or ["WG"])
+    sl = max(1, round(float(ec.get("sliver_um", 0.01)) / ly.dbu / 2))
+    lay_cfg = active().load("layers.yaml")["layers"]
+
+    def lis(names) -> list[int]:
+        return [li for li in (ly.find_layer(*layer(n)) for n in names) if li is not None]
+
+    flat_cache: dict[tuple[int, tuple[int, ...]], kdb.Region] = {}
+
+    def flat(ci: int, lv: list[int]) -> kdb.Region:
+        k = (ci, tuple(lv))
+        if k not in flat_cache:
+            r = kdb.Region()
+            for li in lv:
+                r += kdb.Region(ly.cell(ci).begin_shapes_rec(li))
+            flat_cache[k] = r.merged()
+        return flat_cache[k]
+
+    allow = [(re.compile(e["cells"]), e) for e in ec.get("overlap_allow") or []]
+    used = [0] * len(allow)
+    area_ok = [0.0] * len(allow)
+    etch = etch_layers()
+    issues: list[str] = []
+    info = [f"etch layers {etch or 'none'} against core {core_names}"]
+    dss = kdb.DeepShapeStore()  # chip-level booleans in hierarchical mode (seconds on a 2000-cell array, not tens)
+
+    def deep(lv: list[int]) -> kdb.Region:
+        r = kdb.Region()
+        for li in lv:
+            r += kdb.Region(top.kdb_cell.begin_shapes_rec(li), dss)
+        return r
+
+    core_li = lis(core_names)
+    core = deep(core_li) if core_li else kdb.Region()
+    core_flat: list[kdb.Region] = []
+    um2 = ly.dbu ** 2
+    for name, v in lay_cfg.items():
+        if name in core_names or core.is_empty():
+            continue
+        eli = lis([name])
+        if not eli:
+            continue
+        reason = v.get("over_core")
+        if name not in etch and isinstance(reason, str) and reason.strip():
+            info.append(f"{name} (role {v.get('role', 'unset')}) over the core by design, not measured: "
+                        f"{reason.strip()[:100]}")
+            continue
+        lay_d = deep(eli)
+        if lay_d.is_empty():
+            continue
+        cb, lb = core.bbox(), lay_d.bbox()
+        nh = lay_d.hier_count()
+        if nh > 2000 or nh <= 20 and lb.overlaps(cb) and (lb & cb).area() > 0.25 * cb.area():
+            # many distinct small shapes (fill) or a die-sized shape: flat, raw semantics (no merge of a large core)
+            if not core_flat:
+                cf = kdb.Region()
+                for li in core_li:
+                    cf += kdb.Region(top.kdb_cell.begin_shapes_rec(li))
+                cf.merged_semantics = False
+                core_flat.append(cf)
+            lay_flat = kdb.Region()
+            for li in eli:
+                lay_flat += kdb.Region(top.kdb_cell.begin_shapes_rec(li))
+            lay_flat.merged_semantics = False
+            ov = (lay_flat & core_flat[0]).merged()
+        else:  # hierarchical: fast for reused or local shapes on a large core
+            dov = lay_d & core
+            dov.flatten()
+            ov = kdb.Region()
+            for poly in dov.each():
+                ov.insert(poly)
+            ov = ov.merged()
+        if ov.is_empty():
+            continue
+        ok = kdb.Region()
+        if name in etch:
+            for k, (rx, e) in enumerate(allow):
+                if e.get("layers") and name not in e["layers"]:
+                    continue
+                for c, t, _p in _walk(top, lambda ci, rx=rx: bool(rx.search(ly.cell(ci).name))):
+                    if rx.search(c.name):
+                        loc = flat(c.cell_index(), eli) & flat(c.cell_index(), core_li)
+                        if loc.is_empty():
+                            continue
+                        a = loc.area() * um2
+                        if e.get("max_area_um2") is not None and a > float(e["max_area_um2"]):
+                            cen = loc.transformed(t).bbox().to_dtype(ly.dbu).center()
+                            issues.append(f"etch OVERLAP {name} on {'+'.join(core_names)} inside {c.name}: {a:.3f} um2, "
+                                          f"above etch.overlap_allow[{k}] max_area_um2 {e['max_area_um2']}, at "
+                                          f"{_px(cen.x, cen.y)}")
+                            ok += loc.transformed(t)  # reported once, here
+                            used[k] += 1
+                            continue
+                        ok += loc.transformed(t)
+                        used[k] += 1
+                        area_ok[k] += a
+        rest = (ov - ok.sized(sl)).merged() if not ok.is_empty() else ov  # sized: rounding seams at the allowed cells
+        thick = rest.sized(-sl)
+        real, sliv = rest.interacting(thick), rest.not_interacting(thick)
+        if not sliv.is_empty():
+            info.append(f"{name} on core: {sliv.count()} grid slivers thinner than {2 * sl * ly.dbu:.3f} um "
+                        f"({sliv.area() * um2:.3f} um2) ignored")
+        if real.is_empty():
+            continue
+        pieces = sorted(real.each(), key=lambda p: -p.area())
+        role = v.get("role", "etch" if name in etch else "unset")
+        if name not in etch:
+            if True:
+                c0 = pieces[0].bbox().to_dtype(ly.dbu).center()
+                issues.append(f"etch COVER: layer {name} (role {role}) is drawn over the optical core: "
+                              f"{real.area() * um2:.3f} um2 in {len(pieces)} pieces, largest at {_px(c0.x, c0.y)}; "
+                              "give it role etch (and an etch.overlap_allow entry) or an `over_core:` reason in "
+                              "layers.yaml")
+            continue
+        for p in pieces[:8]:
+            c = p.bbox().to_dtype(ly.dbu).center()
+            issues.append(f"etch OVERLAP {name} on {'+'.join(core_names)}: {p.area() * um2:.3f} um2 at "
+                          f"{_px(c.x, c.y)}")
+        if len(pieces) > 8:
+            issues.append(f"etch OVERLAP {name}: {len(pieces) - 8} more pieces ({len(pieces)} in all, "
+                          f"{real.area() * um2:.3f} um2)")
+    for k, (_rx, e) in enumerate(allow):
+        info.append(f"exception etch.overlap_allow {e['cells']!r}: used {used[k]}x, {area_ok[k]:.3f} um2 exempt")
+        if not used[k]:
+            info.append(f"WARNING exception etch.overlap_allow {e['cells']!r} matched nothing (stale entry?)")
+    return issues, info
+
+
+def polygon_holes(top, core: Sequence[str] = ("WG",)) -> tuple[list[str], list[str]]:
+    """Polygons with holes or keyhole cut lines (a hull visiting one point twice), per cell definition: issues on the
+    optical core layers, WARNING lines on the others. gdsjam's triangulator fills some keyholes solid (a ring drawn as
+    one keyholed polygon becomes a disc); draw such a shape as two or more polygons without holes."""
+    ly = top.kcl.layout
+    found: dict[tuple[str, int], list[str]] = {}
+    for ci in (top.kdb_cell.cell_index(), *top.kdb_cell.called_cells()):
+        c = ly.cell(ci)
+        for li in ly.layer_indexes():
+            for s in c.shapes(li).each(kdb.Shapes.SPolygons):
+                p = s.polygon
+                if p.holes():
+                    kind = "holes"
+                else:
+                    pts = [(q.x, q.y) for q in p.each_point_hull()]
+                    if len(set(pts)) == len(pts):
+                        continue
+                    kind = "keyhole cut lines"
+                found.setdefault((kind, li), []).append(c.name)
+    core_ld = {tuple(layer(n)) for n in core}
+    issues, warns = [], []
+    for (kind, li), cells in sorted(found.items(), key=lambda t: (t[0][0], ly.get_info(t[0][1]).to_s())):
+        inf = ly.get_info(li)
+        nm = chipcfg.active().layer_name((inf.layer, inf.datatype)) or "unnamed"
+        names = sorted(set(cells))
+        txt = (f"{len(cells)} polygon(s) with {kind} on {nm} {inf.layer}/{inf.datatype} in "
+               f"{', '.join(names[:3])}{' ...' if len(names) > 3 else ''} (gdsjam may fill a keyhole solid)")
+        if (inf.layer, inf.datatype) in core_ld:
+            issues.append(f"etch KEYHOLE on the optical core: {txt}; draw it as polygons without holes")
+        else:
+            warns.append(f"WARNING {txt}")
+    return issues, warns
+
 
 
 # --- shared extraction: labels, terminals, conductor islands --------------------------------------------------
@@ -1814,7 +2087,7 @@ def optical_continuity(top, containers: str | None = None, eps_um: float = EPS_U
 
 
 # --- runner ------------------------------------------------------------------------------------------------------
-FAIL_KEYS = ("wg", "optical", "metal", "ports", "bends")
+FAIL_KEYS = ("wg", "optical", "metal", "ports", "bends", "conn", "nets", "etch")
 
 
 def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
@@ -1845,6 +2118,19 @@ def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
             si, st = smooth_report(top, min_radius, cfg)
             res["bends"] += si
             res["bend_table"] += st
+        if "conn" in only:
+            from .lvs_conn import optical_report
+
+            res["conn"], res["conn_info"] = optical_report(top, cfg)
+        if "nets" in only:
+            from .lvs_conn import net_report
+
+            res["nets"], res["nets_info"] = net_report(top, cfg, flat_names)
+        if "etch" in only:
+            res["etch"], res["etch_info"] = etch_report(top, cfg)
+            hi, hw = polygon_holes(top, (cfg.get("conn") or {}).get("layers") or ["WG"])
+            res["etch"] += hi
+            res["etch_info"] += hw
     finally:
         _CTX.clear()
     if verbose:
@@ -2527,6 +2813,322 @@ def _selftest(root: Path) -> bool:
         good = n == exp and len(r["optical"]) == exp and not r["ports"]
         good &= any("port_groups" in s and "used 1x" in s for s in r["optical_info"])
         verdict(f"optical_port_groups_{tag}", good, f"{word} issues {n} (expect {exp})", r["optical"] + r["ports"])
+    # connectivity LVS (lvs_conn): a chip folder whose netlist lists the instances, connections and nets
+    def conn_chip(tag: str, insts: list[dict], conns: list[dict], nets: list[str] | None = None) -> Path:
+        d = write_selftest_config(root / f"chip_conn_{tag}")
+        (d / "config" / "lvs.yaml").write_text(yaml.safe_dump({"registry": {"source": "netlist",
+                                                                            "path": "netlist.yaml"}}))
+        nl: dict = {"schema": "pic-netlist/2", "instances": insts, "connections": conns}
+        if nets is not None:
+            nl["nets"] = nets
+        (d / "netlist.yaml").write_text(yaml.safe_dump(nl, sort_keys=False))
+        return d
+
+    def bez(c, p0, d0, p3, d3, w: float = 0.5) -> None:
+        """A WG guide from port face p0 (outward d0) to p3 (outward d3), cubic Bezier."""
+        k = 0.5 * math.dist(p0, p3)
+        p1 = (p0[0] - d0[0] * k, p0[1] - d0[1] * k)
+        p2 = (p3[0] - d3[0] * k, p3[1] - d3[1] * k)
+        pts = []
+        for i in range(41):
+            u = i / 40
+            a, b, cc, dd = (1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3
+            pts.append(kdb.DPoint(a * p0[0] + b * p1[0] + cc * p2[0] + dd * p3[0],
+                                  a * p0[1] + b * p1[1] + cc * p2[1] + dd * p3[1]))
+        c.add_polygon([(q.x, q.y) for q in kdb.DPath(pts, w).polygon().each_point_hull()], layer=layer("WG"))
+
+    def lanes(mode: str):
+        """Devices a, c (straights at x 0-10) and b, d (x 30-40) on lanes y 0 and y 40; vias w1 (a -> b) and
+        w2 (c -> d). mode swap: the names w1 / w2 exchanged; cross: w1 runs a -> d and w2 c -> b."""
+        c = gf.Component(f"ss_selftest_lanes_{mode}")
+        dev = gf.components.straight(length=10)
+        pos = {"a": (0, 0), "b": (30, 0), "c": (0, 40), "d": (30, 40)}
+        for n, (x, y) in pos.items():
+            c.add_ref(dev, name=n).dmove((x, y))
+        ends = {"w1": ((10, 0), (30, 40 if mode == "cross" else 0)), "w2": ((10, 40), (30, 0 if mode == "cross" else 40))}
+        for n, (p0, p3) in ends.items():
+            r = gf.Component(f"selftest_lanes_{mode}_{n}")
+            bez(r, p0, (-1, 0), p3, (1, 0))
+            r.add_port("o1", center=p0, width=0.5, orientation=180, layer=layer("WG"))
+            r.add_port("o2", center=p3, width=0.5, orientation=0, layer=layer("WG"))
+            nm = {"w1": "w2", "w2": "w1"}[n] if mode == "swap" else n
+            c.add_ref(r, name=nm)
+        return c
+
+    lane_nl = ([{"id": n, "category": "dev"} for n in "abcd"] + [{"id": n, "category": "wg"} for n in ("w1", "w2")],
+               [{"from": "a.o2", "to": "b.o1", "via": "w1"}, {"from": "c.o2", "to": "d.o1", "via": "w2"}])
+    for mode, word, exp in (("good", "", 0), ("swap", "conn VIA", 2), ("cross", "conn ", 1)):
+        d = conn_chip(f"lanes_{mode}", *lane_nl)
+        comp = lanes(mode)
+        try:
+            r = with_chip(d, lambda comp=comp, mode=mode: run_gds(comp, f"lanes_{mode}", only=("conn",)))
+            n = n_of(r, "conn", word) if word else len(r["conn"])
+            good = (n >= exp if mode == "cross" else n == exp and len(r["conn"]) == exp)
+            detail, lines = f"conn findings {len(r['conn'])} ({word or 'any'} {n}, expect {exp}{'+' if mode == 'cross' else ''})", r["conn"]
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"conn_lanes_{mode}", good, detail, lines)
+    # device kinds: three crossings of one netlist kind; one replaced by a bar (o1-o4, o2-o3) with the same ports
+    def crossings(bar: bool, tag: str):
+        c = gf.Component(f"ss_selftest_xkind_{tag}")
+        x = gf.components.crossing()
+        b = gf.Component(f"selftest_xkind_bar_{tag}")
+        P = {p.name: (tuple(float(v) for v in p.center), float(p.orientation)) for p in x.ports}
+        for pa, pb in (("o1", "o4"), ("o2", "o3")):
+            (p0, a0), (p3, a3) = P[pa], P[pb]
+            bez(b, p0, (math.cos(math.radians(a0)), math.sin(math.radians(a0))), p3,
+                (math.cos(math.radians(a3)), math.sin(math.radians(a3))))
+        for p in x.ports:
+            b.add_port(p.name, port=p)
+        for k in range(3):
+            c.add_ref(b if bar and k == 2 else x, name=f"x{k}").dmove((60 * k, 0))
+        return c
+
+    for bar, exp in ((False, 0), (True, 1)):
+        tag = "bar" if bar else "good"
+        d = conn_chip(f"xkind_{tag}", [{"id": f"x{k}", "category": "crossing", "symbol": "crossing"} for k in range(3)],
+                      [])
+        comp = crossings(bar, tag)
+        try:
+            r = with_chip(d, lambda comp=comp, tag=tag: run_gds(comp, f"xkind_{tag}", only=("conn",)))
+            n = n_of(r, "conn", "conn KIND")
+            good = n == exp and len(r["conn"]) == exp and (not exp or "x2 " in r["conn"][0])
+            detail, lines = f"kind findings {n} (expect {exp})", r["conn"]
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"conn_kind_{tag}", good, detail, lines)
+    # kind_allow exempts the bar (use count reported); conn.layers naming an unknown layer raises at startup
+    ka = cfg_with(conn={"kind_allow": [{"ids": "^x2$", "reason": "selftest"}]})
+    d = root / "chip_conn_xkind_bar"
+    comp = crossings(True, "allowed")
+    try:
+        r = with_chip(d, lambda: run_gds(comp, "xkind_allowed", only=("conn",), cfg=ka))
+        good = not r["conn"] and any("kind_allow" in s and "used 1x" in s for s in r["conn_info"])
+        detail, lines = f"kind findings {len(r['conn'])} (expect 0, allow used 1x)", r["conn"]
+    except Exception as e:  # noqa: BLE001
+        good, detail, lines = False, f"{type(e).__name__}: {e}", []
+    verdict("conn_kind_allowed", good, detail, lines)
+    good, detail = raises(lambda: run(tiny("connlayers"), verbose=False, joins=[], cfg=cfg_with(
+        conn={"layers": ["WG", "CORE9"]})), ["conn.layers", "CORE9"])
+    verdict("config_validation_conn_layers", good, detail)
+    # electrical connection nets: pads pa / pb, tabs ha / hb, a trace each, labelled na / nb on the traces
+    def two_nets(tag: str, swap: bool):
+        c = gf.Component(f"ss_selftest_enets_{tag}")
+        pad = gf.Component(f"selftest_enets_pad_{tag}")
+        pad.add_polygon([(0, 0), (40, 0), (40, 40), (0, 40)], layer=layer("M3"))
+        pad.add_polygon([(2, 2), (38, 2), (38, 38), (2, 38)], layer=layer("PADOPEN"))
+        pad.add_port("e1", center=(40, 20), width=10, orientation=0, layer=layer("M3"), port_type="electrical")
+        tab = gf.Component(f"selftest_enets_tab_{tag}")
+        tab.add_polygon([(0, 0), (10, 0), (10, 10), (0, 10)], layer=layer("M3"))
+        tab.add_port("e1", center=(0, 5), width=10, orientation=180, layer=layer("M3"), port_type="electrical")
+        for k, y in (("a", 0), ("b", 100)):
+            c.add_ref(pad, name=f"p{k}").dmove((0, y))
+            c.add_ref(tab, name=f"h{k}").dmove((140, y + 15))
+            c.add_polygon([(40, y + 15), (140, y + 15), (140, y + 25), (40, y + 25)], layer=layer("M3"))
+        net_label(c, "nb" if swap else "na", (90, 20))
+        net_label(c, "na" if swap else "nb", (90, 120))
+        return c
+
+    def enl(net: dict) -> tuple:
+        return ([{"id": n, "category": "dev"} for n in ("pa", "pb", "ha", "hb")],
+                [{"from": "pa.e1", "to": "ha.e1", "kind": "electrical", **({"net": net["a"]} if net.get("a") else {})},
+                 {"from": "pb.e1", "to": "hb.e1", "kind": "electrical", **({"net": net["b"]} if net.get("b") else {})}],
+                ["na", "nb"])
+
+    for tag, swap, net, word, exp in (("good", False, {"a": "na", "b": "nb"}, "", 0),
+                                      ("swap", True, {"a": "na", "b": "nb"}, "nets WRONG", 2),
+                                      ("missing", False, {"a": "na"}, "nets MISSING", 1),
+                                      ("name", False, {"a": "na", "b": "nx"}, "nets NAME", 1)):
+        d = conn_chip(f"enets_{tag}", *enl(net))
+        comp = two_nets(tag, swap)
+        try:
+            r = with_chip(d, lambda comp=comp, tag=tag: run_gds(comp, f"enets_{tag}", only=("nets",)))
+            n = n_of(r, "nets", word) if word else len(r["nets"])
+            good = n == exp and (tag == "name" or len(r["nets"]) == exp)
+            detail, lines = f"nets findings {len(r['nets'])} ({word or 'any'} {n}, expect {exp})", r["nets"]
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"nets_{tag}", good, detail, lines)
+    # etch over the optical core: SHALLOW_ETCH (etch by name), TRENCHX (role: etch), DEEP_ETCH (role: other)
+    d = write_selftest_config(root / "chip_etch", layers={**SELFTEST_LAYERS, "SHALLOW_ETCH": [2, 6],
+                                                          "TRENCHX": [83, 0], "DEEP_ETCH": [3, 0]})
+    ly_cfg = yaml.safe_load((d / "config" / "layers.yaml").read_text())
+    ly_cfg["layers"]["TRENCHX"]["role"] = "etch"
+    ly_cfg["layers"]["DEEP_ETCH"]["role"] = "other"
+    ly_cfg["layers"]["DEEP_ETCH"]["over_core"] = "selftest: a non-etch layer over the core by design"
+    (d / "config" / "layers.yaml").write_text(yaml.safe_dump(ly_cfg))
+
+    def etched(mode: str):
+        """WG straight x 0-20, y -0.25..0.25 with SHALLOW_ETCH trenches beside it. over: the upper trench reaches
+        0.2 um into the core; sliver: 0.002 um; allowed: a 0.2 um overlap drawn inside cell selftest_etch_teeth;
+        roles: TRENCHX over the core (fails) and DEEP_ETCH over it (role other: ignored); hole: an M3 ring (one
+        polygon with a hole)."""
+        c = gf.Component(f"ss_selftest_etch_{mode}")
+        c.add_polygon([(0, -0.25), (20, -0.25), (20, 0.25), (0, 0.25)], layer=layer("WG"))
+        lo = {"over": 0.05, "sliver": 0.248}.get(mode, 0.25)
+        c.add_polygon([(0, lo), (20, lo), (20, 3), (0, 3)], layer=layer("SHALLOW_ETCH"))
+        c.add_polygon([(0, -3), (20, -3), (20, -0.25), (0, -0.25)], layer=layer("SHALLOW_ETCH"))
+        if mode == "allowed":
+            t = gf.Component("selftest_etch_teeth")
+            t.add_polygon([(30, -0.25), (40, -0.25), (40, 0.25), (30, 0.25)], layer=layer("WG"))
+            t.add_polygon([(32, -0.5), (33, -0.5), (33, 0.5), (32, 0.5)], layer=layer("SHALLOW_ETCH"))
+            c.add_ref(t, name="teeth")
+        if mode == "roles":
+            c.add_polygon([(5, -0.1), (6, -0.1), (6, 0.1), (5, 0.1)], layer=layer("TRENCHX"))
+            c.add_polygon([(10, -0.1), (11, -0.1), (11, 0.1), (10, 0.1)], layer=layer("DEEP_ETCH"))
+        if mode in ("hole", "corekey"):
+            ring = kdb.DPolygon(kdb.DBox(0, 10, 20, 30))
+            ring.insert_hole(kdb.DBox(5, 15, 15, 25))
+            c.add_polygon(ring, layer=layer("M3" if mode == "hole" else "WG"))
+        if mode == "cover":
+            c.add_polygon([(2, -1), (4, -1), (4, 1), (2, 1)], layer=layer("M3"))
+        if mode == "maxarea":
+            t = gf.Component("selftest_etch_teeth_big")
+            t.add_polygon([(30, -0.25), (40, -0.25), (40, 0.25), (30, 0.25)], layer=layer("WG"))
+            t.add_polygon([(32, -0.5), (33, -0.5), (33, 0.5), (32, 0.5)], layer=layer("SHALLOW_ETCH"))
+            c.add_ref(t, name="teeth")
+        return c
+
+    ecfg = cfg_with(etch={"overlap_allow": [{"cells": "^selftest_etch_teeth", "reason": "selftest"}]})
+    mcfg = cfg_with(etch={"overlap_allow": [{"cells": "^selftest_etch_teeth_big", "reason": "selftest",
+                                             "layers": ["SHALLOW_ETCH"], "max_area_um2": 0.1}]})
+    for mode, exp, want in (("good", 0, ""), ("over", 1, "SHALLOW_ETCH"), ("sliver", 0, "grid slivers"),
+                            ("allowed", 0, "used 1x"), ("roles", 1, "TRENCHX"), ("hole", 0, "WARNING 1 polygon"),
+                            ("corekey", 1, "KEYHOLE"), ("cover", 1, "COVER"), ("maxarea", 1, "max_area_um2")):
+        try:
+            comp = with_chip(d, lambda mode=mode: etched(mode))  # the chip's layer map draws the etch layers
+            r = with_chip(d, lambda comp=comp, mode=mode: run_gds(comp, f"etch_{mode}", only=("etch",),
+                                                                  cfg=mcfg if mode == "maxarea" else ecfg))
+            good = len(r["etch"]) == exp and (not want or any(want in s for s in r["etch"] + r["etch_info"]))
+            detail, lines = f"etch findings {len(r['etch'])} (expect {exp}{', ' + want if want else ''})", \
+                r["etch"] + r["etch_info"]
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"etch_{mode}", good, detail, lines)
+    ly_cfg["layers"]["TRENCHX"]["role"] = "trench"
+    (d / "config" / "layers.yaml").write_text(yaml.safe_dump(ly_cfg))
+    good, detail = raises(lambda: with_chip(d, validate_layers), ["TRENCHX", "role"])
+    verdict("config_validation_layer_role", good, detail)
+    good, detail = raises(lambda: run(tiny("etchallow"), verbose=False, joins=[], cfg=cfg_with(
+        etch={"overlap_allow": [{"reason": "no cells"}]})), ["etch.overlap_allow", "cells"])
+    verdict("config_validation_etch_allow", good, detail)
+    for tag, bad_cfg, words in (
+            ("kind_allow_type", {"conn": {"kind_allow": [{"ids": ["x1"], "reason": "r"}]}}, ["ids", "regex string"]),
+            ("conn_unknown_key", {"conn": {"layer": ["WG"]}}, ["conn", "unknown keys"]),
+            ("sliver_bound", {"etch": {"sliver_um": 1.0}}, ["sliver_um"]),
+            ("core_is_etch", {"conn": {"layers": ["WG", "SHALLOW_ETCH"]}}, ["SHALLOW_ETCH", "etch layer"])):
+        good, detail = raises(lambda bad_cfg=bad_cfg: with_chip(d, lambda: validate_check_config(
+            cfg_with(**bad_cfg), "selftest")), words)
+        verdict(f"config_validation_{tag}", good, detail)
+
+    # conn: absolute kind rules (shared cell changed, conn.kinds), core pieces off every port, withheld parent
+    # port, missing ids, top cell, fullmatch of kind_allow
+    def xshared(tag: str, nbar: int, extra_piece: int = 0):
+        """Three crossing devices x0..x2 of one shared cell; the last nbar of them use a bar cell instead (nbar 3: the
+        shared cell itself is a bar). extra_piece: the last device also carries a portless WG square."""
+        c = gf.Component(f"ss_selftest_xs_{tag}")
+        x = gf.components.crossing()
+        b = gf.Component(f"selftest_xs_bar_{tag}")
+        P = {q.name: (tuple(float(v) for v in q.center), float(q.orientation)) for q in x.ports}
+        for pa, pb in (("o1", "o4"), ("o2", "o3")):
+            (p0, a0), (p3, a3) = P[pa], P[pb]
+            bez(b, p0, (math.cos(math.radians(a0)), math.sin(math.radians(a0))), p3,
+                (math.cos(math.radians(a3)), math.sin(math.radians(a3))))
+        for q in x.ports:
+            b.add_port(q.name, port=q)
+        e = gf.Component(f"selftest_xs_extra_{tag}")
+        e.add_ref(x)
+        e.add_polygon([(8, 8), (9, 8), (9, 9), (8, 9)], layer=layer("WG"))
+        for q in x.ports:
+            e.add_port(q.name, port=q)
+        for k in range(3):
+            cell = b if k >= 3 - nbar else (e if extra_piece and k == 2 else x)
+            c.add_ref(cell, name=f"x{k}").dmove((60 * k, 0))
+        return c
+
+    def conn_case(tag: str, comp, insts, conns, exp: int, word: str, cfg=None, lvs_top=None, info_word=""):
+        d = conn_chip(tag, insts, conns)
+        if lvs_top:
+            (d / "config" / "lvs.yaml").write_text(yaml.safe_dump({"top_cell": lvs_top, "registry": {
+                "source": "netlist", "path": "netlist.yaml"}}))
+        try:
+            r = with_chip(d, lambda: run_gds(comp, tag, only=("conn",), cfg=cfg or cfg0))
+            n = n_of(r, "conn", word)
+            good = n == exp and len(r["conn"]) == exp and (not info_word or any(info_word in s for s in r["conn_info"]))
+            detail, lines = f"conn findings {len(r['conn'])} ({word} {n}, expect {exp})", r["conn"] + (
+                r["conn_info"] if not good else [])
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"conn_{tag}", good, detail, lines)
+
+    xi = [{"id": f"x{k}", "category": "crossing", "symbol": "crossing"} for k in range(3)]
+    conn_case("shared_bar", xshared("sb", 3), xi, [], 3, "conn KIND")
+    conn_case("single_bar", xshared("one", 1), xi[:1] + [{"id": "x1", "category": "junk"}, {"id": "x2", "category": "junk2"}],
+              [], 0, "conn KIND")  # x2 is a bar but its own kind of one without a rule: not compared
+    xo = [{"id": f"x{k}", "category": "xo", "symbol": "box"} for k in range(3)]
+    kcfg = cfg_with(conn={"kinds": [{"category": "xo", "groups": [["o1", "o2", "o3", "o4"]], "free_pieces": 0,
+                                     "reason": "selftest"}]})
+    conn_case("kinds_rule", xshared("kr", 3), xo, [], 3, "conn KIND", cfg=kcfg, info_word="used 3x")
+    conn_case("free_piece", xshared("fp", 0, extra_piece=1), xo, [], 1, "conn KIND")
+    conn_case("kind_allow_full", xshared("ka", 1), xi, [], 1, "conn KIND",
+              cfg=cfg_with(conn={"kind_allow": [{"ids": "x", "reason": "selftest: matches no id in full"}]}))
+
+    def die_lane(tag: str):
+        """Parent device `die` (two WG stubs, ports o1 y 0 and o2 y 20 facing east at x 10), device b (straight at x
+        30-40, y 0) and route w1 from die.o1 to b.o1."""
+        c = gf.Component(f"ss_selftest_die_{tag}")
+        dcell = gf.Component(f"selftest_die_{tag}")
+        for y, n in ((0, "o1"), (20, "o2")):
+            dcell.add_polygon([(0, y - 0.25), (10, y - 0.25), (10, y + 0.25), (0, y + 0.25)], layer=layer("WG"))
+            dcell.add_port(n, center=(10, y), width=0.5, orientation=0, layer=layer("WG"))
+        c.add_ref(dcell, name="die")
+        c.add_ref(gf.components.straight(length=10), name="b").dmove((30, 0))
+        r = gf.Component(f"selftest_die_w1_{tag}")
+        bez(r, (10, 0), (-1, 0), (30, 0), (1, 0))
+        r.add_port("o1", center=(10, 0), width=0.5, orientation=180, layer=layer("WG"))
+        r.add_port("o2", center=(30, 0), width=0.5, orientation=0, layer=layer("WG"))
+        c.add_ref(r, name="w1")
+        return c
+
+    def die_nl(pp: str | None, via: str = "w1"):
+        pd = {"id": "pd", "category": "pd", "parent": "die", "withheld": "selftest: on the die face"}
+        if pp:
+            pd["parent_port"] = pp
+        return ([{"id": "die", "category": "die"}, pd, {"id": "b", "category": "dev"}, {"id": via, "category": "wg"}],
+                [{"from": "pd.o1", "to": "b.o1", "via": via}])
+
+    conn_case("parent_port_good", die_lane("ppg"), *die_nl("o1"), 0, "conn OPEN", info_word="1 by parent_port")
+    conn_case("parent_port_wrong", die_lane("ppw"), *die_nl("o2"), 2, "conn ")  # OPEN at die.o2, JOIN at die.o1
+    conn_case("parent_port_unknown", die_lane("ppu"), *die_nl(None), 0, "conn ",
+              info_word="1 with a withheld end whose parent port is unknown")
+    conn_case("missing_via", die_lane("mv"), *die_nl("o1", via="w9"), 1, "conn MISSING")
+    conn_case("top_mismatch", die_lane("tm"), *die_nl("o1"), 1, "conn TOP", lvs_top="some_other_top")
+
+    # nets: an end without a terminal whose instance metal touches two labelled islands is AMBIGUOUS
+    def two_strip(tag: str):
+        c = gf.Component(f"ss_selftest_amb_{tag}")
+        g = gf.Component(f"selftest_amb_pair_{tag}")
+        for y in (0, 20):
+            g.add_polygon([(0, y), (100, y), (100, y + 10), (0, y + 10)], layer=layer("M3"))
+        c.add_ref(g, name="pair")
+        pad = gf.Component(f"selftest_amb_pad_{tag}")
+        pad.add_polygon([(0, 0), (20, 0), (20, 10), (0, 10)], layer=layer("M3"))
+        pad.add_port("e1", center=(20, 5), width=10, orientation=0, layer=layer("M3"), port_type="electrical")
+        c.add_ref(pad, name="pa").dmove((-20, 0))
+        net_label(c, "na", (50, 5))
+        net_label(c, "nb", (50, 25))
+        return c
+
+    d = conn_chip("amb", [{"id": "pa", "category": "pad"}, {"id": "pair", "category": "line"}],
+                  [{"from": "pa.e1", "to": "pair.e1", "kind": "electrical", "net": "na"}], ["na", "nb"])
+    try:
+        comp = two_strip("x")
+        r = with_chip(d, lambda: run_gds(comp, "amb", only=("nets",)))
+        good = n_of(r, "nets", "nets AMBIGUOUS") == 1 and len(r["nets"]) == 1
+        detail, lines = f"nets findings {len(r['nets'])} (AMBIGUOUS expect 1)", r["nets"] + r["nets_info"]
+    except Exception as e:  # noqa: BLE001
+        good, detail, lines = False, f"{type(e).__name__}: {e}", []
+    verdict("nets_ambiguous", good, detail, lines)
     # message positions: no scale.yaml -> um; a scale.yaml without image_px raises (no silent um fallback)
     d = write_selftest_config(root / "chip_noscale")
     (d / "config" / "scale.yaml").unlink()

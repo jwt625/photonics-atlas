@@ -9,8 +9,8 @@ Fig. S6a p.34, Fig. S7a p.34, Fig. 4b p.25):
     SWX            an MMI crossing (multimode width 2.68 um, length 19.54 um, 6 um tapers to 0.4 um) at 45 deg, cut
                    along the horizontal reflecting facet into a stationary upper half and a movable lower half; both
                    facets carry triangular subwavelength teeth (period 0.29 um, depth 0.3 um); the halves are drawn
-                   apart by the 0.9 um OFF-state gap (complementary tooth profiles, uniform gap); a 15 nm mechanical
-                   stopper at both ends of the movable facet (p.8-9, Fig. 1d).
+                   apart by the 0.9 um OFF-state gap (complementary tooth profiles, uniform gap). The 15 nm mechanical
+                   stoppers (p.8-10) are withheld: no figure fixes their plan view (params.md).
     upper arms     0.4 um strips from the stationary half at 45 deg, a 45 deg arc (R1) to horizontal, the mode
                    converter, and a 1.2 um ridge guide to the upper ports o2 (west) / o3 (east).
     spring guides  the movable half's arms: 0.4 um strips, 45 deg arc R1 = 5 um, then two 180 deg arcs R2 = 3 um with
@@ -19,7 +19,8 @@ Fig. S6a p.34, Fig. S7a p.34, Fig. 4b p.25):
                    at x 57.4 um, 90 deg Euler bend back, straight to the port at x 77.5 um (Fig. 4b).
                    Arms, springs and ridge guides are route sub-cells wg_swx_* (the SWX halves and converter tapers
                    are the cell's own WG), so the tangent-break check covers them.
-  MEMS (same silicon layer, drawn apart for display)
+  WG also carries the MEMS: the shuttle, aligners, springs, anchors and combs are the same 220 nm silicon as the
+  waveguides, defined by the same through etch (p.16 Methods; Fig. 4b), so they are drawn on one layer with them
     shuttle        6 um wide, perforated (square cells with an X truss), from the movable half down through the combs
     aligners       a pair of flexible beams (Lb 7 um, wb 0.1 um, truss wt 1 um) bridging the two halves
     folded springs two (y -39.1 and -79.9 um); per side a parallel-guided pair of beams Lb1 30 um from the shuttle
@@ -28,12 +29,17 @@ Fig. S6a p.34, Fig. S7a p.34, Fig. 4b p.25):
     combs          40 comb units: movable fingers on a 3 um handle on the shuttle, stationary fingers hanging from the
                    signal island's strip (finger length 3.2 um, width 0.5 um, gap 0.3 um, overlap 0.2 um), the
                    stationary finger inboard; a row of 1 um square release holes along the handle (Fig. 4b)
-  SI_FIELD         the signal island: the stationary comb's silicon (box minus the comb cavity and the shuttle slot)
-                   down to the pad, the only silicon not grounded (p.8)
-  TRENCH           the isolation ring (1.8 um) around the island (Fig. 4b)
+    signal island  the stationary comb's silicon (box minus the comb cavity and the shuttle slot) down to the pad;
+                   the comb cavity reaches one through-etch trench below the lower anchors (island_cavity_bottom), so
+                   the grounded MEMS never touches the island (asserted here; localchecks.py checks the GDS)
+  SI_UNETCHED      the unetched silicon of the cell opening: the opening minus both etches minus WG (Fig. 4b, light)
+  SI_FIELD         the cell's silicon as a conductor: the opening minus the through etch and the movable comb
+                   fingers, the pieces that reach the opening edge (grounded, joined to the field silicon there) and
+                   the signal island, the only silicon not grounded (p.8)
   FULL_ETCH        the 220 nm through etch: a 2 um trench around the shuttle, aligners, springs, combs, split crossing
-                   and strip guides (not on the anchors' outer sides), the shuttle perforations, the handle's release holes and
-                   the comb cavity with the shuttle slot
+                   and strip guides (not on the anchors' outer sides), the shuttle perforations, the handle's release
+                   holes, the comb cavity with the shuttle slot, and the isolation ring (1.8 um) around the island
+                   (Fig. 4b); never over the WG silicon (kept 1 nm clear of it)
   SHALLOW_ETCH     the slab taper of each rib-to-strip transition over the mode converter (the rib guides' own
                    trenches are drawn by their route cells)
   M3               signal gold on the island strip, down both arms to the signal pad (e1 on its bottom edge,
@@ -44,7 +50,8 @@ Fig. S6a p.34, Fig. S7a p.34, Fig. 4b p.25):
 
 Ports: o1 W lower, o2 W upper, o3 E upper, o4 E lower (1.2 um ridge); OFF state = bar: o2 <-> o3 (stationary half),
 o1 <-> o4 (movable half). e1: signal pad, e2: ground terminal on the field (electrical). cell_opening(): the gold-free area of the
-cell in its frame, used by the ground field (blocks/ground.py).
+cell in its frame (strip guides and MEMS grown by the margin, the ring box, every through-etch shape), used by the
+ground field (blocks/ground.py).
 """
 
 from __future__ import annotations
@@ -58,7 +65,7 @@ import numpy as np
 from pic_layouts.harness.checks import net_label
 
 from . import euler
-from .common import add_region, layer, params, path_polygon, region
+from .common import add_region, band_margins, layer, params, path_polygon, region
 from .wg import Pen, route, snap
 
 
@@ -104,7 +111,7 @@ def _largest(r: kdb.Region) -> kdb.Region:
 
 def _swx(p: dict) -> tuple[kdb.Region, kdb.Region, np.ndarray]:
     """(upper half, lower half, arm end of the upper-left arm before the gap shift and swx_y); the full crossing
-    centred at (0, swx_y), the movable (lower) half with its two stoppers."""
+    centred at (0, swx_y)."""
     w2, l2, w1, l1 = (
         float(p["swx_mm_width"]),
         float(p["swx_mm_length"]),
@@ -130,13 +137,13 @@ def _swx(p: dict) -> tuple[kdb.Region, kdb.Region, np.ndarray]:
     above = [(x, y) for x, y in zip(xs, ys, strict=True)] + [(xs[-1], half + 5), (xs[0], half + 5)]
     below = [(x, y) for x, y in zip(xs, ys, strict=True)] + [(xs[-1], -half - 5), (xs[0], -half - 5)]
     dbu = gf.kcl.dbu
-    # mechanical stoppers (p.8-9, Fig. 1d): a bump stopper_height above the tooth tips at both ends of the movable facet
-    sh, sw_ = float(p["stopper_height"]), float(p["stopper_width"])
-    xe = w2 / math.sqrt(2)  # end of the facet: the X's half-width on the split line
-    bumps = region([_box(-xe, -0.01, -xe + sw_, dep + sh), _box(xe - sw_, -0.01, xe, dep + sh)])
     ys = round(float(p["swx_y"]) / dbu)  # SWX centre in the cell frame
     up = _largest(full & region([above])).moved(0, round(gap / 2 / dbu) + ys)
-    lo = _largest((full & region([below])) + bumps).moved(0, -round(gap / 2 / dbu) + ys)
+    lo = _largest(full & region([below])).moved(0, -round(gap / 2 / dbu) + ys)
+    # the halves stay apart by the OFF gap (vertical, complementary teeth): on one layer with the MEMS they are joined
+    # only through the aligners, so the port-group check no longer separates them
+    if not (lo.moved(0, round(gap / dbu) - 2) & up).is_empty():
+        raise AssertionError("SWX halves closer than the OFF-state gap")
     end = _rot(np.array([[-half, 0.0]]), -45)[0]  # upper-left arm tip of the unsplit crossing
     return up, lo, end
 
@@ -151,8 +158,9 @@ def _ridge_bends(p: dict, step: float, y_row2: float) -> tuple[float, float]:
     return (y_row2 - yv1) / e1, (yv0 - float(p["port_y_lower"])) / e1
 
 
-def _mems(p: dict) -> tuple[kdb.Region, kdb.Region, kdb.Region, kdb.Region]:
-    """(MEMS silicon, signal island silicon, spring anchors, comb cavity with the shuttle slot) in the cell frame."""
+def _mems(p: dict) -> tuple[kdb.Region, kdb.Region, kdb.Region, kdb.Region, kdb.Region]:
+    """(MEMS silicon, signal island silicon, spring anchors, comb cavity with the shuttle slot, movable comb fingers)
+    in the cell frame."""
     gap = float(p["off_gap"])
     m: list[list[tuple[float, float]]] = []
     sw = float(p["shuttle_width"]) / 2
@@ -225,12 +233,14 @@ def _mems(p: dict) -> tuple[kdb.Region, kdb.Region, kdb.Region, kdb.Region]:
             xh = sx * (hx + i * hpitch)
             hole_r += region([_box(xh - hs, ym - hs, xh + hs, ym + hs)])
     isl: list[list[tuple[float, float]]] = []
+    mov: list[list[tuple[float, float]]] = []
     for sx in (-1, 1):
         for i in range(n):
             xs_ = sx * (x_in + bc / 2 + i * unit)  # stationary finger inboard of its movable partner (Fig. 4b)
             xm = sx * (x_in + bc / 2 + bc + dc + i * unit)
-            m.append(_box(xm - bc / 2, ym_top, xm + bc / 2, ym_top + lc))
+            mov.append(_box(xm - bc / 2, ym_top, xm + bc / 2, ym_top + lc))
             isl.append(_box(xs_ - bc / 2, ys_bot - lc, xs_ + bc / 2, ys_bot + 0.01))
+    m.extend(mov)
     # signal island inside the trench ring: box minus the comb cavity and the shuttle slot
     ri, ro = (float(v) for v in p["island_ring_half_width"])
     rti = float(p["island_ring_top"][0])
@@ -241,27 +251,29 @@ def _mems(p: dict) -> tuple[kdb.Region, kdb.Region, kdb.Region, kdb.Region]:
         float(p["island_slot_half_width"]),
     )
     cavity = region([_box(-cw, cb, cw, ys_bot), _box(-sl, ys_bot - 0.01, sl, rti + 1)])
-    island = region([_box(-ri, rbi, ri, rti)]) - cavity
-    island += region(isl)
-    island.merge()
-    return (region(m) - hole_r) + island, island, region(anchors), cavity
+    body = region([_box(-ri, rbi, ri, rti)]) - cavity
+    island = (body + region(isl)).merged()
+    grounded = region(m) - hole_r
+    # the island is the only silicon not grounded (p.8): the grounded structures in the comb cavity (lower spring and
+    # anchors, handle, fingers) keep at least one through-etch trench from the island body (island_cavity_bottom), and
+    # no grounded piece touches the island
+    t = round(float(p["full_etch_trench"]) / gf.kcl.dbu)
+    if not (body.sized(t - 1) & grounded & region([_box(-cw, cb - 10.0, cw, ys_bot)])).is_empty():
+        raise AssertionError("grounded MEMS silicon in the comb cavity within full_etch_trench of the signal island")
+    if not (island.sized(1) & grounded).is_empty():
+        raise AssertionError("grounded MEMS silicon joined to the signal island")
+    return grounded + island, island, region(anchors), cavity, region(mov)
 
 
-def cell_opening(landing: str = "e") -> kdb.Region:
-    """Gold-free area of one switch cell in its frame (Fig. 4b): the released structures and strip guides grown by
-    opening_margin after closing gaps under 2 x opening_closing, plus the trench ring with the signal island. The
-    ridge guides' bands come from the chip-wide waveguide margin."""
-    c = switch_cell_swx(landing=landing)
-    p = params("switch_cell")
+def _opening(wg: kdb.Region, fe: kdb.Region, p: dict) -> kdb.Region:
+    """Gold-free area of one switch cell in its frame (Fig. 4b) from the cell's WG and FULL_ETCH: the released
+    structures and strip guides grown by opening_margin after closing gaps under 2 x opening_closing, plus the trench
+    ring with the signal island, plus every through-etch shape (the converter blade tips reach past the grown
+    outline; the gold stops at the etch edge). The ridge guides' bands come from the chip-wide waveguide margin."""
     dbu = gf.kcl.dbu
-    ly = c.kcl.layout
-    r = kdb.Region()
-    for name in ("MEMS", "WG"):
-        li = ly.find_layer(*layer(name))
-        r += kdb.Region(c.begin_shapes_rec(li))
     # strip guides and SWX only (y above the converter rows' ridge parts): drop the ridge guides of the WG layer
     mc1 = float(p["mode_converter_x"][1])
-    r &= region([_box(-mc1, -200.0, mc1, 200.0)])
+    r = wg & region([_box(-mc1, -200.0, mc1, 200.0)])
     ri, ro = (float(v) for v in p["island_ring_half_width"])
     rto = float(p["island_ring_top"][1])
     rbo = float(p["pad_y"][0]) - float(p["island_ring_bottom_gap"]) - (rto - float(p["island_ring_top"][0]))
@@ -270,7 +282,27 @@ def cell_opening(landing: str = "e") -> kdb.Region:
     r = r.merged().sized(cl).sized(-cl).sized(mg)
     om = float(p["opening_margin"])  # gold-free margin outside the trench ring too (Fig. 4b)
     r += region([_box(-ro - om, rbo - om, ro + om, rto + om)])
+    r += fe
     return r.merged()
+
+
+def ring_box() -> kdb.Region:
+    """Outer box of the trench ring around the signal island (cell frame): the ground field's silicon (blocks/ground.py)
+    stops there, so the island inside stays its own conductor."""
+    p = params("switch_cell")
+    ro = float(p["island_ring_half_width"][1])
+    rti, rto = (float(v) for v in p["island_ring_top"])
+    rbo = float(p["pad_y"][0]) - float(p["island_ring_bottom_gap"]) - (rto - rti)
+    return region([_box(-ro, rbo, ro, rto)])
+
+
+def cell_opening(landing: str = "e") -> kdb.Region:
+    """Gold-free area of one switch cell in its frame (see _opening), used by the ground field (blocks/ground.py)."""
+    c = switch_cell_swx(landing=landing)
+    ly = c.kcl.layout
+    wg = kdb.Region(c.begin_shapes_rec(ly.find_layer(*layer("WG"))))
+    fe = kdb.Region(c.begin_shapes_rec(ly.find_layer(*layer("FULL_ETCH"))))
+    return _opening(wg, fe, params("switch_cell"))
 
 
 @gf.cell(check_ports=False)
@@ -342,16 +374,14 @@ def switch_cell_swx(landing: str = "e") -> gf.Component:
         pen.euler(-tq, Rb, pr, step).straight(x_port - xv - Rb * e1)
         Q = snap(pen.array(), (sx * x_port, y_lo))
         subs.append((f"wg_swx_ridge_lo_{sd}", Q, hd, hd, min(Ra, Rb), w_r))
-    add_region(c, up + lo + region(tapers), "WG")
     for name, P, h0, h1, rmin, w in subs:
         rc = route(name, P, h0, h1, rmin, width=w, ridge=w >= w_r)
         c.add_ref(rc, name=name[3:])
     c.info["min_bend_radius"] = round(min(R1, R2), 4)
     c.info["ridge_bend_min_radius_um"] = round(min(_ridge_bends(p, step, y_row2)), 4)
 
-    mems, island, anchors, cavity = _mems(p)
-    add_region(c, mems, "MEMS")
-    add_region(c, island, "SI_FIELD")
+    mems, island, anchors, cavity, fingers_m = _mems(p)
+    add_region(c, up + lo + region(tapers) + mems, "WG")
     # etch types (Fig. 4b): the rib guides (150 nm partial etch, purple trenches) end in a slab taper over the mode
     # converter (slab from the rib band at mc1 down to the strip at mc0); inside, the strip guides, the split
     # crossing and the MEMS are defined by the through etch: a trench of full_etch_trench around every structure
@@ -377,13 +407,40 @@ def switch_cell_swx(landing: str = "e") -> gf.Component:
             for yr in (y_up, y_row2)
         ]
     )
-    add_region(c, fe - rib_keep, "FULL_ETCH")
-    # trench ring around the signal island
+    # isolation ring around the signal island: the same through etch
     ri, ro = (float(v) for v in p["island_ring_half_width"])
     rti, rto = (float(v) for v in p["island_ring_top"])
     rbi = float(p["pad_y"][0]) - float(p["island_ring_bottom_gap"])
     rbo = rbi - (rto - rti)
-    add_region(c, region([_box(-ro, rbo, ro, rto)]) - region([_box(-ri, rbi, ri, rti)]), "TRENCH")
+    # the shuttle crosses the ring's top side: cut the ring by the shuttle's outline box (axis-parallel edges, so the
+    # cut lands on the grid; the perforations inside it are etched through S.holes())
+    sw, sy0, sy1 = float(p["shuttle_width"]) / 2, float(p["shuttle_y"][0]), float(p["shuttle_y"][1])
+    ring = region([_box(-ro, rbo, ro, rto)]) - region([_box(-ri, rbi, ri, rti)]) - region([_box(-sw, sy1, sw, sy0)])
+    # no etch over the device silicon (all WG of the cell, its guide sub-cells included)
+    wg_all = kdb.Region(c.begin_shapes_rec(c.kcl.layer(*layer("WG"))))
+    fe_r = (((fe - rib_keep) + ring) - wg_all).merged()
+    # kept 1 nm clear of the silicon, so grid-rounded vertices of the cut pieces stay off it
+    add_region(c, fe_r, "FULL_ETCH", minus=wg_all.sized(1))
+    # silicon outside the etches inside the cell opening (Fig. 4b: everything gold-free and not dark-etched is light
+    # unetched silicon). SI_UNETCHED: drawn for the viewer, the opening minus both etches minus the WG silicon (WG
+    # stays the cores and MEMS, as the optical connectivity reads it). SI_FIELD: the same silicon as a conductor, the
+    # opening minus the through etch: the grounded silicon (joined to the field silicon at the opening edge, which
+    # grounds the shuttle through the upper anchors) and the signal island inside its trench ring. The movable comb
+    # fingers are left out of the conductor: their 0.3 um gap to the stationary fingers (p.36) is the actuator gap,
+    # below the metal spacing rule (metal.min_spacing_um, a gold rule), and the handle carries the shuttle's ground.
+    # Silicon pieces enclosed by the through etch (inside the spring-guide loops, beside the aligners) touch neither the
+    # field nor the island: drawn on SI_UNETCHED, left out of the conductor (they carry no terminal).
+    opening = _opening(wg_all, fe_r, p)
+    se_all = kdb.Region(c.begin_shapes_rec(c.kcl.layer(*layer("SHALLOW_ETCH"))))
+    # the ground field's guide margin (xsection.ground_opening_margin around every WG, blocks/ground.py) reaches past
+    # the cell opening around the strips and MEMS: the unetched silicon there is drawn by the cell too (the route
+    # cells draw the bands of the rib guides)
+    gm = round((band_margins()[1] + 0.5) / dbu)  # 0.5 um more: the field's outline is smoothed before it is grown
+    near = ((wg_all & region([_box(-mc1, -200.0, mc1, 200.0)])) + mems).sized(gm)  # strips, SWX, MEMS and island
+    add_region(c, (opening + near) - fe_r - se_all - wg_all, "SI_UNETCHED", minus=wg_all + fe_r)
+    si = (opening - fe_r - fingers_m).merged()
+    rim = opening - opening.sized(-1)
+    add_region(c, si.interacting(rim) + si.interacting(island), "SI_FIELD")
     # signal metal: pad, gold on the island strip and down both arms
     px0, px1 = (float(v) for v in p["pad_x"])
     py0, py1 = (float(v) for v in p["pad_y"])

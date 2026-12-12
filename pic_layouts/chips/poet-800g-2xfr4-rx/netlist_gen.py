@@ -201,7 +201,7 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
          desc="footprint only; the lanes meet its right edge at the measured lane y")
     for i in range(1, 9):
         inst(f"pd{i}", name=f"Photodiode {i}", short=f"PD{i}", category="pd", block="rx", symbol="pd",
-             ports={"optical": ["o1"], "electrical": ["e1", "e2"]}, parent="pd_die", conf="I",
+             ports={"optical": ["o1"], "electrical": ["e1", "e2"]}, parent="pd_die", parent_port=f"o{i}", conf="I",
              bbox_px=[_r(pl["pd_die"][0]), _r(lanes[i - 1] - 4), _r(pl["pd_die"][2]), _r(lanes[i - 1] + 4)],
              withheld="on the face of the flip-chip die, which faces the interposer; not visible in plan view",
              source=f"{PRESS} lane {i} [measured: lane y at the die edge]; position [assumed] at the lane across the "
@@ -412,15 +412,16 @@ instances:""".replace("{press}", PRESS).replace("{owner}", OWNER)
     for k in range(1, 9):
         for s2 in (1, 2):
             con(f"pd{k}.e{s2}", f"pd_pair{k}.e{s2}", f"{PDT} lane {k} strip {s2} to the photodiode die pad",
-                kind="electrical", note="under the photodiode die: hidden")
+                kind="electrical", net=f"pdtia/pd{k}_s{s2}", note="under the photodiode die: hidden")
             con(f"pd_pair{k}.e{2 + s2}", f"tia.e{2 * k - 2 + s2}", f"{PDT} {PRESS} lane {k} strip {s2} to the TIA "
-                "input; one TIA channel per photodiode", kind="electrical", note="under the TIA die: hidden")
+                "input; one TIA channel per photodiode", kind="electrical", net=f"pdtia/pd{k}_s{s2}",
+                note="under the TIA die: hidden")
     for k, ch in enumerate(rf["channels"], start=1):
         for s2, pad in enumerate(ch["pads"], start=1):
             con(f"tia.e{16 + 2 * k - 2 + s2}", f"rf_out{k}.e{s2}", f"{RF} channel {k} line {s2}", kind="electrical",
-                note="the lines end at the TIA die edge; the bumps under the die are hidden")
+                net=f"rfout/rf{k}_s{s2}", note="the lines end at the TIA die edge; the bumps under the die are hidden")
             con(f"rf_out{k}.e{2 + s2}", f"pads_left.e{pad}", f"{RF} {DIFF} channel {k} line {s2} on pad {pad}",
-                kind="electrical")
+                kind="electrical", net=f"rfout/rf{k}_s{s2}")
 
     w("\nnets:")
     for k, ch in enumerate(rf["channels"], start=1):

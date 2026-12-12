@@ -237,8 +237,9 @@ blocks:""")
     w(f"  - {{from: wdm_mwg{N_CH}.o2, to: wdm_gc_end.o1, via: wdm_end, source: \"[measured: route on the picture]\"}}")
     note = "schematic-only: electrode beside the cavity, electro-optic drive, no metal contact"
     for k in range(1, N_CH + 1):
-        w(f"  - {{from: mod{k}_el_top.e1, to: mod{k}_fp.e1, kind: electrical, note: \"{note}\", source: \"[paper: p.5; p.3 Fig. 1(b)]\"}}")
-        w(f"  - {{from: mod{k}_el_bot.e1, to: mod{k}_fp.e2, kind: electrical, note: \"{note}\", source: \"[paper: p.5; p.3 Fig. 1(b)]\"}}")
+        for el, fp, side in (("top", "e1", "upper"), ("bot", "e2", "lower")):
+            w(f"  - {{from: mod{k}_el_{el}.e1, to: mod{k}_fp.{fp}, kind: electrical, net: mod{k}/ch{k}_electrode_{side}, "
+              f"note: \"{note}\", source: \"[paper: p.5; p.3 Fig. 1(b)]\"}}")
     src_n = "[paper: p.3 Fig. 1(a); p.1 abstract]"
     w(f"""
 stated_counts:

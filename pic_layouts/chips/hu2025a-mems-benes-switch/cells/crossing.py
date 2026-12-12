@@ -18,7 +18,7 @@ import gdsfactory as gf
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-from .common import add_region, layer, params, region
+from .common import add_band, add_region, band_margins, layer, params, region
 
 
 @gf.cell(check_ports=False)
@@ -43,9 +43,16 @@ def crossing_varied_width() -> gf.Component:
     comp = gf.Component()
     core = region(polys)
     add_region(comp, core, "WG")
-    # shallow-etched trenches around the crossing, as beside the rib routing (Fig. 4c, 4d)
+    # shallow-etched trenches around the crossing, as beside the rib routing (Fig. 4c, 4d; Fig. S16c), flat at the
+    # four port planes like the route cells' trenches: the isotropic sizing reaches tw past each port, where it
+    # would etch the first tw of the abutting route cores (the guides then end short of the crossing in any viewer
+    # that draws the etch over the core); the routes draw their own trenches from the port planes on.
     tw = round(float(params("xsection")["ridge_trench_width"]) / gf.kcl.dbu)
-    add_region(comp, core.sized(tw) - core, "SHALLOW_ETCH")
+    a = d * 2  # port planes x +- y = +- 2d (each port centre (+-d, +-d) lies on one); the cell keeps the diamond
+    inside = region([[(a, 0.0), (0.0, a), (-a, 0.0), (0.0, -a)]])
+    add_region(comp, (core.sized(tw) - core) & inside, "SHALLOW_ETCH")
+    m_in, m_out = (round(m / gf.kcl.dbu) for m in band_margins())  # unetched band up to the gold, same planes
+    add_band(comp, (core.sized(m_out) - core.sized(m_in)) & inside)
     w1 = float(w[0])
     for name, (sx, sy) in (("o1", (-1, -1)), ("o2", (-1, 1)), ("o3", (1, 1)), ("o4", (1, -1))):
         ori = math.degrees(math.atan2(sy, sx)) % 360

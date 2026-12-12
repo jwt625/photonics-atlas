@@ -4,7 +4,8 @@ Members: outline (die outline on FLOORPLAN), pads_top, pads_bottom, pads_bottom_
 bump), tia_bumps_top, tia_bumps_bottom, tia_bumps_side (bumps beside the TIA die), pads_left (gold pads along the left
 edge; the high-speed output lines of block rfout land on them), gold_bars, gold_pads_top, gold_pads_bottom (gold pad
 ring around the TIA die, AU_PAD), squares (white hollow squares), logo (extent of the vendor logo), align1, align2
-(alignment crosses), text1 (legible text "2XFR4"). No ports.
+(alignment crosses), text1 (legible text "2XFR4"). pads_left carries one electrical port e<n> at the centre of each
+signal pad n (1-23 top-down), the pad end of a high-speed output line.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from __future__ import annotations
 import gdsfactory as gf
 
 from ..cells import dies
-from ..cells.common import params
+from ..cells.common import layer, params
 from .plan import L, P, die_box_um, raw
 
 
@@ -32,8 +33,12 @@ def frame_block() -> gf.Component:
         c.add_ref(dies.pad_set(f"tia_bumps_{key}", pts, None, tb), name=f"tia_bumps_{key}")
     lp = pl["left_pads"]
     pts = [tuple(P(lp["x"], lp["y0"] + i * lp["pitch"])) for i in range(int(lp["n"]))]
-    c.add_ref(dies.pad_set("pads_left", pts, None, None, rect=(L(lp["size_px"][0]), L(lp["size_px"][1])),
-                           rect_layer="AU_PAD"), name="pads_left")
+    pads = dies.pad_set("pads_left", pts, None, None, rect=(L(lp["size_px"][0]), L(lp["size_px"][1])), rect_layer="AU_PAD")
+    for n in sorted({int(q) for ch in pl["rf_out"]["channels"] for q in ch["pads"]}):  # signal pads: one port each
+        x, y = pts[n - 1]
+        pads.add_port(f"e{n}", center=(float(x), float(y)), width=float(L(lp["size_px"][1])), orientation=0,
+                      layer=layer("AU_PAD"), port_type="electrical")
+    c.add_ref(pads, name="pads_left")
     gp = pl["gold_pads"]
 
     def bx(x0: float, y0: float, x1: float, y1: float) -> tuple[float, float, float, float]:

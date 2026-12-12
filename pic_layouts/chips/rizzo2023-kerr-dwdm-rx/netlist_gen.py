@@ -87,12 +87,15 @@ def main() -> None:
 
     cons: list[str] = []
 
-    def con(a: str, b: str, src: str, via: str | None = None, kind: str | None = None, note: str | None = None) -> None:
+    def con(a: str, b: str, src: str, via: str | None = None, kind: str | None = None, note: str | None = None,
+            net: str | None = None) -> None:
         d = {"from": a, "to": b}
         if via:
             d["via"] = via
         if kind:
             d["kind"] = kind
+        if net:
+            d["net"] = net
         if note:
             d["note"] = note
         d["source"] = src
@@ -707,7 +710,7 @@ blocks:""")
                     bbox_px=bpx([(c[0] - s / 2, c[1] - s / 2), (c[0] + s / 2, c[1] + s / 2)], 0.0),
                     source=f"{RF} [measured: pad centroid ({_r(c[0])}, {_r(c[1])}) px] [measured: ring inset, triangular lead with a square lattice of small openings] [measured: dark dot array in the opening, die]",
                 )
-                con(f"pd{b}{k}.{pe}", f"rf{b}{k}_{side}.e1", RF, kind="electrical")
+                con(f"pd{b}{k}.{pe}", f"rf{b}{k}_{side}.e1", RF, kind="electrical", net=f"bank{b}/pd{b}{k}_{side}")
             if k < geo.N_COL:
                 wire(
                     f"bus{b}{k}",
@@ -769,7 +772,7 @@ blocks:""")
             bbox_px=bum(t.pts, 1.0),
             source=f"{DC} pad to device",
         )
-        con(t.device, f"{t.pad}.e1", f"{DC} net {t.net}", via=t.name, kind="electrical")
+        con(t.device, f"{t.pad}.e1", f"{DC} net {t.net}", via=t.name, kind="electrical", net=f"dc/{t.net}")
     lines, ends = dc.gnd_polylines()
     inst(
         "tr_gnd",
@@ -785,9 +788,9 @@ blocks:""")
         desc="one metal network: e1 stands for every point of it (both return pads and the 32 filter-heater return leads)",
     )
     for dev, _ in ends:
-        con(dev, "tr_gnd.e1", f"{DC} common return of the filter heaters", kind="electrical")
+        con(dev, "tr_gnd.e1", f"{DC} common return of the filter heaters", kind="electrical", net="dc/heater_gnd")
     for pad in ("dcpad_t5.e1", "dcpad_b5.e1"):
-        con("tr_gnd.e1", pad, f"{DC} return pads 5 of both rows on the spine", kind="electrical")
+        con("tr_gnd.e1", pad, f"{DC} return pads 5 of both rows on the spine", kind="electrical", net="dc/heater_gnd")
     # ---------------------------------------------------------------- field and logos
     w("  # field")
     f = chipcfg.active().load("fill.yaml")

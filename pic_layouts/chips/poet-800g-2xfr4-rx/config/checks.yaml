@@ -31,4 +31,12 @@ ports:
     - {cell: '^awg1_star_out$', groups: [[o1, o6, o7, o30]], reason: "[assumed] one slab (24 arms, 6 outputs: 4 lanes, 1 dummy per side)"}
     - {cell: '^awg2_star_out$', groups: [[o1, o9, o10, o33]], reason: "[assumed] one slab (24 arms, 9 outputs: 4 lanes, 2 dummies per side, the extra port)"}
   optical_open_allow: []
-  electrical_open_allow: []
+  electrical_open_allow:
+    - pattern: '^pdtia/pd_pair\d\.e[1-4]$'
+      reason: >-
+        [measured: owner reading 2026-12-11] the photodiode-to-TIA strips continue under both flip-chip dies to their
+        pads and bumps, hidden; the drawn strip ends are open in this reconstruction
+    - pattern: '^rfout/rf_out\d\.e[12]$'
+      reason: >-
+        the high-speed output lines continue under the TIA die to its bumps, hidden (blocks/rfout.py); the drawn TIA
+        ends are open in this reconstruction

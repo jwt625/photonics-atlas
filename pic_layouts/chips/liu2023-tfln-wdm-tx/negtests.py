@@ -9,6 +9,8 @@ every case is caught; logs stay).
     d  move wdm_mwg2 left by 2 um            -> wg (overlap with the straight before it)
     e  checks with a 95 um bend minimum       -> bends (every 91.9 um bend reported)
     f  move the ch4 lower label onto the upper electrode -> metal (SHORT: two names on one island)
+    g  swap the names of routes mod1_in and mod1_link -> conn (each route's ports on the other's pieces)
+    h  swap the ch1 upper and lower electrode labels -> nets (netlist net not on its electrode)
 Run from the repository root:
     uv run python -m pic_layouts.chips.liu2023-tfln-wdm-tx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -41,6 +43,10 @@ CASES = [
     Case("d", "wg", "wdm_mwg2 moved 2 um left", lambda v: v.move("wdm", "wdm_mwg2", -2.0)),
     Case("e", "bends", "95 um bend minimum", None, extra=["--min-radius", "95"]),
     Case("f", "metal", "ch4 lower label on the upper electrode", label_swap),
+    Case("g", "conn", "route names mod1_in and mod1_link swapped",
+         lambda v: v.swap_names("mod_ch1", "mod1_in", "mod1_link")),
+    Case("h", "nets", "ch1 electrode labels swapped",
+         lambda v: v.swap_labels("mod_ch1", "ch1_electrode_upper", "ch1_electrode_lower")),
 ]
 
 

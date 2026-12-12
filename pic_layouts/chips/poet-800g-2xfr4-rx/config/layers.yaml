@@ -3,21 +3,21 @@
 # optical layer is drawn; metal appears gold on the picture (pads, terminations, trench fill); flip-chip dies are
 # drawn as footprints.
 layers:
-  WG:        {layer: [1, 0],  src: generic, desc: "waveguide core (material, width and thickness not stated) [assumed]"}
-  M3:        {layer: [49, 0], src: generic, desc: "pad metal: grey square bond pads and gold pads of the interposer [measured]"}
-  FLOORPLAN: {layer: [64, 0], src: generic, desc: "die outline (15 x 5 mm stated; edges measured) [measured]"}
-  DIE_FLIP:  {layer: [84, 0], src: custom,  desc: "footprints of the flip-chip dies (TIA, photodiode array), back side up on the picture [measured]"}
-  TRENCH:    {layer: [83, 0], src: custom,  desc: "isolation trench, gold-coloured (metal-filled appearance) [measured]"}
-  TEARDROP:  {layer: [85, 0], src: custom,  desc: "dark teardrop shapes beside the photodiode die (material and purpose not resolved) [measured]"}
-  SQUARE:    {layer: [86, 0], src: custom,  desc: "white hollow squares over the field (identity not stated) [measured]"}
-  EC_MARK:   {layer: [87, 0], src: custom,  desc: "extent of the edge-coupler stubs seen on the picture (bright stub, dashed stub) [measured]"}
-  AU_BLOB:   {layer: [88, 0], src: custom,  desc: "gold-coloured blobs at the terminated input waveguides [measured]"}
-  LOGO:      {layer: [89, 0], src: custom,  desc: "outline of the vendor logo (interior withheld) [measured]"}
-  BUMP:      {layer: [91, 0], src: custom,  desc: "round white bumps on pads [measured]"}
-  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets: the eight high-speed output line pairs, the ground pads between them and the eight photodiode-to-TIA line pairs"}
-  ALIGN:     {layer: [92, 0], src: custom,  desc: "alignment crosses near the right edge [measured]"}
-  AU_PAD:    {layer: [93, 0], src: custom,  desc: "gold pads and bars around the TIA die, the high-speed output lines, the dark ground regions beside the TIA and the photodiode-to-TIA line pairs (dark = metal) [measured]"}
-  TEXT_MARK: {layer: [94, 0], src: custom,  desc: "legible text of the picture, vendor font not reproduced [measured: glyph box]"}
+  WG:        {layer: [1, 0], role: other,  src: generic, desc: "waveguide core (material, width and thickness not stated) [assumed]"}
+  M3:        {layer: [49, 0], role: other, src: generic, desc: "pad metal: grey square bond pads and gold pads of the interposer [measured]", over_core: "grey bond pads lie above the core in the stack; one bottom-row pad lies over the demux2 extra-port route (103 um2 at px(725,381)) as traced (owner to confirm)"}
+  FLOORPLAN: {layer: [64, 0], role: other, src: generic, desc: "die outline (15 x 5 mm stated; edges measured) [measured]", over_core: "die outline frame, a drawing aid; the edge couplers reach the die edge under it"}
+  DIE_FLIP:  {layer: [84, 0], role: other, src: custom,  desc: "footprints of the flip-chip dies (TIA, photodiode array), back side up on the picture [measured]", over_core: "flip-chip die footprints: the lane waveguides continue under the photodiode die edge (cells.yaml pd_die.wg_under_edge_um)"}
+  TRENCH:    {layer: [83, 0], role: etch, src: custom,  desc: "isolation trench, gold-coloured (metal-filled appearance) [measured]"}
+  TEARDROP:  {layer: [85, 0], role: other, src: custom,  desc: "dark teardrop shapes beside the photodiode die (material and purpose not resolved) [measured]"}
+  SQUARE:    {layer: [86, 0], role: other, src: custom,  desc: "white hollow squares over the field (identity not stated) [measured]", over_core: "white hollow squares traced over the field (identity not stated); 9 of them lie over routed waveguides (219 um2) as traced (owner to confirm)"}
+  EC_MARK:   {layer: [87, 0], role: other, src: custom,  desc: "extent of the edge-coupler stubs seen on the picture (bright stub, dashed stub) [measured]", over_core: "extent of the edge-coupler stubs: over the coupler waveguides by definition"}
+  AU_BLOB:   {layer: [88, 0], role: other, src: custom,  desc: "gold-coloured blobs at the terminated input waveguides [measured]", over_core: "gold blobs at the terminated input waveguides: over the waveguide ends by definition"}
+  LOGO:      {layer: [89, 0], role: other, src: custom,  desc: "outline of the vendor logo (interior withheld) [measured]"}
+  BUMP:      {layer: [91, 0], role: other, src: custom,  desc: "round white bumps on pads [measured]", over_core: "bumps on the pads (see M3): the bump of that bottom-row pad lies over the demux2 extra-port route as traced (owner to confirm)"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom,  desc: "GDS texts naming electrical nets: the eight high-speed output line pairs, the ground pads between them and the eight photodiode-to-TIA line pairs"}
+  ALIGN:     {layer: [92, 0], role: other, src: custom,  desc: "alignment crosses near the right edge [measured]"}
+  AU_PAD:    {layer: [93, 0], role: other, src: custom,  desc: "gold pads and bars around the TIA die, the high-speed output lines, the dark ground regions beside the TIA and the photodiode-to-TIA line pairs (dark = metal) [measured]"}
+  TEXT_MARK: {layer: [94, 0], role: other, src: custom,  desc: "legible text of the picture, vendor font not reproduced [measured: glyph box]"}
 
 # Pads (grey M3 and gold AU_PAD) are isolated islands on this reconstruction, except the left gold pads that carry the
 # high-speed output lines (other traces run under the fill and the dies and are not resolved). No vias.

@@ -100,7 +100,10 @@ only in case, an optical port in two connections, an electrical connection on an
 `withheld: <reason>` (no layout, LVS match none with the reason); aggregates carry `count: N`. Stated counts are hard
 constraints: `stated_counts:` (kind -> count, selector category / ids regex, source with locator; checked by the
 validator and the LVS export, tabled in report.md). Expected electrical nets: `nets:` (instance-path qualified
-NET_LABEL names; checks and LVS compare them). A leaf shared by repeated block copies gets the joined id
+NET_LABEL names; checks and LVS compare them); each electrical connection names its net in `net:` (checked against
+the label on the metal of each drawn end, so a consistent swap of two names fails; set it in the generator; give
+line cells electrical ports at their ends, or a swap inside one pair is AMBIGUOUS). A withheld part drawn as its parent
+names its parent port in `parent_port:`. A leaf shared by repeated block copies gets the joined id
 `<block>_<leaf>`. Repeated structures: write netlist.yaml from a committed generator (`netlist_gen.py`, "generated, do
 not edit" header); the schema has no repeat construct. Give each functional block an `at` hint only when the automatic
 band layout misplaces it (band heights follow symbol heights). Check: `uv run python -m pic_layouts.harness.schematic
@@ -156,6 +159,14 @@ or withheld with a specific reason, including the dummy fill: identify each fill
 exclusion windows around waveguides) and draw at least two classes on their own layers. Owner 2026-12-11, rizzo2023
 Rx: "ring and PD does not match what the inset has", "also does not match monitor inset", "looks like there are three
 layers of dummies. You should implement at least two layers of them."
+Layer model follows the process, not the function: one device-silicon layer carries waveguides, MEMS, tethers and
+islands alike when the paper has one silicon film; etches are their own layers and never overlap the core except where
+the device needs it (grating teeth). Etch shapes are clipped at port planes, never grown past them; no polygon with a
+hole (keyhole outlines render solid in some viewers). Look at the finished layout in gdsjam's draw order (ascending
+layer / datatype, the core under every etch), not only the harness render, which draws the core on top. Owner
+2026-12-12, hu2025a: "the waveguide crossings are all missing" (crossing trench keyhole and ring drawn over the core
+in gdsjam), "the tether and the waveguides should be on the same layer, and there are two additional small square
+that should be removed" (assumed-width stoppers below the picture's resolution).
 
 ### g. Checks and negative tests
 `checks --chip <dir> <gds>` must pass: WG overlaps 0, optical ports mated (equal widths within `ports.width_tol_um`)
@@ -164,11 +175,21 @@ or allowlisted, `port_groups` intact, metal SHORT / split / OPEN / FLOATING / SP
 reason, electrical ports on metal, bends at or above the minimum or excepted. Port findings (unmated, width) count
 under `ports`. Startup errors, no silent defaults: missing `containers`, an allowlist entry without `reason`, a bad
 layers.yaml, a picture not `image_px`, no `die_px`. Layers absent from layers.yaml are skipped (info). Every entry
-reports its use count; unused entries warn. `checks --selftest` (66 cases, about 3 s) must pass after any harness
+reports its use count; unused entries warn. Connectivity LVS: `conn` (each netlist optical connection joins exactly
+its ports through the drawn core, each `via` lies on its own connection, devices of one netlist kind join their ports
+alike; `conn.kinds` rules, built-in for crossings, on every member), `nets` (each `net:` on its ends' metal) and
+`etch` (etch layers over the core only inside `etch.overlap_allow` cells; every layers.yaml entry has a `role`, and a
+non-etch layer over the core an `over_core:` reason) must report 0; a keyhole on the core fails, elsewhere it warns:
+draw such a shape as separate polygons. `checks --selftest` (105 cases, about 5 s) must pass
+after any harness
 change. A new failure class found by an audit gets a negative self-test case first, then the fix.
-Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip: negative tests run `--only <class>`.
+Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip (conn, nets and etch about 5 s of it; about
+15 s on the 6727-instance hu2025a): negative tests run `--only <class>`.
 `negtests.py` lists `negtest.Case(tag, expect, note, edit)` with edits on a GDS copy (`delete_instance` with prune,
-`move`, `rename`, `delete_label`, `move_label`, `add_box`, `cut_metal`) or a config copy; `run_cases` writes copies to
+`move`, `rename`, `swap_names`, `rewire`, `delete_label`, `move_label`, `swap_labels`, `add_box`, `cut_metal`) or a
+config copy; every chip carries a route-name swap (`conn`), a crossing-to-bar case where it has crossings (`conn`)
+and a consistent label swap where it has labelled nets (`nets`), and an etch box over the core where it has etch
+layers (`etch`); `run_cases` writes copies to
 `<chip>/.scratch/negtests/`, removes them when every case is caught (logs stay) and keeps them when one is not.
 
 ### h. LVS export and schematic
@@ -180,7 +201,8 @@ ignoring case, `stated_counts` mismatches, a polygon over 8190 vertices (GDSII X
 strict findings as warnings (legacy builds only), `--check` verifies without writing. `generatedAt`: `--date`, else
 `provenance.generated_at`, else the date in `published_gds_name`; never today, so reruns are byte-identical. Target:
 every drawn instance `exact`; `alias` only with a note; `geometry` (picture box IoU) a fallback. Look at the schematic
-in the report and in gdsjam. Net names come from NET_LABEL texts on metal.
+in the report and in gdsjam. Net names come from NET_LABEL texts on metal. The manifest passes the netlist
+connections through; their comparison with the drawn geometry is the checks classes `conn` and `nets`.
 Hierarchical schematic: set netlist `schematic: {views: true}` (in the generator for generated netlists) when the chip
 has more than about 60 drawn instances or the flat schematic is beyond 1:3 (the flat AWG view was 1:13.6). The export
 then writes a root view of block boxes (wires merged per block pair, `xN`) and one view per block with boundary ports;
@@ -302,7 +324,7 @@ uv run python -m pic_layouts.harness.tiles deskew <src> <out> --deg D
 uv run python -m pic_layouts.harness.tiles crop --chip <chip> x0 y0 x1 y1 --scale 2 --out <png> [--picture P]
 uv run python -m pic_layouts.harness.render --chip <chip> <gds> --bbox x0 y0 x1 y1 --scale 2 --compare --out <png>
 uv run python -m pic_layouts.harness.render --chip <chip> <gds> --die-compare --out <png> [--picture P]
-uv run python -m pic_layouts.harness.checks --chip <chip> <gds> [--only wg,optical,metal,ports,bends]
+uv run python -m pic_layouts.harness.checks --chip <chip> <gds> [--only wg,optical,metal,ports,bends,conn,nets,etch]
 uv run python -m pic_layouts.harness.checks --selftest
 uv run python -m pic_layouts.harness.lvs_export --chip <chip> [--check] [--lenient] [--date D]
 uv run python -m pic_layouts.harness.lyp --chip <chip> [--check]

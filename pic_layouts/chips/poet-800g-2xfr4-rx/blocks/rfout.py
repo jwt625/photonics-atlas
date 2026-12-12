@@ -8,7 +8,9 @@ Net labels (NET_LABEL, held by this block cell, so the nets are `rfout/<name>`):
 and rf<k>_s2 (lower line), each placed twice, on the pad and on the line end at the TIA edge, so a cut line splits
 the net; gnd1..gnd7 on the single pads between the pairs (the middle region joins gnd4 on pad 12); gnd_top and
 gnd_bottom on the gold bars, the outer grounds, which carry the corner regions.
-No ports.
+Ports of each rf_out<k> cell (electrical, on AU_PAD, at the line ends): e1 / e2 the TIA ends of the upper / lower line
+(facing east; the lines continue under the die to its bumps, hidden, so these ends are open by design,
+config/checks.yaml ports.electrical_open_allow), e3 / e4 their pad ends (facing west, on the pad).
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ import gdsfactory as gf
 from pic_layouts.harness import checks
 
 from ..cells import dies
-from ..cells.common import add_region, params, region
+from ..cells.common import add_region, layer, params, region
 from .plan import P, raw
 
 
@@ -61,7 +63,11 @@ def rfout_block() -> gf.Component:
     w = float(params("rf_line")["width_um"])
     for k, pair in enumerate(rf_lines_px(pl), start=1):
         lines = [[tuple(float(v) for v in P(x, y)) for x, y in line] for line in pair]
-        c.add_ref(dies.line_set(f"rf_out{k}_lines", lines, w, "AU_PAD"), name=f"rf_out{k}")
+        g = dies.line_set(f"rf_out{k}_lines", lines, w, "AU_PAD")
+        for s, line in enumerate(lines, start=1):
+            for n, xy, ori in ((s, line[-1], 0), (2 + s, line[0], 180)):
+                g.add_port(f"e{n}", center=xy, width=w, orientation=ori, layer=layer("AU_PAD"), port_type="electrical")
+        c.add_ref(g, name=f"rf_out{k}")
         for s, line in enumerate(pair, start=1):
             (xa, ya), (xm, ym), (xb, yb) = line
             xe = xb - 0.5                                   # 0.5 px back from the end, on the line centre

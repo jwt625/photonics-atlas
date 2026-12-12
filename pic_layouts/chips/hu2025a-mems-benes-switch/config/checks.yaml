@@ -52,12 +52,32 @@ ports:
   port_groups:
     - cell: '^switch_cell_swx'
       groups: [[o2, o3], [o1, o4]]
-      separate: true
+      separate: false
       reason: >-
         [paper: p.7, p.22 Fig. 1a] OFF state (as drawn): the stationary half joins input 1 to output 1, the movable
-        half input 2 to output 2; the halves are apart by the 0.9 um gap, so the two pairs must not touch.
+        half input 2 to output 2; each pair must lie on one connected WG piece. Not separate: the MEMS is drawn on
+        WG with the waveguides (one 220 nm silicon layer, p.16), and the aligner beams (p.35, Fig. 1c) join the two
+        halves mechanically; the 0.9 um OFF gap between the SWX halves is asserted by the cell build instead.
     - cell: '^crossing_varied_width'
       groups: [[o1, o2, o3, o4]]
       separate: false
       reason: "[paper: p.43 Fig. S16f] one four-arm crossing polygon"
   electrical_open_allow: []
+conn:
+  kinds:
+    - category: switch
+      groups: [[o1, o2, o3, o4]]
+      reason: >-
+        MEMS switch: all four ports on one drawn core piece. The MEMS is drawn on WG with the waveguides (one 220 nm
+        silicon layer [paper: p.16]); the aligner beams [paper: p.35; Fig. 1c] join the stationary half (o2-o3) and
+        the movable half (o1-o4) mechanically, so the OFF-state cell is one connected WG piece; the 0.9 um OFF gap
+        between the SWX halves is asserted by the cell build (localchecks.py swx_gap)
+etch:
+  overlap_allow:
+    - cells: '^grating_coupler_elliptical_trenches'
+      layers: [SHALLOW_ETCH]
+      max_area_um2: 95.0             # [measured: drawn SHALLOW_ETCH over WG in one grating placement, 90.1 um2 (25 teeth, 26 lines)] plus about 5 %
+      reason: >-
+        [paper: p.48 Fig. S18b] focusing grating couplers: the etched grating lines cross the grating's silicon sector
+        by design (gdsfactory grating_coupler_elliptical_trenches draws them over its WG taper; 26 lines at 0.594 um
+        read on Fig. S18b, bounding 25 teeth [estimate]); the shallow etch for the lines is [assumed], its depth is not stated

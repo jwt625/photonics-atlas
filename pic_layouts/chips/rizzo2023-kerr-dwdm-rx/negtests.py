@@ -23,6 +23,9 @@ continuity inside port faces and along two-port routes). Harness: pic_layouts/ha
     o  busA3 rebuilt with a 2 deg kink            -> bends (just above the 1.2 deg smooth-route turn limit)
     p  one heater-lead VIA2 removed on ring C4    -> metal (that heater's M2 run is left as a floating island; the
                                                      other 31 filters keep the shared cell)
+    q  labels heater_C2 and heater_C3 swapped at both ends -> nets (consistent swap: the C2 trace carries heater_C3;
+                                                     the name-set compare of `nets:` and the metal checks pass)
+    r  names busA3 and busA4 swapped, geometry kept -> conn (each bus lies on the other's connection)
 Ports for the rebuilt routes are read from the GDS given by --gds (default outputs/layout.gds).
 Run from the repository root:
     uv run python -m pic_layouts.chips.rizzo2023-kerr-dwdm-rx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
@@ -213,6 +216,9 @@ CASES = [
     Case("n", "metal", "VIA1 removed from the ring heater cell", no_heater_via),
     Case("o", "bends", "busA3 rebuilt with a 2 deg kink", kinked_straight("busA3", 2.0)),
     Case("p", "metal", "one heater-lead VIA2 removed on ring C4", one_lead_via("bankC", "ringC4")),
+    Case("q", "nets", "labels heater_C2 and heater_C3 swapped at both ends",
+         lambda v: v.swap_labels("dc", "heater_C2", "heater_C3")),
+    Case("r", "conn", "names busA3 and busA4 swapped", lambda v: v.swap_names("bankA", "busA3", "busA4")),
 ]
 
 

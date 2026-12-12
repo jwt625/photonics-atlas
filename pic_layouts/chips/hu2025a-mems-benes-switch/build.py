@@ -5,7 +5,8 @@ io_out (blocks/assemble.py) > unit cells (cells/switch.py, cells/crossing.py, ce
 plus the ground field `ground_metal` (blocks/ground.py). Instance names = netlist ids. Geometry: blocks/plan.py from
 config/placement.yaml and config/cells.yaml. The footprint box (DIE) is drawn in the top from scale.yaml die_px.
 Each build compares the drawn paths with Supplementary Table 2 (blocks/table2.py, config/table2.yaml) and stops on a
-mismatch beyond the stated tolerances.
+mismatch beyond the stated tolerances, then runs the switch-cell checks of localchecks.py on the written GDS (SWX gap,
+signal-island isolation) and returns 1 on an issue.
 
 Run from the repository root:
     uv run python -m pic_layouts.harness.run --chip pic_layouts/chips/hu2025a-mems-benes-switch build
@@ -45,7 +46,7 @@ def build() -> gf.Component:
     return top
 
 
-def main() -> None:
+def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(CHIP / "outputs" / "layout.gds"))
     a = ap.parse_args()
@@ -54,7 +55,22 @@ def main() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     c.write_gds(out, with_metadata=True)
     print(f"wrote {out} top={c.name} cells={len(c.called_cells()) + 1}")
+    # chip-level switch-cell checks the harness classes do not express (localchecks.py): SWX gap, island isolation
+    import klayout.db as kdb
+
+    from .localchecks import run as local_run
+
+    ly = kdb.Layout()
+    ly.read(str(out))
+    issues, info = local_run(ly)
+    for line in info + issues:
+        print(line)
+    if issues:
+        print(f"LOCAL CHECKS FAIL ({len(issues)})")
+        return 1
+    print("LOCAL CHECKS PASS")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

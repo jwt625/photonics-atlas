@@ -4,14 +4,14 @@
 # The picture does not separate deep from shallow waveguides, so both are drawn on WG. One metal layer is drawn
 # (pads, traces and SOA top electrodes, all the same bright gold on the picture).
 layers:
-  WG:        {layer: [1, 0],  src: generic, desc: "passive waveguide core, deep or shallow etched (not separated) [paper: p.3]"}
-  SOA:       {layer: [82, 0], src: custom,  desc: "SOA active section (butt-joint active region) [paper: p.3] [measured: bar ends on the picture]"}
-  M3:        {layer: [49, 0], src: generic, desc: "top metal: bond pads, traces and SOA top electrodes [measured: gold on the picture]"}
-  PADOPEN:   {layer: [46, 0], src: generic, desc: "bond opening over the pads [assumed] bond wires seen on every pad"}
-  DIE:       {layer: [64, 0], src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)"}
-  ETCH_MARK: {layer: [91, 0], src: custom,  desc: "etched-looking text and marks on the picture (dark like the waveguides; inner frame line, south-edge ticks, two rings, 'SPANKE 4X4', 'Designed by:'); not a waveguide [measured]"}
-  METAL_MARK: {layer: [92, 0], src: custom, desc: "gold text on the picture ('SMP01', '23C19'), not connected; not a net [measured]"}
-  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+  WG:        {layer: [1, 0], role: other,  src: generic, desc: "passive waveguide core, deep or shallow etched (not separated) [paper: p.3]"}
+  SOA:       {layer: [82, 0], role: other, src: custom,  desc: "SOA active section (butt-joint active region) [paper: p.3] [measured: bar ends on the picture]", over_core: "SOA active section: the butt-joint active region sits in the waveguide path by construction [paper: p.3]"}
+  M3:        {layer: [49, 0], role: other, src: generic, desc: "top metal: bond pads, traces and SOA top electrodes [measured: gold on the picture]", over_core: "top metal (SOA top electrodes on the SOA sections, traces crossing waveguides) lies above the core in the stack"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "bond opening over the pads [assumed] bond wires seen on every pad"}
+  DIE:       {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)", over_core: "die outline box (scale.yaml die_px), a drawing aid that covers the die, not a process layer"}
+  ETCH_MARK: {layer: [91, 0], role: other, src: custom,  desc: "etched-looking text and marks on the picture (dark like the waveguides; inner frame line, south-edge ticks, two rings, 'SPANKE 4X4', 'Designed by:'); not a waveguide [measured]", over_core: "traced picture marks, not a process etch of the core; mark_frame / mark_ring_2 overlap one 2x2 MMI by 305 um2 at px(705,591) as traced (owner to confirm)"}
+  METAL_MARK: {layer: [92, 0], role: other, src: custom, desc: "gold text on the picture ('SMP01', '23C19'), not connected; not a net [measured]"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom,  desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
 
 # One conductor, no vias.
 connectivity:

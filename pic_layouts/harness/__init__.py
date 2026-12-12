@@ -11,6 +11,8 @@
     gds_tree    raw GDSII reader, gdsjam C1 instance paths (+ self-test)
     schematic   netlist.yaml (pic-netlist/2) -> validation, LVS registry, gdsjam schematic block, SVG / PNG
     lvs_export  gdsjam LVS manifest (gdsjam.lvs/1) and golden paths; strict checks by default
+    lvs_conn    connectivity LVS: drawn optical connections and electrical connection nets vs the netlist
+                (checks classes conn, nets)
     lyp         KLayout layer properties for the gdsjam viewer
     publish     stage and verify the Hugging Face files
     negtest     negative tests of the checks on GDS / config copies

@@ -7,7 +7,9 @@ Pair k = strips 2k-1 (upper) and 2k (lower) = photodiode lane k = TIA input chan
 Net labels (NET_LABEL, held by this block cell, so the nets are `pdtia/<name>`): pd<k>_s1 (upper strip of pair k) and
 pd<k>_s2 (lower strip), each placed twice, at the photodiode end and at the TIA end, so a cut strip splits the net.
 The thin line inside each pair is drawn but carries no label (its role, a shield or bias line, is not resolved).
-No ports.
+Ports of each pd_pair<k> cell (electrical, on AU_PAD, at the strip ends, so each end is its own terminal): e1 / e2
+the photodiode ends of the upper / lower strip (facing east), e3 / e4 their TIA ends (facing west). The strips
+continue under both dies, hidden: these ends are open by design (config/checks.yaml ports.electrical_open_allow).
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ import gdsfactory as gf
 from pic_layouts.harness import checks
 
 from ..cells import dies
-from ..cells.common import add_region, box, params, region
+from ..cells.common import add_region, box, layer, params, region
 from .plan import L, P, raw
 
 
@@ -52,6 +54,11 @@ def pdtia_block() -> gf.Component:
         bands = [*pr["strips"], pr["centre"]]
         add_region(g, region([_box_um(x0, y0, x1, y1) for y0, y1 in bands]), "AU_PAD")
         g.info["count"] = 3
+        for s, (y0, y1) in enumerate(pr["strips"], start=1):
+            w = float(L(y1 - y0))
+            for n, x, ori in ((s, x1, 0), (2 + s, x0, 180)):
+                g.add_port(f"e{n}", center=tuple(float(v) for v in P(x, (y0 + y1) / 2)), width=w, orientation=ori,
+                           layer=layer("AU_PAD"), port_type="electrical")
         c.add_ref(g, name=f"pd_pair{k}")
         for s, (y0, y1) in enumerate(pr["strips"], start=1):
             ym = (y0 + y1) / 2

@@ -5,9 +5,15 @@ waveguide (gold-to-gold 9.6 um across a 1.2 um core), Fig. 4b the gold-free area
 signal island, Fig. S18b (p.48) the openings of the gratings and of the alignment loop. Drawn here:
   M3        the field box minus (every WG / grating shape grown by xsection.ground_opening_margin, plus each switch
             cell's opening from cells/switch.py cell_opening);
-  SI_FIELD  the silicon device layer under it: the field box minus the switch-cell openings (the ridge guides keep
-            their 70 nm slab, so the gold patches between waveguide openings are one ground through the silicon;
-            p.8: all silicon except the stationary comb is grounded);
+  SI_FIELD  the silicon device layer under it as a conductor: the field box minus each switch cell's trench-ring
+            box (the ridge guides keep their 70 nm slab, so the gold patches between waveguide openings are one ground
+            through the silicon; p.8: all silicon except the stationary comb is grounded). It overlaps each cell's own
+            grounded SI_FIELD (one layer, so they join); the signal island inside the ring is the cell's alone. The
+            through-etched trenches inside the openings are not cut out of this field: only the island's isolation
+            matters to the nets, and the cut-outs cost 190 k vertices;
+  (the unetched silicon in the openings, SI_UNETCHED, is drawn by the cells that own the guides: each route,
+            crossing and grating cell draws the band beside its trenches, each switch cell its opening, so repeated
+            cells share one definition; a die-wide band here doubled the file);
   NET_LABEL `gnd` on the field. Each switch cell's ground terminal (port e2, no geometry of its own) sits on the
             field gold, so every cell's ground terminal is on this net (the field carries no ports of its own: 352 more terminals on the one
             die-wide island would multiply the metal-check time).
@@ -26,7 +32,7 @@ from pic_layouts.harness import chipcfg
 from pic_layouts.harness.checks import net_label
 
 from ..cells.common import layer, params
-from ..cells.switch import cell_opening
+from ..cells.switch import cell_opening, ring_box
 from .plan import Plan
 
 
@@ -66,7 +72,7 @@ def build_ground(p: Plan, blocks: dict[str, gf.Component]) -> gf.Component:
     wg = kdb.Region()
     for b in blocks.values():
         ly = b.kcl.layout
-        for name in ("WG",):  # the shallow band (1.95 um) and the grating trenches lie inside the 4.2 um margin
+        for name in ("WG",):  # the shallow band (2.9 um trenches) and the grating lines lie inside the 4.85 um margin
             li = ly.find_layer(*layer(name))
             if li is not None:
                 wg += kdb.Region(b.begin_shapes_rec(li))
@@ -84,7 +90,13 @@ def build_ground(p: Plan, blocks: dict[str, gf.Component]) -> gf.Component:
             cells += loc[d.variant].moved(round(d.xy[0] / dbu), round(d.xy[1] / dbu))
     cells.merge()
     gold = field - (opening + cells)
-    si = field - cells
+    # silicon field: everything but each cell's trench-ring box (the signal island inside it is the cell's own
+    # SI_FIELD); it overlaps the cells' grounded silicon, which joins them (one layer), with few vertices
+    rings = kdb.Region()
+    for d in p.devs.values():
+        if d.kind == "switch":
+            rings += ring_box().moved(round(d.xy[0] / dbu), round(d.xy[1] / dbu))
+    si = field - rings
 
     c = gf.Component(name="ground_field")
     vmax = int(g["tile_max_vertices"])

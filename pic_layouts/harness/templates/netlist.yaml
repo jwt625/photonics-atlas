@@ -42,6 +42,8 @@ instances:
   - {id: pad_bot, name: Pad, bottom heater, short: P2, category: pad, block: mzm, symbol: pad, ports: [e1], source: "[assumed] toy example"}
   - {id: wg_1, name: Waveguide SOA to MMI, category: wg, block: src, schematic: false, source: "[assumed] toy example"}
   # withheld: described by the source, not drawn (plan view not fixed); LVS reports match none with this reason.
+  # A withheld part on a drawn `parent` (a photodiode on a flip-chip die) names the parent port it stands for in
+  # `parent_port:`, so the checks class conn compares its connections at that port.
   # count: how many physical components one aggregate entry stands for (default 1).
   - {id: drivers, name: Heater drivers (off chip), short: DRV x2, category: pad, block: mzm, symbol: box, count: 2, withheld: "off-chip driver ICs; no plan view in the source", source: "[assumed] toy example of a withheld aggregate entry"}
 
@@ -55,8 +57,10 @@ connections:
   - {from: comb.o3, to: tap.o1, source: "[assumed] toy example"}
   - {from: tap.o2, to: ec.o1, source: "[assumed] toy example"}
   - {from: tap.o3, to: mpd.o1, source: "[assumed] toy example"}
-  - {from: pad_top.e1, to: ps_top.e1, kind: electrical, source: "[assumed] toy example"}
-  - {from: pad_bot.e1, to: ps_bot.e1, kind: electrical, source: "[assumed] toy example"}
+  # net: the NET_LABEL name (as in `nets:`) on the metal at each drawn end; required on every electrical connection
+  # whose metal is labelled when `nets:` is listed (checks class nets)
+  - {from: pad_top.e1, to: ps_top.e1, kind: electrical, net: mzm/ps_top_e1, source: "[assumed] toy example"}
+  - {from: pad_bot.e1, to: ps_bot.e1, kind: electrical, net: mzm/ps_bot_e1, source: "[assumed] toy example"}
 
 # Counts the paper states, checked against the instances (sum of `count` over the instances the selector picks:
 # `category` and / or `ids`, a regex on instance ids). A mismatch is a validation error.

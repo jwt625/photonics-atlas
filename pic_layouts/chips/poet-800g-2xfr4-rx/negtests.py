@@ -20,11 +20,15 @@ continuity inside port faces and along two-port routes). Harness: pic_layouts/ha
                                                      islands)
     n  AU_PAD bridge from line rf1_s2 to pad 3    -> metal (short: signal rf1_s2 and ground gnd1 on one island)
     o  pad-end labels of rf3_s1 / rf3_s2 swapped  -> metal (each line island carries both names: short, and both
-                                                     nets split). A swap of both ends of a channel is not caught:
-                                                     the checks compare names, not which pad a name sits on
+                                                     nets split). A swap of both ends of a channel passes metal
+                                                     (names only) and fails nets (case u)
     p  2 um gap cut across strip pd3_s1           -> metal (net pdtia/pd3_s1 split: photodiode-end and TIA-end labels
                                                      on two islands)
     q  AU_PAD bridge across pair 2 (s1 to s2)     -> metal (short: pd2_s1 and pd2_s2 on one island)
+    r  swap route names demux1_out1 / demux1_out2 -> conn (each route's ports on the other's pieces)
+    s  swap strip labels pd1_s1 / pd2_s1          -> nets (netlist net not on its strip)
+    t  swap strip labels pd1_s1 / pd1_s2          -> nets (inside one pair: each strip end is a port, so its own end)
+    u  swap line labels rf1_s1 / rf1_s2 (both ends) -> nets (inside one channel, both ends: metal sees no change)
 Run from the repository root:
     uv run python -m pic_layouts.chips.poet-800g-2xfr4-rx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -214,6 +218,11 @@ CASES = [
     Case("o", "metal", "pad-end labels of rf3_s1 and rf3_s2 swapped", rf_swap_pad_end(3)),
     Case("p", "metal", "2 um gap across strip pd3_s1", pdtia_cut(3, 1)),
     Case("q", "metal", "AU_PAD bridge across pair 2", pdtia_short(2)),
+    Case("r", "conn", "route names demux1_out1 and demux1_out2 swapped",
+         lambda v: v.swap_names("demux1", "demux1_out1", "demux1_out2")),
+    Case("s", "nets", "strip labels pd1_s1 and pd2_s1 swapped", lambda v: v.swap_labels("pdtia", "pd1_s1", "pd2_s1")),
+    Case("t", "nets", "strip labels pd1_s1 and pd1_s2 swapped", lambda v: v.swap_labels("pdtia", "pd1_s1", "pd1_s2")),
+    Case("u", "nets", "line labels rf1_s1 and rf1_s2 swapped", lambda v: v.swap_labels("rfout", "rf1_s1", "rf1_s2")),
 ]
 
 

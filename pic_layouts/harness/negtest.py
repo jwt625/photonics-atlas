@@ -20,9 +20,14 @@ Variant edits (instance = (parent cell, instance name); names are the GDS instan
     delete_instance(parent, name, prune=True)   remove it; prune its cell tree when nothing else references it
     move(parent, name, dx, dy=0)                shift by (dx, dy) um
     rename(parent, name, new)                   change the instance name (LVS / registry negative tests)
+    swap_names(parent, a, b)                    swap two instance names, geometry kept (route-name swap: conn)
+    rewire(parent, name, [(o1, o4), ...])       replace the instance's cell by a copy whose core joins only the given
+                                                port pairs, ports kept (crossing -> bar or pass-through: conn);
+                                                shared=True: every instance of that cell (the shared cell changed)
+    swap_labels(cell, a, b)                     swap two NET_LABEL texts in a cell (consistent net swap: nets)
     delete_label(cell, pattern, layer)          remove texts whose string matches the regex (default NET_LABEL)
     move_label(cell, pattern, x, y)             move matching texts to (x, y) um
-    add_box(cell, layer, (x0, y0, x1, y1))      add a rectangle (a bridge, a stray shape)
+    add_box(cell, layer, (x0, y0, x1, y1))      add a rectangle (a bridge, a stray shape, etch over the core: etch)
     cut_metal(cell, layer, (x0, y0, x1, y1))    subtract a box from the cell's own shapes on a layer (an open)
 
 Each case writes <out>/neg_<tag>.gds (and config copies under <out>/cfg_<tag>/) plus <out>/neg_<tag>.log. Default out
@@ -34,6 +39,7 @@ Checks run with `--only <class>` so large chips spend seconds per case, not the 
 from __future__ import annotations
 
 import argparse
+import math
 import re
 import shutil
 import subprocess
@@ -96,6 +102,70 @@ class Variant:
     def rename(self, parent: str, name: str, new: str) -> None:
         self.inst(parent, name).set_property(0, new)
 
+    def swap_names(self, parent: str, a: str, b: str) -> None:
+        """Swap the names of two instances of one parent (geometry kept: a route-name swap)."""
+        ia, ib = self.inst(parent, a), self.inst(parent, b)
+        ia.set_property(0, b)
+        ib.set_property(0, a)
+
+    def swap_labels(self, cell: str, a: str, b: str, layer: str | tuple[int, int] = "NET_LABEL") -> int:
+        """Swap the texts `a` and `b` (a `@<layer>` suffix kept) everywhere in one cell: a consistent net-name swap at
+        both ends of two traces."""
+        li = self.layer(layer)
+        n = 0
+        for s in list(self.cell(cell).shapes(li).each()):
+            if not s.is_text():
+                continue
+            head, sep, tail = s.text_string.partition("@")
+            if head in (a, b):
+                t = s.text
+                t.string = (b if head == a else a) + sep + tail
+                s.text = t
+                n += 1
+        if not n:
+            raise KeyError(f"no text {a!r} or {b!r} in {cell}")
+        return n
+
+    def rewire(self, parent: str, name: str, pairs: Sequence[tuple[str, str]], layer: str = "WG",
+               width: float = 0.5, shared: bool = False) -> str:
+        """Replace an instance's cell by a flattened copy (`<cell>_rewired_<name>`) whose core on `layer` is one curved
+        guide per port pair (cubic Bezier between the port faces, width um); ports (cell meta info) are kept, so every
+        port still mates. A crossing becomes a bar (pairs o1-o4, o2-o3) or a pass-through (one pair). shared: every
+        instance of that cell takes the copy (the shared cell itself changed)."""
+        inst = self.inst(parent, name)
+        src = inst.cell
+        new = self.layout.create_cell(f"{src.name}_rewired_{name}")
+        new.copy_tree(src)
+        new.flatten(True)
+        li = self.layer(layer)
+        new.shapes(li).clear()
+        ports: dict[str, tuple[kdb.DPoint, kdb.DVector]] = {}
+        for m in src.each_meta_info():
+            new.add_meta_info(kdb.LayoutMetaInfo(m.name, m.value, m.description, True))
+            if m.name.startswith("kfactory:ports:") and isinstance(m.value, dict):
+                v = m.value
+                t = v.get("dcplx_trans") or (v["trans"].to_dtype(self.dbu) if "trans" in v else None)
+                if t is not None:
+                    t = kdb.DCplxTrans(t)
+                    a = math.radians(t.angle)
+                    ports[str(v["name"])] = (t.disp.to_p(), kdb.DVector(math.cos(a), math.sin(a)))
+        for pa, pb in pairs:
+            (p0, d0), (p3, d3) = ports[pa], ports[pb]
+            k = 0.5 * p0.distance(p3)
+            p1, p2 = p0 - d0 * k, p3 - d3 * k
+            pts = [p0 * (1 - u) ** 3 + p1 * (3 * u * (1 - u) ** 2) + p2 * (3 * u * u * (1 - u)) + p3 * u ** 3
+                   for u in (i / 48 for i in range(49))]
+            new.shapes(li).insert(kdb.DPath([kdb.DPoint(q.x, q.y) for q in pts], width))
+        if shared:
+            old_ci = src.cell_index()
+            for pci in list(src.each_parent_cell()):
+                for i in [i for i in self.layout.cell(pci).each_inst() if i.cell_index == old_ci]:
+                    i.cell_index = new.cell_index()
+            self.layout.prune_cell(old_ci, -1)  # the old cell is unreferenced now (one top cell)
+        else:
+            inst.cell_index = new.cell_index()
+        return str(new.name)
+
     def _texts(self, cell: str, pattern: str, layer: str | tuple[int, int]) -> list[kdb.Shape]:
         rx = re.compile(pattern)
         sh = self.cell(cell).shapes(self.layer(layer))
@@ -143,7 +213,7 @@ class Variant:
 @dataclass
 class Case:
     tag: str
-    expect: str                                     # check class that must fail: wg optical metal ports bends
+    expect: str                                     # class that must fail: wg optical metal ports bends conn nets etch
     note: str
     edit: Callable[[Variant], Any] | None = None    # None: the unmodified GDS
     extra: list[str] = field(default_factory=list)  # extra checks arguments (--min-radius 95)

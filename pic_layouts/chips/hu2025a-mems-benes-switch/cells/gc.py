@@ -17,7 +17,7 @@ import functools
 import gdsfactory as gf
 import klayout.db as kdb
 
-from .common import add_region, layer, params
+from .common import add_band, add_region, band_margins, layer, params
 
 
 @gf.cell(check_ports=False)
@@ -48,4 +48,6 @@ def grating_coupler_focusing() -> gf.Component:
     x_feed = round(float(c.ports["o1"].dcenter[0]) / dbu)
     keep = kdb.Region(kdb.Box(x_feed, bb.bottom - 2 * tw, bb.right + 2 * tw, bb.top + 2 * tw))
     add_region(c, (core.sized(tw) - core) & keep, "SHALLOW_ETCH")
+    m_in, m_out = (round(m / dbu) for m in band_margins())  # unetched band up to the gold, cut at the feed port
+    add_band(c, (core.sized(m_out) - core.sized(m_in)) & keep)
     return c

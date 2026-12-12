@@ -9,6 +9,8 @@ logs stay). Each case runs only its check class (`--only`), so the suite takes m
     kink     route of arm 82 redrawn with a 10 deg corner in its longest straight -> bends (tangent break)
     tight    route of arm 82 redrawn with a smooth 1.5 um lateral bump over 10 um (radius 3.4 um, no corner)
              -> bends (centre-line radius below 6 um)
+    swap     names of the arm 82 and 83 input routes (wg_in_k081 / wg_in_k082) exchanged -> conn (each route's ports on
+             the other's pieces)
 Run from the repository root:
     uv run python -m pic_layouts.chips.murakowski2024-si-awg.neg_tests [--gds PATH] [--out DIR] [--keep] [--tags shift]
 """
@@ -91,6 +93,8 @@ CASES = [
     Case("radius", "bends", "minimum radius 6.5 um", None, extra=["--min-radius", "6.5"]),
     Case("kink", "bends", f"{ROUTE} with a 10 deg corner (tangent break)", kink),
     Case("tight", "bends", f"{ROUTE} with a smooth 3.4 um radius bump (under-radius)", tight),
+    Case("swap", "conn", "route names wg_in_k081 and wg_in_k082 swapped",
+         lambda v: v.swap_names("row05", "wg_in_k081", "wg_in_k082")),
 ]
 
 

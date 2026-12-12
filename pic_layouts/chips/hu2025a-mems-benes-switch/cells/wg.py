@@ -21,7 +21,7 @@ import gdsfactory as gf
 import numpy as np
 
 from . import euler
-from .common import add_region, layer, params, path_polygon, region
+from .common import add_band, add_region, band_margins, layer, params, path_polygon, region
 
 _CACHE: dict[str, gf.Component] = {}
 _SIG: dict[str, tuple] = {}
@@ -90,7 +90,8 @@ def route(
     """Route cell `name` along centre line pts (um); h0 / h1 = travel heading (deg) at start / end; width constant
     (`width`, default xsection.wg_width) or `profile` knots (arc length um, width um), constant beyond the end knots.
     ridge: rib guide (150 nm partial etch): also draw the shallow-etched trenches beside the core (SHALLOW_ETCH,
-    xsection.ridge_trench_width each side, Fig. 4b / 4d); False for the 0.4 um strip guides of the switch cell
+    xsection.ridge_trench_width each side, Fig. 4b / 4d) and the unetched band beside them up to the gold
+    (SI_UNETCHED, common.band_margins); False for the 0.4 um strip guides of the switch cell
     (through etch, drawn with the cell's FULL_ETCH)."""
     w = float(width if width is not None else params("xsection")["wg_width"])
     P = np.asarray(pts, float)
@@ -116,6 +117,15 @@ def route(
         else:
             band = path_polygon([tuple(p) for p in P], w + 2 * tw)
         add_region(c, region([band]) - core, "SHALLOW_ETCH")
+        # unetched silicon beside the trenches up to the gold, flat at the cell ends like the trenches
+        m_in, m_out = band_margins()
+        if knots:
+            b_in = var_width_polygon(P, tuple((k, v + 2 * m_in) for k, v in knots))
+            b_out = var_width_polygon(P, tuple((k, v + 2 * m_out) for k, v in knots))
+        else:
+            b_in = path_polygon([tuple(p) for p in P], w + 2 * m_in)
+            b_out = path_polygon([tuple(p) for p in P], w + 2 * m_out)
+        add_band(c, region([b_out]) - region([b_in]))
     c.add_port(
         "o1",
         center=(round(float(P[0][0]), 3), round(float(P[0][1]), 3)),

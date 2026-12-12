@@ -536,6 +536,87 @@ def test_schematic_views_merge_and_wrap() -> None:
     assert sch._wrap_words("Spiral row 1", 11) == ["Spiral row 1"]  # no orphan number line
 
 
+def test_schematic_views_shared_trunk_labels_do_not_overlap() -> None:
+    """Electrical bundles from several blocks into one pad block share a trunk and run in lanes 3 units apart (the
+    rizzo2023 d.c. views, D1385): their xN labels used to stack on each other (2 overlaps at the root, 3 in the pad
+    view), and later sat beside the one riser all bundles shared. Every wire now has its own riser and its own lane
+    line; every label stays clear of every other text and wire, on a horizontal run of its own wire, with its own
+    wire as the nearest wire (`label_wire_nearest`)."""
+    import re
+
+    sch = _mod("schematic")
+    src = "[assumed] test"
+    banks = {"A": 10, "B": 10, "C": 2, "D": 2}
+    inst: list[dict[str, Any]] = []
+    conn: list[dict[str, Any]] = []
+    for b, n in banks.items():
+        for k in range(n):
+            inst += [{"id": f"h{b}{k}", "name": f"Heater {b}{k}", "category": "h", "block": f"bank{b}",
+                      "symbol": "phase", "ports": {"electrical": ["e1"]}, "source": src},
+                     {"id": f"p{b}{k}", "name": f"Pad {b}{k}", "category": "p", "block": "top",
+                      "ports": {"electrical": ["e1"]}, "source": src}]
+            conn.append({"from": f"h{b}{k}.e1", "to": f"p{b}{k}.e1", "kind": "electrical", "source": src})
+    nl: dict[str, Any] = {
+        "schema": "pic-netlist/2", "chip": {"id": "trunk_chip", "name": "Trunk"},
+        "categories": {"h": {"name": "Heater", "color": "#ff8a65"}, "p": {"name": "Pad", "color": "#ffd740"}},
+        "blocks": [{"id": f"bank{b}", "name": f"Bank {b}", "source": src} for b in banks]
+        + [{"id": "dc", "name": "d.c. I/O", "source": src},
+           {"id": "top", "name": "Top pads", "parent": "dc", "source": src}],
+        "instances": inst, "connections": conn, "schematic": {"dx": 110, "dy": 56, "views": True},
+    }
+    assert sch.validate_netlist(nl) == ([], [])
+    s = sch.build_schematic(nl)
+    for vid in (None, "dc"):
+        v = dict(_all_views(s))[vid]
+        assert sch.text_overlaps(v["items"]) == [], vid
+        assert sch.label_wire_hits(v["items"]) == [], vid
+        assert sch.label_wire_nearest(v["items"]) == [], vid
+        wires = [it for it in v["items"] if it["kind"] == "wire"]
+        labelled = [it for it in wires if "<text" in it["draw"]]
+        assert sorted(sch._TEXT_RE.search(it["draw"])[5] for it in labelled) == ["x10", "x10", "x2", "x2"], vid
+        routes = []
+        for it in wires:
+            nums = [float(t) for t in re.search(r'points="([^"]+)"', it["draw"])[1].replace(",", " ").split()]
+            routes.append(list(zip(nums[::2], nums[1::2], strict=True)))
+        ele = [pts for pts in routes if len(pts) == 5]  # stub, source riser, lane, target riser
+        assert len({pts[1][0] for pts in ele}) == len(ele), vid  # one source riser x per wire
+        assert len({pts[2][1] for pts in ele}) == len(ele), vid  # one lane line per wire
+        for it in labelled:  # on a horizontal run of its own wire: above it (baseline 2.5 up) or below it
+            m = sch._TEXT_RE.search(it["draw"])
+            x, y, f = float(m[1]), float(m[2]), float(m[3])
+            x0, _y0, x1, _y1 = sch.text_box(m[5], x, y, f, m[4])
+            segs = list(zip(routes[wires.index(it)], routes[wires.index(it)][1:], strict=False))
+            assert any(abs(a[1] - b[1]) < 1e-6 and min(a[0], b[0]) <= x0 and x1 <= max(a[0], b[0])
+                       and (abs(a[1] - y - 2.5) < 0.11 or -0.1 <= y - a[1] - 0.75 * f <= 2.6)
+                       for a, b in segs), (vid, it["draw"])
+
+
+def test_schematic_lanes_run_below_crossed_nodes() -> None:
+    """Electrical lanes into the bottom of a node run below every node their x-span crosses (rizzo2023 root view:
+    the bank lanes ran through the Bank B and Bank D boxes), but never so low that the target risers cut a node
+    under the target; the wires' end segments are excluded."""
+    sch = _mod("schematic")
+    box = {"dc": (0.0, 50.0, 60.0, 36.0), "a": (220.0, 40.0, 55.0, 26.0), "b": (220.0, 85.0, 55.0, 26.0)}
+    riser = {0: 281.0, 1: 281.0}
+    ext = {n: (x, y, x + w, y + h) for n, (x, y, w, h) in box.items()}
+    base = sch._lane_base("dc", [0, 1], box, ext, set(), riser)
+    assert base >= 111.0  # below box b (bottom 111), which the lanes from a cross at the old base 86
+    for q in range(2):  # every lane clear of every node it passes
+        lane = base + 6 + 3 * q
+        assert not any(sch._seg_crosses((281.0, lane), (4.0 + 4 * q, lane), b) for b in box.values())
+    box["under"] = (0.0, 100.0, 60.0, 20.0)  # a node right under the target: risers may not cut it
+    ext["under"] = (0.0, 100.0, 60.0, 120.0)
+    base = sch._lane_base("dc", [0, 1], box, ext, set(), riser)
+    assert base + 6 + 3 <= 100.0 + 1e-9
+    assert sch._lane_base("dc", [0, 1], box, ext, {"under"}, riser) >= 111.0  # isolated nodes move instead
+    # a lane band already taken over the x-span (another target's lanes): the band goes below it, not on it
+    assert sch._lane_base("dc", [0, 1], box, ext, {"under"}, riser, [(0.0, 115.5, 300.0, 118.5)]) >= 118.5
+    # source risers: a riser from a (y 53) down to a lane at 130 starting at x 230 would cut box b (x 220-275, y
+    # 85-111); it moves 6 past b's right edge, and stays put when nothing is in the way
+    assert sch._riser_x(230.0, 53.0, 130.0, ext, set()) == 281.0
+    assert sch._riser_x(281.0, 53.0, 130.0, ext, set()) == 281.0
+
+
 def _views_manifest(tmp: Path) -> tuple[Any, dict[str, Any]]:
     import yaml
 

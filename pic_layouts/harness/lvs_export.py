@@ -30,6 +30,9 @@ Strict mode (default; `--lenient` turns these into warnings, e.g. for the Infine
   - an exact match on a located (conf L) component whose picture box IoU is below geometry.iou_low_note;
   - a hierarchy block whose layout paths hold fewer than all its mapped member paths;
   - netlist `nets:` names missing from or extra to the NET_LABEL nets.
+The connections themselves are compared with the drawn geometry by the checks classes conn and nets (lvs_conn.py:
+port-to-port optical connectivity, vias, device kinds, the `net:` of each electrical connection); the manifest passes
+the netlist connections through.
 Schematic views (netlist `schematic: {views: true}`, C4 amendment "schematic views"): `schematic.title` and
 `schematic.views` [{id, parent, title, viewBox, groups, items}] are passed through, groups per view; `block` items
 carry `hier` and `open`, `port` items `label`. Always errors (check_views): a drawn component without exactly one

@@ -754,6 +754,13 @@ def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
 # bus of a wrapped column its own xN, taps the member's xN (in side only when the out side repeats it). Trunks and
 # buses carry no comps; a tap carries its member wire's comps (e.g. a via) and highlights the path back to the trunk.
 # Isolated nodes go to the bottom left. Above STROKE_F the strokes scale with the font (constant width in the pane).
+# Electrical wires run from the source's right side along a stub to their own source riser, down (or up) to their own
+# lane below the target and up into the target's bottom; risers are staggered per source column with room for the
+# label beside each, lanes of different targets never share a line (`_route_view`, `_lane_base`, `_riser_x`).
+# xN labels sit above a horizontal run of their wire, against the labelled end (the end with fewer slots; electrical:
+# on the lane beside its source riser); a label that would touch another label, a node or another wire, or would
+# have another wire nearer than its own, slides along its own wire (`_place_labels`). `text_overlaps`,
+# `label_wire_hits` and `label_wire_nearest` list what still fails (the last: labels placed as a last resort).
 # Readability: each view is fitted (contain) into the pane `schematic.pane` [w, h] (default 540 x 250 css px, the gdsjam
 # LVS pane in the atlas Chips embed). Main text (block, device and port labels) has font F, secondary text (component
 # counts, xN) 0.8 F; for each layout variant (block labels wrapped at 20 or 11 characters, or short labels on one line
@@ -770,6 +777,7 @@ PORT_W = 12.0
 SLOT = 5.0            # wire slot pitch on a node side
 TRACK = 3.5           # channel track spacing of a wrapped column
 WIRE_STEP = 3.5       # spacing of staggered vertical wire segments in a gap
+RISER_STEP = 4.0      # spacing of the staggered source risers of electrical wires in a gap (one per wire)
 GAP_MIN = 28.0        # minimum column gap
 VGAP = 6.0            # vertical gap between nodes of a column
 SUB_GAP = 16.0        # gap between sub-columns of a wrapped column
@@ -996,7 +1004,7 @@ def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[st
     best: tuple[Any, ...] | None = None
     for mode, m in variants:
         def render(F: float, mode: str = mode, m: int = m) -> dict[str, Any]:
-            return _render_view(nodes, order, wires, hy, title, F, mode, m, pane)
+            return _render_view(nodes, order, wires, hy, title, F, mode, m, pane, place=False)
 
         lo, hi = 6.0, 48.0
         r_hi = render(hi)
@@ -1015,9 +1023,10 @@ def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[st
         key = (not ok(r), not (1.5 <= asp <= 2.5), abs(math.log(asp / 2.0)) if ok(r) else -r["fit"]["main_px"], m,
                mode)
         if best is None or key < best[0]:
-            best = (key, r)
+            best = (key, r, mode, m)
     assert best is not None
-    return best[1]
+    # the winner again, with its labels placed (placement moves labels only, near their wires)
+    return _render_view(nodes, order, wires, hy, title, best[1]["fit"]["font"], best[2], best[3], pane)
 
 
 def _inner_column_sizes(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]]) -> dict[int,
@@ -1099,8 +1108,11 @@ def _buses(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[
 
 
 def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]], hy: _Hier,
-                 title: str, F: float, mode: str, m: int, pane: tuple[float, ...]) -> dict[str, Any]:
-    """One layout of a view at main font F, block label mode (wide, narrow, inline), wrap m sub-columns."""
+                 title: str, F: float, mode: str, m: int, pane: tuple[float, ...],
+                 place: bool = True) -> dict[str, Any]:
+    """One layout of a view at main font F, block label mode (wide, narrow, inline), wrap m sub-columns; place:
+    run the xN label placement (`_place_labels`; off in the fit search, the labels then stay at their default
+    spots)."""
     f = SECONDARY * F
     kq = max(1.0, F / STROKE_F)  # strokes keep their pane width at large F
     kg = math.sqrt(kq)  # bus gaps and taps grow more slowly (they cost width)
@@ -1112,11 +1124,14 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
     buses = _buses(nodes, order, wires, _view_columns(nodes, order, wires))
     bus_in = {i for b in buses.values() if b["in"] for i in b["in"]["wires"].values()}
     bus_out = {i for b in buses.values() if b["out"] for i in b["out"]["wires"].values()}
+    e_in: dict[str, int] = defaultdict(int)
     for k, w in enumerate(wires):  # a trunk takes one slot on its source / sink
         if k not in bus_in:
             n_out[w["src"]] += 1
         if k not in bus_out:
             n_in[w["dst"]] += 1
+        if w["kind"] == "electrical" and k not in bus_in and k not in bus_out:
+            e_in[w["dst"]] += 1
     for b in buses.values():
         if b["in"]:
             n_out[b["in"]["node"]] += 1
@@ -1159,8 +1174,10 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
             n["cw"] = bw
         n["w"], n["h"] = float(bw), float(bh)
         n["S"] = bh + n["below"] + VGAP
-    for w in wires:  # where the xN label goes: the end with fewer slots on its side
-        w["label_at"] = "t" if n_in[w["dst"]] <= n_out[w["src"]] else "s"
+        if e_in[n["id"]] > 1:  # room below for the lane band of its electrical inputs (`_lane_base`: lanes from 6
+            n["S"] += 3 * e_in[n["id"]]  # below the node, 3 apart, 3 clear of the next node; VGAP holds the 6)
+    for w in wires:  # where the xN label goes: the end with fewer slots on its side; electrical: the source stub
+        w["label_at"] = "s" if w["kind"] == "electrical" or n_in[w["dst"]] > n_out[w["src"]] else "t"
     pos = _place_view(nodes, order, wires, m, F, f, buses, kg)
     if pos is None:  # no column to wrap
         pos = _place_view(nodes, order, wires, 1, F, f, buses, kg)
@@ -1241,6 +1258,10 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
                     f'text-anchor="{anchor}">{_esc(n["text"])}</text>')
             items.append({"kind": "port", "comps": list(n["comps"]), "anchor": [round(mx, 1), round(cy, 1)],
                           "bbox": bb, "draw": draw, "hit": "", "highlight": "", "label": n["label"]})
+    if place:
+        _place_labels(items)
+    for it in items:
+        it.pop("_lab", None)
     if kq > 1:
         def scale_sw(mo: re.Match[str]) -> str:
             return f'stroke-width="{_f(float(mo.group(1)) * kq)}"'
@@ -1364,13 +1385,17 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
     # x: column widths, gaps sized by the wires turning in them, the xN labels at their ends and the bus trunks
     content = [n for n in order if n not in iso]
     colw = {c: max([nodes[n]["cw"] for n in content if col[n] == c] or [0.0]) for c in cols}
-    sub_w = 0.0
-    if grid:
-        sub_w = colw[wrap[0]]  # type: ignore[index]
-        colw[wrap[0]] = m * sub_w + (m - 1) * SUB_GAP  # type: ignore[index]
-
     def lab_w(n: int) -> float:
         return _text_w(f"x{n}", f) + 6
+
+    sub_w, sub_gap = 0.0, SUB_GAP
+    if grid:  # a sub-gap also holds the staggered source risers of the electrical wires out of its sub-column
+        sub_w = colw[wrap[0]]  # type: ignore[index]
+        for j in range(m - 1):
+            ej = [w for w in wires if w["kind"] == "electrical" and grid.get(w["src"], (-1,))[0] == j]
+            if ej:
+                sub_gap = max(sub_gap, 12 + _riser_room(ej, f))
+        colw[wrap[0]] = m * sub_w + (m - 1) * sub_gap  # type: ignore[index]
 
     def blab_w(n: int) -> float:  # bus geometry scales with the stroke factor kq
         return _text_w(f"x{n}", f) + 6 * kq
@@ -1404,8 +1429,11 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
         into = [w for i, w in enumerate(wires) if col[w["dst"]] == nxt_c and w["kind"] == "optical" and i not in bus_k]
         zt = max([lab_w(w["n"]) for w in into if w["n"] > 1 and w["label_at"] == "t"] or [0])
         zs = max([lab_w(w["n"]) for i, w in enumerate(wires) if col[w["src"]] == c and w["n"] > 1
-                  and w["label_at"] == "s" and i not in bus_k] or [0])
-        ele = any(w["kind"] == "electrical" and col[w["src"]] == c for w in wires)
+                  and w["label_at"] == "s" and i not in bus_k and w["kind"] != "electrical"] or [0])
+        ele_w = [w for w in wires if w["kind"] == "electrical" and col[w["src"]] == c
+                 and grid.get(w["src"], (m - 1,))[0] == m - 1]  # (inner sub-columns: in their sub-gap)
+        ele = bool(ele_w)  # one riser per wire, with room for its label beside it (`_riser_room`)
+        ze = _riser_room(ele_w, f)
         zb = 0.0  # trunk label, plus the first or last bus label of a wrapped bus column
         if nxt_c in bus and buses[nxt_c]["in"]:
             g = bus[nxt_c]
@@ -1414,7 +1442,8 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
             g = bus[c]
             zb += blab_w(g["Nout"]) + (TRUNK_IN * kq if g["mm"] > 1 else 0)
         busy = into or zs or ele or zb
-        gap[c] = max(GAP_MIN, 12 + WIRE_STEP * len(into) + zt + zs + (12 if ele else 0) + zb) if busy else GAP_MIN
+        gap[c] = (max(GAP_MIN, 12 + WIRE_STEP * len(into) + zt + zs + (12 + ze if ele else 0) + zb) if busy
+                  else GAP_MIN)
     colx: dict[int, float] = {}
     x = 0.0
     for c in cols:
@@ -1431,7 +1460,7 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
             else:
                 bx = x0 + g["zin"] + (g["sub_w"] - nodes[n]["w"]) / 2
         elif n in grid:
-            bx = colx[c] + grid[n][0] * (sub_w + SUB_GAP) + (sub_w - nodes[n]["w"]) / 2
+            bx = colx[c] + grid[n][0] * (sub_w + sub_gap) + (sub_w - nodes[n]["w"]) / 2
         else:
             bx = colx[c] + (colw[c] - nodes[n]["w"]) / 2
         box[n] = (bx, top[n] + VGAP / 2, nodes[n]["w"], nodes[n]["h"])
@@ -1463,7 +1492,7 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
             box[n] = (colx[cols[0]], y, nodes[n]["w"], nodes[n]["h"])
             y += nodes[n]["h"] + nodes[n]["below"] + VGAP
     return {"col": col, "cols": cols, "box": box, "grid": grid, "wrap": wrap, "geo": geo, "colx": colx,
-            "colr": {c: colx[c] + colw[c] for c in cols}, "bus": bus, "buses": buses}
+            "colr": {c: colx[c] + colw[c] for c in cols}, "bus": bus, "buses": buses, "iso": iso}
 
 
 def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], pos: dict[str, Any],
@@ -1536,14 +1565,88 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
         right[n].sort(key=rkey)
     for n in left:
         left[n].sort(key=lkey)
-    for n in bottom:
-        bottom[n].sort(key=lambda k: (box[wires[k]["src"]][0], k))
+    ext = _node_extents(nodes, box, f / SECONDARY)
+    routes: list[list[tuple[float, float]]] = []
 
     def slot_y(n: str, lst: list[Any], k: Any) -> float:
         return _ports_y(box[n], len(lst), lst.index(k))
 
     def zone(w: dict[str, Any]) -> float:
         return _text_w(f"x{w['n']}", f) + 6 if w["n"] > 1 else 0.0
+
+    def src_r(k: int) -> float:
+        b = box[wires[k]["src"]]
+        return float(b[0] + b[2])
+
+    # electrical wires, one source riser x per wire. Per target, lane q (q = 0 on top) and target riser q are
+    # ordered so the lanes nest without crossing each other's risers: sources right of the target (lanes run left)
+    # take the target risers right to left and the upper source the lower lane, sources left of it the reverse
+    tdir = {t: 1 if sum(1 if box[t][0] + box[t][2] / 2 >= src_r(k) else -1 for k in ks) >= 0 else -1
+            for t, ks in bottom.items()}
+    for t, ks in bottom.items():
+        sg = tdir[t]
+        def tkey(k: int, sg: int = sg) -> tuple[float, float, int]:
+            return (-sg * box[wires[k]["src"]][0], sg * slot_y(wires[k]["src"], right[wires[k]["src"]], k), k)
+
+        ks.sort(key=tkey)
+
+    def lane_y(k: int) -> float:
+        t = wires[k]["dst"]
+        return lane_base[t] + 6 + 3 * bottom[t].index(k)
+
+    def xe_of(k: int) -> float:
+        t = wires[k]["dst"]
+        q, n = bottom[t].index(k), len(bottom[t])
+        return float(box[t][0] + 4 + 4 * (q if tdir[t] > 0 else n - 1 - q))
+
+    # source risers: per source column, staggered left to right: lanes running right deepest first, then lanes
+    # running left shallowest first, so a riser crosses no lane of its own column; a labelled lane gets room for its
+    # xN beside its riser, on the side the lane runs (right of it for a lane running right), where it is the only
+    # line under the label (a staircase); else RISER_STEP apart; each riser outside every node its vertical run
+    # crosses (`_riser_x`). Lane bases are allocated
+    # target by target, each band below the lanes already placed over its x-span (no two lanes share a line), and
+    # settled with the risers (the riser span depends on the lane, the lane span on the risers)
+    ele_cols: dict[tuple[int, int], list[int]] = defaultdict(list)  # per column and sub-column of a wrapped one
+    for ks in bottom.values():
+        for k in ks:
+            ele_cols[(col[wires[k]["src"]], grid.get(wires[k]["src"], (0,))[0])].append(k)
+    for ks in ele_cols.values():
+        ks.sort()
+    isos = set(pos["iso"])
+    riser: dict[int, float] = {}
+    for ks in ele_cols.values():
+        x0 = max(src_r(k) for k in ks) + 6
+        riser.update({k: x0 + RISER_STEP * i for i, k in enumerate(ks)})
+
+    def room(k: int) -> float:  # an xN label beside a riser, 3 clear on each side
+        return _text_w(f"x{wires[k]['n']}", f) + 6 if wires[k]["n"] > 1 else 0.0
+
+    t_order = sorted(bottom, key=lambda t: (box[t][1] + box[t][3], box[t][0], t))
+    lane_base: dict[str, float] = {}
+    for _ in range(3):
+        lane_base = {}
+        taken: list[tuple[float, float, float, float]] = []
+        for t in t_order:
+            lane_base[t] = _lane_base(t, bottom[t], box, ext, isos, riser, taken)
+            for q, k in enumerate(bottom[t]):
+                xa, xb = sorted((riser[k], xe_of(k)))
+                y = lane_base[t] + 6 + 3 * q
+                taken.append((xa, y - 1.5, xb, y + 1.5))
+        new: dict[int, float] = {}
+        for ks in ele_cols.values():
+            x0 = max(src_r(k) for k in ks) + 6
+            seq = (sorted([k for k in ks if tdir[wires[k]["dst"]] > 0], key=lambda k: (-lane_y(k), k))
+                   + sorted([k for k in ks if tdir[wires[k]["dst"]] < 0], key=lambda k: (lane_y(k), k)))
+            x, last = -math.inf, None
+            for k in seq:
+                goes_left = tdir[wires[k]["dst"]] < 0
+                lo = x0 + (max(0.0, room(k) - 3) if goes_left else 0.0)
+                if last is not None:
+                    lo = max(lo, x + max(RISER_STEP, 0.0 if tdir[wires[last]["dst"]] < 0 else room(last),
+                                         room(k) if goes_left else 0.0))
+                x = _riser_x(lo, slot_y(wires[k]["src"], right[wires[k]["src"]], k), lane_y(k), ext, isos)
+                new[k], last = x, k
+        riser = new
 
     # main-gap turn x per wire: grouped by the target column, staggered so a fan does not cross itself
     turn: dict[int, float] = {}
@@ -1583,14 +1686,11 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
         if w["kind"] == "electrical":
             x1 = bs[0] + bs[2]
             y1 = slot_y(s, right[s], k)
-            q = bottom[t].index(k)
-            xe = bt[0] + 4 + 4 * q
+            xe = xe_of(k)
             ye = bt[1] + bt[3]
-            cyt = bt[1] + bt[3] / 2
-            under = [b[1] + b[3] + nodes[o]["below"] for o, b in box.items()
-                     if abs(b[1] + b[3] / 2 - cyt) < bt[3] / 2 + 4 and b[0] < xe and b[0] + b[2] > x1]
-            lane = max([ye, *under]) + 6 + 3 * q
-            pts = [(x1, y1), (x1 + 6, y1), (x1 + 6, lane), (xe, lane), (xe, ye)]
+            lane = lane_y(k)
+            xs = riser[k]
+            pts = [(x1, y1), (xs, y1), (xs, lane), (xe, lane), (xe, ye)]
         elif k in ends:
             x1, y1, x2, y2 = ends[k]
             pre: list[tuple[float, float]] = []
@@ -1613,25 +1713,32 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
             y2 = slot_y(t, left[t], k)
             top_ = min(bs[1], bt[1]) - 12
             pts = [(x1, y1), (x1 + 8, y1), (x1 + 8, top_), (x2 - 8, top_), (x2 - 8, y2), (x2, y2)]
+        routes.append(pts)
         p = _pts(pts)
         dash = ' stroke-dasharray="4 3"' if w["kind"] == "electrical" else ""
         draw = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.75" '
                 f'stroke-linejoin="round"{dash}/>')
         xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
         bb = [min(xs_), min(ys_), max(xs_), max(ys_)]
+        lab_meta = None
         if w["n"] > 1:
             lab = f"x{w['n']}"
             tw = _text_w(lab, f)
-            if w["label_at"] == "s" and k in ends and wrapped_out(s):  # beside the column, clear of the channel
+            if w["kind"] == "electrical":  # on the lane, beside its source riser (the staircase step)
+                xe_, xs_, ln = pts[3][0], pts[1][0], pts[2][1]
+                lx, ly, anc = (xs_ + 3, ln - 2.5, "start") if xe_ >= xs_ else (xs_ - 3, ln - 2.5, "end")
+            elif w["label_at"] == "s" and k in ends and wrapped_out(s):  # beside the column, clear of the channel
                 lx, ly, anc = pos["colr"][col[s]] + 3, ends[k][1] - 2.5, "start"
             elif w["label_at"] == "t" and k in ends and wrapped_in(t):
                 lx, ly, anc = pos["colx"][col[t]] - 3, ends[k][3] - 2.5, "end"
             else:
                 lx, ly, anc = _label_spot(pts, tw, w["label_at"])
             x_lo = lx if anc == "start" else lx - tw
+            line_bb = list(bb)
             bb = [min(bb[0], x_lo), min(bb[1], ly - f), max(bb[2], x_lo + tw), bb[3]]
-            draw += (f'<text x="{_f(lx)}" y="{_f(ly)}" font-size="{_f(f)}" fill="currentColor" '
-                     f'text-anchor="{anc}">{lab}</text>')
+            draw += _label_svg(lab, lx, ly, anc, f)
+            lab_meta = {"s": lab, "x": lx, "y": ly, "anc": anc, "f": f, "at": w["label_at"], "pts": pts,
+                        "line_bb": line_bb, "up": 2.5}
         comps = list(w["comps"])
         hit = f'<polyline points="{p}" fill="none" stroke="transparent" stroke-width="8" pointer-events="stroke"/>'
         hl = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="6" opacity="0.3" '
@@ -1640,11 +1747,106 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
         mid = pts[len(pts) // 2]
         items.append({"kind": "wire", "comps": comps, "anchor": [round(mid[0], 1), round(mid[1], 1)], "bbox": bb,
                       "draw": draw, "hit": hit if comps else "", "highlight": hl if comps else ""})
+        if lab_meta:
+            items[-1]["_lab"] = lab_meta
     for c, b in buses.items():
         items += _bus_items(c, b, bus[c], wires, box, f,
                             slot_y(b["in"]["node"], right[b["in"]["node"]], ("bus", c)) if b["in"] else 0.0,
                             slot_y(b["out"]["node"], left[b["out"]["node"]], ("bus", c)) if b["out"] else 0.0)
+    _clear_isolated(pos, nodes, ext, routes)
     return items
+
+
+def _riser_room(ws: list[dict[str, Any]], f: float) -> float:
+    """Width the staggered source risers of the electrical wires ws take in one gap (an estimate from above, for the
+    gap size): per wire its xN label (3 clear on each side), or RISER_STEP when it has none."""
+    return sum(_text_w(f"x{w['n']}", f) + 6 if w["n"] > 1 else RISER_STEP for w in ws)
+
+
+def _seg_crosses(a: tuple[float, float], b: tuple[float, float], bx: tuple[float, float, float, float],
+                 m: float = 0.5) -> bool:
+    """Axis-parallel segment a-b through the interior of box (x, y, w, h) shrunk by m (touching an edge is not)."""
+    x0, y0, x1, y1 = bx[0] + m, bx[1] + m, bx[0] + bx[2] - m, bx[1] + bx[3] - m
+    if abs(a[1] - b[1]) < 1e-9:
+        return y0 < a[1] < y1 and min(a[0], b[0]) < x1 and max(a[0], b[0]) > x0
+    if abs(a[0] - b[0]) < 1e-9:
+        return x0 < a[0] < x1 and min(a[1], b[1]) < y1 and max(a[1], b[1]) > y0
+    return False
+
+
+def _lane_base(t: str, ks: list[int], box: dict[str, tuple[float, float, float, float]],
+               ext: dict[str, tuple[float, float, float, float]], iso: set[str], riser: dict[int, float],
+               taken: list[tuple[float, float, float, float]] | None = None) -> float:
+    """y above the lanes of the electrical wires ks into the bottom of node t (lane q at base + 6 + 3 q, run from the
+    source riser (riser[k]) to its target riser under t). The lanes run below every node their x-span crosses (ext:
+    the node with its label): the base steps down below each node the lane band cuts until the band is clear (and
+    below the lanes already taken, (x0, y - 1.5, x1, y + 1.5) each), but the last lane never below the top of a node
+    under t that the target risers would then cut (blocked: as low as that allows). Isolated nodes are moved out of
+    the way afterwards (`_clear_isolated`)."""
+    bt = box[t]
+    ye = bt[1] + bt[3]
+    xr = [bt[0] + 4 + 4 * q for q in range(len(ks))]
+    xs = xr + [riser[k] for k in ks]
+    lo, hi = min(xs), max(xs)
+    band = 6 + 3 * (len(ks) - 1)  # first to last lane below the base
+    lim = min([e[1] for o, e in ext.items() if o != t and o not in iso and e[1] >= ye - 1e-6
+               and e[0] < xr[-1] and e[2] > xr[0]] or [math.inf])
+    base = ye
+    while True:
+        cut = [e[3] for e in [e for o, e in ext.items() if o not in iso] + (taken or [])
+               if e[0] < hi and e[2] > lo and e[1] < base + band + 2 and e[3] > base + 4]
+        nb = max([base, *cut])
+        if nb <= base + 1e-9:
+            return base
+        if nb + band > lim + 1e-9:  # as far down as the riser limit allows
+            return max(base, lim - band)
+        base = nb
+
+
+def _riser_x(x: float, ya: float, yb: float, ext: dict[str, tuple[float, float, float, float]],
+             iso: set[str]) -> float:
+    """x of a source riser from ya to yb, starting at x (source right edge + 6): moved right, 6 past each node (with
+    its label) whose extent the vertical run would cross, until it crosses none."""
+    lo, hi = min(ya, yb), max(ya, yb)
+    for _ in range(64):
+        hit = [e[2] for o, e in ext.items() if o not in iso and e[0] - 1 < x < e[2] + 1 and e[1] < hi and e[3] > lo]
+        if not hit:
+            break
+        x = max(hit) + 6
+    return x
+
+
+def _node_extents(nodes: dict[str, dict[str, Any]], box: dict[str, tuple[float, float, float, float]],
+                  F: float) -> dict[str, tuple[float, float, float, float]]:
+    """(x0, y0, x1, y1) of each node with its label, as `_render_view` draws it (device label below the symbol,
+    port label beside the port box)."""
+    out: dict[str, tuple[float, float, float, float]] = {}
+    for n, (x, y, w, h) in box.items():
+        nd = nodes[n]
+        if nd["kind"] == "device" and not nd.get("inside"):
+            tw = _text_w(nd["text"], F)
+            out[n] = (min(x, x + w / 2 - tw / 2), y, max(x + w, x + w / 2 + tw / 2), y + h + nd["below"])
+        elif nd["kind"] == "port":
+            tw, cy = _text_w(nd["text"], F), y + h / 2
+            y0, y1 = min(y, cy - F), max(y + h, cy + F / 2)
+            out[n] = (x - 4 - tw, y0, x + w, y1) if nd["side"] == "in" else (x, y0, x + w + 4 + tw, y1)
+        else:
+            out[n] = (x, y, x + w, y + h + nd["below"])
+    return out
+
+
+def _clear_isolated(pos: dict[str, Any], nodes: dict[str, dict[str, Any]],
+                    ext: dict[str, tuple[float, float, float, float]], routes: list[list[tuple[float, float]]]) -> None:
+    """Isolated nodes (no wires) stack below everything when a routed wire crosses one of them."""
+    box, iso = pos["box"], pos["iso"]
+    segs = [(a, b) for pts in routes for a, b in zip(pts, pts[1:], strict=False)]
+    if not any(_seg_crosses(a, b, (ext[n][0], ext[n][1], ext[n][2] - ext[n][0], ext[n][3] - ext[n][1]))
+               for n in iso for a, b in segs):
+        return
+    y = max([p[1] for pts in routes for p in pts] + [e[3] for o, e in ext.items() if o not in iso]) + 2 * VGAP
+    for n in iso:
+        box[n] = (box[n][0], y, box[n][2], box[n][3])
+        y += box[n][3] + nodes[n]["below"] + VGAP
 
 
 def _wire_item(pts: list[tuple[float, float]], comps: list[str], f: float, label: str = "",
@@ -1657,13 +1859,17 @@ def _wire_item(pts: list[tuple[float, float]], comps: list[str], f: float, label
             f'stroke-linejoin="round"/>')
     xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
     bb = [min(xs_), min(ys_), max(xs_), max(ys_)]
+    lab_meta = None
     if label and lab:
         lx, ly, anc = lab
         tw = _text_w(label, f)
         x_lo = lx if anc == "start" else lx - tw
+        line_bb = list(bb)
         bb = [min(bb[0], x_lo), min(bb[1], ly - f), max(bb[2], x_lo + tw), max(bb[3], ly + 0.25 * f)]
-        draw += (f'<text x="{_f(lx)}" y="{_f(ly)}" font-size="{_f(f)}" fill="currentColor" '
-                 f'text-anchor="{anc}">{label}</text>')
+        draw += _label_svg(label, lx, ly, anc, f)
+        # bus labels: a start-anchored label belongs to the start of the line, an end-anchored one to its end
+        lab_meta = {"s": label, "x": lx, "y": ly, "anc": anc, "f": f, "at": "s" if anc == "start" else "t",
+                    "pts": pts, "line_bb": line_bb, "up": (pts[0][1] if anc == "start" else pts[-1][1]) - ly}
     hit = hl = ""
     if comps:
         q = _pts(hl_pts or pts)
@@ -1672,8 +1878,11 @@ def _wire_item(pts: list[tuple[float, float]], comps: list[str], f: float, label
               f'stroke-linejoin="round"/><polyline points="{q}" fill="none" stroke="currentColor" stroke-width="2.2" '
               f'stroke-linejoin="round"/>')
     mid = ((pts[0][0] + pts[-1][0]) / 2, (pts[0][1] + pts[-1][1]) / 2) if len(pts) == 2 else pts[len(pts) // 2]
-    return {"kind": "wire", "comps": list(comps), "anchor": [round(mid[0], 1), round(mid[1], 1)], "bbox": bb,
-            "draw": draw, "hit": hit, "highlight": hl}
+    out: dict[str, Any] = {"kind": "wire", "comps": list(comps), "anchor": [round(mid[0], 1), round(mid[1], 1)],
+                           "bbox": bb, "draw": draw, "hit": hit, "highlight": hl}
+    if lab_meta:
+        out["_lab"] = lab_meta
+    return out
 
 
 def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[str, Any]],
@@ -1760,17 +1969,285 @@ def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[st
 
 def _label_spot(pts: list[tuple[float, float]], tw: float, at: str) -> tuple[float, float, str]:
     """(x, y, anchor) of an xN label: above the first horizontal segment from the labelled end that is long enough,
-    against that end; else at the end point."""
+    against the segment's end toward the labelled end (a wire running right to left, e.g. an electrical lane into the
+    bottom of a node, gets its source label at the right end of the lane); else at the end point."""
     segs = list(zip(pts, pts[1:], strict=False))
     order = list(reversed(segs)) if at == "t" else segs
     for a, b in order:
         if abs(a[1] - b[1]) < 1e-6 and abs(a[0] - b[0]) >= tw + 6:
-            if at == "t":
-                return max(a[0], b[0]) - 3, a[1] - 2.5, "end"
-            return min(a[0], b[0]) + 3, a[1] - 2.5, "start"
+            e, o = (b, a) if at == "t" else (a, b)
+            if e[0] >= o[0]:
+                return e[0] - 3, a[1] - 2.5, "end"
+            return e[0] + 3, a[1] - 2.5, "start"
     if at == "t":
         return pts[-1][0] - 3, pts[-1][1] - 2.5, "end"
     return pts[0][0] + 3, pts[0][1] - 2.5, "start"
+
+
+def _label_svg(s: str, x: float, y: float, anc: str, f: float) -> str:
+    return (f'<text x="{_f(x)}" y="{_f(y)}" font-size="{_f(f)}" fill="currentColor" '
+            f'text-anchor="{anc}">{s}</text>')
+
+
+def text_box(s: str, x: float, y: float, size: float, anc: str) -> tuple[float, float, float, float]:
+    """Extent of a text element (x0, y0, x1, y1): width from TEXT_EM, ascent 0.75 and descent 0.2 of the font size."""
+    tw = _text_w(s, size)
+    x0 = x if anc == "start" else x - tw if anc == "end" else x - tw / 2
+    return (x0, y - 0.75 * size, x0 + tw, y + 0.2 * size)
+
+
+def _boxes_hit(a: Any, b: Any, pad: float = 0.0) -> bool:
+    return bool(a[0] < b[2] + pad and b[0] < a[2] + pad and a[1] < b[3] + pad and b[1] < a[3] + pad)
+
+
+_TEXT_RE = re.compile(r'<text x="([-0-9.]+)" y="([-0-9.]+)" font-size="([0-9.]+)"[^>]*?text-anchor="(\w+)"[^>]*>'
+                      r'([^<]*)</text>')
+
+
+def text_overlaps(items: list[dict[str, Any]], tol: float = 0.05) -> list[tuple[int, str, int, str]]:
+    """Pairs of text elements of different items whose extents (`text_box`) overlap by more than tol:
+    [(item i, text, item j, text)]. The schematic views keep this empty (label placement, `_place_labels`)."""
+    t = [(i, m[5], text_box(m[5], float(m[1]), float(m[2]), float(m[3]), m[4]))
+         for i, it in enumerate(items) for m in _TEXT_RE.finditer(it["draw"])]
+    return [(p[0], p[1], q[0], q[1]) for k, p in enumerate(t) for q in t[k + 1:]
+            if p[0] != q[0] and _boxes_hit(p[2], q[2], -tol)]
+
+
+_POLY_RE = re.compile(r'<polyline points="([^"]+)"[^>]*?stroke-width="([0-9.]+)"')
+
+
+def _polylines(it: dict[str, Any]) -> list[tuple[list[tuple[float, float]], float]]:
+    """(points, stroke width) of every polyline a wire item draws."""
+    out = []
+    for m in _POLY_RE.finditer(it["draw"]):
+        v = [float(t) for t in m[1].replace(",", " ").split()]
+        out.append((list(zip(v[::2], v[1::2], strict=False)), float(m[2])))
+    return out
+
+
+def _wire_seg_boxes(it: dict[str, Any], grow: float = 1.0, pad: float = 0.0) -> list[tuple[float, float, float, float]]:
+    """Segments of a wire item's drawn polylines as boxes: the stroke (half width x grow) plus pad on each side."""
+    out = []
+    for pts, sw in _polylines(it):
+        h = sw / 2 * grow + pad
+        out += [(min(a[0], b[0]) - h, min(a[1], b[1]) - h, max(a[0], b[0]) + h, max(a[1], b[1]) + h)
+                for a, b in zip(pts, pts[1:], strict=False)]
+    return out
+
+
+class _Grid:
+    """Uniform grid of boxes (x0, y0, x1, y1) with a value each; query returns the entries whose box meets a box."""
+
+    def __init__(self, cell: float):
+        self.cell = cell
+        self.cells: dict[tuple[int, int], list[int]] = defaultdict(list)
+        self.entries: list[tuple[tuple[float, float, float, float], Any]] = []
+
+    def _span(self, bx: Any) -> tuple[range, range]:
+        c = self.cell
+        return (range(math.floor(bx[0] / c), math.floor(bx[2] / c) + 1),
+                range(math.floor(bx[1] / c), math.floor(bx[3] / c) + 1))
+
+    def add(self, bx: Any, val: Any) -> None:
+        k = len(self.entries)
+        self.entries.append(((bx[0], bx[1], bx[2], bx[3]), val))
+        xs, ys = self._span(bx)
+        for i in xs:
+            for j in ys:
+                self.cells[(i, j)].append(k)
+
+    def query(self, bx: Any, pad: float = 0.0) -> list[tuple[tuple[float, float, float, float], Any]]:
+        q = (bx[0] - pad, bx[1] - pad, bx[2] + pad, bx[3] + pad)
+        xs, ys = self._span(q)
+        seen: set[int] = set()
+        out = []
+        for i in xs:
+            for j in ys:
+                for k in self.cells.get((i, j), ()):
+                    if k not in seen:
+                        seen.add(k)
+                        if _boxes_hit(self.entries[k][0], q):
+                            out.append(self.entries[k])
+        return out
+
+
+def _wire_groups(items: list[dict[str, Any]]) -> dict[int, int]:
+    """Wire item -> group: wire items joined by an end point on another's line (a bus trunk, its buses and taps)
+    form one group, every other wire item is a group of its own."""
+    wi = [k for k, it in enumerate(items) if it["kind"] == "wire"]
+    par = {k: k for k in wi}
+
+    def root(k: int) -> int:
+        while par[k] != k:
+            par[k] = par[par[k]]
+            k = par[k]
+        return k
+
+    grid = _Grid(20.0)
+    polys = {k: _polylines(items[k]) for k in wi}
+    for k in wi:
+        for pts, _ in polys[k]:
+            for a, b in zip(pts, pts[1:], strict=False):
+                grid.add((min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])), (k, a, b))
+    for k in wi:
+        for pts, _ in polys[k]:
+            for p in (pts[0], pts[-1]):
+                for _, (j, a, b) in grid.query((p[0], p[1], p[0], p[1]), 0.05):
+                    if j != k and _pt_seg(p, a, b) < 0.05:
+                        par[root(j)] = root(k)
+    return {k: root(k) for k in wi}
+
+
+def _pt_seg(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = dx * dx + dy * dy
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def _label_texts(items: list[dict[str, Any]]) -> list[tuple[int, str, tuple[float, float, float, float]]]:
+    """(wire item, text, text extent) of every xN label."""
+    return [(i, m[5], text_box(m[5], float(m[1]), float(m[2]), float(m[3]), m[4]))
+            for i, it in enumerate(items) if it["kind"] == "wire" for m in _TEXT_RE.finditer(it["draw"])]
+
+
+def label_wire_hits(items: list[dict[str, Any]], tol: float = 0.05) -> list[tuple[int, str, int]]:
+    """xN labels drawn across another wire (its stroke): [(label item, text, wire item)]. A wire of the label's own
+    group (`_wire_groups`: a bus trunk with its buses and taps) is not another wire. Kept empty by `_place_labels`."""
+    grp = _wire_groups(items)
+    grid = _Grid(20.0)
+    for j in grp:
+        for sb in _wire_seg_boxes(items[j]):
+            grid.add(sb, j)
+    out = []
+    for i, s, bx in _label_texts(items):
+        hit = sorted({j for o, j in grid.query(bx) if grp[j] != grp[i] and _boxes_hit(bx, o, -tol)})
+        out += [(i, s, j) for j in hit]
+    return out
+
+
+def label_wire_nearest(items: list[dict[str, Any]], tol: float = 0.05) -> list[tuple[int, str, int]]:
+    """xN labels whose nearest wire (gap from the text extent to a drawn stroke) is not their own (or of their own
+    group, `_wire_groups`), or only within tol of another: [(label item, text, nearest other wire item)]. A reader
+    takes a label for the nearest wire's count, so the schematic views keep this empty; a non-empty entry is a label
+    `_place_labels` could not put next to its own wire (its last resort)."""
+    grp = _wire_groups(items)
+    grid = _Grid(20.0)
+    for j in grp:
+        for sb in _wire_seg_boxes(items[j]):
+            grid.add(sb, j)
+    out = []
+    for i, s, bx in _label_texts(items):
+        r = 20.0
+        while True:
+            near = [(_box_gap(bx, o), j) for o, j in grid.query(bx, r)]
+            own = min([d for d, j in near if grp[j] == grp[i]] or [math.inf])
+            if own <= r or r > 1e5:
+                break
+            r *= 4
+        other = min([(d, j) for d, j in near if grp[j] != grp[i]] or [(math.inf, -1)])
+        if other[0] <= own + tol:  # a tie is ambiguous too
+            out.append((i, s, other[1]))
+    return out
+
+
+def _box_gap(a: Any, b: Any) -> float:
+    """Distance between two boxes (x0, y0, x1, y1); 0 when they touch or overlap."""
+    return math.hypot(max(0.0, a[0] - b[2], b[0] - a[2]), max(0.0, a[1] - b[3], b[1] - a[3]))
+
+
+def _place_labels(items: list[dict[str, Any]]) -> None:
+    """xN labels clear of each other, of every node (box, symbol and its text) and of every other wire, each with its
+    own wire as the nearest wire (`label_wire_nearest`). Greedy, in item order: a label keeps its spot when that
+    holds; else it slides along the horizontal segments of its own wire, from its labelled end away from it, first
+    above the line, then below it, then beside its vertical runs; else it takes the nearest spot on a grid around it
+    (within about 6 fonts) that holds; only when none does, the nearest free spot (counted by `label_wire_nearest`).
+    Moves only the label text; the wire keeps its route. Own wire: the label's wire item with the items joined to it
+    (`_wire_groups`, a bus). Clearance: none to nodes (the default spot keeps its fixed 3-unit offset from a node at
+    any font), 0.1 of the font to labels already placed, 0.3 beyond the stroke of another wire (strokes as drawn
+    after the font scaling of `_render_view`). Obstacles sit in uniform grids (`_Grid`)."""
+    labs = [(k, it.pop("_lab")) for k, it in enumerate(items) if "_lab" in it]
+    if not labs:
+        return
+    f0 = labs[0][1]["f"]
+    cell = max(8.0, 3 * f0)
+    obst = _Grid(cell)
+    for it in items:
+        if it["kind"] != "wire":
+            obst.add(it["bbox"], None)
+            for m in _TEXT_RE.finditer(it["draw"]):  # node texts (a label's descent can pass its node's bbox)
+                obst.add(text_box(m[5], float(m[1]), float(m[2]), float(m[3]), m[4]), None)
+    # strokes are scaled with the font after placement (`_render_view`, kq); one factor per view, from any label
+    kq = max(max(1.0, lab["f"] / SECONDARY / STROKE_F) for _, lab in labs)
+    grp = _wire_groups(items)
+    segs = _Grid(cell)
+    for k in grp:
+        for sb in _wire_seg_boxes(items[k], kq):
+            segs.add(sb, grp[k])
+    placed = _Grid(cell)
+    for idx, lab in labs:
+        it = items[idx]
+        s, f, g = lab["s"], lab["f"], grp[idx]
+        tw = _text_w(s, f)
+        lb = lab["line_bb"]
+
+        def free(c: tuple[float, float, str], s: str = s, f: float = f, g: int = g) -> bool:
+            bx = text_box(s, c[0], c[1], f, c[2])
+            return (not any(_boxes_hit(bx, o) for o, _ in obst.query(bx))
+                    and not placed.query(bx, 0.1 * f)
+                    and not any(v != g for _, v in segs.query(bx, 0.3)))
+
+        def own_nearest(c: tuple[float, float, str], s: str = s, f: float = f, g: int = g) -> bool:
+            bx = text_box(s, c[0], c[1], f, c[2])
+            near = [(_box_gap(bx, o), v) for o, v in segs.query(bx, 6 * f)]
+            own = min([d for d, v in near if v == g] or [math.inf])
+            return own < math.inf and all(d > own + 0.05 for d, v in near if v != g)
+
+        def ok(c: tuple[float, float, str]) -> bool:
+            return free(c) and own_nearest(c)
+
+        cur = (lab["x"], lab["y"], lab["anc"])
+        best = cur if ok(cur) else None
+        if best is None:
+            pts = lab["pts"]
+            own_segs = list(zip(pts, pts[1:], strict=False))
+            own_segs = list(reversed(own_segs)) if lab["at"] == "t" else own_segs
+            up = abs(lab["up"]) or 2.5
+            step = max(0.5, 0.25 * f)
+            cands: list[tuple[float, float, str]] = []
+            for below in (False, True):
+                for a, b in own_segs:
+                    if abs(a[1] - b[1]) > 1e-6 or abs(a[0] - b[0]) < tw + 6:
+                        continue
+                    e, o = (b, a) if lab["at"] == "t" else (a, b)  # e: segment end toward the labelled end
+                    lo_x, hi_x = min(a[0], b[0]) + 3, max(a[0], b[0]) - 3 - tw
+                    n = int((hi_x - lo_x) / step) + 1
+                    xs = [hi_x - q * step for q in range(n)] if e[0] >= o[0] else [lo_x + q * step for q in range(n)]
+                    y = a[1] + (up + 0.75 * f if below else -up)
+                    cands += [(x0, y, "start") for x0 in xs]
+            for a, b in own_segs:  # beside the vertical runs of its own wire, from the labelled end
+                if abs(a[0] - b[0]) > 1e-6:
+                    continue
+                e = b if lab["at"] == "t" else a
+                y_lo, y_hi = min(a[1], b[1]) + 1 + 0.75 * f, max(a[1], b[1]) - 1 - 0.2 * f
+                if y_hi < y_lo:
+                    continue
+                n = int((y_hi - y_lo) / step) + 1
+                ys = [y_lo + q * step for q in range(n)]
+                if abs(e[1] - max(a[1], b[1])) < 1e-6:
+                    ys.reverse()
+                cands += [c for y in ys for c in ((a[0] + up, y, "start"), (a[0] - up, y, "end"))]
+            x0 = text_box(s, *cur[:2], f, cur[2])[0]
+            near = [(x0 + i * step, cur[1] + j * 0.25 * f, "start") for i in range(-24, 25) for j in range(-16, 17)]
+            near.sort(key=lambda c: (math.hypot(c[0] - x0, c[1] - cur[1]), c[1], c[0]))
+            best = (next((c for c in cands if ok(c)), None) or next((c for c in near if ok(c)), None)
+                    or next((c for c in near if free(c)), cur))
+        bx = text_box(s, best[0], best[1], f, best[2])
+        placed.add(bx, idx)
+        if best != cur:
+            it["draw"] = it["draw"].replace(_label_svg(s, cur[0], cur[1], cur[2], f),
+                                            _label_svg(s, best[0], best[1], best[2], f), 1)
+            it["bbox"] = [min(lb[0], bx[0]), min(lb[1], best[1] - f), max(lb[2], bx[2]), max(lb[3], bx[3])]
 
 
 def _dedupe(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:

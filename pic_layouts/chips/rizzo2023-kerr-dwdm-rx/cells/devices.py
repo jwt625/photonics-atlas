@@ -127,15 +127,18 @@ def ring_filter(bus_half: float = 8.0) -> gf.Component:
         raise ValueError("ring: the drop end taper must lie on the straight part past the dip")
     drop = _dip(-bus_half, xe - lt, yd, near, half)
     ring = region([circle(0.0, 0.0, ro, 256)]) - region([circle(0.0, 0.0, ri, 256)])
-    wgr = ring + region(
+    wgr = region(
         [
             path_polygon(bus, w),
             path_polygon(drop, w),
             [(xe - lt, yd - w / 2), (xe, yd - tip / 2), (xe, yd + tip / 2), (xe - lt, yd + w / 2)],
         ]
     )
-    wgr.merge()
     add_region(c, wgr, "WG")
+    # the annulus as two half rings (upper, lower): one polygon with a hole is written to GDS as a keyhole, which
+    # some viewers (gdsjam) fill solid
+    for y0, y1 in ((0.0, ro + 1.0), (-ro - 1.0, 0.0)):
+        add_region(c, ring & region([box(-ro - 1.0, y0, ro + 1.0, y1)]), "WG")
     add_region(c, region([circle(0.0, 0.0, float(p["heater_r_um"]), 128)]), "HEATER")
     _boxes(c, p["lead1"], "M3")
     _boxes(c, p["lead2"], "M3")

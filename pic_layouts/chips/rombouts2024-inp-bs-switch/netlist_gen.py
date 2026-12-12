@@ -372,7 +372,7 @@ def main() -> None:
         )
     for t in p.traces:
         w(
-            f"  - {fmt({'from': f'{t.pad}.e1', 'to': f'{t.soa}.e1', 'via': t.id, 'kind': 'electrical', 'source': '[measured: trace followed on the picture]'})}"
+            f"  - {fmt({'from': f'{t.pad}.e1', 'to': f'{t.soa}.e1', 'via': t.id, 'kind': 'electrical', 'net': f'metal/{t.net}', 'source': '[measured: trace followed on the picture]'})}"
         )
 
     w("\nstated_counts:")
