@@ -1,0 +1,136 @@
+# Unit-cell parameters (assumptions only, no logic). Reader: cells/*.py. Units um unless stated. Rows: params.md.
+# Picture readings on Fig. 4b (switch cell close-up) use its 20 um bar: 71.87 px = 0.2783 um/px, origin at
+# embedded-image px (250.5, 907): x on the shuttle axis, y the frame of the springs, trench ring and combs; the SWX
+# centre sits at y swx_y in that frame. y up.
+date: 2026-12-11
+
+xsection:
+  wg_width: 1.2                     # [paper: p.42 Supplementary Section 12, connection-shuffle waveguides broadened to 1.2 um] bends, crossings, short straights, fans
+  wide_width: 3.0                   # [paper: p.45-46 Table 2 L3, 3 um routing; p.42 Fig. S15e]
+  wide_min_straight: 170.0          # [estimate: Table 2 fit, all 64 paths: shuffle straights of 80-150.8 um are 1.2 um (L2, residual within 2.1 um), straights of 186.2 um and longer are 3 um (L3); threshold between the two]
+  wide_taper_length: 20.0           # [assumed] linear 1.2 -> 3 um taper at each end of a wide straight, inside its length (not stated)
+  narrow_width: 0.6                 # [paper: p.45-46 Table 2 L1, 600 nm routing]
+  narrow_base_length: 160.0         # [estimate: Table 2 fit, paths 23-42: L1 = 2 x (160.0 + rise), rise = abs(k - 32.5) x 3.333 um, residual within 0.17 um; one 600 nm section per fan around its S-bend]
+  narrow_taper_length: 10.0         # [assumed] linear 1.2 -> 0.6 um taper at each end of a 600 nm section, outside its counted length
+  ridge_trench_width: 2.9           # [measured: Fig. 4b (0.2783 um/px, 20 um bar), the vertical rib run: purple shallow-etched band 25 px = 7.0 um across the 1.2 um core, 2.9 um each side; Fig. S18b reads the same band/opening ratio] Fig. 4d's 10 um bar (58 px, 0.172 um/px) gives 5.5 um, but that bar reads 1.3-1.4x short against the Fig. 4c lattice and Fig. 4b; not used
+  ground_opening_margin: 4.85       # [measured: Fig. 4b, gold-to-gold 39 px = 10.9 um across the 1.2 um rib core (grey unetched margin 7 px = 1.9 um outside each purple trench): 4.85 um each side of the core; the same margin around every waveguide core]
+  step_deg: 0.5                     # [assumed] largest turn per centre-line vertex (under the 1.15 deg tangent-break limit at R 20 um, 1 nm grid)
+
+lattice:
+  bend_radius: 20.0                 # [paper: p.42 Fig. S16d, Euler 45 deg bend, Rmin = 20 um, Rmax = infinity]
+  euler_p: 1.0                      # [paper: p.47, S-bend of two Euler 45 deg bends is 62.8 um long: 2 x Rmin x (pi/4) x (1 + p) = 62.8 needs p = 1 (full Euler)]
+  layer_pitch: 35.41                # [measured: least-squares fit of the ten stage-to-stage gaps on Fig. 4a as 2 a + (n - 1) D, n = 31, 15, 7, 3, 1 crossing layers; residuals within 1.4 um; 35.7 um on Fig. 4c, 35.67 um on Fig. S16b]
+  stage_to_first_layer: 215.46      # [measured: same fit, a = stage-cell centre to the first crossing column; direct reading 29.9 px = 217 um]
+  track_pitch: 83.33                # [measured: track pitch / coupler pitch = 11.4896 / 11.0304 px = 1.0416, times the stated 80 um array pitch (p.17)]
+  # Geometry per crossing-to-crossing segment (derived): crossing arm 5.74, 45 deg straight e, Euler 45 deg to the
+  # across-track direction, straight f, Euler 45 deg back, e, arm. e = (D - 2 x 11.533) / sqrt(2) - 5.74 = 2.99 um and
+  # f = P - 2 x 27.843 - sqrt(2) x (5.74 + e) = 15.30 um follow from D and P. Entry / exit: one Euler 45 deg bend from
+  # the track and a 45 deg straight to the crossing arm, half a track pitch across.
+
+crossing:
+  arm_length: 5.74                  # [paper: p.43 Supplementary Section 12, L = 5.74 um]
+  widths: [1.200, 1.521, 1.772, 1.792, 1.704, 1.711, 1.642, 1.779, 1.744, 1.871, 2.078, 2.075, 0.700]   # [paper: p.43, w1..w13 at 13 equidistant positions, cubic-spline edges; w1 = 1.2 um at the outer end (matches the 1.2 um guides), w13 at the centre]
+
+switch_cell:
+  strip_width: 0.4                  # [paper: p.29 Fig. S1a w1 = 0.4 um; p.34 spring waveguide w = 400 nm]
+  swx_mm_width: 2.68                # [paper: p.8 and p.29, w2 = 2.68 um]
+  swx_mm_length: 19.54              # [paper: p.8 and p.29, L2 = 19.54 um]
+  swx_taper_length: 6.0             # [paper: p.29, L1 = 6 um]
+  swx_y: -1.25                      # [measured: Fig. 4b, x 250 px profile: gap between the halves 910-913 px (halves bright 903-909 / 914-920 px), facet at 911.5 px = 1.25 um below the frame origin; arms converge at y 910-913 px]
+  stopper_height: 0.015             # [paper: p.9, mechanical stopper height (ON-state air gap) designed 15 nm; p.10 measured about 15 nm] a bump at both ends of the movable facet (p.8, Fig. 1d)
+  stopper_width: 0.29               # [assumed] one SWT period along the facet at each end (not stated; p.15: low lateral aspect ratio)
+  off_gap: 0.9                      # [paper: p.9 and p.31, OFF-state air gap 900 nm]
+  tooth_period: 0.29                # [paper: p.8, SWT period 290 nm]
+  tooth_depth: 0.3                  # [paper: p.8, SWT depth 300 nm] triangular teeth [paper: p.22 Fig. 1d]; complementary profiles on the two facets [assumed: Fig. 1d, "matched well" p.8]
+  r1: 5.0                           # [paper: p.34 Fig. S6a, R1 = 5 um] the 45 deg bend from the SWX arm to the spring waveguide; used for the upper arms too [assumed: not stated for the stationary arms]
+  r2: 3.0                           # [paper: p.34 Fig. S6a, R2 = 3 um] the two 180 deg bends (rows 2 R2 apart)
+  meander_length: 15.0              # [paper: p.34 Fig. S6a, L = 15 um] straight between the two 180 deg bends
+  meander_row0_y: -16.15            # [measured: Fig. 4b, spring-waveguide core peaks at embedded y 965 / 987 / 1009 px (x 185-195 px profiles) = -16.14 / -22.26 / -28.39 um; first row on the first core, the next two 2 R2 apart (residuals 0.1 / 0.2 um)]
+  meander_outer_x: 25.9             # [measured: Fig. 4b, outer edge of the west 180 deg bend centre line at x 153 px]
+  mode_converter_x: [26.7, 35.9]    # [measured: Fig. 4b, converter from x 150 px to 117 px (9.2 um)] core 0.4 -> 1.2 um linear [assumed: Fig. S6a shows a slab taper around the strip; the ridge core width is not stated]
+  port_y_upper: 22.63               # [measured: Fig. 4a, upper track 22.6 um above the SWX centre; with port_y_lower one track pitch apart]
+  port_y_lower: -60.70              # [measured: Fig. 4a / 4b, lower track 60.7 +- 3 um below the SWX centre]
+  ridge_vertical_x: 57.4            # [measured: Fig. 4b, purple band centres of the lower ridge guide at x -56.2 / +58.6 um (embedded y 1060-1080 px), mean]
+  port_x: 77.5                      # [estimate: Table 2, the short entry / exit straights of the shuffles are exactly 80.0 um; the lattice fit gives that length with the cell ports at x +-77.5 um]
+  ridge_bend_p: 0.5                 # [assumed] gdsfactory default Euler fraction (bend shape not stated)
+  ridge_vertical_y: [-48.1, -42.6]  # [measured: Fig. 4b, the vertical purple band of the lower ridge guide at embedded y 1060-1080 px]
+  # derived: first 90 deg Euler bend from the converter row (y -28.15) to the vertical, Rmin 10.2 um; second from the
+  # vertical to the lower track (y -60.7), Rmin 8.9 um; then a 7.5 um straight to the port
+  shuttle_width: 6.0                # [paper: p.35, shuttle beam 6 um]
+  shuttle_y: [-2.4, -81.0]          # [measured: Fig. 4b, from the movable half's apex] [estimate: lower end past the second spring pair, outside the panel]
+  shuttle_solid_top: 1.0            # [assumed] solid shuttle length below the SWX before the first perforation
+  shuttle_hole_pitch: 5.8           # [measured: Fig. 4b, perforation cells every 21-22 px]
+  shuttle_truss: 0.6                # [assumed] X-truss and frame width of the perforated shuttle (Fig. 1c shape)
+  aligner_beam_length: 7.0          # [paper: p.35, Lb = 7 um]
+  aligner_beam_width: 0.1           # [paper: p.35, wb = 0.1 um]
+  aligner_truss_width: 1.0          # [paper: p.35, wt = 1 um]
+  aligner_inner_x: 2.4              # [assumed] beam root at the edge of the SWX halves
+  aligner_beam_y: 1.25              # [measured: Fig. 4b, aligner window 27 px = 7.5 um tall (x 232 px profile, y 898-925 px) = 2 x (gap / 2 + offset) + 2 x full_etch_trench + beam width]; beam offset from the facet into each half
+  spring_lb1: 30.0                  # [paper: p.35, Lb1 = 30 um]
+  spring_lb2: 22.0                  # [paper: p.35, Lb2 = 22 um]
+  spring_beam_width: 0.2            # [paper: p.35, wb = 0.2 um]
+  spring_gap: 1.5                   # [paper: p.35, gb = 1.5 um]
+  spring_truss_width: 1.0           # [paper: p.35, wt = 1 um]
+  spring_y: [-39.1, -79.9]          # [measured: Fig. 4b, centre of the four beams of each folded spring: embedded y 1047.5 and 1194 px (beams at 1038 / 1044.5 / 1050.5 / 1057 and 1184.5 / 1190.5 / 1196.5 / 1203.5 px, pitch 6.3 px = 1.75 um against wb + gb = 1.7 um)]
+  # each side: an inner pair of beams (Lb1) from the shuttle edge to the truss (they reach the shuttle between the
+  # anchors) and an outer pair (Lb2) from the truss back to the anchors; truss at embedded x 127-130 px, 29.5 um from
+  # the shuttle edge (Lb1 30 um), outer beams ending 21.4 um further in (Lb2 22 um) [measured: Fig. 4b]
+  anchor_x: [5.0, 12.0]             # [measured: Fig. 4b lower spring, anchor blocks 5.1-5.4 to 11.0 um from the shuttle centre (embedded x 211-231 px, shuttle centre 250.5 px); inner edge at the shuttle trench, outer edge where the 22 um beams end]
+  anchor_height: 5.8                # [measured: Fig. 4b lower spring at 2x, anchor blocks above and below the beams 5.7-5.9 um tall]; at the upper spring the anchors run into the unreleased silicon
+  comb_units: 40                    # [paper: p.37, 40 unit cells of the electrostatic combs]
+  finger_length: 3.2                # [paper: p.36, Lc = 3.2 um]
+  finger_width: 0.5                 # [paper: p.36, bc = 0.5 um]
+  finger_gap: 0.3                   # [paper: p.36, dc1 = dc2 = 300 nm]
+  finger_overlap: 0.2               # [paper: p.10, overlap length lc - ac = 200 nm]
+  movable_handle_width: 3.0         # [paper: p.9, movable comb handle 3 um]
+  stationary_handle_width: 6.0      # [paper: p.9, stationary comb handle 6 um]
+  movable_handle_y: -67.8           # [measured: Fig. 4b, perforated handle row at embedded y 1145-1156 px, centre 1150.5 px (x 150-200 px profiles)]
+  comb_inner_x: 5.05                # [measured: Fig. 4b at 0.2783 um/px, innermost stationary finger centre 19 px (5.3 um) from the trunk centre, innermost movable finger 22 px (6.1 um), finger pitch 5.9 px (1.64 um, unit 1.6 um)]; inner edge of the innermost (stationary) finger
+  island_ring_half_width: [49.15, 50.95]   # [measured: Fig. 4b, isolation trench (dark line) at x -49.8..-48.0 / +50.3..+52.1 um; symmetric mean, 1.8 um wide]
+  island_ring_top: [-49.5, -48.1]   # [measured: Fig. 4b, trench line y -48.1..-49.5 um]
+  island_ring_bottom_gap: 1.5       # [assumed] ring below the pad at the same spacing; the ring's lower side is outside every close-up
+  island_cavity_half_width: 40.1    # [measured: Fig. 4b, comb cavity x -40.4..+39.8 um]
+  island_cavity_bottom: -88.0       # [assumed] just above the pad top (the panel ends at -88 um)
+  island_slot_half_width: 5.15      # [measured: Fig. 4b at 0.2783 um/px, rows through the island strip: dark slot x 207.5-244.5 crop px around the trunk (215.5-236.5 px, 5.8 um), 18.5 px = 5.15 um each side of the trunk centre; 2.2 um of through etch beside the 6 um shuttle]
+  comb_bar_holes:                   # square release holes along the movable comb handle, both sides of the trunk (Fig. 4b; no other shuttle bar shows holes)
+    size: 1.0                       # [measured: Fig. 4b, 3.5-4 px full width at half depth]
+    pitch: 2.02                     # [measured: Fig. 4b, 15 pitches over 109-110 px per side]
+    count: 16                       # [measured: Fig. 4b, per side]
+    inner_x: 5.3                    # [measured: Fig. 4b, innermost hole centres 18.75-19.25 px from the trunk centre]
+  island_gold_y: [-57.4, -51.5]     # [measured: Fig. 4b, gold on the island strip, half-contrast edges at embedded y 1092.5 / 1113.5 px]
+  island_gold_arm_x: [40.4, 46.9]   # [measured: Fig. 4b, gold arms down both sides of the comb cavity to the panel bottom]
+  island_gold_inner_x: 6.9         # [measured: Fig. 4b, inner gold edges (half contrast) 23 / 26.5 px left / right of the trunk centre, mean 6.9 um]; the gold stops short of the slot edge
+  pad_x: [-47.5, 47.5]              # [measured: Fig. 4a, pad about 97 um wide; inside the trench ring of Fig. 4b]
+  pad_y: [-132.0, -89.0]            # [measured: Fig. 4a, pad box 89-132 um below the SWX centre]
+  ground_terminal: [105.0, -111.0, 40.0]   # [assumed] e2: a point on the ground field beside the cell (between the lower track and the next cell's upper track) and its port width; no own geometry: the probe ground tip lands on the field gold, its position is not stated
+  full_etch_trench: 2.0             # [measured: Fig. 4b, dark through-etch lines beside the shuttle, springs and strip guides 7-8 px = 1.9-2.2 um (shuttle 23 px = 6.4 um between them)]
+  opening_margin: 1.8               # [measured: Fig. 4b, the gold-free (pink) margin around the released structures, 1.6-2 um]
+  opening_closing: 6.0              # [assumed] gaps under 12 um between released structures read gold-free on Fig. 4b; small gold islands inside the cell opening are not drawn
+
+ground:                             # Cr/Au ground field over the die (Fig. 4a) with the silicon device layer under it (p.8)
+  field_margin: 0.0                 # [measured: Fig. 4a, the gold surface reaches every edge of the panel; the die outline is outside it] field box = the panel box grown by this margin
+  tile_um: 1000.0                   # [assumed] field drawn in tiles of this size (GDSII polygons stay under 8190 points)
+  tile_max_vertices: 4000           # [assumed] a tile is split further until each polygon has at most this many points
+  smooth_um: 0.02                   # [assumed] opening outlines follow the guide outline within 20 nm (vertex count of the field)
+  label_xy: [10.0, 10.0]            # [assumed] ground net label, offset from the field's top-left corner (on gold)
+
+fans:
+  euler_p: 0.5                      # [assumed] gdsfactory default Euler fraction for the fan jogs (bend shape not stated)
+
+gc:
+  array_pitch: 80.0                 # [paper: p.17 Methods, 66-channel fiber array spaced 80 um]
+  feed_width: 1.2                   # [assumed] same as the routing
+  fiber_angle_deg: 8.0              # [paper: p.17, fiber array angled 8 deg]
+  wavelength_um: 1.55               # [paper: p.12, centre wavelength 1550 nm]
+  p_start: 19                       # [estimate: Fig. S18b at 0.27 um/px, teeth begin about 10.8 um (40 px) past the taper apex: 19 periods of 0.571 um]
+  n_periods: 26                     # [estimate: Fig. S18b, 26 teeth over 55 px (x 206-261 of the crop row through the grating centre) = 14.9 um]
+  neff: 2.906                       # [estimate] tooth index set so the gdsfactory period lambda / (neff - n_clad sin 8 deg) equals the 0.571 um period read on Fig. S18b; not stated
+  taper_angle_deg: 40.0             # [estimate: Fig. S18b, sector about 19 um wide 26 um from the apex: full angle about 40 deg]
+  taper_length: 10.8                # [estimate: Fig. S18b, taper from the rib guide to the first tooth about 10.8 um]
+
+loop:                               # alignment loop along each coupler column (channels 0 and 65 of the 66-channel array)
+  width: 2.4                        # [estimate: Fig. S18b (p.48) at 0.27 um/px (its routing band, 26 px, read as the 7.0 um of Fig. 4b), loop core 9 px = 2.4 um (2.2-2.8) between 10-11 px trenches; the routing core reads 3 px there] wider than the routing
+  taper_length: 10.0                # [assumed] 1.2 -> 2.4 um taper after each outer coupler
+  grating_gap: 6.5                  # [estimate: Fig. S18b, along the guide row through the grating centre: far end of the grating silicon (past the last tooth) at crop x 270 px, loop core centre at 294 px: 24 px at 0.27 um/px]; from the drawn grating core end
+  bend_radius: 14.5                 # [measured: Fig. 4a, hairpins 4.1 px (top) and 3.9 px (bottom) from the outer-channel line to the loop line: 2 R = 29.7 / 28.5 um; corners drawn with the same radius, circular]
+

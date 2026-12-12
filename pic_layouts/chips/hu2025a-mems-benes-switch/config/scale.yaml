@@ -1,0 +1,54 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 4a of Hu et al., Nat. Commun. 16, 2025 (arXiv 2305.17366 v3, p.25): optical micrograph of the 64 x 64
+# Benes switch array. references/fig4a.png is the panel cut from the embedded image img_p25_1.png (1489 x 1655 px) at
+# box (24, 33, 1464, 794): the die panel with its two dimension arrows, without panels b-g.
+# GDS um: x_um = x_px * s, y_um = (761 - y_px) * s.
+# pdfscale found no vector lines over the image: every reading below is on the raster.
+um_per_px: 7.25                    # [estimate: 7.20-7.30] central value of the intersected evidence intervals
+um_per_px_range: [7.20, 7.30]      # [estimate] likely range
+method: >-
+  Primary line: the 64 input lines at the left coupler column sit 11.0304 px apart (linear fit, rms 0.10 px; the right
+  column gives 11.0298 px) and the paper states an 80 um fiber-array pitch (p.17), giving 7.253 um/px, 7.21-7.30 for
+  +-0.5 um of array pitch. The 10 mm and 5.3 mm dimension arrows (p.12 footprint 10 mm x 5.3 mm) give 7.223 and
+  7.202 um/px, inside the interval. The printed 500 um scale bar reads 68.56 px between its half-intensity ends
+  (7.293 um/px, 7.24-7.35 for +-0.5 px): consistent with the interval, not used as the primary line. The lattice
+  layer pitch (4.89 px against 35.7 um read on the paper's close-ups) is a weak check (about 7.29).
+date: 2026-12-11
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: fiber_array_pitch
+    strength: strong
+    px: 11.0304                    # [measured: least-squares pitch of the 64 left coupler lines, rms 0.10 px; right column 11.0298 px]
+    physical_um: 80                # [paper: p.17 Methods, 66-channel fiber array spaced 80 um]
+    implied_um_per_px: [7.21, 7.253, 7.30]
+  - id: footprint_10mm_arrow
+    strength: medium
+    px: 1384.4                     # [measured: centres of the two arrow end bars, embedded-image x 65.97 and 1450.37 px]
+    physical_um: 10000             # [paper: p.12, footprint 10 mm x 5.3 mm, Fig. 4a arrows]
+    implied_um_per_px: [7.19, 7.223, 7.26]
+  - id: footprint_5p3mm_arrow
+    strength: medium
+    px: 735.95                     # [measured: arrow end bars, embedded-image y 49.5 to 785.45 px]
+    physical_um: 5300              # [paper: p.12, footprint 10 mm x 5.3 mm; 5.3 printed with one decimal]
+    implied_um_per_px: [7.13, 7.202, 7.27]
+  - id: scale_bar_500um
+    strength: check
+    px: 68.56                      # [measured: half-intensity bar ends at embedded-image x 1357.38-1425.94 px, rows 775-779]
+    physical_um: 500               # [paper: p.25 Fig. 4a scale bar label]
+    implied_um_per_px: [7.24, 7.293, 7.35]
+  - id: lattice_layer_pitch
+    strength: check
+    px: 4.8925                     # [measured: crossing-column pitch in the first connection shuffle, FFT]
+    physical_um: 35.6              # [measured: 35.7 um on Fig. 4c (0.644 um/px from its 30 um bar), 35.67 um on Fig. S16b (5.073 um/px from its 300 um bar)]
+    implied_um_per_px: [7.20, 7.28, 7.36]
+
+image_px:
+  width: 1440                      # [measured]
+  height: 761                      # [measured]
+die_px:                            # the stated 10 mm x 5.3 mm footprint between the arrow end bars (panel px); the gold
+                                   # die surface continues beyond it on every side, its outline is outside the panel
+  x: [41.97, 1426.37]              # [measured: 10 mm arrow end-bar centres]
+  y: [16.5, 752.45]                # [measured: 5.3 mm arrow end-bar centres]
+rotation_deg: 0                    # [measured: the top track reads y 50.61 px at the left and 50.25 px at the right edge (0.015 deg); not corrected]
+image:
+  path: references/fig4a.png       # local copy of the paper's embedded image panel (not committed)

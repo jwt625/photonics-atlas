@@ -1,0 +1,63 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-11
+containers: '^(hu2025a_mems_benes_switch|io_in|io_out|stage(0[1-9]|1[01])|shuffle(0[1-9]|10))$'
+bends:
+  min_radius_um: 20.0              # [paper: p.42 Fig. S16d, Euler bends with Rmin = 20 um in the connection shuffles]
+  geometry_tolerance: 0.05         # [estimate] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^switch_cell_swx'
+      min_radius_um: 3.0
+      reason: >-
+        [paper: p.34 Fig. S6a] Inside the switch cell the 0.4 um spring waveguides turn with R1 = 5 um (45 deg) and
+        R2 = 3 um (two 180 deg bends); the stationary arms use the same R1 bend; the lower ridge guide turns down and
+        back with two 90 deg Euler bends (Rmin 10.2 and 8.9 um) fixed by the measured converter row, vertical run and
+        port row (Fig. 4b). The cell carries min_bend_radius = 3 um.
+    - cell: '^wg_swx_spring_'
+      min_radius_um: 3.0
+      reason: "[paper: p.34 Fig. S6a] spring waveguide of the switch cell, R2 = 3 um 180 deg bends"
+    - cell: '^wg_swx_arm_'
+      min_radius_um: 5.0
+      reason: "[paper: p.34 Fig. S6a] stationary arm of the switch cell, R1 = 5 um 45 deg bend"
+    - cell: '^wg_swx_ridge_lo_'
+      min_radius_um: 8.5
+      reason: >-
+        [measured: Fig. 4b] lower ridge guide of the switch cell, two 90 deg Euler bends (Rmin 10.2 and 8.9 um) between
+        the converter row, the vertical run at x 57.4 um and the port row
+    - cell: '^wg_loop_'
+      min_radius_um: 14.0
+      reason: >-
+        [measured: Fig. 4a] alignment loop hairpins at channels 0 and 65: 180 deg turns of 29 um diameter (2 x 14.5 um)
+        between the outer coupler and the loop line
+    - cell: '^crossing_varied_width'
+      min_radius_um: 5.0
+      reason: >-
+        [paper: p.43 Fig. S16f-g] Not a bend: the polygon estimate reads the crossing's arm edges, which follow the
+        stated 13-width cubic spline (edge curvature radius about 6 um where the arm widens).
+  smooth:
+    # every routed waveguide cell: shuffle entries, segments, exits and through-lines, the fan waveguides, the
+    # alignment loops and the switch cells' own guide pieces (wg_swx_*)
+    cells: '^wg_'
+    radius_tolerance: 0.02         # [estimate] grid rounding over a floor / 3 window of an arc at the floor is far below 2 %
+metal:
+  min_spacing_um: 1.2              # [measured: Fig. 4b] the trench ring around each signal island is 1.4-1.8 um wide; the signal gold sits 2-4 um inside it
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow: []
+  port_groups:
+    - cell: '^switch_cell_swx'
+      groups: [[o2, o3], [o1, o4]]
+      separate: true
+      reason: >-
+        [paper: p.7, p.22 Fig. 1a] OFF state (as drawn): the stationary half joins input 1 to output 1, the movable
+        half input 2 to output 2; the halves are apart by the 0.9 um gap, so the two pairs must not touch.
+    - cell: '^crossing_varied_width'
+      groups: [[o1, o2, o3, o4]]
+      separate: false
+      reason: "[paper: p.43 Fig. S16f] one four-arm crossing polygon"
+  electrical_open_allow: []

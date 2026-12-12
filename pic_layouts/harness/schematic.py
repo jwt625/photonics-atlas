@@ -1978,7 +1978,7 @@ def main() -> int:
     print(f"netlist ok: {len(nl.get('instances') or [])} instances, {len(nl.get('blocks') or [])} blocks, "
           f"{len(normalize_connections(nl))} connections; schematic {len(sch['items'])} items, viewBox {sch['viewBox']}")
     for vid, v in views:
-        if "fit" not in v:
+        if not v.get("fit"):  # a view with no drawable items has an empty fit
             continue
         vb, ft = v["viewBox"], v["fit"]
         print(f"  view {vid or '(root)'}: {len(v['items'])} items, viewBox {vb}, w:h {vb[2] / vb[3]:.2f}, fit scale "

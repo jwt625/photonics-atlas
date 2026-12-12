@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 
 import klayout.db as db
 import klayout.lay as lay
@@ -45,6 +46,7 @@ def render(gds: str, lyp: str, out: str, size: int = 1600, fit: bool = True, mar
         view.zoom_box(box)
     else:
         view.zoom_fit()
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
     view.save_image_with_options(out, w, h, 0, 0, 0, db.DBox(), False)
     return w, h
 

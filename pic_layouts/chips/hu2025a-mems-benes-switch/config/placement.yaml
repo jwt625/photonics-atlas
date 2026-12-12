@@ -1,0 +1,35 @@
+# Placement anchors in image px of references/fig4a.png (Fig. 4a panel, 1440 x 761 px). Readers: blocks/plan.py
+# (layout, via chipcfg Frame px -> um) and netlist_gen.py (picture boxes). Every value is [measured: method] on the
+# full-resolution picture; nothing here is read back from the build.
+date: 2026-12-11
+
+tracks:
+  y_mid: 379.37                     # [measured: midpoint of track 1 and track 64, averaged over the left (embedded-image y 50.61 and 774.59 px) and right (50.25 and 774.12 px) ends; panel y = image y - 33]
+  couplers_y_mid: 378.92            # [measured: line-profile fit of the 64 coupler lines at x 60-130 / 1340-1410 px, first line y 31.66 (left) / 31.26 (right) px, rms 0.15 / 0.10 px, pitch 11.0304 px: 31.46 + 31.5 x 11.0304]
+  # the layout uses one common centre line (y_mid and couplers_y_mid differ by 0.2 px = 1.5 um): plan.py averages them
+
+stages:                             # switch-cell column centres (SWX x), left to right
+  # evidence for the gap fit (blocks/plan.py places the columns from centre_x and the lattice gaps and asserts that
+  # each lies within stage_fit_tolerance_px of these centroids)
+  x: [182.84, 388.99, 516.71, 605.52, 674.72, 734.18, 793.54, 862.79, 951.52, 1079.38, 1285.17]   # [measured: column centroids of the 32 cells per stage]
+  stage_fit_tolerance_px: 0.3       # [measured: fit residuals -1.4..0.0 um = 0.2 px]
+  centre_x: 734.0                   # [measured: centre of the stage pattern from the gap fit (734.005 px); the outer stages give 734.0, stage 6 734.18]
+
+couplers:
+  x_left: 44.0                      # [measured: left coupler lines end at x 42-47 px; grating centre (fiber point) placed at 44.0 px]
+  x_right: 1424.0                   # [measured: right column mirrored about centre_x (lines end at x 1421-1426 px)]
+
+fans:                               # x of the near-vertical jog of channel k: centre_x -/+ (c - m |k - 31.5|)
+  jog_left_c: 169.5                 # [measured: darkest column between the coupler row and the track row, channels 3-63; x = 169.5 - 0.51 |k - 31.5| px, residual <= 0.6 px]
+  jog_left_m: 0.51                  # [measured]
+  jog_right_c: 1298.1               # [measured: right side, x = 1298.1 + 0.49 |k - 31.5| px]
+  jog_right_m: 0.49                 # [measured]
+
+loop:                               # alignment loop along each coupler column with a hairpin at each end
+  x_left: 42.44                     # [measured: continuous line at x 42.44 px (sd 0.53, 66 samples between coupler lines), input side]
+  x_right: 1424.65                  # [measured: x 1424.65 px (sd 0.72), output side]
+  hairpin_x_inner: [57.5, 1410.5]   # [measured: hairpins reach x 57.5 px (input side) / 1410.5 px (output side), outer edge of the line]
+  # drawn: the vertical run sits outboard of the drawn grating by loop.grating_gap (cells.yaml), as close to the
+  # measured x as the assumed grating allows; hairpins at the outer channels 0 and 65 (one coupler pitch beyond
+  # ports 1 and 64), loop lines one hairpin diameter further out
+

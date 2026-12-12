@@ -1,0 +1,48 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Rizzo et al., Nature Photonics 2023, Fig. 6a (p.8), full-die microscope image of the 32-channel receiver,
+# embedded image img_p08_1 (1904 x 644 px; local copy references/fig6a_die.png). No die edge is visible on the picture
+# (it is cropped at the die field), so the die box is the whole image.
+um_per_px: 1.594                   # [estimate: 1.590-1.598] intersection of the d.c. pad pitch and edge-coupler pitch lines
+um_per_px_range: [1.590, 1.598]    # [estimate] both strong lines with their measurement errors, widened for pad-centre noise
+method: >-
+  Two strong lines from stated pitches: the 25-pad d.c. rows at 100 um pitch (p.4) and the eight edge couplers at
+  127 um pitch (p.4, p.12). Their intervals overlap at 1.593-1.595 um/px. The 3.1 mm x 1.1 mm die size (p.4, arrows in
+  Fig. 6a p.8) is a consistency line only: the picture is cropped inside the die and the arrows span the image extent.
+date: 2026-12-11
+
+evidence:
+  - id: dc_pad_pitch_bottom
+    strength: strong
+    px: 62.758                     # [measured: 25 pad centres of the bottom row, x 322.9-1829.1 px, centroids of the pad masks, 24 intervals]
+    physical_um: 100               # [paper: p.4 "50 d.c. wirebonds around the periphery at 100-um pitch" (receiver)]
+    implied_um_per_px: [1.5920, 1.5934, 1.5948]   # end-pad centroids +-0.5 px over 24 intervals
+  - id: dc_pad_pitch_top
+    strength: strong
+    px: 62.779                     # [measured: 25 pad centres of the top row, x 323.1-1829.8 px]
+    physical_um: 100               # [paper: p.4]
+    implied_um_per_px: [1.5916, 1.5929, 1.5942]
+  - id: edge_coupler_pitch
+    strength: strong
+    px: 79.64                      # [measured: 8 waveguide band centres at the left edge, y 45.0-602.5 px, 7 intervals]
+    physical_um: 127               # [paper: p.4 "eight-channel SMF arrays at 127-um pitch"; p.12 "127-um-pitch edge-coupler array"]
+    implied_um_per_px: [1.5933, 1.5947, 1.5961]   # end bands +-0.5 px over 7 intervals
+  - id: die_width_arrow
+    strength: consistency
+    px: 1906.1                     # [measured: 3.1 mm arrow tips at -1.5 and 1904.6 px, PDF vector lines over the image (pdfscale)]
+    physical_um: 3100              # [paper: p.4 "3.1 mm x 1.1 mm receiver chip"; Fig. 6a p.8]
+    implied_um_per_px: [1.600, 1.626, 1.653]      # 3.05-3.15 mm (two significant digits)
+    note: the arrows span the picture, which is cropped inside the die; a die about 3.0 mm wide in the picture is within the rounding only at the low end
+  - id: die_height_arrow
+    strength: consistency
+    px: 646.8                      # [measured: 1.1 mm arrow tips at -3.2 and 643.6 px]
+    physical_um: 1100              # [paper: p.4; Fig. 6a p.8]
+    implied_um_per_px: [1.62, 1.70, 1.78]         # 1.05-1.15 mm
+    note: same cropping; the built die (whole image at 1.594 um/px) is 3035 x 1027 um
+
+image_px:
+  width: 1904                      # [measured]
+  height: 644                      # [measured]
+die_px: whole_image                # no die edge on the picture
+image:
+  path: references/fig6a_die.png   # local copy of the embedded image (not committed)
+figure_bbox_px: [0, 0, 1904, 644]

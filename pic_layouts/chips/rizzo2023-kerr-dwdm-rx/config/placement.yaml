@@ -1,0 +1,101 @@
+# Placement anchors in image px of Fig. 6a (references/fig6a_die.png, 1904 x 644 px, about 1.594 um/px).
+# Readers: blocks/plan.py and the blocks (layout, via the chip frame px -> um), netlist_gen.py (picture boxes).
+# Every value is [measured: method] on the full-resolution picture; positions read on 3-6x enhanced gridded crops are
+# about +-1 px. Waveguides are sub-pixel: they image as dark lines inside darker fill-free bands; positions are band
+# or line centres. Never values read back from the build.
+date: 2026-12-11
+
+edge:                               # eight edge couplers at the left image edge (127 um pitch, p.4)
+  x_facet: 0.0                      # [measured: the bands reach the image edge; the facet is not on the picture]
+  x_escalator: 245.0                # [measured: small feature on every coupler line at x 243-247 px, read as the Si3N4-to-Si escalator]
+  y: [45.0, 125.0, 204.5, 284.0, 363.5, 443.5, 522.5, 602.5]   # [measured: band centres, profile fits at x 20-200 px]
+
+loopback:                           # coupler 1 to coupler 8 around the die
+  right_x: 1860.5                   # [measured: band and dark core centre, column profiles at y 100-560 px (band x 1856-1865, core 1860-1861)]
+  corner_radius_px: 19.0            # [measured: band corners at the top-right and bottom-right, about 18-20 px]
+
+mon2:                               # monitor photodiode fed by coupler 2 (the same monitor design as the bus monitors)
+  splitter_x: 264.5                 # [measured: input splitter rectangle at x 260.8-268.3 px on the coupler-2 line (6x crop); the bar and contact lines then land at x 353-358 px as on the picture]
+
+deint:                              # two-stage de-interleaver (three RMZI stages), left-centre of the die
+  bus1_y: 363.9                     # [measured: coupler-5 line, the stage-1 bus]
+  s1:                               # stage 1: loop below the bus
+    cin_x: 254.7                    # [measured: left touch point of the loop on the bus, de-interleaver inset mapped to the die]
+    cout_x: 345.9                   # [measured: right touch point]
+    hook_l_x: 273.2                 # [measured: inset, left hook of the loop]
+    hook_r_x: 329.1                 # [measured: inset, right hook]
+    hook_y: 391.0                   # [measured: die picture, inner run of the hooks at 390.2-391.6 on both sides; the inset mapping gave 394.7]
+    outer_x: [235.1, 361.0]         # [measured: inset, outer sides of the loop]
+    far_y: 422.1                    # [measured: die picture, centre of the waveguide band at 7 columns x 265-350 (421.5-422.7) and the comb red peak at 422; the inset mapping gave 426]
+    heater_x: [284.4, 315.2]        # [measured: inset, comb heater extent; die picture comb edges 283.0-315.5 px agree]
+  hwy_u_y: 345.0                    # [measured: upper line from the stage-1 taps to stage 2a]
+  hwy_l_y: 379.6                    # [measured: lower line to stage 2b]
+  hwy_u_x: 415.0                    # [measured: the upper line rises at x 413-417 px from the stage-1 tap]
+  s2a:                              # stage 2a: loop above the upper line
+    cin_x: 441.0                    # [measured: inset, touch points]
+    cout_x: 502.6
+    hook_l_x: 455.0                 # [measured: inset, hooks about 12-14 px inside the touch points]
+    hook_r_x: 489.0
+    hook_y: 326.0                   # [measured: inset, inner run of the hooks]
+    outer_x: [428.0, 516.0]         # [measured: die picture 6x crop, outer side bands centred at x 428 and 516 px]
+    far_y: 312.0                    # [measured: die picture 6x crop, top run through the comb heater]
+    heater_x: [453.6, 484.4]        # [measured: die picture, red-profile half-level edges of the comb at x 452.2-485.6 px, centre 469.0; the 49 um bar centred there]
+  s2b:                              # stage 2b: loop below the lower line
+    cin_x: 441.0
+    cout_x: 502.6
+    hook_l_x: 455.0
+    hook_r_x: 489.0
+    hook_y: 398.5                   # [measured: inset]
+    outer_x: [428.0, 516.0]         # [measured: die picture 6x crop]
+    far_y: 410.5                    # [measured: die picture 6x crop, bottom run through the comb heater]
+    heater_x: [453.6, 484.4]        # [measured: die picture, comb edges at x 453.2-485.2 px, centre 469.2]
+  taps:                             # X-shaped 2x2 couplers (centres)
+    x1a: {x: 384.0, y: 361.1}       # [measured: X on the stage-1 output line]
+    x1b: {x: 384.0, y: 384.0}       # [measured: X on the loop output]
+    x2a_u: {x: 550.0, y: 327.0}     # [measured: X centres, legs at 323.6 / 330.3]
+    x2a_l: {x: 550.0, y: 348.0}     # [measured: legs 344.3 / 351.6]
+    x2b_u: {x: 550.0, y: 376.7}     # [measured: legs 373.9 / 379.5]
+    x2b_l: {x: 550.0, y: 396.3}     # [measured: legs 393.5 / 399.1]
+  ec4_x: 405.0                      # [measured: vertical line from coupler 4 down to the stage-1 taps]
+  ec6_x: 410.0                      # [measured: vertical line from coupler 6 up to the stage-1 taps]
+  trunk_x: {ec3: 584.5, bankA: 591.5, bankB: 600.0, bankC: 600.0, bankD: 591.5, ec7: 584.5}   # [measured: vertical lines of the trunks]
+
+banks:                              # four banks of eight add-drop filters with photodiodes
+  bus_y: {A: 143.0, B: 269.0, C: 394.0, D: 520.0}                     # [measured: bus line centres]
+  pad_rows: {A: [98.8, 165.6], B: [224.2, 290.9], C: [350.0, 417.3], D: [476.0, 541.6]}   # [measured: RF pad centroids, row means]
+  col_x: [709.5, 834.3, 960.9, 1086.6, 1211.8, 1337.2, 1462.6, 1588.4]  # [measured: RF pad centroids, column means of 8 rows]
+  ring_dx: -70.5                    # [measured: the triangle tips sit 48.6 px left of the pad column (bank C column 4) and 21.4 px (34.07 um on the ring inset) right of the ring centre; the wide heater-lead ends on the 8-column mean profiles agree within 0.5 px]
+  mon_splitter_x: 1677.5            # [measured: input splitter rectangle at x 1673-1682 px on the banks A, C and D monitors (6x crops); bar then at 1766.6-1769.7 px]
+
+dc:                                 # d.c. pads and traces (pad 1 at the left)
+  top_y: 30.1                       # [measured: pad centroids, row mean]
+  bot_y: 610.0                      # [measured]
+  top_x: [323.1, 385.9, 448.7, 511.6, 574.5, 636.9, 700.0, 763.1, 825.3, 888.6, 950.1, 1013.8, 1076.4, 1138.9, 1201.9, 1264.0, 1327.7, 1390.0, 1453.1, 1515.7, 1578.3, 1641.1, 1703.9, 1766.8, 1829.8]   # [measured: pad centroids]
+  bot_x: [322.9, 385.4, 448.0, 511.0, 574.3, 636.3, 699.5, 762.2, 824.9, 887.9, 949.9, 1013.5, 1075.7, 1138.5, 1201.6, 1263.7, 1327.2, 1389.6, 1452.5, 1515.4, 1577.9, 1640.5, 1703.5, 1766.3, 1829.1]  # [measured]
+  spine_x: 573.5                    # [measured: common line from top pad 5 to bottom pad 5]
+  mid_y: 322.2                      # [measured: common horizontal from the spine to column 8]
+  gnd_x0: 741.8                     # [measured: column-2 vertical of the common line; columns 2-8 at the column pitch, column 8 at 1494.8]
+  col_pitch: 125.5                  # [measured: trace pitch, columns 2 and 8]
+  sigA: {stub_y: 51.5, x0: 630.5}   # [measured: top pad 6 + 2(k-1) down, left to x0 + pitch (k-1), down to the filter]
+  sigB: {stub_y: 59.0, x0: 646.0, jog_y: 152.0, x1: 625.0}   # [measured: top pad 7 + 2(k-1) down, left to x0, down to jog_y, left to x1, down to the filter]
+  sigC: {stub_y: 583.0, x0: 646.8, jog_y: 450.0, x1: 630.0}  # [measured: bottom pad 7 + 2(k-1) up, left to x0, up to jog_y, left to x1, up to the filter]
+  sigD: {stub_y: 583.0, x0: 628.2}  # [measured: bottom pad 6 + 2(k-1) up, left to x0, up to the filter]
+  mon2: {stub_y: 77.0}              # [measured: top pads 1, 2 down to y 77, to the contact lines]
+  s2a: {stub_y: 78.0, x: [467.0, 470.0]}     # [measured: top pads 3, 4 to the stage-2a heater]
+  s1: {stub_y: [580.0, 568.0], x: [298.5, 301.5]}   # [measured: bottom pads 1, 2 to the stage-1 heater]
+  s2b: {stub_y: [583.0, 580.0], x: [467.0, 470.0]}  # [measured: bottom pads 3, 4 to the stage-2b heater]
+  monA: {p22: [[1641.7, 166.0]], p23: [[1704.0, 108.3], [1785.0, 108.3], [1785.0, 166.0]]}    # [measured: corners after the pad stub]
+  monB: {p24: [[1766.8, 70.0], [1799.0, 70.0], [1799.0, 287.0]], p25: [[1829.8, 300.0]]}
+  monC: {p25: [[1829.1, 422.3]], p24: [[1766.3, 581.7], [1812.3, 581.7], [1812.3, 437.3], [1769.0, 437.3]]}
+  monD: {p22: [[1640.5, 575.7]], p23: [[1703.5, 579.0]]}
+
+logos:                              # metal logos in fill-free windows, left of the banks
+  lrl_text: [305.0, 175.0, 452.0, 186.0]     # [measured: "Lightwave Research Laboratory" text box]
+  lrl_crown: [289.0, 172.0, 302.0, 184.0]    # [measured: crown emblem box]
+  darpa_ellipse: [302.0, 215.0, 420.0, 270.0]   # [measured: DARPA globe outline]
+  darpa_text: [318.0, 231.0, 405.0, 254.0]   # [measured: DARPA letters box]
+  cu_text1: [263.0, 312.0, 390.0, 323.0]     # [measured: "COLUMBIA UNIVERSITY"]
+  cu_text2: [265.0, 325.0, 358.0, 332.0]     # [measured: "IN THE CITY OF NEW YORK"]
+  cu_crown: [248.0, 310.0, 260.0, 322.0]     # [measured: crown emblem box]
+  lrl_window: [283.0, 168.0, 457.0, 193.3]   # [measured: fill-free blue rectangle around the Lightwave logo, half-intensity edges of the blue channel]
+  cu_window: [238.0, 299.5, 395.0, 347.0]    # [measured: fill-free blue rectangle around the Columbia logo; also clear on the de-interleaver inset]

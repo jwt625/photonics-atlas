@@ -1,0 +1,29 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: AIM Photonics 300-mm MPW, 220 nm Si on 2 um BOX, Si3N4 layers for edge couplers and escalators, Ge
+# photodiodes [paper: p.11 Methods]. The metal stack is not stated: drawn as the generic stack, heater contacts on M2
+# (VIA1 from the heater), routing and pads on M3 (VIA2 from M2), pad openings on PADOPEN [assumed].
+layers:
+  WG:        {layer: [1, 0],  src: generic, desc: "Si strip waveguide core, 220 nm, 480 nm nominal width [paper: p.11]"}
+  SIN:       {layer: [80, 0], src: custom,  desc: "Si3N4 waveguide of the inverse-tapered edge couplers and their escalators to Si [paper: p.11]; extent [measured], taper widths [assumed]"}
+  GE:        {layer: [81, 0], src: custom,  desc: "germanium photodiode region [paper: p.4, p.11]; extent [measured]"}
+  HEATER:    {layer: [47, 0], src: generic, desc: "internal thermo-optic heaters of the add-drop filters (a resistor, not a conductor) [paper: p.11]; extent [assumed]"}
+  HEATER_C:  {layer: [47, 1], src: custom,  desc: "comb heaters of the de-interleaver stages, imaged as pink combs (bar and fingers) [measured: de-interleaver inset]; a resistor, not a conductor; heater material not stated"}
+  VIA1:      {layer: [44, 0], src: generic, desc: "heater to M2 contacts [assumed]"}
+  M2:        {layer: [45, 0], src: generic, desc: "heater contact metal [assumed]"}
+  VIA2:      {layer: [43, 0], src: generic, desc: "M2 to M3 vias [assumed]"}
+  M3:        {layer: [49, 0], src: generic, desc: "routing metal and pads: d.c. traces, d.c. pads, RF probe pads and their tapers [measured: pink metal on the picture]"}
+  PADOPEN:   {layer: [46, 0], src: generic, desc: "pad openings over the d.c. and RF pads [assumed]"}
+  FILL:      {layer: [82, 0], src: custom,  desc: "large dummy fill squares (6.2 um, light on the picture) at their measured centroids; not a conductor"}
+  FILL_M:    {layer: [84, 0], src: custom,  desc: "fine fill squares, 1.8 um at 2.93 um pitch, pink like the metal on the insets [measured: insets]; not a conductor"}
+  FILL_S:    {layer: [85, 0], src: custom,  desc: "small fill squares, 0.9 um, centred between four fine squares, grey or dark on the insets [measured: insets]; layer not identified; not a conductor"}
+  PADDOT:    {layer: [86, 1], src: custom,  desc: "dark dot array imaged inside every d.c. and RF pad opening [measured: die picture]; nature not identified (openings or features under the pad metal); not a conductor"}
+  SLOT:      {layer: [86, 0], src: custom,  desc: "small square openings in the photodiode contact metal and its triangular pad leads [measured: ring inset]; not a conductor"}
+  LOGO:      {layer: [83, 0], src: custom,  desc: "logo frames and logo text in a plain font (metal on the picture; not connected, not a conductor)"}
+  NET_LABEL: {layer: [90, 0], src: custom,  desc: "GDS texts naming electrical nets, placed on metal at both ends of every d.c. trace and on every RF pad; read by checks.py and the LVS nets list"}
+  FLOORPLAN: {layer: [64, 0], src: generic, desc: "picture extent (the die edge is not on the picture)"}
+
+# HEATER and HEATER_C are resistors (two nets per heater). VIA1 is not a conductor link (its lower layer is the heater). FILL, FILL_M,
+# FILL_S, SLOT, PADDOT and LOGO are not conductors.
+connectivity:
+  conductors: [M3, M2]               # top metal first (the checks read bond openings on the first conductor)
+  vias: [[M2, VIA2, M3]]

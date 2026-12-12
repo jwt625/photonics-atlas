@@ -1,0 +1,33 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-11
+containers: '^(rizzo2023_kerr_dwdm_rx|edge|loopback|mon2|deint|bank[A-D]|dc|fill|fill_m|fill_s|logos)$'   # top + block cells
+bends:
+  min_radius_um: 5.0               # [assumed] project minimum bend radius of the Si strip (config/cells.yaml); not stated
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 1.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^ring_filter'
+      min_radius_um: 2.5
+      reason: "[measured: ring inset at 0.159 um/px] the microring annulus has its inner edge at 2.54 um (16 inset px) and the bus and drop lines bend toward it (centre-line radius about 3.1 um); a ring resonator, not a routing bend"
+  smooth:                          # centre line of every routed waveguide: tangent breaks and local radius
+    cells: '^(loopback_wg|mon2_in|s1_in|s1_arm|s(1|2a|2b)_(loop_[ab]|out_[ab]|arm)|s2[ab]_in|ec[3-7]_wg|feed[A-D]|bus[A-D]\d|drop[A-D]\d|mon(2|[A-D])_(arm_[ul]|out[1-4])|coupler_point|coupler_x)$'
+    max_turn_deg: 1.2              # [measured] largest real vertex turn of the routes 0.89 deg (Euler sampling); 1.2 deg catches a 2 deg kink
+    window_um: 1.5                 # [assumed] inside the 3.5 um minimum-radius part of a 90 deg Euler bend (p 0.5, 5 um)
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over a 1.5 um window at 5 um (sagitta 56 nm): under 3 %
+metal:
+  min_spacing_um: 0.5              # [assumed] the closest drawn metals are the two filter-heater leads (0.7-1.0 um apart)
+  heater_contact_cluster_um: 0.5   # [assumed]
+  device_joins: []
+  device_same_net: []
+ports:
+  port_groups:
+    - {cell: '^ring_filter', groups: [[o1, o2], [o3]], separate: true, reason: "[measured: ring inset] through bus (o1-o2) and drop line (o3, add end tapered) are separate waveguides beside the ring"}
+    - {cell: '^coupler_point$', groups: [[o2, o3], [o1, o4]], separate: true, reason: "[assumed] straight bus side and loop side of the 2x2 coupler"}
+    - {cell: '^coupler_x$', groups: [[o2, o3], [o1, o4]], separate: true, reason: "[assumed] the two arms of the X coupler"}
+    - {cell: '^splitter$', groups: [[o1, o2, o3]], reason: "[assumed] one MMI body"}
+    - {cell: '^loop_heater$', groups: [[o1, o2]], reason: "[assumed] the widened waveguide under the heater"}
+    - {cell: '^mon_pd$', groups: [[o1, o2, o3, o4]], reason: "[measured: monitor inset] the four monitor waveguides end on one photodiode bar (four Ge segments on one Si bar)"}
+  optical_open_allow: []
+  electrical_open_allow: []

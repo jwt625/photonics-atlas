@@ -1,0 +1,462 @@
+"""Generate netlist.yaml (schema pic-netlist/2) of the Hu et al. 64 x 64 MEMS Benes switch array.
+
+netlist.yaml is generated: edit this file (or the config it reads), then rerun. Instances and connections come from
+the placement plan (blocks/plan.py: config/placement.yaml measured anchors + config/cells.yaml dimensions), the same
+geometry the build draws; bbox_px are image px of references/fig4a.png computed from that plan (anchors measured on
+the picture, extents from the stated dimensions), so every box is conf I. The ground field (blocks/ground.py) is one
+instance without ports: each cell's ground terminal (port e2, no own geometry) lies on the field gold, and the metal check
+confirms all 352 terminals on the one `gnd` net (listed in `nets`); no wires are drawn from the field to every stage, which would
+crowd each schematic view below its fit target. The alignment loop of each coupler column runs between its two outer couplers (channels 0 and 65). Shuffles with three or more crossing
+layers get netlist-only sub-blocks, one per layer (grouped in runs of at most four layers when a shuffle has more than
+five), and every view with more than 8 crossings (a crossing layer or a single-layer shuffle) is split by track rows
+into groups of 8 crossings (4 in a single-layer shuffle, whose through lines share the view), so that no schematic
+view holds more than four child blocks and the wires of a view run as a few parallel rows.
+
+Run from the repository root:
+    uv run python -m pic_layouts.chips.hu2025a-mems-benes-switch.netlist_gen
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+
+from pic_layouts.harness import chipcfg, geom
+
+CHIP = Path(__file__).resolve().parent
+TOP = "hu2025a_mems_benes_switch"
+
+CATS = {
+    "switch": (
+        "2 x 2 MEMS switch",
+        "#ffd740",
+        "switch cell on a split waveguide crossing with its comb actuator and signal pad",
+    ),
+    "crossing": ("Crossing", "#b388ff", "varied-width MMI waveguide crossing of a connection shuffle"),
+    "gc": (
+        "Grating coupler",
+        "#69f0ae",
+        "focusing grating coupler at an input or output port (fiber array, 80 um pitch)",
+    ),
+    "wg": ("Waveguide", "#4dd0e1", "routed waveguides: fans and connection-shuffle pieces"),
+    "metal": (
+        "Ground metal",
+        "#ffab40",
+        "die-wide Cr/Au ground field with openings along the waveguides and around each cell",
+    ),
+}
+GROUND_SRC = (
+    "[paper: p.8 all silicon structures except the stationary comb grounded; p.16 Cr/Au 50/300 nm; p.22 Fig. 1c "
+    "ground and signal pads; p.25 Fig. 4a-b, d gold field and its openings]"
+)
+BOX_SRC = " [picture box: plan geometry at the measured anchors, not measured on the picture]"
+
+
+def q(s: str) -> str:
+    return json.dumps(s, ensure_ascii=True)
+
+
+def fmt(d: dict) -> str:
+    parts = []
+    for k, v in d.items():
+        if isinstance(v, str):
+            parts.append(f"{k}: {q(v)}")
+        elif isinstance(v, bool):
+            parts.append(f"{k}: {'true' if v else 'false'}")
+        elif isinstance(v, list):
+            parts.append(f"{k}: [{', '.join(q(x) if isinstance(x, str) else repr(x) for x in v)}]")
+        elif isinstance(v, dict):
+            parts.append(f"{k}: {fmt(v)}")
+        else:
+            parts.append(f"{k}: {v}")
+    return "{" + ", ".join(parts) + "}"
+
+
+def bb_px(b: tuple[float, float, float, float]) -> list[float]:
+    x0, y0, x1, y1 = geom.bbox_um_to_px(b)
+    return [
+        round(float(min(x0, x1)), 2),
+        round(float(min(y0, y1)), 2),
+        round(float(max(x0, x1)), 2),
+        round(float(max(y0, y1)), 2),
+    ]
+
+
+def main() -> None:
+    chipcfg.use(CHIP)
+    from .blocks.ground import ground_box
+    from .blocks.plan import SHUFFLE_B, N, plan
+    from .cells.common import params
+    from .cells.crossing import crossing_varied_width
+    from .cells.gc import grating_coupler_focusing
+    from .cells.switch import switch_cell_swx
+
+    p = plan()
+    w_wg = float(params("xsection")["wg_width"])
+    cbox = {}
+    for kind, comp in (
+        ("switch", switch_cell_swx(landing="e")),
+        ("crossing", crossing_varied_width()),
+        ("gc", grating_coupler_focusing()),
+    ):
+        b = comp.dbbox()
+        cbox[(kind, "e" if kind == "switch" else "")] = (b.left, b.bottom, b.right, b.top)
+    b = switch_cell_swx(landing="w").dbbox()
+    cbox[("switch", "w")] = (b.left, b.bottom, b.right, b.top)
+
+    def dev_bbox(d) -> tuple[float, float, float, float]:
+        x0, y0, x1, y1 = cbox[(d.kind, d.variant)]
+        if d.rot:
+            x0, y0, x1, y1 = -x1, -y1, -x0, -y0  # 180 deg
+        return (d.xy[0] + x0, d.xy[1] + y0, d.xy[0] + x1, d.xy[1] + y1)
+
+    L: list[str] = []
+    w = L.append
+    w(
+        "# Netlist of the 64 x 64 silicon photonic MEMS Benes switch array of Hu et al. (schema pic-netlist/2; reference:"
+    )
+    w(
+        "# pic_layouts/harness/schematic.py). Generated by netlist_gen.py: edit that file, not this one. Instance id = GDS"
+    )
+    w(
+        "# instance name. Locators: Hu et al., Nat. Commun. 16 (2025), arXiv:2305.17366 v3 page numbers (main text p.1-25,"
+    )
+    w("# supplement p.26-52). bbox_px: image px of Fig. 4a (references/fig4a.png): stage columns, track rows, lattice")
+    w("# columns and coupler rows measured on the picture (config/placement.yaml), extents from the stated dimensions")
+    w("# (config/cells.yaml) through blocks/plan.py. Optical connections follow the light from input to output.")
+    w("schema: pic-netlist/2")
+    w(f"chip: {fmt({'id': TOP, 'name': '64 x 64 silicon photonic MEMS Benes switch array (Hu et al. 2025)'})}")
+    w("\ncategories:")
+    for k, (n, c, dsc) in CATS.items():
+        w(f"  {k}: {fmt({'name': n, 'color': c, 'desc': dsc})}")
+
+    G = 16  # couplers per netlist sub-block of the I/O blocks
+    src_io = "[paper: p.12 grating couplers at the {} ports; p.17 fiber array] [measured]"
+    blocks: list[dict] = [
+        {
+            "id": "io_in",
+            "name": "Input grating couplers and fan-in",
+            "short": "Inputs",
+            "color": "#69f0ae",
+            "gds_path": ["/io_in"],
+            "source": src_io.format("input"),
+        }
+    ]
+    for g in range(N // G):
+        blocks.append(
+            {
+                "id": f"io_in_g{g + 1}",
+                "name": f"Inputs {g * G + 1}-{g * G + G}",
+                "short": f"In {g * G + 1}-{g * G + G}",
+                "parent": "io_in",
+                "color": "#69f0ae",
+                "source": src_io.format("input"),
+            }
+        )
+    src_half = "[paper: p.12 and p.42 Fig. S16a, Benes topology: stages and connection shuffles]"
+    blocks.append(
+        {
+            "id": "left",
+            "name": "Stages 1-5 and connection shuffles 1-5",
+            "short": "Stages 1-5",
+            "color": "#ffd740",
+            "source": src_half,
+        }
+    )
+
+    def stage(st: int, parent: str) -> dict:
+        return {
+            "id": f"stage{st:02d}",
+            "name": f"Switch stage {st} (32 cells)",
+            "short": f"Stage {st}",
+            "parent": parent,
+            "color": "#ffd740",
+            "gds_path": [f"/stage{st:02d}"],
+            "source": "[paper: p.12, 64 x 64 Benes array of 352 cells = 11 stages of 32; p.25 Fig. 4a]",
+        }
+
+    def shuffle(sh: int, parent: str) -> list[dict]:
+        B = SHUFFLE_B[sh - 1]
+        out = [
+            {
+                "id": f"shuffle{sh:02d}",
+                "name": f"Connection shuffle {sh} (stage {sh} to {sh + 1}, blocks of {B} tracks)",
+                "short": f"Shuffle {sh}",
+                "parent": parent,
+                "color": "#b388ff",
+                "gds_path": [f"/shuffle{sh:02d}"],
+                "source": "[paper: p.12, p.42 Fig. S16a-c, Benes connection shuffles] [measured: lattice columns on "
+                "Fig. 4a]",
+            }
+        ]
+        nl = len(p.layers[sh])
+        if nl < 3:
+            return out
+
+        def tree(lay: list[int], parent: str) -> None:
+            """Layer sub-blocks; runs of more than 5 layers are grouped in runs of at most 4 (at most 4 children per view)."""
+            if len(lay) <= 5:
+                for t in lay:
+                    out.append(
+                        {
+                            "id": f"shuffle{sh:02d}_l{t:02d}",
+                            "name": f"Shuffle {sh}, crossing layer {t}",
+                            "short": f"Layer {t}",
+                            "parent": parent,
+                            "color": "#b388ff",
+                            "source": "[measured: crossing column on Fig. 4a]",
+                        }
+                    )
+                return
+            n = 4 if len(lay) <= 16 else math.ceil(len(lay) / 4)
+            for i in range(0, len(lay), n):
+                part = lay[i : i + n]
+                if len(part) == 1:
+                    tree(part, parent)
+                    continue
+                gid = f"shuffle{sh:02d}_g{part[0]:02d}_{part[-1]:02d}"
+                out.append(
+                    {
+                        "id": gid,
+                        "name": f"Shuffle {sh}, crossing layers {part[0]}-{part[-1]}",
+                        "short": f"Layers {part[0]}-{part[-1]}",
+                        "parent": parent,
+                        "color": "#b388ff",
+                        "source": "[measured: crossing columns on Fig. 4a]",
+                    }
+                )
+                tree(part, gid)
+
+        tree(list(range(1, nl + 1)), f"shuffle{sh:02d}")
+        return out
+
+    for k in range(1, 6):
+        blocks.append(
+            {
+                "id": f"pair{k:02d}",
+                "name": f"Stage {k} and shuffle {k}",
+                "short": f"Stage {k} + shuffle {k}",
+                "parent": "left",
+                "color": "#ffd740",
+                "source": src_half,
+            }
+        )
+        blocks.append(stage(k, f"pair{k:02d}"))
+        blocks.extend(shuffle(k, f"pair{k:02d}"))
+    blocks.append(stage(6, ""))
+    blocks.append(
+        {
+            "id": "right",
+            "name": "Connection shuffles 6-10 and stages 7-11",
+            "short": "Stages 7-11",
+            "color": "#ffd740",
+            "source": src_half,
+        }
+    )
+    for k in range(6, 11):
+        blocks.append(
+            {
+                "id": f"pair{k:02d}",
+                "name": f"Shuffle {k} and stage {k + 1}",
+                "short": f"Shuffle {k} + stage {k + 1}",
+                "parent": "right",
+                "color": "#ffd740",
+                "source": src_half,
+            }
+        )
+        blocks.extend(shuffle(k, f"pair{k:02d}"))
+        blocks.append(stage(k + 1, f"pair{k:02d}"))
+    blocks.append(
+        {
+            "id": "io_out",
+            "name": "Fan-out and output grating couplers",
+            "short": "Outputs",
+            "color": "#69f0ae",
+            "gds_path": ["/io_out"],
+            "source": src_io.format("output"),
+        }
+    )
+    for g in range(N // G):
+        blocks.append(
+            {
+                "id": f"io_out_g{g + 1}",
+                "name": f"Outputs {g * G + 1}-{g * G + G}",
+                "short": f"Out {g * G + 1}-{g * G + G}",
+                "parent": "io_out",
+                "color": "#69f0ae",
+                "source": src_io.format("output"),
+            }
+        )
+    blocks.append(
+        {"id": "ground", "name": "Cr/Au ground field", "short": "Ground", "color": "#ffab40", "source": GROUND_SRC}
+    )
+    subs: list[dict] = []
+
+    # crossing views with more than XG crossings (a crossing layer, or a single-layer shuffle) are split by track rows
+    # into groups of XG crossings, so that each view holds a few parallel rows instead of 64 overlapping wires
+    XG = 8
+    view_of: dict[str, str] = {}  # crossing / wire id -> track-group sub-block
+    members: dict[str, list] = {}
+    for d in p.devs.values():
+        if d.kind == "crossing":
+            members.setdefault(d.sub or d.block, []).append(d)
+    for view, xs in members.items():
+        n = XG if xs[0].sub else XG // 2  # single-layer shuffle: half as many, its through lines share the view
+        if len(xs) <= n:
+            continue
+        xs.sort(key=lambda d: int(d.id.split("_")[-1]))
+        for i in range(0, len(xs), n):
+            part = xs[i : i + n]
+            t0, t1 = int(part[0].id.split("_")[-1]), int(part[-1].id.split("_")[-1]) + 1
+            gid = f"{view}_t{t0:02d}_{t1:02d}"
+            sh = int(view[7:9])
+            lay = f", layer {int(view.split('_l')[1])}" if "_l" in view else ""
+            subs.append(
+                {
+                    "id": gid,
+                    "name": f"Shuffle {sh}{lay}, crossings on tracks {t0}-{t1}",
+                    "short": f"Tracks {t0}-{t1}",
+                    "parent": view,
+                    "color": "#b388ff",
+                    "source": "[measured: crossing rows on Fig. 4a]",
+                }
+            )
+            for d in part:
+                view_of[d.id] = gid
+    split = {v for v, xs in members.items() if len(xs) > (XG if xs[0].sub else XG // 2)}
+    track_view: dict[tuple[str, int], str] = {}  # (shuffle block, track) -> group, for single-layer shuffles
+    for xid, gid in view_of.items():
+        d = p.devs[xid]
+        if d.sub is None:
+            kg = int(xid.split("_")[-1])
+            track_view[(d.block, kg)] = track_view[(d.block, kg + 1)] = gid
+    for wi in p.wires:
+        view = wi.sub or wi.block
+        if view not in split:
+            continue
+        hit = next(
+            (view_of[e] for e, _ in (wi.a, wi.b) if e in view_of and (p.devs[e].sub or p.devs[e].block) == view), None
+        )
+        if hit is None:  # through line of a single-layer shuffle: the group of its track's block of four
+            g = int(wi.id.split("_")[1])
+            b0 = (g - 1) // 4 * 4
+            hit = next((track_view[(wi.block, t)] for t in range(b0 + 1, b0 + 5) if (wi.block, t) in track_view), None)
+        if hit is None:
+            raise AssertionError(f"{wi.id}: no track group in view {view}")
+        view_of[wi.id] = hit
+
+    def io_sub(xid: str, blk: str) -> str:
+        """io block member -> its group sub-block (gci_NN / fi_NN / gco_NN / fo_NN)."""
+        if xid in view_of:
+            return view_of[xid]
+        if blk in ("io_in", "io_out") and xid[-2:].isdigit():
+            return f"{blk}_g{(int(xid[-2:]) - 1) // G + 1}"
+        return blk
+
+    w("\nblocks:")
+    for b in blocks + subs:
+        d = {"id": b["id"], "name": b["name"], "short": b["short"], "color": b["color"], "source": b["source"]}
+        if b.get("parent"):
+            d["parent"] = b["parent"]
+        if b.get("gds_path"):
+            d["gds_path"] = b["gds_path"]
+        w(f"  - {fmt(d)}")
+
+    w("\ninstances:")
+    used: set[str] = set()
+    sym = {"switch": "box", "crossing": "crossing", "gc": "gc"}
+    ports = {
+        "switch": {"optical": ["o1", "o2", "o3", "o4"], "electrical": ["e1", "e2"]},
+        "crossing": ["o1", "o2", "o3", "o4"],
+        "gc": ["o1"],
+    }
+    short = {"switch": "SW", "crossing": "X", "gc": "GC"}
+    for d in p.devs.values():
+        e = {
+            "id": d.id,
+            "name": d.name,
+            "short": short[d.kind],
+            "category": d.kind,
+            "block": view_of.get(d.id) or d.sub or io_sub(d.id, d.block),
+            "symbol": sym[d.kind],
+            "ports": ports[d.kind],
+            "conf": "I",
+            "bbox_px": bb_px(dev_bbox(d)),
+            "source": d.src + BOX_SRC,
+        }
+        w(f"  - {fmt(e)}")
+        used.add(d.id)
+    for wi in p.wires:
+        P = wi.abs_pts
+        bb = (
+            float(P[:, 0].min() - w_wg / 2),
+            float(P[:, 1].min() - w_wg / 2),
+            float(P[:, 0].max() + w_wg / 2),
+            float(P[:, 1].max() + w_wg / 2),
+        )
+        e = {
+            "id": wi.id,
+            "name": wi.name,
+            "short": "w",
+            "category": "wg",
+            "block": view_of.get(wi.id) or wi.sub or io_sub(wi.id, wi.block),
+            "symbol": "box",
+            "conf": "I",
+            "bbox_px": bb_px(bb),
+            "source": wi.src + BOX_SRC,
+        }
+        w(f"  - {fmt(e)}")
+        used.add(wi.id)
+    fx0, fy0, fx1, fy1 = ground_box()
+    e = {
+        "id": "ground_metal",
+        "name": "Cr/Au ground field",
+        "short": "GND",
+        "category": "metal",
+        "block": "ground",
+        "symbol": "pad",
+        "conf": "I",
+        "bbox_px": bb_px((fx0, fy0, fx1, fy1)),
+        "gds_path": ["/ground_metal"],
+        "source": GROUND_SRC + BOX_SRC,
+    }
+    w(f"  - {fmt(e)}")
+    used.add("ground_metal")
+
+    w("\nconnections:")
+    for wi in p.wires:
+        w(f"  - {fmt({'from': f'{wi.a[0]}.{wi.a[1]}', 'to': f'{wi.b[0]}.{wi.b[1]}', 'via': wi.id, 'source': wi.src})}")
+
+    w("\nstated_counts:")
+    sc = [
+        ("switch_cells", 352, "category: switch", "[paper: p.12 and p.42, 352 switch cells]"),
+        ("crossings", 1824, "category: crossing", "[paper: p.42, 1824 waveguide crossings]"),
+        ("inputs", 64, "ids: '^gci_[0-9]{2}$'", "[paper: p.12, 64 x 64 array, 64 input ports with grating couplers]"),
+        ("outputs", 64, "ids: '^gco_[0-9]{2}$'", "[paper: p.12, 64 output ports with grating couplers]"),
+    ]
+    for k, n, sel, src in sc:
+        w(f"  {k}: {{count: {n}, {sel}, source: {q(src)}}}")
+    w("\nnets:")
+    for d in p.devs.values():
+        if d.kind == "switch":
+            w(
+                f"  - {fmt({'name': f'{d.block}/{d.id}/sig', 'source': f'[paper: p.8 drive voltage on the stationary comb; p.22 Fig. 1c signal pad] {d.name}'})}"
+            )
+    w(f"  - {fmt({'name': 'ground_metal/gnd', 'source': GROUND_SRC})}")
+    w("\nschematic: {dx: 110, dy: 56, block_frames: true, title: true, views: true}")
+    out = CHIP / "netlist.yaml"
+    out.write_text("\n".join(L) + "\n")
+    nc = p.crossings_per_path()
+    print(
+        f"wrote {out.name}: {len(used)} instances, {len(p.wires)} connections; crossings per path "
+        f"{min(nc)}-{max(nc)} (sum {sum(nc)} = 2 x {sum(nc) // 2}); devices {len(p.devs)}; N {N}; "
+        f"min wire rmin {min((wi.rmin for wi in p.wires), default=math.inf):g}; "
+        f"stage x {np.round(p.stage_x, 1).tolist()}"
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -149,6 +149,13 @@ what the picture resolves (positions, lengths, bend radii, pad rows, metal field
 Stop where the picture stops resolving a feature: unresolved features keep paper or default values.
 At 1-10 um/px (typical paper figures) a waveguide is sub-pixel: place by band centre, never fit widths to blur.
 Render classes with `grow_px` close narrow gaps in the default panels: judge gaps and widths on `--no-grow` or `--roi`.
+Insets and close-ups (the paper's magnified panels of this die) are the cell-level source: build each imaged cell from
+its inset and compare it at the inset's own scale (`render --roi --no-grow --scale <die um/px / inset um/px>` stacked
+with the inset) before acceptance; die-scale crops cannot show cell detail. Every feature the inset resolves is drawn
+or withheld with a specific reason, including the dummy fill: identify each fill class (size, pitch, grid offset,
+exclusion windows around waveguides) and draw at least two classes on their own layers. Owner 2026-12-11, rizzo2023
+Rx: "ring and PD does not match what the inset has", "also does not match monitor inset", "looks like there are three
+layers of dummies. You should implement at least two layers of them."
 
 ### g. Checks and negative tests
 `checks --chip <dir> <gds>` must pass: WG overlaps 0, optical ports mated (equal widths within `ports.width_tol_um`)
@@ -198,7 +205,8 @@ app/static/pic_layouts/<slug>/micrograph.jpg` (at most 4096 px, quality 80). `ch
 ### j. Audit and coordinator check (before anything is published)
 Fresh-context audit agents, read-only, two lenses (fidelity; structure), each writing a report with severities:
 - Fidelity: netlist against the paper (every stated count and dimension, locators open to the cited page), component
-  identities, placement against the picture at 1:1 crops, withheld items not drawn, plain-word text, every
+  identities, placement against the picture at 1:1 crops, every inset / close-up against its cell at the inset's
+  scale, withheld items not drawn, plain-word text, every
   lane connected end to end in the schematic, and every electrical line the picture shows (edge pads, die-to-die
   interconnects) drawn: list each electrical region of the die and say drawn / withheld with the reason.
 - Structure: build determinism (two builds, XOR 0), checks and self-test rerun, negative tests of the checker on this
