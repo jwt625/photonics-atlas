@@ -90,14 +90,3 @@ export function countsTip(c: Chip): string {
 	const n = c.counts ?? {};
 	return [n.cells !== undefined && `${n.cells} layout cells`, n.components !== undefined && `${n.components} components`, n.connections !== undefined && `${n.connections} connections`].filter(Boolean).join(', ');
 }
-
-/** Scorecard as hover text: overall, then one line per aspect. */
-export function scorecardTip(c: Chip): string {
-	const s = c.scorecard;
-	if (!s) return '';
-	return [`Confidence ${s.overall.toFixed(1)} / 5 (scored ${s.date})`, ...s.items.map((i) => `${i.label} ${i.score}/5: ${i.note}`)].join('\n');
-}
-/** Chip list row hover: counts, then the scorecard. */
-export function rowTip(c: Chip): string {
-	return [countsTip(c), scorecardTip(c)].filter(Boolean).join('\n\n');
-}

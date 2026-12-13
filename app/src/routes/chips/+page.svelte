@@ -9,7 +9,8 @@
 	import DataTable from '../../lib/table/DataTable.svelte';
 	import type { Col } from '../../lib/table/filters';
 	import { chips } from '../../lib/chips/data';
-	import { GDSJAM_ORIGIN, citeHref, citeLabel, citeTip, dieText, gdsjamUrl, provenanceTip, rowTip, type Chip } from '../../lib/chips/chip';
+	import { GDSJAM_ORIGIN, citeHref, citeLabel, citeTip, countsTip, dieText, gdsjamUrl, provenanceTip, type Chip } from '../../lib/chips/chip';
+	import ScoreRadar from '../../lib/chips/ScoreRadar.svelte';
 	import ZoomImage from '../../lib/chips/ZoomImage.svelte';
 
 	let id = $state('');
@@ -125,8 +126,54 @@
 		if (micro) microSeen = true;
 	}
 
+	// scorecard radar: hover a Score cell to show it, click to keep it open (a click outside or Escape closes it)
+	let score = $state<{ slug: string; left: number; top: number; pinned: boolean } | null>(null);
+	let scorePop: HTMLDivElement | undefined = $state();
+	let scoreTimer: ReturnType<typeof setTimeout> | null = null;
+	const scoreChip = $derived(score ? chips.find((c) => c.slug === score?.slug) : undefined);
+	function scoreAt(el: HTMLElement, slug: string, pinned: boolean) {
+		const r = el.getBoundingClientRect();
+		score = { slug, pinned, left: Math.max(4, Math.min(r.right + 8, innerWidth - 336)), top: Math.max(4, Math.min(r.top - 60, innerHeight - 300)) };
+	}
+	function scoreClear() {
+		if (scoreTimer) clearTimeout(scoreTimer);
+		scoreTimer = null;
+	}
+	function scoreEnter(e: PointerEvent, slug: string) {
+		scoreClear();
+		if (score?.pinned) return;
+		if (score?.slug !== slug) scoreAt(e.currentTarget as HTMLElement, slug, false);
+	}
+	function scoreLeave() {
+		scoreClear();
+		if (!score?.pinned) scoreTimer = setTimeout(() => (score = null), 180);
+	}
+	function scoreClick(e: MouseEvent, slug: string) {
+		e.stopPropagation();
+		scoreClear();
+		if (score?.pinned && score.slug === slug) score = null;
+		else scoreAt(e.currentTarget as HTMLElement, slug, true);
+	}
+	$effect(() => {
+		if (!score?.pinned) return;
+		const down = (e: PointerEvent) => {
+			const t = e.target as Element | null;
+			if (!scorePop?.contains(t) && !t?.closest?.('.sc-btn')) score = null;
+		};
+		const key = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') score = null;
+		};
+		document.addEventListener('pointerdown', down, true);
+		document.addEventListener('keydown', key);
+		return () => {
+			document.removeEventListener('pointerdown', down, true);
+			document.removeEventListener('keydown', key);
+		};
+	});
+
 	const columns: Col<Chip>[] = [
-		{ key: 'name', label: 'Chip', kind: 'text', w: 190, get: (c) => c.name, cellTip: (c) => `${c.name}\n\n${rowTip(c)}` },
+		{ key: 'name', label: 'Chip', kind: 'text', w: 190, get: (c) => c.name },
+		{ key: 'score', label: 'Score', kind: 'num', w: 68, right: true, tip: 'Reconstruction confidence, 1-5 (mean of seven aspects); hover for the radar, click to keep it open', get: (c) => c.scorecard?.overall, cell: scoreCell },
 		{ key: 'source', label: 'Source', kind: 'text', w: 160, tip: 'Paper the layout is backed by, or the picture it was rebuilt from', get: (c) => citeLabel(c), cellTip: (c) => citeTip(c) || undefined },
 		{ key: 'year', label: 'Year', kind: 'num', w: 64, right: true, tip: 'Publication year of the paper', get: (c) => c.citation?.year },
 		{ key: 'platform', label: 'Platform', kind: 'enum', w: 80, get: (c) => c.platform },
@@ -138,6 +185,8 @@
 	];
 </script>
 
+{#snippet scoreCell(c: Chip)}{#if c.scorecard}<button class="sc-btn" class:on={score?.slug === c.slug} data-tip="" aria-label="Confidence {c.scorecard.overall.toFixed(1)} of 5; hover for the radar, click to keep it open" onpointerenter={(e) => scoreEnter(e, c.slug)} onpointerleave={scoreLeave} onclick={(e) => scoreClick(e, c.slug)}>{c.scorecard.overall.toFixed(1)}</button>{/if}{/snippet}
+
 <svelte:head>
 	<link rel="preconnect" href={GDSJAM_ORIGIN} />
 	<link rel="preconnect" href="https://huggingface.co" crossorigin="anonymous" />
@@ -146,7 +195,7 @@
 <div class="page" class:closed={!listOpen} class:dragging bind:this={pageEl} style:--list-w="{listW}px">
 	{#if listOpen}
 		<div class="left">
-			<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} {rowTip} empty="No chip yet." />
+			<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} rowTip={countsTip} empty="No chip yet." />
 		</div>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div class="split" role="separator" aria-orientation="vertical" aria-label="Resize chip list" aria-valuenow={Math.round(listW)} tabindex="0" onpointerdown={dragStart} onkeydown={dragKey} ondblclick={toggleList} data-tip="Drag to resize the chip list; double click hides it"></div>
@@ -185,7 +234,20 @@
 	</section>
 </div>
 
+{#if score && scoreChip?.scorecard}
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="score-pop" bind:this={scorePop} style:left="{score.left}px" style:top="{score.top}px" onpointerenter={scoreClear} onpointerleave={scoreLeave} data-testid="chip-score-pop">
+		<div class="sp-name">{scoreChip.name}</div>
+		<ScoreRadar card={scoreChip.scorecard} size={310} />
+	</div>
+{/if}
+
 <style>
+	.sc-btn { all: unset; cursor: pointer; padding: 0 2px; font-variant-numeric: tabular-nums; color: var(--ink); }
+	.sc-btn:hover, .sc-btn.on { color: var(--accent); }
+	.sc-btn:focus-visible { outline: 1px solid var(--accent); }
+	.score-pop { position: fixed; z-index: 90; box-sizing: border-box; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); border-radius: 0; }
+	.sp-name { font-size: 11px; color: var(--ink-3); margin-bottom: 4px; max-width: 310px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	.page { height: 100%; display: grid; grid-template-columns: minmax(0, var(--list-w)) 5px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 	.page.closed { grid-template-columns: minmax(0, 1fr); }
 	.split { cursor: col-resize; background: var(--border); touch-action: none; }

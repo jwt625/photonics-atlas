@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chips } from './data';
-import { gdsjamUrl, provenanceTip, rowTip } from './chip';
+import { gdsjamUrl, provenanceTip } from './chip';
 
 describe('chips data', () => {
 	it('has the published entries with their files and images', () => {
@@ -50,11 +50,5 @@ describe('confidence scorecard', () => {
 			const mean = s.items.reduce((a, i) => a + i.score, 0) / s.items.length;
 			expect(s.overall).toBeCloseTo(Math.round(mean * 10) / 10, 5);
 		}
-	});
-	it('shows on the list row hover', () => {
-		const c = chips[0];
-		const t = rowTip(c);
-		expect(t).toContain(`Confidence ${c.scorecard?.overall.toFixed(1)} / 5`);
-		for (const i of c.scorecard?.items ?? []) expect(t).toContain(`${i.label} ${i.score}/5: ${i.note}`);
 	});
 });
