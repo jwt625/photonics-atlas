@@ -57,7 +57,7 @@ rizzo2023 transmitter.
 - [x] Coordinator inspection of both (die compare, region figures, insets at their scale, schematic lane walk, electrical regions) (2026-12-13)
 - [x] Audits (fidelity + structure + final) per chip; fix passes; coordinator acceptance (2026-12-13)
 - [x] Hugging Face publish + verify, both chips (2026-12-13)
-- [ ] Atlas commit + deploy; gdsjam PR merged + web-v0.3.14; live checks on both sites
+- [x] Atlas commit + deploy; gdsjam PR merged + web-v0.3.14; live checks on both sites (2026-12-13)
 - [ ] Owner review of the live chips
 - [x] Learnings recorded, skill wave-sizing table and pitfalls updated (2026-12-13)
 
@@ -238,3 +238,15 @@ rizzo2023 transmitter.
   vitest 4 pass, layout tests 71 pass, ruff clean on pic_layouts, hygiene scan of the 60 text files to commit clean (no
   local paths, personal data or emoji). gdsjam phase 2 (gehl2017 entry, PR, merge, release web-v0.3.14, live checks)
   delegated.
+- 2026-12-13: atlas commit 45d9c8c pushed to main (64 files); GitHub Pages deploy run 49097629503 success. Live
+  checks: pic_layouts.json lists 9 chips with both gdsjam ids and the `_20261213` Hugging Face URLs; layout.png and
+  micrograph.jpg 200 for both; headless Chips tab (service workers blocked) gehl2017 LVS 394/524, chen2012a 3844/3844,
+  0 console errors each; coordinator viewed both screenshots (tree, schematic, layout, layer panel and minimap render).
+- 2026-12-13: gdsjam PR #95 (`feat/examples-chen2012a-gehl2017`, commits 6180c01 chen2012a, 7162149 gehl2017; CI
+  lint-and-typecheck pass; pnpm check 0/0, 696 tests pass, build ok) merged as cc7f13b; release web-v0.3.14
+  (New: the two reconstructions; Changes / Fixes: none); deploy run 49098030189 success 2026-12-13T10:26:13Z. Live:
+  version.json v0.3.14 cc7f13b; bundle names the six files; previews 200; headless `?example=` chen2012a 3844/3844
+  components, 4448/4448 connections, gehl2017 394/524 (130 schematic-only = withheld), 317/586 connections, 0
+  warnings, 0 console errors, footer v0.3.14; coordinator viewed both screenshots. Emoji attribution line removed from
+  the PR description (no-emoji rule). Known for the next republish: the chen2012a manifest title reads "Chen et al.
+  2012" (two authors; chip.yaml and the gdsjam text say "Chen and Chen").
