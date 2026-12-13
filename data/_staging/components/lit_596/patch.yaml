@@ -1,0 +1,81 @@
+# Audit patch lit_596 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_596-audit.md).
+# englund2005: 14 metrics: 11 ok / 3 imprecise (Fig. 3 Q parameter); 6 components ok.
+# leviton2006: no rows (bulk fused-silica prisms, out of scope).
+# xiao2008b: 54 metrics: 43 ok / 11 imprecise (missing wavelength / band conditions, one note); 7 components: 5 ok / 2 imprecise (note wording).
+# kim2021c: 10 metrics: 9 ok / 1 imprecise (wavelength flag); 1 component ok.
+# Batch: 78 metrics: 63 ok / 15 imprecise / 0 wrong; 14 components: 12 ok / 2 imprecise; 0 misses.
+# After the patch: 14 components, 78 metrics.
+components:
+  cmp_lit_xiao2008b_ring_r2p5_w600:
+    notes: "Fab: devices patterned with the Vistec VB6 100 kV EBL system installed in the Birck Nanotechnology Center at Purdue; HSQ process with chlorine ICP-RIE, described in the first person ('we used', 'we deposited'); all authors at Purdue's Birck Nanotechnology Center (first author since moved to NIST) (p.1-p.3 Sec. II). Wafers: SOI from SOITEC (supplier only). Same physical ring as the first-order add-drop filter with the 200 nm gap (filter row), entered here for the ring-loss extraction. The paper calls 4.5 dB/mm the lowest reported for a 2.5 um bend radius (p.8)."
+    why: note named the atlas class in parentheses; rewritten in plain words
+  cmp_lit_xiao2008b_mrr2_second_order:
+    notes: "Fab: devices patterned with the Vistec VB6 100 kV EBL system installed in the Birck Nanotechnology Center at Purdue; HSQ process with chlorine ICP-RIE, described in the first person ('we used', 'we deposited'); all authors at Purdue's Birck Nanotechnology Center (first author since moved to NIST) (p.1-p.3 Sec. II). Wafers: SOI from SOITEC (supplier only). Designed for a maximally flat passband including the ring loss: kappa^2 ~ 0.19 (bus-ring), kappa_2^2 ~ 0.0106 (ring-ring), kappa_p^2 = 0.016 taken from the single-ring measurements (p.7 Sec. V); the fit of Fig. 14(b) uses kappa_2^2 = 0.01 and a 0.1 nm resonance mismatch between the two rings (simulated, not entered). Not entered: drop -20 dB bandwidth about 4.0 nm (no matching atlas parameter)."
+    why: "note said 'no registry parameter' (repo bookkeeping wording); rewritten in plain words"
+metrics:
+  cmp_lit_englund2005_l3_boo_design-m1:
+    parameter: q_intrinsic
+    condition: FDTD cavity Q of the isolated cavity listed in the Fig. 3 table (same quantity as the Table 1 radiation-limited Q); a/lambda = 0.291
+    notes: "Printed as an unqualified Q of the isolated cavity (no waveguide in the model). The Fig. 3 table gives 6641 for the unmodified cavity's Boe mode, which Table 1 lists as its radiation-limited Q (6.6 x 10^3), so the Fig. 3 Q column is the same unloaded, radiation-limited Q and is stored as intrinsic Q like the Table 1 values. Dimensionless design: the paper gives only the normalized frequency a/lambda, no wavelength."
+    why: "p.6 Fig. 3 and p.12 Table 1: the Boe entry of the Fig. 3 table (0.251, 6641) is the Table 1 unmodified 3-hole defect (0.251, 6.6e3), which the batch stores as q_intrinsic; one quantity of one paper takes one parameter. No coupling waveguide in the model, so no loading"
+  cmp_lit_englund2005_l3_bee_design-m1:
+    parameter: q_intrinsic
+    condition: FDTD cavity Q of the isolated cavity listed in the Fig. 3 table (same quantity as the Table 1 radiation-limited Q); a/lambda = 0.281
+    notes: "Printed as an unqualified Q of the isolated cavity (no waveguide in the model). The Fig. 3 table gives 6641 for the unmodified cavity's Boe mode, which Table 1 lists as its radiation-limited Q (6.6 x 10^3), so the Fig. 3 Q column is the same unloaded, radiation-limited Q and is stored as intrinsic Q like the Table 1 values. Dimensionless design: the paper gives only the normalized frequency a/lambda, no wavelength."
+    why: "p.6 Fig. 3 and p.12 Table 1: same Q column as the Boe entry, which equals the Table 1 radiation-limited Q; consistent parameter within the paper"
+  cmp_lit_englund2005_l3_beo_design-m1:
+    parameter: q_intrinsic
+    condition: FDTD cavity Q of the isolated cavity listed in the Fig. 3 table (same quantity as the Table 1 radiation-limited Q); a/lambda = 0.278
+    notes: "Printed as an unqualified Q of the isolated cavity (no waveguide in the model). The Fig. 3 table gives 6641 for the unmodified cavity's Boe mode, which Table 1 lists as its radiation-limited Q (6.6 x 10^3), so the Fig. 3 Q column is the same unloaded, radiation-limited Q and is stored as intrinsic Q like the Table 1 values. Dimensionless design: the paper gives only the normalized frequency a/lambda, no wavelength."
+    why: "p.6 Fig. 3 and p.12 Table 1: same Q column as the Boe entry, which equals the Table 1 radiation-limited Q; consistent parameter within the paper"
+  cmp_lit_xiao2008b_mrr1_g200_w600-m3:
+    wavelength_nm: '1540'
+    wavelength_inferred: 'true'
+    notes: "Printed 1.5 +/- 0.5 dB. Wavelength inferred: the paragraph reports the resonance near 1.54 um (Fig. 6(b) zoom), and the printed crosstalk equals the through extinction minus this drop loss within the stated errors."
+    why: "p.4 Sec. IV: no wavelength on the row; the values of the paragraph belong to the ~1.54 um resonance of Fig. 6(b); operating band stated, wavelength entered as inferred"
+  cmp_lit_xiao2008b_mrr1_g200_w600-m4:
+    wavelength_nm: '1540'
+    wavelength_inferred: 'true'
+    notes: "Printed -16.5 +/- 0.5 dB; stored as a positive magnitude. Wavelength inferred: the paragraph reports the resonance near 1.54 um (Fig. 6(b) zoom)."
+    why: "p.4 Sec. IV: no wavelength on the row; same resonance as the through extinction and bandwidth rows"
+  cmp_lit_xiao2008b_mrr1_g200_w600-m6:
+    wavelength_nm: '1530'
+    wavelength_max_nm: '1580'
+    wavelength_inferred: 'true'
+    notes: "Printed '~30 dB'. Wavelength span inferred from the Fig. 6(a) measurement window (1530-1580 nm)."
+    why: "p.4 Sec. IV, Fig. 6(a): out-of-band rejection read over the plotted C-band span; no wavelength on the row"
+  cmp_lit_xiao2008b_mrr1_g200_w600-m7:
+    wavelength_nm: '1540'
+    notes: "Printed kappa^2 = 0.069 +/- 0.008 (converted to %). Computed by the paper's closed-form expressions of the symmetric add-drop model from the through extinction, -3 dB bandwidth and FSR of the ~1.54 um resonance; equal bus gaps by design make the solution unique. The drop-port data are not used in the extraction (the model predicts 0.8 dB drop loss against 1.5 dB measured)."
+    why: "p.4 (render): kappa^2 = pi x BW x [1 - T^0.5] / FSR uses only through-port data at the ~1.54 um resonance; the old note claimed the drop-port data fix the coupling regime, which the paper does not do"
+  cmp_lit_xiao2008b_ring_r2p5_w500-m4:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: "Printed kappa^2 = 0.073 +/- 0.008 (converted to %). Wavelength inferred: the sentence follows the width-series losses stated 'for resonance wavelengths ~1.55 um'."
+    why: "p.4 Sec. IV: no wavelength on the row; the width-series paragraph is stated at ~1.55 um"
+  cmp_lit_xiao2008b_mrr1_g100_w600-m2:
+    wavelength_nm: '1537'
+    wavelength_max_nm: '1569'
+    wavelength_inferred: 'true'
+    notes: "Printed -21 +/- 1 dB; stored as a positive magnitude. Wavelength span inferred from the two resonances of Fig. 8 (about 1537 and 1569 nm); the paper does not say at which one."
+    why: "p.5 Sec. IV, Fig. 8: no wavelength on the row; same resonances as the through-extinction row of this filter"
+  cmp_lit_xiao2008b_mrr1_g100_w600-m3:
+    wavelength_nm: '1537'
+    wavelength_max_nm: '1569'
+    why: "p.5 Fig. 8: the condition names the resonances near 1537 and 1569 nm but the wavelength fields were empty"
+  cmp_lit_xiao2008b_mrr1_g100_w600-m4:
+    wavelength_nm: '1550'
+    why: "p.5 Sec. IV: kappa^2 0.19 is printed 'for wavelengths ~1.55 um' (stated wavelength)"
+  cmp_lit_xiao2008b_mrr2_second_order-m1:
+    band: c_band
+    why: "p.7 Sec. V: 'Fig. 13 plots measured add-drop response over a broad spectrum covering C band'; FSR stated from it"
+  cmp_lit_xiao2008b_mrr2_second_order-m4:
+    wavelength_nm: '1550'
+    why: "p.7 Sec. V: drop loss is stated at the centre of the passband of the zoom-in 'at ~1.55 um', as the bandwidth and crosstalk rows of this filter"
+  cmp_lit_xiao2008b_mrr2_second_order-m6:
+    band: c_band
+    why: "p.7 Sec. V: out-of-band rejection of 30-40 dB is stated for the Fig. 13 spectrum covering the C band"
+  cmp_lit_kim2021c_coupled_ring_200ghz-m8:
+    wavelength_inferred: 'true'
+    notes: "Model input of the coupled-ring simulation, listed as derived from 'rounded experimental values and the COMSOL Multiphysics mode solver' (p.5 Materials and Methods); the paper does not say which inputs are measured and which are computed. Wavelength inferred: no wavelength is printed for gamma; the model is set up at the 1559.79 nm pump."
+    why: "p.5 Materials and Methods: only beta_2 is stated 'about the pump frequency'; gamma has no stated wavelength, so the pump wavelength is an inference (as on the loss rows)"

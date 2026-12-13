@@ -1,0 +1,215 @@
+# Audit patch lit_595 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_595-audit.md).
+# barclay2005: 16 metrics ok; 2 components ok.
+# sauvan2005: 49 metrics: 47 ok / 2 imprecise (notes); 9 components ok.
+# sakamaki2007: 83 metrics: 26 ok / 10 imprecise (basis after unit rescaling) / 47 wrong (Y-branch and crossing values credited to the
+#   authors' earlier letters, removed with their 10 components); 18 components: 8 ok / 10 wrong; 6 misses added (lens aperture).
+# fontaine2017: 8 metrics: 7 ok / 1 imprecise (condition); 1 component ok.
+# Batch: 156 metrics: 96 ok / 13 imprecise / 47 wrong; 30 components: 20 ok / 10 wrong; 6 misses added.
+# After the patch: 20 components, 115 metrics.
+components: {}
+metrics:
+  cmp_lit_sakamaki2007_lens_solid_500-m7:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_lens_solid_200-m4:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_lens_solid_100-m5:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_lens_mosaic_500-m5:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_lens_mosaic_200-m5:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_lens_mosaic_100-m4:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_ref_taper_pair-m4:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_ref_constant_width_pair-m2:
+    basis: derived
+    notes: Printed 6 um; stored in nm.
+    why: p.4 Sec. III prints the core thickness as 6 um; the nm value is a unit rescaling, which is derived with the printed value in
+      notes (design_target only when the stored-unit form is printed)
+  cmp_lit_sakamaki2007_ref_taper_pair-m2:
+    basis: derived
+    notes: Printed 2 mm; stored in um.
+    why: p.4 Sec. III prints 2 mm; the um value is a unit rescaling (derived, printed value in notes)
+  cmp_lit_sakamaki2007_ref_taper_pair-m3:
+    basis: derived
+    notes: Printed 25 um; stored in nm. Same width as the lens aperture of the designed lenses (p.4).
+    why: p.4 Sec. III prints 25 um; the nm value is a unit rescaling (derived, printed value in notes)
+  cmp_lit_sauvan2005_micropillar_dbr_periodic-m1:
+    notes: 'Printed 95.7 % for the periodic mirror (first layers equal to the period, x1 = d1, x2 = d2): point A of Fig. 6(b).'
+    why: 'p.9 Sec. 4.2: point A is the periodic mirror; the note named point A or B'
+  cmp_lit_sauvan2005_micropillar_dbr_taper-m1:
+    notes: 'Printed maximum 98.3 % for first layers x1 = 95 nm (GaAs) and x2 = 50 nm (AlOx): point B of Fig. 6(b).'
+    why: 'p.9 Sec. 4.2: point B is the optimized first-layer pair; the note named point A or B'
+  cmp_lit_fontaine2017_mplc_45mode_mux-m6:
+    condition: plane spacing (24 mm design) changed by a 10 % error, as printed
+    notes: Printed 'MDL is below 2 dB for a 10 % error in the Delta z'. Fig. 3(d) (no wavelength stated; 1550 nm is the design wavelength)
+      shows MDL below 2 dB from about 22.8 to 25.4 mm (+/-0.1 mm), a window of about 11 % of 24 mm, not +/-10 % on each side.
+    why: 'p.3 Fig. 3(d) read on a 600 dpi render: MDL crosses 2 dB near 22.8 and 25.4 mm; the old condition read the printed 10 % as
+      up to 10 % on either side, which the figure does not support'
+delete_components:
+- id: cmp_lit_sakamaki2007_ybranch_wfm
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the Y-branches with the authors'' own earlier letter (ref. [9], IEEE PTL 2006,
+    ''Y-branch waveguides with stabilized splitting ratio designed by wavefront matching method'') and credits the demonstrated result
+    to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_ybranch_ref_taper
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the Y-branches with the authors'' own earlier letter (ref. [9], IEEE PTL 2006,
+    ''Y-branch waveguides with stabilized splitting ratio designed by wavefront matching method'') and credits the demonstrated result
+    to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_wfm_5deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_wfm_10deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_wfm_15deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_wfm_20deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_ref_5deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_ref_10deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_ref_15deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+- id: cmp_lit_sakamaki2007_crossing_ref_20deg
+  why: 'p.1 Sec. I and p.4 Sec. IV: the paper introduces the waveguide crossings with the authors'' own earlier letter (ref. [10], IEEE
+    PTL 2006, ''Low loss and low crosstalk waveguide crossings designed by wavefront matching method'') and credits the demonstrated
+    result to it (p.1: elements ''including Y-branches [9] and waveguide crossings [10], which have lower excess losses than our reference
+    branch and crossing patterns''); Section IV is framed as the application ''to Y-branches [9] and waveguide crossings [10]''. Values
+    the paper reproduces from the authors'' own earlier journal letters are removed; the earlier work is a journal letter, not a conference
+    version, so the extension keep clause does not apply. Metric rows go with the component'
+delete_metrics: []
+add_metrics:
+- metric_id: cmp_lit_sakamaki2007_lens_solid_500-m8
+  component_id: cmp_lit_sakamaki2007_lens_solid_500
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_sakamaki2007_lens_solid_200-m5
+  component_id: cmp_lit_sakamaki2007_lens_solid_200
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_sakamaki2007_lens_solid_100-m6
+  component_id: cmp_lit_sakamaki2007_lens_solid_100
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_sakamaki2007_lens_mosaic_500-m6
+  component_id: cmp_lit_sakamaki2007_lens_mosaic_500
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_sakamaki2007_lens_mosaic_200-m6
+  component_id: cmp_lit_sakamaki2007_lens_mosaic_200
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_sakamaki2007_lens_mosaic_100-m5
+  component_id: cmp_lit_sakamaki2007_lens_mosaic_100
+  parameter: width_nm
+  value: '25000'
+  unit: nm
+  condition: lens aperture (width at the slab end of each waveguide lens)
+  basis: derived
+  locator: p.3 Sec. III; p.4 Sec. III
+  notes: Printed 25 um ('the same as the lens aperture of our designed lenses', p.4); stored in nm.
+  why: 'miss: the lens aperture is a stated layout dimension of every designed lens (p.3 initial taper aperture 25 um, p.4 lens aperture
+    25 um); the reference taper row carries the same width'
+  verified_on: '2026-12-12'

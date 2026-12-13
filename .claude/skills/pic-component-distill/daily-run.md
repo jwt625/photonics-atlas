@@ -72,17 +72,22 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 2. Register: `uv run python scripts/lit_register_sources.py > logs/lit_register_dN_$TS.log 2>&1`,
    `uv run python scripts/validate_db.py` (0 errors), `uv run python scripts/lit_manual_list.py`.
 3. Plan: `uv run python $SK/scripts/plan_batches.py N <next lit_NN> $S/batches_dN.json --max=5`
-   (`ls data/_staging/components | sort -V | tail -1` for the next NN). Next decision ids: one sequence across
+   (`ls data/_staging/components | grep '^lit_[0-9]' | sort -V | tail -1` for the next NN; other batch folders such as pk_oi sort last). Next decision ids: one sequence across
    DevLogs, so take a free gap, never a used id: list the gaps with
    `grep -ho '^| D[0-9]*' DevLog/*.md | sed 's/| D//' | sort -n | uniq | awk 'NR>1 && $1-p>1 {print p+1"-"$1-1} {p=$1}'`
    and check a candidate is referenced nowhere (`grep -rlw D9xx DevLog .claude config scripts`). D883-D899 and D915-D917
    were used on day 218. Gaps in D1200-D1379 are reserved blocks of DevLog-019 to DevLog-027 (each DevLog states its
-   range in its header), not free ids. Day 228 used the last low gap D1196-D1199 and opened D1380-D1399 for the
-   lit stream (D1380-D1390 used); continue there, then take the next block above the highest reserved range.
+   range in its header), not free ids. Layout DevLogs reserve blocks too: day 228 took D1380-D1390 while DevLog-028
+   had reserved D1380-D1399 (collision). Before taking ids, list the reserved ranges
+   (`grep -h "Decision range reserved" DevLog/*.md`) and use a block above all of them. Day 229 opened D1420-D1439
+   for the lit stream (D1420-D1437 used); continue there, then the next unreserved block of 20 above the highest
+   reserved range.
    Combine audit rulings of several batches into one decision row when ids are short (day 218: 3-6 batches per row).
 4. Backup and side batches: `zip -qr $S/components_before_lit<NN>_$TS.zip data/components`;
    `uv run python $SK/scripts/write_header_batches.py $S/batches_dN.json <next hNN>` (next hNN:
-   `ls data/_staging/people/lit_headers | sort -V | tail -1`); vendor scan with the printed `VENDOR_ONLY` list:
+   `ls data/_staging/people/lit_headers | sort -V | tail -1`; run the writer once only: a second run stops on its own
+   assertion and prints no `VENDOR_ONLY` line, and an empty `--only` makes the scan run over the whole corpus, day 229);
+   vendor scan with the printed `VENDOR_ONLY` list:
    `uv run python scripts/scan_vendor_models.py --only "<VENDOR_ONLY>" --batch lit_<next supply NN> --batch-new-only`.
 5. DevLog-007 before any dispatch: one decision row (day, PDFs by route, title check, registration counts, batch
    table, header and supply batch names, backup name) and a timestamped progress line. Append with the Edit tool or a
@@ -133,7 +138,7 @@ You are a distill agent for the photonics-atlas repo at <repo root> (all paths b
 Read first and follow exactly: .claude/skills/pic-component-distill/SKILL.md (hard rules, Contracts v4-v7, workflow, pitfalls), then data/schema/components.schema.yaml, data/schema/component_parameters.yaml, and the decision tables in DevLog/DevLog-002-p1-component-atlas.md and DevLog/DevLog-007-lit-distill.md (lit rulings D150-<latest>).
 
 Batch lit_NN: papers lit:<id>, lit:<id>, ... (inputs references/<paper_id>/text.md, figures/page_NN.png, source.json; source rows in data/registry/sources.csv). <per-paper notes from the title check: preprint of the listed journal paper, garbled_text_layer, etc.; for a `low_text` image-only scan: read a full-page render of references/<id>/source.pdf (the stored img_pNN files can be a low-resolution layer, day 218 chen2010b); two-column texts may be interleaved without the garbled flag: read values from the page renders when the text looks fragmented>
-Write only into data/_staging/components/lit_NN/: components.csv, component_metrics.csv (same columns as data/components/*.csv) and BATCH_REPORT.md (per paper: components / metric rows, values not entered and why, missing fab / facility orgs as printed + locator, judgment calls, registry gaps). Validate with `uv run --offline python scripts/merge_component_staging.py data/_staging/components/lit_NN --dry-run` until 0 errors. Helper scripts only in <S>/lit_NN/.
+Write only into data/_staging/components/lit_NN/: components.csv, component_metrics.csv and, for modulator rows, component_attributes.csv (same columns as data/components/*.csv; attributes per eo-gapfill.md "Modulator rules") and BATCH_REPORT.md (per paper: components / metric rows, values not entered and why, missing fab / facility orgs as printed + locator, judgment calls, registry gaps). Validate with `uv run --offline python scripts/merge_component_staging.py data/_staging/components/lit_NN --dry-run` until 0 errors. Helper scripts only in <S>/lit_NN/.
 
 These papers were selected because other papers cite them in benchmark tables; distill only what each paper itself reports (rule 1 and 3). No network, no git, no edits outside your staging dir and scratch folder, no emoji, no e-mail addresses or postal addresses. verified_on = <today>. Final message 5-10 lines: per paper components / metrics, anything stopped on.
 ```
@@ -157,7 +162,7 @@ You are a header (author / affiliation) extractor for the photonics-atlas repo a
 
 Read and follow exactly: data/_staging/people/lit_headers/CONTRACT.md and data/_staging/people/ofc_headers/CONTRACT.md (the lit contract extends the OFC one), and the DevLog-011 decisions they cite (DevLog/DevLog-011-lit-author-affiliations.md).
 
-Batch: data/_staging/people/lit_headers/lit_hNN (papers.csv lists <n> lit papers; <zero-author-meta ids> have no metadata author list, so take the authors from the printed header). Tools: `uv run --offline python scripts/ofc_headers.py show lit_hNN --corpus lit --codes <id>[,<id>] [--pdf]`. Write the batch outputs the contract specifies into that batch dir only; run `uv run --offline python scripts/ofc_headers.py check lit_hNN --corpus lit` until 0 errors. Helper scripts only in <S>/lit_hNN/. Known checker gaps (keep the affected papers `partial` with a note, as earlier batches did): present-address-only authors (D426 G4), building numbers inside unit chains (D426 G6), contact in parentheses after a name in a footnote statement, department-only block with the org printed once after the next block (lit_h17 G3), "Current address" cue (D442), empty locality accepted when the block prints a city (D599). Notes must not name buildings, streets or postal codes either.
+Batch: data/_staging/people/lit_headers/lit_hNN (papers.csv lists <n> lit papers; <zero-author-meta ids> have no metadata author list, so take the authors from the printed header; read every column of a multi-column header and check the count of printed names against your authors list, since the checker cannot catch a truncated list on these papers, day 229 mitchell2020). Tools: `uv run --offline python scripts/ofc_headers.py show lit_hNN --corpus lit --codes <id>[,<id>] [--pdf]`. Write the batch outputs the contract specifies into that batch dir only; run `uv run --offline python scripts/ofc_headers.py check lit_hNN --corpus lit` until 0 errors. Helper scripts only in <S>/lit_hNN/. Known checker gaps (keep the affected papers `partial` with a note, as earlier batches did): present-address-only authors (D426 G4), building numbers inside unit chains (D426 G6), contact in parentheses after a name in a footnote statement, department-only block with the org printed once after the next block (lit_h17 G3), "Current address" cue (D442), empty locality accepted when the block prints a city (D599). Notes must not name buildings, streets or postal codes either.
 
 Org / unit / city / country only: never street, building, postal code, P.O. box or e-mail addresses in any output. No network, no git, no edits outside the batch dir and scratch folder, no emoji. Final message 5-10 lines: papers ok, rows, check result, anything unusual.
 ```

@@ -1,0 +1,118 @@
+# Audit patch lit_601 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_601-audit.md).
+# poon2004a: no rows (theory paper; idealized model cases and a 2-ring FDTD method check with no performance number).
+# eaton2005: 7 metrics ok; 1 component imprecise (note wording).
+# sheng2007: 13 metrics: 12 ok / 1 imprecise (approx qualifier, wavelength and polarization); 1 component imprecise (note wording).
+# dumon2005: 46 metrics ok; 10 components: 9 ok / 1 imprecise (note wording); 6 misses added (cross-section rows).
+# Batch: 66 metrics: 65 ok / 1 imprecise / 0 wrong; 12 components: 9 ok / 3 imprecise / 0 wrong; 6 misses added.
+# After the patch: 12 components, 72 metrics.
+components:
+  cmp_lit_dumon2005_bend_540nm:
+    notes: 'Excess loss per 90-degree bend from the fit over spirals with up to 550 bends; the fitted value includes the mode
+      mismatch at the straight-bend interfaces (p.1 Sec. II). Optimal straight-bend offsets (negligible at 540 nm and about
+      5 nm at 480 nm width for R = 5 um; 15-20 nm for R = 3 um, p.1) have no matching atlas parameter. Fab empty: the authors
+      write ''we fabricated'' (abstract, p.1) and thank named CMOS pilot line staff for definition of the processing jobs,
+      help and fabrication (p.3), but the pilot line''s org is not named and the authors sit at two orgs (Ghent University
+      - IMEC Photonics Research Group; IMEC Silicon Process Technology Division), so the fabricating org is not unambiguous.
+      Cladding not stated.'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.1 Sec. II offsets not entered)'
+  cmp_lit_eaton2005_af45_waveguide_1mhz:
+    notes: 'Lowest-loss waveguide of the study (p.7 Sec. 3.3.1, Fig. 5); end facets ground and polished. Index contrast 0.007
+      estimated with a BeamPROP step-index model fitted to the 10 um MFD (p.8 Sec. 3.3.2): no matching atlas parameter, not
+      entered. Waveguides written at low repetition rate showed > 0.5 dB/cm (p.8), no specific waveguide named: not entered.
+      The ~0.8 dB/cm fused-silica waveguides at 522 nm belong to the authors'' other paper (ref. 14): not entered. Glass from
+      Schott (note only). Fab empty: ''we were able to write'' (p.8) but the authors are split between the University of Toronto
+      and IMRA America and the writing site is not named.'
+    why: plain wording for atlas readers, same as the other notes of this audit (p.8 Sec. 3.3.2 index contrast not entered)
+  cmp_lit_sheng2007_awg_12ch_dual_taper:
+    notes: 'Design-only AWG (hybrid 3D semivectorial BPM + Kirchhoff-Huygens simulation, TM polarization, 1550 nm). Asymmetric
+      array: conventional linear tapers at the entrance, dual-tapered auxiliary waveguides at the exit (taper I tip 0.1 um,
+      10 um long; taper II lc = 2.5 um; gap wg = 0.12 um). Arrayed-waveguide end separation dg = 1.1 um center to center and
+      output aperture about 20.4 um (p.3) are not entered as channel pitch. Far-field ripple about 0.3 dB and far-field 0.5-dB
+      width about 21.4 um (vs 14.7 um without auxiliary waveguides) are image-plane quantities with no matching atlas parameter.
+      For 16 channels the same design reaches 2.5 dB nonuniformity; the FSR limits the design to 16 channels (p.5-6). The
+      conventional design without auxiliary waveguides supports no more than 8 channels with nonuniformity < 0.5 dB (comparison
+      design, no row). No fabrication.'
+    why: plain wording for atlas readers (p.4-5 far-field ripple and widths not entered)
+metrics:
+  cmp_lit_sheng2007_awg_12ch_dual_taper-m4:
+    qualifier: approx
+    wavelength_nm: '1550'
+    polarization: tm
+    mode: TM0
+    notes: printed 'about +/-20-30 nm' (p.4, and again in the conclusion, p.6); TM0 launch at the 1550 nm design wavelength,
+      the conditions of all results unless stated otherwise (p.3)
+    why: 'p.4 Sec. III prints ''about +/-20-30 nm'' (approx qualifier missing); p.3 Sec. III: free-space wavelength 1550 nm
+      and fundamental TM launch for all results unless specified, the Fig. 3 maps included'
+add_metrics:
+- metric_id: cmp_lit_dumon2005_gc-m3
+  component_id: cmp_lit_dumon2005_gc
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si layer of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (grating coupler) did not'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_dumon2005_gc-m4
+  component_id: cmp_lit_dumon2005_gc
+  parameter: box_thickness_um
+  value: '1'
+  unit: um
+  condition: buried oxide of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (grating coupler) did not'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_dumon2005_y_splitter_mzi-m2
+  component_id: cmp_lit_dumon2005_y_splitter_mzi
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si layer of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (Y-branch) did not'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_dumon2005_y_splitter_mzi-m3
+  component_id: cmp_lit_dumon2005_y_splitter_mzi
+  parameter: box_thickness_um
+  value: '1'
+  unit: um
+  condition: buried oxide of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (Y-branch) did not'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_dumon2005_racetrack_allpass-m8
+  component_id: cmp_lit_dumon2005_racetrack_allpass
+  parameter: box_thickness_um
+  value: '1'
+  unit: um
+  condition: buried oxide of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (ring) did not'
+  verified_on: '2026-12-12'
+- metric_id: cmp_lit_dumon2005_mmi_1x2-m9
+  component_id: cmp_lit_dumon2005_mmi_1x2
+  parameter: box_thickness_um
+  value: '1'
+  unit: um
+  condition: buried oxide of the SOI wafer
+  basis: design_target
+  locator: p.1 Sec. I
+  notes: ''
+  why: 'miss: p.1 Sec. I states the stack for all structures of the paper (200 mm SOI, 220 nm Si, 1 um buried oxide); the
+    wire and bend rows carry it, this row of a layout template (MMI) did not'
+  verified_on: '2026-12-12'

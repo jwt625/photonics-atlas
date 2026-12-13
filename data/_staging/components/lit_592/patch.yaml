@@ -1,0 +1,119 @@
+# Audit patch lit_592 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_592-audit.md).
+# govdeli2024: 69 metrics: 66 ok / 3 imprecise (two phase-shift rows without wavelength / polarization columns, one locator); 4 components ok.
+# zhang2023l: 33 metrics: 29 ok / 4 imprecise (interlayer-crosstalk direction, two values stated for both wavelengths); 1 component ok.
+# spott2016: 28 metrics ok; 2 components ok.
+# srinivasan2020b: 35 metrics ok; 4 components ok; 21 attributes: 19 ok / 2 imprecise (formats on the 20 / 25 um rings); 6 attribute misses added.
+# Batch: 165 metrics: 158 ok / 7 imprecise / 0 wrong; 11 components ok; 0 metric misses.
+# After the patch: 11 components, 165 metrics, 27 attributes.
+metrics:
+  cmp_lit_govdeli2024_mems_cantilever_ps-m1:
+    wavelength_nm: 540
+    polarization: tm
+    why: 'p.5 Fig. 2 caption: the phase-shift simulation is for TM polarization at 540 nm; the row had both only in the condition
+      text'
+  cmp_lit_govdeli2024_mems_cantilever_ps-m2:
+    wavelength_nm: 488
+    polarization: tm
+    why: 'p.9 Sec. 4: the about 0.3 pi phase shift was measured at 488 nm with TM polarization; the row had both only in the
+      condition text'
+  cmp_lit_govdeli2024_mems_mzi_switch-m11:
+    locator: p.8 Table 1; p.1 Abstract
+    why: 'p.6 Sec. 3.2: the "7.2 to 7.3 dB" sentence describes the voltage sweep of Fig. 3(c), which the p.7 caption marks
+      as adapted from the authors'' conference abstract; the value stays on the Table 1 spectra (Fig. 3(d), not adapted) and
+      the abstract, as the component notes say'
+  cmp_lit_zhang2023l_double_layer_wg-m15:
+    condition: interlayer crosstalk between the two layers (input on either layer, 24.5 um interlayer distance), output MMF
+      aligned with the other layer's waveguide
+    why: 'p.12 Sec. 4 and Fig. 11(d) (p.11 render): the bound holds with the input on the upper layer and on the lower layer
+      ("aligned with the lower-layer / upper-layer waveguides"); the condition named only upper to lower'
+  cmp_lit_zhang2023l_double_layer_wg-m16:
+    condition: interlayer crosstalk between the two layers (input on either layer, 24.5 um interlayer distance), output MMF
+      aligned with the other layer's waveguide
+    why: 'p.12 Sec. 4 and Fig. 11(d) (p.11 render): the bound holds with the input on the upper layer and on the lower layer;
+      the condition named only upper to lower'
+  cmp_lit_zhang2023l_double_layer_wg-m19:
+    wavelength_nm: ''
+    band: unspecified
+    condition: interlayer crosstalk with the output MMF displaced 12.5 um vertically from the launched core
+    notes: Printed as less than -35 dB at 850 nm and 1310 nm for a 12.5 um displacement; one value stated for both wavelengths.
+    why: 'p.12 Sec. 4: one bound printed once for 850 and 1310 nm is one row with band unspecified and the wavelengths in
+      notes, not a row pinned to 850 nm'
+  cmp_lit_zhang2023l_double_layer_wg-m20:
+    wavelength_nm: ''
+    band: unspecified
+    condition: inter-channel crosstalk with the output MMF shifted 50 um toward channel 5 / 7
+    notes: Printed as less than -30 dB at 850 nm and 1310 nm; one value stated for both wavelengths.
+    why: 'p.12 Sec. 4: one bound printed once for 850 and 1310 nm is one row with band unspecified and the wavelengths in
+      notes, not a row pinned to 850 nm'
+delete_attributes:
+- component_id: cmp_lit_srinivasan2020b_mrm_r20
+  attribute: modulation_format
+  value: on-off eye diagrams with PRBS15 at 10, 16 and 20 Gb/s (pattern generator)
+  why: 'p.2 Fig. 5(b): the 20 um ring was shown only at 20 Gb/s; the 10 and 16 Gb/s eyes are the 10 um ring (Fig. 4 caption)'
+- component_id: cmp_lit_srinivasan2020b_mrm_r25
+  attribute: modulation_format
+  value: on-off eye diagrams with PRBS15 at 10, 16 and 20 Gb/s (pattern generator)
+  why: 'p.2 Fig. 5(c): the 25 um ring was shown only at 20 Gb/s; the 10 and 16 Gb/s eyes are the 10 um ring (Fig. 4 caption)'
+add_attributes:
+- component_id: cmp_lit_srinivasan2020b_mrm_r20
+  attribute: modulation_format
+  value: on-off eye diagram with PRBS15 at 20 Gb/s (pattern generator)
+  basis: ''
+  locator: p.2
+  notes: ''
+  why: 'p.2 Fig. 5(b) caption: 20 Gb/s, 3.5 Vpp, PRBS15 is the only data result tied to this ring'
+- component_id: cmp_lit_srinivasan2020b_mrm_r25
+  attribute: modulation_format
+  value: on-off eye diagram with PRBS15 at 20 Gb/s (pattern generator)
+  basis: ''
+  locator: p.2
+  notes: ''
+  why: 'p.2 Fig. 5(c) caption: 20 Gb/s, 3.5 Vpp, PRBS15 is the only data result tied to this ring'
+- component_id: cmp_lit_srinivasan2020b_mrm_r10
+  attribute: drive
+  value: not_applicable
+  basis: ''
+  locator: p.2
+  notes: A ring has no Mach-Zehnder arm topology; the signal and dc bias reach the ring through a bias tee and one GSG probe.
+  why: 'miss: drive configuration of a ring modulator, the value carried by most merged ring modulators (p.2 setup, Fig. 2)'
+- component_id: cmp_lit_srinivasan2020b_mrm_r20
+  attribute: drive
+  value: not_applicable
+  basis: ''
+  locator: p.2
+  notes: A ring has no Mach-Zehnder arm topology; the signal and dc bias reach the ring through a bias tee and one GSG probe.
+  why: 'miss: drive configuration of a ring modulator, the value carried by most merged ring modulators (p.2 setup, Fig. 2)'
+- component_id: cmp_lit_srinivasan2020b_mrm_r25
+  attribute: drive
+  value: not_applicable
+  basis: ''
+  locator: p.2
+  notes: A ring has no Mach-Zehnder arm topology; the signal and dc bias reach the ring through a bias tee and one GSG probe.
+  why: 'miss: drive configuration of a ring modulator, the value carried by most merged ring modulators (p.2 setup, Fig. 2)'
+- component_id: cmp_lit_srinivasan2020b_mrm_r10
+  attribute: electrode_type
+  value: lumped
+  basis: derived
+  locator: p.2
+  notes: The electrode layout is not described; the paper treats the device as a capacitor whose RC time constant limits
+    the speed and scales the capacitance and resistance with the ring radius (p.2-3).
+  why: 'miss: p.2-3 RC-limited capacitor description (eye closure from the RC time constant, capacitance and contact resistance
+    vs radius); lumped as on most merged ring modulators'
+- component_id: cmp_lit_srinivasan2020b_mrm_r20
+  attribute: electrode_type
+  value: lumped
+  basis: derived
+  locator: p.2
+  notes: The electrode layout is not described; the paper treats the device as a capacitor whose RC time constant limits
+    the speed and scales the capacitance and resistance with the ring radius (p.2-3).
+  why: 'miss: p.2-3 RC-limited capacitor description (eye closure from the RC time constant, capacitance and contact resistance
+    vs radius); lumped as on most merged ring modulators'
+- component_id: cmp_lit_srinivasan2020b_mrm_r25
+  attribute: electrode_type
+  value: lumped
+  basis: derived
+  locator: p.2
+  notes: The electrode layout is not described; the paper treats the device as a capacitor whose RC time constant limits
+    the speed and scales the capacitance and resistance with the ring radius (p.2-3).
+  why: 'miss: p.2-3 RC-limited capacitor description (eye closure from the RC time constant, capacitance and contact resistance
+    vs radius); lumped as on most merged ring modulators'

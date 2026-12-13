@@ -1,0 +1,234 @@
+# Audit patch lit_586 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_586-audit.md).
+# lee2023: 42 metrics: 39 ok / 3 imprecise (OPA throughput includes, far-field temperature); 6 components: 3 ok / 3 imprecise (test_structure); 2 misses added (Fig. 2(d) simulated losses).
+# mitchell2020: 6 metrics ok; 1 component ok.
+# mangal2018a: 14 metrics: 13 ok / 1 imprecise (peak wavelength); 3 components: 1 ok / 2 imprecise (org ids in notes).
+# okawachi2020: 9 metrics: 8 ok / 1 imprecise (overall-loss scope); 2 components imprecise (org ids in notes); 2 misses added (generated-wave wavelengths).
+# xiang2018a: 11 metrics: 10 ok / 1 imprecise (Fig. 2(b) reading); 4 components ok; 9 misses added (shared waveguide cross-section on three rows).
+# kageyama2011: 13 metrics ok; 1 component imprecise (fab note).
+# Batch: 95 metrics: 89 ok / 6 imprecise / 0 wrong; 17 components: 9 ok / 8 imprecise; 13 misses added.
+# After the patch: 17 components, 108 metrics, 0 attributes (no modulator rows in this batch).
+components:
+  cmp_lit_mangal2018a_input_gc_fiber_attached:
+    notes: Dies from wafers fabricated in imec's 200 mm Si Photonics pilot line (p.2-3 Sec. IV-A), so fab is imec. Fiber
+      held in a Si V-groove, actively aligned from the top side and fixed with UV-cured NOA-61, which also index-matches
+      (p.3). Efficiency obtained by normalizing to the spectrum of the downward output grating with metal reflector, itself
+      referenced to a standard grating measured with SMF-28 fibers at 10 deg (p.4-5, Measurement A). Peak blue-shifted by
+      a non-optimal fiber polish angle (p.5).
+    why: 'notes carried a registry org id ("fab org_imec"); rewritten in plain words (p.2-3 Sec. IV-A)'
+  cmp_lit_mangal2018a_polymer_mm_waveguide:
+    notes: '''we fabricated the polymer waveguides on a silicon substrate'' (p.3-4) with authors at imec and CMST (imec and
+      Ghent University); the acknowledgment (p.5-6) thanks the CMST and INTEC support team at Ghent University for assistance
+      in fabricating the polymer waveguides, mirror plug and AR coating: Ghent University kept as fab (borderline), no facility.
+      Patterned with a Heidelberg DWL66 UV laser direct writer; 3 mm wide excimer-ablated cavity at one end for the mirror
+      plug; other end packaged with a 0.2 NA, 50 um core MMF through a custom connector (p.4). Cross-section printed 20 x
+      24 um2 in the text (p.5), Fig. 7(a) labels 20 um and 25 um.'
+    why: 'notes carried a registry org id ("borderline fab org_ghent_university"); rewritten in plain words (p.3-4, p.5-6
+      acknowledgment)'
+  cmp_lit_okawachi2020_ln_f2f_waveguide:
+    notes: 'Fab Harvard University and facility Harvard Center for Nanoscale Systems: device fabrication ''is performed at''
+      the Harvard University Center for Nanoscale Systems (p.5 Acknowledgment), a stated place. x-cut LN-on-insulator wafer
+      from NANOLN (supplier). Pumped in the fundamental TE mode with 90 fs, 250 MHz Er fiber-laser pulses at 1560 nm; output
+      collected with a lensed fiber (p.3). Not entered (no matching atlas parameter): supercontinuum 700-2200 nm at 107 pJ
+      coupled pulse energy (Fig. 4(a)); fCEO beat note stabilized with 107 pJ; fCEO SNR > 20 dB for pumps 1490-1530 nm and
+      up to 40 dB at 1530 nm (RBW 300 kHz), > 70 nm pump range (Fig. 6); simulated group-velocity mismatch 130 fs/mm; simulated
+      GVD (Fig. 2(b)). The projected 1.7 dB coupling and 3.4 dB total with a mode-size converter rest on ref. 47 and are
+      not entered.'
+    why: 'notes carried registry org ids and "registry" wording; rewritten in plain words; the 380 nm fourth harmonic is
+      now a metric row (p.3 Sec. 3), so it leaves the not-entered list'
+  cmp_lit_okawachi2020_input_facet:
+    notes: 'Fab Harvard University and facility Harvard Center for Nanoscale Systems: device fabrication ''is performed at''
+      the Harvard University Center for Nanoscale Systems (p.5 Acknowledgment), a stated place. x-cut LN-on-insulator wafer
+      from NANOLN (supplier). Facet of the f-2f waveguide row (same chip).'
+    why: notes carried registry org ids; rewritten in plain words (p.5 Acknowledgment)
+  cmp_lit_lee2023_sin_polymer_taper_100um:
+    test_structure: 'true'
+    why: 'measured on dedicated straight test waveguides with 2-14 transitions and equal SiN / polymer lengths (p.5 Sec. 3,
+      p.6 Fig. 5(a))'
+  cmp_lit_lee2023_sin_polymer_taper_200um:
+    test_structure: 'true'
+    why: 'measured on dedicated straight test waveguides with 2-14 transitions and equal SiN / polymer lengths (p.5 Sec. 3,
+      p.6 Fig. 5(a))'
+  cmp_lit_lee2023_sin_polymer_taper_300um:
+    test_structure: 'true'
+    why: 'measured on dedicated straight test waveguides with 2-14 transitions and equal SiN / polymer lengths (p.5 Sec. 3,
+      p.6 Fig. 5(a)); the same taper length is used in the OPA (p.3)'
+  cmp_lit_kageyama2011_qd_ridge_laser_1200um:
+    notes: 'Fab empty: ''Ridge waveguide lasers were fabricated'' (p.1) is passive with no org named; ''We grew'' the 8-layer
+      QD active region (p.1) is first person, but the authors sit at three orgs (QD Laser, Fujitsu Laboratories, the University
+      of Tokyo), so no single org follows. High-reflectivity coatings on both facets, reflectivity not stated. Not entered:
+      slope-efficiency change of -1.1 dB between 30 and 125 C (no parameter); maximum ground-state modal gain 54 / 35 /cm
+      at 25 / 100 C, measured on separate broad-area lasers with the same active layers (no parameter); PL FWHM 24 meV,
+      QD sheet density 5.9e10 cm-2 per layer and 80 meV ground-to-first-excited-state separation (material properties).'
+    why: 'the fab note left out the first-person growth sentence of p.1; added with the reason fab stays empty (authors at
+      QD Laser, Fujitsu Laboratories and the University of Tokyo, p.1 header)'
+metrics:
+  cmp_lit_mangal2018a_input_gc_fiber_attached-m1:
+    wavelength_nm: ''
+    notes: 'printed ''-3.5dB'' peak coupling efficiency (Measurement A); peak wavelength not printed: the Fig. 9 trace is
+      flat within its noise at about -3.5 dB from the 1270 nm plot edge to about 1295 nm, so no single wavelength is entered
+      (O band, the operating band of the link)'
+    why: 'p.4 Fig. 9 render: Measurement A has no distinct peak (noisy plateau from the left plot edge to about 1295 nm);
+      1290 nm was a guess inside that plateau. O band with wavelength_inferred kept, as the merged journal-version row'
+  cmp_lit_xiang2018a_qrr_pulley-m2:
+    value: '2.5'
+    notes: 'read off Fig. 2(b) (+/- 0.5 dB): about 2.5 dB near 1566.5 nm to about 15.5 dB near 1526.5 nm'
+    why: 'p.2 Fig. 2(b), embedded image pixel read against the 5 dB grid (6.7 px/dB): the 1566.5 nm peak tops at 2.5 dB,
+      the 1559 nm peak at 3.4 dB; 3 dB was the second-lowest peak'
+  cmp_lit_okawachi2020_ln_f2f_waveguide-m1:
+    scope: device_total
+    includes: input coupling (10.3 dB estimated), 5 mm waveguide, output coupling into the lensed fiber
+    why: 'p.3 Sec. 3 prints the overall insertion loss next to the 10.3 dB input coupling loss for the waveguide whose output
+      is collected with a lensed fiber: the whole device including both facets (input optics not printed, so not fiber_to_fiber)'
+  cmp_lit_lee2023_opa_32ch-m4:
+    includes: fiber input, 1x32 splitter, transitions, phase shifters and emitters of the packaged chip, and the cylindrical
+      lens attached to the output facet
+    why: 'p.7 Sec. 3: the cylindrical lens is attached to the end facet before the OPA is mounted and the throughput is measured
+      (same paragraph order, Fig. 7(a) shows the packaged chip with the lens)'
+  cmp_lit_lee2023_opa_32ch-m6:
+    temperature_k: '333.15'
+    why: 'p.7 Sec. 3: chip held at 60 C on the TEC during the beam-scanning experiment; the far-field profiles of Fig. 8 belong
+      to it, as the side-lobe row of the same paragraph (which carries 333.15 K)'
+  cmp_lit_lee2023_opa_32ch-m7:
+    temperature_k: '333.15'
+    why: 'p.7 Sec. 3: chip held at 60 C on the TEC during the beam-scanning experiment; the far-field profiles of Fig. 8 belong
+      to it, as the side-lobe row of the same paragraph (which carries 333.15 K)'
+add_metrics:
+- metric_id: cmp_lit_lee2023_sin_polymer_taper_200um-m9
+  component_id: cmp_lit_lee2023_sin_polymer_taper_200um
+  parameter: transition_loss_db
+  value: '0.31'
+  unit: dB
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  scope: per_component
+  condition: 3D BPM, oxide interlayer 0.3 um, trapezoidal cross-section of the fabricated waveguide
+  basis: simulated
+  locator: p.4 Fig. 2(d)
+  notes: read off the tox = 0.3 um curve of Fig. 2(d) at 200 um (+/- 0.03 dB); 1550 nm = design wavelength
+  why: 'miss: Fig. 2(d) (p.4 render) gives the simulated loss of every taper length; the 100 um row carries its text value
+    (0.23 dB), the 200 and 300 um rows had none'
+- metric_id: cmp_lit_lee2023_sin_polymer_taper_300um-m9
+  component_id: cmp_lit_lee2023_sin_polymer_taper_300um
+  parameter: transition_loss_db
+  value: '0.29'
+  unit: dB
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  scope: per_component
+  condition: 3D BPM, oxide interlayer 0.3 um, trapezoidal cross-section of the fabricated waveguide
+  basis: simulated
+  locator: p.4 Fig. 2(d)
+  notes: read off the tox = 0.3 um curve of Fig. 2(d) at 300 um (+/- 0.03 dB); 1550 nm = design wavelength
+  why: 'miss: Fig. 2(d) (p.4 render) gives the simulated loss of every taper length; the 100 um row carries its text value
+    (0.23 dB), the 200 and 300 um rows had none'
+- metric_id: cmp_lit_xiang2018a_qrr_pulley-m3
+  component_id: cmp_lit_xiang2018a_qrr_pulley
+  parameter: width_nm
+  value: '2800'
+  unit: nm
+  basis: derived
+  locator: p.1 Sec. II
+  notes: printed 2.8 um; um -> nm (design)
+  why: 'miss: the single waveguide cross-section of p.1 Sec. II serves all four reflector designs; only the triple-ring
+    pulley row carried it'
+- metric_id: cmp_lit_xiang2018a_qrr_pulley-m4
+  component_id: cmp_lit_xiang2018a_qrr_pulley
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_xiang2018a_qrr_pulley-m5
+  component_id: cmp_lit_xiang2018a_qrr_pulley
+  parameter: cladding_thickness_um
+  value: '1.6'
+  unit: um
+  condition: annealed PECVD SiO2 upper cladding
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_xiang2018a_trr_racetrack-m2
+  component_id: cmp_lit_xiang2018a_trr_racetrack
+  parameter: width_nm
+  value: '2800'
+  unit: nm
+  basis: derived
+  locator: p.1 Sec. II
+  notes: printed 2.8 um; um -> nm (design)
+  why: 'miss: the single waveguide cross-section of p.1 Sec. II serves all four reflector designs; only the triple-ring
+    pulley row carried it'
+- metric_id: cmp_lit_xiang2018a_trr_racetrack-m3
+  component_id: cmp_lit_xiang2018a_trr_racetrack
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_xiang2018a_trr_racetrack-m4
+  component_id: cmp_lit_xiang2018a_trr_racetrack
+  parameter: cladding_thickness_um
+  value: '1.6'
+  unit: um
+  condition: annealed PECVD SiO2 upper cladding
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_xiang2018a_qrr_racetrack-m2
+  component_id: cmp_lit_xiang2018a_qrr_racetrack
+  parameter: width_nm
+  value: '2800'
+  unit: nm
+  basis: derived
+  locator: p.1 Sec. II
+  notes: printed 2.8 um; um -> nm (design)
+  why: 'miss: the single waveguide cross-section of p.1 Sec. II serves all four reflector designs; only the triple-ring
+    pulley row carried it'
+- metric_id: cmp_lit_xiang2018a_qrr_racetrack-m3
+  component_id: cmp_lit_xiang2018a_qrr_racetrack
+  parameter: core_thickness_nm
+  value: '90'
+  unit: nm
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_xiang2018a_qrr_racetrack-m4
+  component_id: cmp_lit_xiang2018a_qrr_racetrack
+  parameter: cladding_thickness_um
+  value: '1.6'
+  unit: um
+  condition: annealed PECVD SiO2 upper cladding
+  basis: design_target
+  locator: p.1 Sec. II
+  notes: ''
+  why: 'miss: same cross-section as the triple-ring pulley row (p.1 Sec. II)'
+- metric_id: cmp_lit_okawachi2020_ln_f2f_waveguide-m9
+  component_id: cmp_lit_okawachi2020_ln_f2f_waveguide
+  parameter: center_wavelength_nm
+  value: '380'
+  unit: nm
+  condition: weak fourth-harmonic signal at 20 pJ coupled pulse energy, 1560 nm 90 fs pump
+  basis: measured
+  locator: p.3 Sec. 3
+  notes: ''
+  why: 'miss: p.3 Sec. 3 prints the generated fourth harmonic at 380 nm in the same sentence as the 760 nm SHG row; center_wavelength_nm
+    covers any generated wave of a frequency converter, which wave in condition'
+- metric_id: cmp_lit_okawachi2020_ln_f2f_waveguide-m10
+  component_id: cmp_lit_okawachi2020_ln_f2f_waveguide
+  parameter: center_wavelength_nm
+  value: '400'
+  unit: nm
+  qualifier: approx
+  condition: second harmonic of the dispersive wave, at the higher pulse energies of Fig. 3 (energy not printed with the
+    value), 1560 nm 90 fs pump
+  basis: measured
+  locator: p.3 Sec. 3
+  notes: printed 'near 400 nm'
+  why: 'miss: p.3 Sec. 3 prints the observed second harmonic of the dispersive wave near 400 nm; a generated-wave wavelength
+    as the 840 nm dispersive-wave row'

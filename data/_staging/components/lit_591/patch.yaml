@@ -1,0 +1,140 @@
+# Audit patch lit_591 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_591-audit.md).
+# gehl2017a: 24 metrics: 20 ok / 4 imprecise (two tuning-efficiency bias ranges, drive-swing reference, coupler includes); 5 components ok;
+#   25 attributes: 22 ok / 3 imprecise (temperature notes of the preliminary devices); misses: 2 data-rate rows (300 K, 1 and 5 Gb/s),
+#   9 attributes (electrode_type and drive on the 4 modulator rows, driver on the main row).
+# soller2005: 3 metrics ok; 1 component ok.
+# malik2013b: 16 metrics ok; 3 components ok.
+# lukin2020: no rows (perspective; every device value cited, figures reproduced from cited work).
+# Batch: 43 metrics: 39 ok / 4 imprecise / 0 wrong; 9 components ok; 25 attributes: 22 ok / 3 imprecise; misses 2 metrics, 9 attributes.
+# After the patch: 9 components, 45 metrics, 34 attributes.
+metrics:
+  cmp_lit_gehl2017a_mdm_3x_long_p_path-m3:
+    condition: 'differential resonance shift at reverse and low forward bias; the bias range is not printed (the Fig. 6(a)
+      trace stays near this range from -1 V to about 0 V and rises toward the forward-current onset at about 0.35 V)'
+    why: 'p.4 Sec. 4 prints about 35-50 pm/V with no bias range; the stored range "-1 V to about 0.35 V" was not printed, and
+      Fig. 6(a) (p.4 render) reaches about 70 pm/V at 0.35 V'
+  cmp_lit_gehl2017a_mdm_3x_long_p_path-m4:
+    condition: 'differential resonance shift at reverse and low forward bias; the bias range is not printed (the Fig. 6(b)
+      trace stays near this range from -1 V to about 0 V and rises to nearly 200 pm/V at about 0.85 V)'
+    why: 'p.4 Sec. 4 prints about 35-50 pm/V at 4.8 K with no bias range; the stored range "-1 V to about 0.85 V" contradicts
+      the nearly 200 pm/V the same paragraph prints at 0.85 V (Fig. 6(b), p.4 render)'
+  cmp_lit_gehl2017a_mdm_3x_long_p_path-m13:
+    condition: 'BER-tester drive printed as 1.8 Vpp (9 dBm) for the 1-10 Gb/s data results; where the swing is defined (tester
+      output or device) is not stated'
+    why: 'p.6 Sec. 5 says only that the modulator was driven by 1.8 Vpp (9 dBm); "at the device" was not printed'
+  cmp_lit_gehl2017a_si_taper_edge-m1:
+    includes: 'half of the chip total; the total also holds the on-chip waveguide and the micro-disk at the operating wavelength
+      (their share not stated)'
+    why: 'p.6 Sec. 5 gives the total insertion loss with the UHNA fibers during the BER measurement, where the laser sits on
+      the resonance slope; "off-resonance micro-disk" was not stated'
+add_metrics:
+  - metric_id: cmp_lit_gehl2017a_mdm_3x_long_p_path-m20
+    component_id: cmp_lit_gehl2017a_mdm_3x_long_p_path
+    parameter: data_rate_gbps
+    value: 5
+    unit: Gb/s
+    temperature_k: 300
+    bias_v: -1.8
+    condition: 'PRBS 2^7-1 from a BER tester, 1.8 Vpp (9 dBm) at -1.8 V dc, EDFA-amplified output; BER of 1e-9 passed (reference
+      curve for the cooling power penalties)'
+    basis: measured
+    locator: 'p.6 Sec. 5; p.7 Fig. 10(a), 10(c)'
+    notes: "printed 'DC reverse bias of 1.8 V', stored as -1.8 V; 300 K eye diagram and BER curve of the same device as the 4.8 K result"
+    why: 'miss: the 300 K result at 5 Gb/s (eye diagram Fig. 10(a), BER curve to about 1e-12 in Fig. 10(c), p.7 render) is a
+      reported data result; the 300 K 10 Gb/s result was entered, the 1 and 5 Gb/s ones were not'
+  - metric_id: cmp_lit_gehl2017a_mdm_3x_long_p_path-m21
+    component_id: cmp_lit_gehl2017a_mdm_3x_long_p_path
+    parameter: data_rate_gbps
+    value: 1
+    unit: Gb/s
+    temperature_k: 300
+    bias_v: -1.8
+    condition: 'PRBS 2^7-1 from a BER tester, 1.8 Vpp (9 dBm) at -1.8 V dc, EDFA-amplified output; BER of 1e-9 passed (reference
+      curve for the cooling power penalties)'
+    basis: measured
+    locator: 'p.6 Sec. 5; p.6 Fig. 9(a), 9(c)'
+    notes: "printed 'DC reverse bias of 1.8 V', stored as -1.8 V; 300 K eye diagram and BER curve of the same device as the 4.8 K result"
+    why: 'miss: the 300 K result at 1 Gb/s (eye diagram Fig. 9(a), BER curve below 1e-9 in Fig. 9(c), p.6 render) is a reported
+      data result'
+attributes:
+  cmp_lit_gehl2017a_mdm_3x_long_n_path|temperature_class|cryogenic:
+    locator: 'p.5 Sec. 5; p.6 Fig. 8(a)'
+    notes: 'measured near 4 K in the cryostat (Fig. 8(a))'
+    why: 'this preliminary device is only shown near 4 K (Fig. 8(a) caption, p.6); the note "characterized from 300 K down to
+      4.8 K" and the p.4 locator describe the main device'
+  cmp_lit_gehl2017a_mdm_2x|temperature_class|cryogenic:
+    locator: 'p.5 Sec. 5; p.6 Fig. 8(a)'
+    notes: 'measured near 4 K in the cryostat (Fig. 8(a))'
+    why: 'this preliminary device is only shown near 4 K (Fig. 8(a) caption, p.6); the note "characterized from 300 K down to
+      4.8 K" and the p.4 locator describe the main device'
+  cmp_lit_gehl2017a_mdm_1x|temperature_class|cryogenic:
+    locator: 'p.5 Sec. 5; p.6 Fig. 8(a)'
+    notes: 'measured near 4 K in the cryostat (Fig. 8(a))'
+    why: 'this preliminary device is only shown near 4 K (Fig. 8(a) caption, p.6); the note "characterized from 300 K down to
+      4.8 K" and the p.4 locator describe the main device'
+add_attributes:
+  - component_id: cmp_lit_gehl2017a_mdm_3x_long_p_path
+    attribute: electrode_type
+    value: lumped
+    basis: derived
+    locator: 'p.2 Fig. 1(a); p.8 Sec. 6, App. A'
+    notes: 'disk junction contacted at the centre through tungsten vias to Al/Cu traces and wire-bonding pads (pads of the order
+      of 100 fF, nearly 90 % of the device capacitance); the paper does not name the electrode type'
+    why: 'miss: electrode_type is one of the modulator attributes; same reading as the merged Sandia micro-disk modulator rows'
+  - component_id: cmp_lit_gehl2017a_mdm_3x_long_n_path
+    attribute: electrode_type
+    value: lumped
+    basis: derived
+    locator: 'p.2 Fig. 1(a); p.6 Fig. 8(a); p.8 App. A'
+    notes: 'micro-disk junction contacted through vias and wire-bonded pads in the cryostat; the paper does not name the electrode
+      type'
+    why: 'miss: electrode_type is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_2x
+    attribute: electrode_type
+    value: lumped
+    basis: derived
+    locator: 'p.2 Fig. 1(a); p.6 Fig. 8(a); p.8 App. A'
+    notes: 'micro-disk junction contacted through vias and wire-bonded pads in the cryostat; the paper does not name the electrode
+      type'
+    why: 'miss: electrode_type is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_1x
+    attribute: electrode_type
+    value: lumped
+    basis: derived
+    locator: 'p.2 Fig. 1(a); p.6 Fig. 8(a); p.8 App. A'
+    notes: 'micro-disk junction contacted through vias and wire-bonded pads in the cryostat; the paper does not name the electrode
+      type'
+    why: 'miss: electrode_type is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_3x_long_p_path
+    attribute: drive
+    value: not_applicable
+    basis: derived
+    locator: 'p.5 Fig. 7(a); p.6 Sec. 5'
+    notes: 'single vertical p-n junction driven by one RF signal with a dc bias through a bias tee'
+    why: 'miss: drive is one of the modulator attributes; not_applicable as on most merged single-junction ring and disk modulators'
+  - component_id: cmp_lit_gehl2017a_mdm_3x_long_n_path
+    attribute: drive
+    value: not_applicable
+    basis: derived
+    locator: 'p.5 Fig. 7(a)'
+    notes: 'single vertical p-n junction driven by one RF signal with a dc bias through a bias tee'
+    why: 'miss: drive is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_2x
+    attribute: drive
+    value: not_applicable
+    basis: derived
+    locator: 'p.5 Fig. 7(a)'
+    notes: 'single vertical p-n junction driven by one RF signal with a dc bias through a bias tee'
+    why: 'miss: drive is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_1x
+    attribute: drive
+    value: not_applicable
+    basis: derived
+    locator: 'p.5 Fig. 7(a)'
+    notes: 'single vertical p-n junction driven by one RF signal with a dc bias through a bias tee'
+    why: 'miss: drive is one of the modulator attributes'
+  - component_id: cmp_lit_gehl2017a_mdm_3x_long_p_path
+    attribute: driver
+    value: 'BER tester output, 1.8 Vpp (9 dBm) with a 1.8 V dc reverse bias; no driver amplifier mentioned'
+    locator: 'p.6 Sec. 5'
+    why: 'miss: driver is one of the modulator text attributes; the data results name the BER tester as the drive source'

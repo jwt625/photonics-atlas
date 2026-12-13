@@ -1,0 +1,131 @@
+# Audit patch lit_593 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_593-audit.md).
+# povinelli2005a: 7 metrics: 3 ok / 4 imprecise (um -> nm rescales not marked derived); 2 components ok.
+# shi2025a: 8 metrics: 7 ok / 1 imprecise (band inferred, figure page); 2 components ok; 2 geometry misses added on the emitter row.
+# benedikovic2020a: 28 metrics: 22 ok / 6 imprecise (600 uA qualifier and basis, 17.5 / 17.6 GHz note, Fig. 1(a) nm labels in 4 locators); 1 component ok; 1 miss added (27.2 GHz at 8 V, Fig. 3(a) label).
+# nair2008: no rows (preprint of the Science paper; suspended-graphene transmittance, a material measurement).
+# zhang2016c: 17 metrics: 16 ok / 1 imprecise (1 um rescale); 4 components ok; 7 modulator attributes added on the EAM row.
+# Batch: 60 metrics: 48 ok / 12 imprecise / 0 wrong; 9 components ok; 3 metric misses + 7 attribute rows added.
+# After the patch: 9 components, 63 metrics, 7 attributes.
+metrics:
+  cmp_lit_povinelli2005a_bandedge_grating_wg-m2:
+    basis: derived
+    notes: Printed h = 0.26 um, rescaled to nm; design dimension.
+    why: 'p.6 Sec. 5 prints h = 0.26 um and no figure labels it in nm: a unit rescale of a printed dimension is derived with the printed value in notes'
+  cmp_lit_povinelli2005a_bandedge_grating_wg-m3:
+    basis: derived
+    notes: Printed wi = 0.15 um, rescaled to nm; design dimension.
+    why: 'p.6 Sec. 5 prints wi = 0.15 um (Fig. 2(b) labels letters only): unit rescale -> derived'
+  cmp_lit_povinelli2005a_bandedge_grating_wg-m4:
+    basis: derived
+    notes: Printed w = 1.0224 um, rescaled to nm; design dimension.
+    why: 'p.6 Sec. 5 prints w = 1.0224 um: unit rescale -> derived'
+  cmp_lit_povinelli2005a_bandedge_grating_wg-m5:
+    basis: derived
+    notes: Printed as the design constraint that the minimum feature size be at least 0.15 um (met by wi and d'), rescaled to nm.
+    why: 'p.6 Sec. 5 prints 0.15 um: unit rescale -> derived'
+  cmp_lit_shi2025a_rgb_grating_emitter_array-m1:
+    wavelength_inferred: 'true'
+    locator: p.5 Design principle; p.4 Fig. 3(c)
+    notes: Simulated light extraction efficiency of the chosen design; colours not separated and no wavelength printed with the value; band from the device's red, green and blue operating wavelengths (450-635 nm, p.5).
+    why: 'no wavelength printed with the 60 % (p.5); the visible band is the device''s operating band, so it is inferred; Fig. 3 and its caption sit on p.4 (render)'
+  cmp_lit_benedikovic2020a_sigesi_apd-m3:
+    qualifier: ''
+    basis: derived
+    notes: Printed as a peak of 600 uA (also 600 uA in Table 1), reached at the avalanche breakdown near ~11 V reverse bias; converted to nA. The bias, not the current, is approximate.
+    why: 'p.3 Sec. 3A prints the peak as 600 uA (no approximation sign; the ~ belongs to the 11 V); uA -> nA is a unit conversion not printed in nA anywhere -> derived'
+  cmp_lit_benedikovic2020a_sigesi_apd-m13:
+    notes: The text prints 17.5 GHz (p.4); the 1 V trace label in Fig. 3(a) reads 17.6 GHz. The text value is entered.
+    why: 'p.5 Fig. 3(a) render: trace labels 1.8 / 17.6 / 32.9 / 27.2 GHz for 0 / 1 / 3 / 8 V; the 0.1 GHz difference to the text is recorded'
+  cmp_lit_benedikovic2020a_sigesi_apd-m22:
+    locator: p.2 Sec. 2; p.3 Fig. 1(a) inset
+    notes: Printed 0.26 um in the text and '~0.26 um' in the caption; the Fig. 1(a) cross-section inset labels 260 nm.
+    why: 'p.3 Fig. 1(a) inset prints 260 nm (stored unit), which keeps design_target; locator now cites it'
+  cmp_lit_benedikovic2020a_sigesi_apd-m25:
+    locator: p.2 Sec. 2; p.3 Fig. 1(a) inset
+    notes: Printed 0.06 um in the text and '~0.060 um' in the caption; the Fig. 1(a) inset labels the Si recess 60 nm.
+    why: 'p.3 Fig. 1(a) inset prints 60 nm (stored unit); locator now cites it'
+  cmp_lit_benedikovic2020a_sigesi_apd-m26:
+    locator: p.2 Sec. 2; p.3 Fig. 1(a) inset
+    notes: Printed 0.22 um in the text; the Fig. 1(a) insets label the Si slab and the input waveguide 220 nm.
+    why: 'p.3 Fig. 1(a) insets print 220 nm (stored unit); locator now cites it'
+  cmp_lit_benedikovic2020a_sigesi_apd-m27:
+    locator: p.2 Sec. 2; p.3 Fig. 1(a) inset
+    notes: Printed 0.50 um in the text (cross section 0.22 x 0.50 um); the Fig. 1(a) waveguide inset labels 500 nm.
+    why: 'p.3 Fig. 1(a) inset prints 500 nm (stored unit); locator now cites it'
+  cmp_lit_zhang2016c_dfb_laser-m6:
+    basis: derived
+    notes: Printed '1 um Si waveguide', rescaled to nm; design dimension.
+    why: 'p.2 prints 1 um: unit rescale of a printed dimension -> derived'
+add_metrics:
+  - metric_id: cmp_lit_benedikovic2020a_sigesi_apd-m29
+    component_id: cmp_lit_benedikovic2020a_sigesi_apd
+    parameter: bw3db_ghz
+    value: '27.2'
+    unit: GHz
+    wavelength_nm: '1550'
+    bias_v: '-8'
+    condition: coupled power -13.4 dBm; LCA S21, 0.1-50 GHz
+    basis: measured
+    locator: p.5 Fig. 3(a)
+    notes: Value labelled on the 8 V trace in Fig. 3(a) (legend 8 V, reverse bias entered negative); not stated in the text, which says the bandwidth starts to drop beyond 7 V.
+    why: 'miss: p.5 Fig. 3(a) render prints 27.2 GHz on the 8 V trace (colour matches the 8 V legend entry); a printed figure label is a measured value, not a plot reading'
+  - metric_id: cmp_lit_shi2025a_rgb_grating_emitter_array-m4
+    component_id: cmp_lit_shi2025a_rgb_grating_emitter_array
+    parameter: core_thickness_nm
+    value: '50'
+    unit: nm
+    condition: SiN core thickness tc under the AlOx grating layer
+    basis: design_target
+    locator: p.3 Fig. 2(e) caption; p.4 Fig. 3(b) caption
+    notes: The emitters share the core and grating layers of the waveguides (Fig. 2(d) caption).
+    why: 'miss (stated geometry): the emitter stack is SiN 50 nm core, 170 nm SiO2 spacer, 55 nm AlOx grating layer (p.3 Fig. 2(e) caption, p.4 Fig. 3(b) caption); the core thickness has a parameter on this class, spacer and grating-layer thicknesses do not'
+  - metric_id: cmp_lit_shi2025a_rgb_grating_emitter_array-m5
+    component_id: cmp_lit_shi2025a_rgb_grating_emitter_array
+    parameter: box_thickness_um
+    value: '2.5'
+    unit: um
+    condition: thermal oxide on the 200-mm Si wafer (layers later transferred to quartz)
+    basis: design_target
+    locator: p.9 Methods
+    why: 'miss (stated geometry): p.9 Methods prints the 2.5 um thermal oxide under the whole stack; the waveguide row carries it, the emitter row did not'
+add_attributes:
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: eo_material
+    value: inp_mqw
+    locator: p.1; p.2
+    notes: III-V epitaxial structure with 12 quantum wells centred at 1485 nm; well composition not printed
+    why: 'miss (modulator attribute): p.2 "12 quantum wells centered at 1485 nm", one of three III-V epi structures (p.1); merged III-V-on-Si QCSE rows use inp_mqw with the same composition caveat'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: eo_effect
+    value: qcse
+    locator: p.2
+    why: 'miss (modulator attribute): p.2 "strong quantum-confined Stark effect in the active region"'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: integration
+    value: wafer_bonded_iii_v
+    locator: p.1
+    notes: III-V die bonding onto the processed SOI wafer, then III-V processing
+    why: 'miss (modulator attribute): p.1 "III/V die bonding and III/V processing for active components", epi transferred to designated areas of the SOI wafer'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: drive
+    value: not_applicable
+    locator: p.2
+    notes: single-section electro-absorption modulator; no drive configuration described
+    why: 'miss (modulator attribute): single-section EAM, as 34 of 42 merged EAM rows'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: modulation_format
+    value: PRBS 2^7-1 at 40 Gb/s per channel, open eye on the on-chip link (one channel at a time); eyes also shown at 28, 30 and 35 Gb/s
+    basis: measured
+    locator: p.2; Fig. 4
+    notes: line format not named in the text
+    why: 'miss (modulator attribute): p.2 data transmission test and Fig. 4 eye diagrams (render)'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: driver
+    value: 40 GHz pattern generator; no driver circuit (one channel tested at a time)
+    locator: p.2
+    why: 'miss (modulator attribute): p.2 "lack of an appropriate driver circuit" and "40 GHz pattern generator"'
+  - component_id: cmp_lit_zhang2016c_qcse_eam
+    attribute: substrate
+    value: SOI wafer, 4-in. (100 mm) process
+    locator: p.1
+    why: 'miss (modulator attribute): p.1 SOI processes with a 4-in. (100 mm) DUV process, III-V bonded on the SOI wafer'

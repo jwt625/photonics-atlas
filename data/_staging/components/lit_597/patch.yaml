@@ -1,0 +1,252 @@
+# Audit patch lit_597 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_597-audit.md).
+# holzgrafe2023: 15 metrics ok; 3 components: 1 imprecise (crystal cut from the Fig. 1(b) axes, note wording), 2 ok; 7 attributes ok; misses: 3 attributes (crystal_cut, waveguide_orientation, drive), 5 stack rows on the waveguide and coupler rows.
+# mashanovich2005: 15 metrics ok; 1 component imprecise (note wording).
+# doerr2010a: 9 metrics ok; 4 components imprecise (note wording).
+# luo2012: 13 metrics: 12 ok / 1 imprecise (bus width locator vs the 330 nm Fig. 1(a) label); 1 component imprecise (process name as printed).
+# Batch: 52 metrics: 51 ok / 1 imprecise / 0 wrong; 9 components: 2 ok / 7 imprecise; 7 attributes ok; 8 misses added.
+# After the patch: 9 components, 57 metrics, 10 attributes.
+components:
+  cmp_lit_holzgrafe2023_mzm_cladded:
+    core_material: LiNbO3 600 nm film (ion-sliced; x-cut from the Fig. 1(b) axes), 300 nm Ar-based RIE rib etch
+    notes: 'Fab: first-person fabrication (p.2-3 Sec. 2: ''we define ... rib waveguides'', ''we use plasma-enhanced chemical
+      vapor deposition''); six of the seven authors list Harvard SEAS (one author at Draper only), and the work was performed
+      in part at the Harvard Center for Nanoscale Systems (p.11 Acknowledgments): fab Harvard (borderline, not all authors
+      at one org), facility CNS. Wafer: commercial ion-sliced TFLN wafer from NanoLN (supplier), 600 nm LN, 4.7 um thermal
+      SiO2, 525 um high-resistivity (>10 kOhm cm) Si (p.2-3). Testbed for the low-frequency (1 mHz to 1 MHz) EO response,
+      read out at quadrature by tuning the laser wavelength (unbalanced arms), drive below 0.1 Vpi (p.3). Not entered (no
+      matching atlas parameter): EO response suppressed below roughly 100 Hz and enhanced by up to 2.5 dB in a broad band
+      near fe (p.4, Fig. 2(a)); EO effect decays over a few milliseconds (p.4); Arrhenius activation energy 0.48 eV of fe
+      (p.6, Fig. 3(b)); at 0.05 K a remaining transition near 3 Hz (p.6) and an optical-power-dependent cutoff (0.1 Hz at
+      -1 dBm on-chip, Fig. 3(c)); a photorefractive transmission window about 10 nm wide after 17 h at -11 dBm on-chip near
+      0.1 K, reversed by warming above 200 K (p.7-8, Fig. 3(d)). Vpi is used for normalization (measured at 200 kHz, Fig.
+      4) but no value is printed; electrode length not printed. Crystal axes from the Fig. 1(b) drawing: x normal to the film,
+      z across the electrode gaps, light along y; three electrodes with one arm in each gap; electrode type (lumped or traveling-wave)
+      not stated. Sibling devices (cladding windows etched with Ar or C3F8, uncladded unannealed, N2- and O2-annealed) report
+      only EO-response shapes and are not separate rows.'
+    why: 'p.3 Fig. 1(b): the top view and cross-section carry axis labels (x out of plane, z across the gaps), which fix an
+      x-cut film with light along y, so ''crystal cut not stated'' is not right; plus plain wording for ''no registry parameter''
+      in a note atlas users read'
+  cmp_lit_mashanovich2005_dgadc:
+    notes: 'Fab: ''our devices'' (p.4) with authors split over Surrey, Bari and Southampton (one also at Innos Ltd) and no
+      fabricating org named: fab empty. Wafer: Unibond four-inch SOI (supplier, name as printed). A fiber butt-couples to
+      the thick surface SiON waveguide; a first grating couples to the Si3N4 waveguide and a second to the thin Si waveguide
+      (p.3). Measured in the ''double'' configuration (input and output DGADC with an 800 um Si waveguide between them), normalized
+      to a straight surface SiON waveguide on the same chip (p.4-5). Family row: devices with different grating periods; 55
+      % is the best (Fig. 5). As fabricated the SiON was over-etched (total SiON + Si3N4 height 4.4 um instead of 6 um) and
+      the guides narrowed to 8-9 um (SEM, p.4). Not entered: typical sidelobe suppression 9-15 dB (theory about 14 dB, p.5;
+      no matching atlas parameter for this class); grating mark-to-space ratio 0.6-0.65 (p.5; whether it is mark over space
+      or over period is not stated); 93 % theoretical efficiency of the original design (cited analysis, p.3); expected 0.8
+      dB total loss and > 80 % per interface for a correctly fabricated device (projections, p.5); design refractive indices
+      of the layers (p.3).'
+    why: plain wording in a note atlas users read (p.5 sidelobe sentence unchanged)
+  cmp_lit_doerr2010a_si_waveguide:
+    notes: 'Fab: the acknowledgment thanks T. Y. Liow and G. Q. Lo of the Institute of Microelectronics ''for discussion and
+      fabrication'' (p.3): borderline fab kept (A*STAR IME); no named process. Chips made on a 200-mm SOI wafer (p.2). Part
+      of a monolithic PDM-DQPSK receiver PIC (4.2 mm x 2.0 mm, p.2). Waveguide width and etch not stated.'
+    why: 'plain wording: the note named a table column (''process_name'') and the registry; content unchanged (p.3 acknowledgment)'
+  cmp_lit_doerr2010a_to_phase_shifter:
+    notes: 'Fab: the acknowledgment thanks T. Y. Liow and G. Q. Lo of the Institute of Microelectronics ''for discussion and
+      fabrication'' (p.3): borderline fab kept (A*STAR IME); no named process. Chips made on a 200-mm SOI wafer (p.2). Part
+      of a monolithic PDM-DQPSK receiver PIC (4.2 mm x 2.0 mm, p.2). Phase shifters sit on all waveguide sections between
+      couplers of the polarization controller and on the long MZDI arms (p.2). Not entered: total average electrical power
+      of all thermo-optic phase shifters during automatic tracking about 200 mW (p.3; an aggregate over many devices); Fig.
+      7(a) heater powers during tracking.'
+    why: 'plain wording: the note named a table column (''process_name'') and the registry; content unchanged (p.3 acknowledgment)'
+  cmp_lit_doerr2010a_ge_pd:
+    notes: 'Fab: the acknowledgment thanks T. Y. Liow and G. Q. Lo of the Institute of Microelectronics ''for discussion and
+      fabrication'' (p.3): borderline fab kept (A*STAR IME); no named process. Chips made on a 200-mm SOI wafer (p.2). Part
+      of a monolithic PDM-DQPSK receiver PIC (4.2 mm x 2.0 mm, p.2). Ge printed as 8 um x 35 um x 800 nm, grown as in the
+      authors'' earlier paper (ref. 14); which of 8 and 35 um is the length is not stated. Pairs connected in series with
+      bias controls and on-chip capacitors; accessed with 50-ohm terminated coplanar probes (p.2). Not entered (receiver-level,
+      no matching atlas parameter): real-time 42.8 Gb/s PDM-DQPSK reception with required OSNR about 15.5 dB at 1e-3 BER (0.1
+      nm resolution), about 3.9 dB from the theoretical limit (p.2-3, Fig. 6); BER below 2e-3 during 27 min of automatic polarization
+      tracking at about 3 mrad/s (p.3, Fig. 7).'
+    why: 'plain wording: the note named a table column (''process_name'') and the registry; content unchanged (p.3 acknowledgment)'
+  cmp_lit_doerr2010a_mzdi:
+    notes: 'Fab: the acknowledgment thanks T. Y. Liow and G. Q. Lo of the Institute of Microelectronics ''for discussion and
+      fabrication'' (p.3): borderline fab kept (A*STAR IME); no named process. Chips made on a 200-mm SOI wafer (p.2). Part
+      of a monolithic PDM-DQPSK receiver PIC (4.2 mm x 2.0 mm, p.2). Two MZDIs, one per demultiplexed polarization; thermo-optic
+      phase shifter on the long arm (p.2). Hybrid loss and phase error not printed.'
+    why: 'plain wording: the note named a table column (''process_name'') and the registry; content unchanged (p.3 acknowledgment)'
+  cmp_lit_luo2012_tapered_mmi_rib_crossing:
+    process_name: commercial 130 nm CMOS manufacturing line
+    notes: 'Fab: ''fabricated it on commercial 200mm SOI wafers ... in a 130nm CMOS manufacturing line'' (p.2) with no foundry
+      named: fab empty, process as printed (p.1 and p.2 ''commercial 130nm CMOS manufacturing line''; the abstract says ''130nm
+      SOI CMOS process''). The acknowledgment thanks the Luxtera team for support on the tape-out and testing (p.3), not a
+      fabrication statement. Authors all at Oracle Labs. Measured in arrays of 11 and 25 crossings with vertical grating couplers
+      and a grating-coupler loop of the same propagation length as calibration (p.2-3, Fig. 3(a)). The dimensions of the best
+      measured design are not printed: the geometry rows give the optimized design window (baseline Wt 0.9 um, Lt 3 um, Wm
+      1.1 um, Lm 5 um, p.2).'
+    why: 'process name as printed: p.1 Sec. 1 and p.2 Sec. 2 print ''commercial 130nm CMOS manufacturing line''; the stored
+      string merged that with the abstract''s ''SOI CMOS process'' into wording the paper does not print'
+metrics:
+  cmp_lit_luo2012_tapered_mmi_rib_crossing-m6:
+    locator: p.2 Sec. 2
+    notes: Printed 'the width of bus waveguides was designed to be 390nm' (p.2). The Fig. 1(a) inset (mode-profile cross-section
+      of the bus waveguide) labels the rib top 330 nm; the paper does not explain the difference; the text value is kept as
+      the stated design.
+    why: 'p.2 Fig. 1(a) inset (page render) labels the bus rib 330 nm wide, 220 nm etch, 80 nm slab: the figure does not support
+      390 nm, so it is dropped from the locator and the conflict goes in notes'
+add_metrics:
+- metric_id: cmp_lit_holzgrafe2023_rib_waveguide-m5
+  component_id: cmp_lit_holzgrafe2023_rib_waveguide
+  parameter: slab_thickness_nm
+  value: 300
+  unit: nm
+  value_max: ''
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  method: ''
+  condition: ''
+  basis: derived
+  locator: p.2 Sec. 2
+  notes: 600 nm film minus 300 nm etch depth
+  why: 'p.2 Sec. 2 film 600 nm and etch 300 nm: the modulator row carries the slab, the waveguide row of the same cross-section
+    did not (stated geometry)'
+- metric_id: cmp_lit_holzgrafe2023_rib_waveguide-m6
+  component_id: cmp_lit_holzgrafe2023_rib_waveguide
+  parameter: box_thickness_um
+  value: 4.7
+  unit: um
+  value_max: ''
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  method: ''
+  condition: thermally grown SiO2 buried cladding of the purchased wafer
+  basis: design_target
+  locator: p.2 Sec. 2
+  notes: ''
+  why: 'p.2 Sec. 2 4.7 um buried SiO2: stated geometry missing on the waveguide row'
+- metric_id: cmp_lit_holzgrafe2023_rib_waveguide-m7
+  component_id: cmp_lit_holzgrafe2023_rib_waveguide
+  parameter: cladding_thickness_um
+  value: 1.2
+  unit: um
+  value_max: ''
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  method: ''
+  condition: PECVD SiO2 top cladding (fully cladded devices)
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: ''
+  why: 'p.3 Sec. 2 1.2 um PECVD cladding: stated geometry missing on the waveguide row (the row''s cladding column already
+    names it)'
+- metric_id: cmp_lit_holzgrafe2023_grating_coupler-m2
+  component_id: cmp_lit_holzgrafe2023_grating_coupler
+  parameter: core_thickness_nm
+  value: 600
+  unit: nm
+  value_max: ''
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  method: ''
+  condition: LN film of the purchased wafer
+  basis: design_target
+  locator: p.2 Sec. 2
+  notes: ''
+  why: 'p.2 Sec. 2 600 nm LN film: the coupler''s guiding-layer thickness, stated geometry missing on the coupler row'
+- metric_id: cmp_lit_holzgrafe2023_grating_coupler-m3
+  component_id: cmp_lit_holzgrafe2023_grating_coupler
+  parameter: box_thickness_um
+  value: 4.7
+  unit: um
+  value_max: ''
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: ''
+  wavelength_inferred: ''
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  method: ''
+  condition: thermally grown SiO2 buried cladding of the purchased wafer
+  basis: design_target
+  locator: p.2 Sec. 2
+  notes: ''
+  why: 'p.2 Sec. 2 4.7 um buried SiO2: stated geometry missing on the coupler row'
+add_attributes:
+- component_id: cmp_lit_holzgrafe2023_mzm_cladded
+  attribute: crystal_cut
+  value: x-cut
+  basis: extracted_from_figure
+  locator: p.3 Fig. 1(b)
+  notes: 'from the axis labels of the top view and cross-section: x normal to the film; not stated in the text'
+  why: 'p.3 Fig. 1(b) axes (x out of the plane in the top view, x up in the cross-section): x-cut film; a modulator attribute
+    the row lacked'
+- component_id: cmp_lit_holzgrafe2023_mzm_cladded
+  attribute: waveguide_orientation
+  value: y (light along crystal y, from the Fig. 1(b) axes)
+  basis: extracted_from_figure
+  locator: p.3 Fig. 1(b)
+  notes: 'axes in the drawing: x normal, z across the electrode gaps, arms along the remaining in-plane axis'
+  why: 'p.3 Fig. 1(b) top view: arms run perpendicular to z in the film plane of an x-cut film, so along y'
+- component_id: cmp_lit_holzgrafe2023_mzm_cladded
+  attribute: drive
+  value: push_pull
+  basis: derived
+  locator: p.3 Fig. 1(b)
+  notes: not stated in words; three electrodes with one arm in each gap (Fig. 1(b)), and the caption says the drive induces
+    a phase change in each arm
+  why: 'p.3 Fig. 1(b) and caption: one arm per electrode gap, phase change in each arm; same inference as merged rows with
+    a GSG layout and one arm per gap'

@@ -1,0 +1,68 @@
+# Audit patch lit_590 (fresh-context audit 2026-12-12, DevLog/audits/2026-12-12-lit_590-audit.md).
+# johnson2001a: 4 metrics ok; 1 component ok.
+# nagata2007: no rows (bulk free-space interferometer and setup equipment); confirmed.
+# masood2012: 21 metrics: 18 ok / 3 imprecise (Fig. 5 full-FSR powers: basis); 5 components: 4 ok / 1 imprecise (note); 1 miss added (half-wave voltage at 1 V).
+# Batch: 25 metrics: 22 ok / 3 imprecise / 0 wrong; 6 components: 5 ok / 1 imprecise; 1 miss added.
+# After the patch: 6 components, 26 metrics.
+components:
+  cmp_lit_masood2012_w_heater_offset0:
+    notes: 'Fab: complete fabrication took place at imec''s 200 mm CMOS pilot line, Leuven (p.2 Sec. III); the acknowledgment
+      also thanks imec''s 200 mm p-line for the processing (p.3). Front end with imec''s Silicon-Photonics Platform modules
+      (193 nm lithography, ICP-RIE); W heaters in a damascene module (Si3N4 etch stop, SiO2, SiC CMP stop, 248 nm lithography)
+      between the W contacts and a single Cu damascene metal layer (130 nm CMOS processes), SiC passivation; co-fabricated
+      with carrier-depletion modulators (p.1-p.2). Platform soi_strip: Fig. 1 labels the waveguide under the heater a strip
+      waveguide. Waveguide width and the vertical heater-to-waveguide spacing are not printed. Heater on one long side of
+      the racetrack add-drop ring (the racetrack ring is a separate resonator row), contacted at both ends by Cu lines to
+      probe pads. Heater length not printed. Characterized in voltage-driven mode through vertical grating fiber couplers,
+      drop port on a power meter, voltage stepped by 0.5 V (p.2 Sec. IV). Not entered: 2.4 mW per FSR of a trench-isolated
+      heater (cited, ref. 16); heater power at the 1 V operating point (not printed); Fig. 4 data points (shift in % of FSR
+      versus power).'
+    why: the 1 V operating point is now entered as a half-wave voltage row; the not-entered list keeps only the unprinted
+      heater power at 1 V
+metrics:
+  cmp_lit_masood2012_w_heater_offset1-m1:
+    basis: author_estimate
+    notes: 'Read off Fig. 5 at offset 1 um, reading uncertainty about +/- 1 mW (400 dpi render). Origin not stated: Fig. 5
+      plots the power for a full FSR shift, its offset-0 point (about 35.5 mW) is the printed 35.2 mW, which lies beyond the
+      Fig. 4 data (highest point about 56 % of the FSR at about 20 mW), and the paper does not say whether the offset values
+      were measured to a full FSR, extended from a partial shift or modelled.'
+    why: 'p.2 Fig. 5 and p.3 Sec. IV: the series plots the same full-FSR power as the offset-0 heater, whose 35.2 mW lies
+      past its own Fig. 4 data (fit through the points extended to 100 %); how the Fig. 5 values were obtained is not stated,
+      so the read value rests on an extrapolation or an unstated method; an estimate read off a plot stays an author estimate
+      with the reading uncertainty in notes'
+  cmp_lit_masood2012_w_heater_offset2-m1:
+    basis: author_estimate
+    notes: 'Read off Fig. 5 at offset 2 um, reading uncertainty about +/- 1 mW (400 dpi render). Origin not stated: Fig. 5
+      plots the power for a full FSR shift, its offset-0 point (about 35.5 mW) is the printed 35.2 mW, which lies beyond the
+      Fig. 4 data (highest point about 56 % of the FSR at about 20 mW), and the paper does not say whether the offset values
+      were measured to a full FSR, extended from a partial shift or modelled.'
+    why: 'p.2 Fig. 5 and p.3 Sec. IV: the series plots the same full-FSR power as the offset-0 heater, whose 35.2 mW lies
+      past its own Fig. 4 data (fit through the points extended to 100 %); how the Fig. 5 values were obtained is not stated,
+      so the read value rests on an extrapolation or an unstated method; an estimate read off a plot stays an author estimate
+      with the reading uncertainty in notes'
+  cmp_lit_masood2012_w_heater_offset3-m1:
+    basis: author_estimate
+    notes: 'Read off Fig. 5 at offset 3 um, reading uncertainty about +/- 1 mW (400 dpi render). Origin not stated: Fig. 5
+      plots the power for a full FSR shift, its offset-0 point (about 35.5 mW) is the printed 35.2 mW, which lies beyond the
+      Fig. 4 data (highest point about 56 % of the FSR at about 20 mW), and the paper does not say whether the offset values
+      were measured to a full FSR, extended from a partial shift or modelled.'
+    why: 'p.2 Fig. 5 and p.3 Sec. IV: the series plots the same full-FSR power as the offset-0 heater, whose 35.2 mW lies
+      past its own Fig. 4 data (fit through the points extended to 100 %); how the Fig. 5 values were obtained is not stated,
+      so the read value rests on an extrapolation or an unstated method; an estimate read off a plot stays an author estimate
+      with the reading uncertainty in notes'
+add_metrics:
+- metric_id: cmp_lit_masood2012_w_heater_offset0-m9
+  component_id: cmp_lit_masood2012_w_heater_offset0
+  parameter: v_pi_v
+  value: '1'
+  unit: V
+  qualifier: approx
+  condition: DC voltage-driven heater; resonance shifted by roughly 50 % of the FSR (pi round-trip phase) at 1 V
+  basis: derived
+  locator: p.3 Sec. IV; p.2 Sec. IV
+  notes: 'Printed: 1 V DC shifts the peak wavelength to roughly 50 % of the FSR (p.3); a 100 % FSR shift corresponds to a
+    2 pi phase shift (p.2), so about pi at 1 V. The paper does not name the heater; assigned to the on-top heater as the rise
+    and fall times.'
+  why: 'miss: p.3 states the 1 V DC shift as roughly 50 % of the FSR and p.2 equates 100 % of the FSR with 2 pi; a heater
+    half-wave voltage is a phase-shifter parameter (merged thermo-optic heater rows carry it)'
+  verified_on: '2026-12-12'
