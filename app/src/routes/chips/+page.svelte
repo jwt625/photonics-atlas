@@ -9,7 +9,7 @@
 	import DataTable from '../../lib/table/DataTable.svelte';
 	import type { Col } from '../../lib/table/filters';
 	import { chips } from '../../lib/chips/data';
-	import { GDSJAM_ORIGIN, citeHref, citeLabel, citeTip, countsTip, dieText, gdsjamUrl, provenanceTip, type Chip } from '../../lib/chips/chip';
+	import { GDSJAM_ORIGIN, citeHref, citeLabel, citeTip, dieText, gdsjamUrl, provenanceTip, rowTip, type Chip } from '../../lib/chips/chip';
 	import ZoomImage from '../../lib/chips/ZoomImage.svelte';
 
 	let id = $state('');
@@ -126,7 +126,7 @@
 	}
 
 	const columns: Col<Chip>[] = [
-		{ key: 'name', label: 'Chip', kind: 'text', w: 190, get: (c) => c.name },
+		{ key: 'name', label: 'Chip', kind: 'text', w: 190, get: (c) => c.name, cellTip: (c) => `${c.name}\n\n${rowTip(c)}` },
 		{ key: 'source', label: 'Source', kind: 'text', w: 160, tip: 'Paper the layout is backed by, or the picture it was rebuilt from', get: (c) => citeLabel(c), cellTip: (c) => citeTip(c) || undefined },
 		{ key: 'year', label: 'Year', kind: 'num', w: 64, right: true, tip: 'Publication year of the paper', get: (c) => c.citation?.year },
 		{ key: 'platform', label: 'Platform', kind: 'enum', w: 80, get: (c) => c.platform },
@@ -146,7 +146,7 @@
 <div class="page" class:closed={!listOpen} class:dragging bind:this={pageEl} style:--list-w="{listW}px">
 	{#if listOpen}
 		<div class="left">
-			<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} rowTip={countsTip} empty="No chip yet." />
+			<DataTable {columns} rows={chips} rowKey={(c) => c.slug} selected={sel?.slug ?? ''} onselect={select} {rowTip} empty="No chip yet." />
 		</div>
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div class="split" role="separator" aria-orientation="vertical" aria-label="Resize chip list" aria-valuenow={Math.round(listW)} tabindex="0" onpointerdown={dragStart} onkeydown={dragKey} ondblclick={toggleList} data-tip="Drag to resize the chip list; double click hides it"></div>

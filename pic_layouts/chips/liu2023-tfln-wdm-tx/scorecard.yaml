@@ -1,0 +1,29 @@
+# pic_layouts/chips/liu2023-tfln-wdm-tx/scorecard.yaml
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 4, note: "200 um scale bar: 0.956 um/px (0.941-0.970); stated 2.8 mm length agrees, extent assumed"}
+  placement:    {score: 3, note: "Bends and couplers on circle fits; filter grating and cavity starts from weak fits (up to +-20 um)"}
+  geometry:     {score: 4, note: "Mode mux, filter and cavity sizes stated; reflector period, grating coupler period, tapers assumed"}
+  optical:      {score: 5, note: "25 optical links end to end as in the paper's diagram; strict connectivity check clean"}
+  electrical:   {score: 4, note: "8 electrodes drawn as measured, 8 of 8 nets pass; corner chamfers withheld, 5 um gap from paper"}
+  completeness: {score: 5, note: "67 of 67 components drawn and matched exactly, none withheld"}
+  review:       {score: 3, note: "Fidelity and structure audits, all fixes made; not yet reviewed live; circular bends left as measured"}
+basis:
+  - "params.md: scale bar 209.29 px = 200 um, 0.9556 um/px; config interval 0.941-0.970 (chip.yaml scale_note)"
+  - "params.md Stated counts: footprint 0.3 x 2.8 mm2 [paper p.1, p.2, p.8] vs 2.81 x 0.29 mm on the picture, extent interpretation [assumed]"
+  - "DevLog-024 D1285: fidelity audit H1, 8 mode muxes and 4 MWGs 31-38 px (30-36 um) left of the measured L23 end"
+  - "DevLog-024 D1293: fix pass accepted; L23 ends measured, MWG start 23.4 um and FP start 7.5 um from envelope fits, weak signal (~11 counts); params.md 5 % residual bands 8-41.5 px (MWG), 2.5-14.5 px (FP)"
+  - "DevLog-024 TODO pilot 1: coordinator full-die overlay within ~1.5 px (before the fix pass)"
+  - "params.md: mode mux wa/wb/L/wg, MWG W/delta0/b/N/periods, FP N/Lwg/d/delta0 [paper p.4-5]; reflector period, W, apodization, duty [assumed]; GC period 0.75 um and fill 0.5 gdsfactory defaults [assumed]; taper lengths 10 um gdsfactory default [assumed]; duty 0.6 measured on SEM"
+  - "params.md tag counts: paper 43, measured 31, assumed 11, estimate 5, atlas 4; netlist.yaml: paper 95, measured 85, assumed 20 (no assumed tag on any connection)"
+  - "netlist.yaml connections: 25 optical (16 paper-tagged incl. 4 with measured straights, 5 measured routes: 4 through ports and the bus end), 8 electrical schematic-only with net:"
+  - ".scratch/run_checks_20261212-084837.log: CHECKS PASS, all classes 0 (wg, optical, metal, ports, bends, conn, nets, etch); conn missing/port/open/via/join 0; nets 8 of 8; WARNING keyhole on AU_MARK 81/0 gold_square"
+  - "outputs/lvs/report.md (published _layout_20261210 manifest, 83808 B): 67 exact / 0 alias / 0 geometry / 0 none, 0 withheld, 58 connections, stated counts 4/4/4/1 pass"
+  - "DevLog-024 D1284: structure audit (deterministic, 20+ extra negative variants caught; H1 circular bbox_px fixed in D1293)"
+  - "DevLog-024 D1296: chip rerun under the strict harness, 67 instances all exact; DevLog-029 progress 2026-12-12: HF outputs identical; DevLog-031 2026-12-13 regression CHECKS PASS"
+  - "DevLog-026 Findings and D1340: TFLN 14 bends drawn as measured circular arcs (R 91.9 um), left as is and flagged to the owner; no owner reply found"
+  - "params.md FP-cavity modulator: electrode chamfers withheld (not resolved, not dimensioned); picture gap 6.6 um not used, paper d 5 um; 8 small gold squares drawn as outlines, identity not stated"
+  - "No audit files in DevLog/audits for this chip; audits recorded only in DevLog-024 D1284, D1285; final pre-publish audit (D1297) listed under pilot 2 in the TODO"
+  - "owner 2026-12-10 session b53b4ea5: 'when done, release both of the two pilots onto gdsjam as well' (release instruction, not a review of this chip)"
+  - "coordinator calibration and fresh scorecard audit 2026-12-13, rulings in DevLog-032 D1481 and D1484"

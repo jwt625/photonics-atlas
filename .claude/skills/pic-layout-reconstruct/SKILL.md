@@ -29,6 +29,7 @@ findings; checks with `metal.floating_metal: info` for its 169 unlabelled metal 
 | `pic_layouts/chips/<slug>/chip.yaml` | atlas entry, fields in `pic_layouts/SCHEMA.md` | coordinator |
 | `pic_layouts/chips/<slug>/netlist.yaml` | blocks, instances, ports, connections, stated counts, nets (schema `pic-netlist/2`, reference in `harness/schematic.py`); repeated structures from a committed `netlist_gen.py` | netlist agent, then coordinator |
 | `pic_layouts/chips/<slug>/params.md` | parameter sheet: every value with its locator and tag | intake agent |
+| `pic_layouts/chips/<slug>/scorecard.yaml` | confidence scorecard, 7 aspects 1-5 with a one-line note (rubric `pic_layouts/SCORECARD.md`) | scoring agent, then coordinator |
 | `pic_layouts/chips/<slug>/config/*.yaml` | scale, layers, render, checks, lvs, lyp; `cells.yaml` (dimensions, um) and `placement.yaml` (anchors, image px) | one file (or top-level section) per agent |
 | `pic_layouts/chips/<slug>/cells/`, `blocks/`, `build.py` | unit cells, block cells, top assembly (`main()`, package-relative imports) | one module per agent |
 | `pic_layouts/chips/<slug>/negtests.py` | negative tests of the checks (`harness/negtest.py` cases) | structure agent |
@@ -237,6 +238,16 @@ The coordinator confirms each high finding itself before a fix wave, rules on th
 checks, LVS export and figures after the fixes. Expect findings: both Infinera audit rounds and both history-showcase
 pilots came back with real errors.
 
+### j2. Confidence scorecard
+After acceptance, score the chip against `pic_layouts/SCORECARD.md` from the record only (params.md, netlist tags,
+check / LVS results, audit reports, the owner's feedback in the DevLog and session logs; no new paper or picture reads,
+owner 2026-12-13). One fresh agent writes `scorecard.yaml` (notes: plain words, one line, about 100 characters; internal
+references only in `basis:`); the coordinator compares it with the other chips (the same situation gets the same level)
+and runs `uv run python -m pic_layouts.harness.scorecard check`. Rescore when the chip is rebuilt or the owner reviews
+it. Shown in the Chips list hover (chip-name cell and row) and in gdsjam's LVS "i" popover; the scorecard is not in
+the manifest and nothing goes to Hugging Face for it (owner 2026-12-13: "only gdsii and lyp goes into huggingface",
+with the LVS manifest).
+
 ### k. Publish and gdsjam examples PR
 Names: `<slug>_layout_<YYYYMMDD>.{gds,lvs.json,lyp}` (`lvs.yaml` `published_gds_name`, `lyp.yaml` `hf_name`; the
 manifest's `design.gdsFile` must name the GDS). A changed file set republished on a day already used carries a
@@ -259,6 +270,9 @@ and in EXAMPLES_README.md. Old LVS links without an example id open `infinera-pi
 owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
 Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
 new files. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
+Scorecards in gdsjam: regenerate `src/lib/examples/scorecards.ts` with `uv run python -m pic_layouts.harness.scorecard ts
+<gdsjam>/src/lib/examples/scorecards.ts` (keyed by `gdsjam_example_id`, biome-stable output) in the same PR; gdsjam finds
+the card by the loaded manifest's file name, so `?example=` and the Chips-tab `?url=&lvs=` loads both show it.
 
 ## Agent waves
 

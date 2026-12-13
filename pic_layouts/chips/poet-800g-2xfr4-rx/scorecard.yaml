@@ -1,0 +1,30 @@
+# pic_layouts/chips/poet-800g-2xfr4-rx/scorecard.yaml
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 4, note: "No scale bar; press die width 15 mm over 986.6 px gives 15.20 um/px (14.70-15.71); height agrees"}
+  placement:    {score: 3, note: "Lane fan moved onto measured tracks; others within 1-3 px (15-45 um); dummy output ends estimated"}
+  geometry:     {score: 3, note: "No dimension stated; mostly measured on the picture; waveguide, AWG arm count, coupler internals assumed"}
+  optical:      {score: 4, note: "Every lane joins coupler, AWG and photodiode; hidden photodiodes assumed at their lanes"}
+  electrical:   {score: 3, note: "8 output pairs and 8 photodiode-to-TIA pairs drawn; TIA pad-row and grey-pad traces withheld"}
+  completeness: {score: 3, note: "85 of 102 netlist components drawn (83 %); 17 withheld, 8 of them the hidden photodiodes"}
+  review:       {score: 4, note: "Two audits and a post-fix audit; reviewer's 4 reports fixed; open: overlaps at 1 pad, TIA-row traces"}
+basis:
+  - "params.md: Picture and scale table (15.20 um/px, range 14.70-15.71, height check 5.11 mm, aspect 2.94 vs 3.0); chip.yaml scale_note"
+  - "audits/2026-12-10-poet-800g-2xfr4-rx-fidelity-audit.md F2 (lane fan +30 to +33 px), F5 (band centre 5-6 px low), 'Correct, within 1-3 px'; scale 15000 / 986.6 confirmed"
+  - "DevLog-027 progress 2026-12-10 POET fix pass: lanes on measured tracks; F5 re-measure does not support the 5-6 px offset, left as built"
+  - "DevLog-027 progress 2026-12-11 PD-to-TIA pass: fresh-context audit, edges within 0.3 px, continuity and manifest pass (no report file)"
+  - "params.md Dimensions table: 'none stated; all [assumed] or [estimate]'; netlist.yaml source tags: 401 measured, 59 estimate, 51 assumed"
+  - "params.md Withheld table; netlist.yaml 17 withheld entries (pd1-pd8, rf_under_tia, rf_ground, pd_pairs_hidden, tia_row_traces, grey_row_traces, ...)"
+  - "outputs/lvs/report.md 2026-12-12: exact 85, none 17, total 102; strict 0 errors; stated counts 8 PD / 2 demux / 1 TIA pass; 41 nets"
+  - "DevLog-029 2026-12-12 live check: poet 85/102 components, 80/104 connections; published file _layout_20261212 (publish.json)"
+  - "DevLog-027 D1363, D1366, D1368, D1369; DevLog-029 D1405/D1406 and agent B fix pass (poet electrical ports e1-e4, intra-pair swap now caught)"
+  - "audits/2026-12-10-poet-800g-2xfr4-rx-structure-audit.md verdict: sound, not yet acceptable (S1-S3), fixed in DevLog-027 fix pass"
+  - "audits/2026-12-12-harness-conn-nets-etch-audit.md A3/A4 (poet pair swaps, withheld ends) fixed per DevLog-029 line 67"
+  - "DevLog-029 line 67 open for owner review: poet bottom-row pad over the demux2 extra-port route, 9 white squares over routes"
+  - "DevLog-027 learnings open: TIA top / bottom pad-row traces still withheld; open low: manifest edges under the dies duplicate per lane"
+  - "owner 2026-12-10 (DevLog-027): 'also alignment marks are missing' - fixed (two crosses on ALIGN layer)"
+  - "owner 2026-12-11 session 1f4a9cac: 'why are the hgh speed electrodes on the left edge of the POET chip missing??' / 'They are just 8 ch of GSG' - fixed (D1366)"
+  - "owner 2026-12-11 session 1f4a9cac: '1. differential. Darker region is metal ... 2. all look right to me.' - fixed (D1368)"
+  - "owner 2026-12-11 (DevLog-027): PD-to-TIA differential pairs missing, schematic must connect end to end - fixed in r2 (D1369)"
+  - "coordinator calibration and fresh scorecard audit 2026-12-13, rulings in DevLog-032 D1481 and D1484"

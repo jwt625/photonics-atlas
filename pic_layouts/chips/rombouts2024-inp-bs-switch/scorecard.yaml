@@ -1,0 +1,33 @@
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 3, note: "No scale bar; stated SOA lengths give 2.89 um/px (2.83-2.95); stated 2 x 4.6 mm die does not fit"}
+  placement:    {score: 3, note: "Pads, lanes, SOA ends within 0.3-2.5 px; one loop 35 px off, fixed; 17 MMI ends not resolved"}
+  geometry:     {score: 3, note: "Bend radius and 5 SOA lengths stated; 12 SOA lengths read off a plot; MMIs measured; width assumed"}
+  optical:      {score: 4, note: "All 16 paths and test loops connect; counts, 36 crossings match the paper; stubs, couplers withheld"}
+  electrical:   {score: 5, note: "17 of 17 SOA nets traced pad to electrode and drawn; net labels checked at both ends"}
+  completeness: {score: 4, note: "282 of 310 netlist components drawn (91 %); 28 edge couplers withheld"}
+  review:       {score: 3, note: "Fidelity and structure audits passed after a fix pass; no final audit; not reviewed live; die size open"}
+basis:
+  - "params.md Scale table: 2.89 um/px [2.83-2.95] from SOA bars (1 x 8 sum, i3o1 + i1o2), bend fit as check; stated die size 2.58 / 3.19 um/px, conflict"
+  - "audits/2026-12-10-rombouts2024-inp-bs-switch-fidelity-audit.md: scale confirmed 2.88-2.93; die size conflict stands (10 % anisotropy not testable)"
+  - "Scale scored 3: anchor 3 'stated device lengths only' holds literally; no scale bar, die size disagrees"
+  - "fidelity audit Placement: pads 1-2 px, lanes / MMIs / SOA ends 0.3-2.5 px; F1 mmi_loop2 +35 px; F4 boxes from anchors"
+  - "DevLog-027 progress 2026-12-10 fix pass: F1-F8 fixed, MMI box IoU 0.74-0.86 measured, SOAs 0.96-0.98; coordinator viewed region_mmi_loop2"
+  - "params.md Picture boxes: 17 MMIs with unresolved band ends, boxes = anchor + cell length; Withheld: facet waveguide at y 436.8 px not drawn"
+  - "params.md SOA lengths table: i3o1 600, i1o2 550 printed; 1 x 8 500/450/200 printed; 12 gate SOAs rank-matched to Fig. 10 axis (estimate)"
+  - "params.md Cells / Platform: MMI 237 um measured, width 35 um estimate, WG width 2 um assumed, crossing arms 20 um assumed"
+  - "netlist.yaml instance source tags (310): paper+measured 178, measured 78, paper only 28 (withheld ECs), paper+measured+estimate 17, measured+assumed 5, measured+estimate 4"
+  - "DevLog-027 stream L: 7/7 stated counts, LVS strict 0 errors; params.md Shuffle: 36 crossings, per-path counts match Fig. 11 loss bars (audit confirmed)"
+  - "DevLog-029 D1405: strict conn / nets classes, rombouts emits net: on 17 connections, 5 chips RUN PASS; DevLog-031 2026-12-13 regression: rombouts CHECKS PASS all classes 0"
+  - "DevLog-029 2026-12-12 live checks: rombouts2024 282/310 components, 316/344 connections (missing ones end at withheld edge couplers)"
+  - "params.md Metal: 17 nets, pad -> trace -> SOA electrode, pad map n1-n8 / s1-s9 traced on 2x-3x crops; substrate n-contact not drawn; tan segments drawn as traces (interpretation, audit F7)"
+  - "outputs/lvs/report.md (2026-12-12): 282 resolved of 310 ids, 28 withheld, 17 labels in 17 nets, 0 findings"
+  - "audits/2026-12-10-rombouts2024-inp-bs-switch-structure-audit.md: S1 high (fan / loop cells unchecked) fixed via harness D1364; S2 net-terminal gap closed in DevLog-029 D1405"
+  - "DevLog-027 D1365 fix pass: fidelity F1-F9 and structure S1, S3-S7; S3 schematic wires through block boxes left open (README Open items)"
+  - "README.md Open items: die size; 12 SOA lengths by rank match; WG / MMI / crossing geometry assumed; 17 MMI ends; schematic wires"
+  - "DevLog-027 2026-12-10: two hooked stubs near the 1 x 8 bottom pads visible but not drawn, not confirmed"
+  - "No final audit after the fix pass; no post-fix re-audit of placement"
+  - "owner 2026-12-11 session 1f4a9cac: 'Build the 1st one first. And also build another one from the existing queue.' (chip chosen from queue, no chip-specific feedback)"
+  - "owner 2026-12-11 session 1f4a9cac: '3. go together.' (release with POET); later live-page review was about the Chips tab panel and gdsjam card text, not this layout"
+  - "coordinator calibration and fresh scorecard audit 2026-12-13, rulings in DevLog-032 D1481 and D1484"

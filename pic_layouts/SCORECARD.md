@@ -1,0 +1,48 @@
+# Reconstruction confidence scorecard
+
+How far a reconstructed layout can be trusted, per aspect. One file per chip, `pic_layouts/chips/<slug>/scorecard.yaml`;
+shown in the Chips list hover (`scripts/build_pic_layouts.py`) and in the gdsjam LVS "i" popover (gdsjam
+`src/lib/examples/scorecards.ts`, written by `uv run python -m pic_layouts.harness.scorecard ts <path>`).
+
+Scores come from the reconstruction record: the chip's notes (`params.md`, netlist sources, check and LVS results), its
+audit reports, and the owner's review feedback. They are judgments against the anchors below, not measurements; each
+note says what the score rests on. Rescore when the chip is rebuilt or reviewed again.
+
+## Scale
+
+Every dimension is 1-5. A level applies when its anchor holds; between two anchors take the lower. Overall = mean of the
+seven, one decimal. A stated scale line counts only when what it measures is located on the picture (a stated length
+whose extent on the picture is assumed is a check, not a line). "Audits passed" means fidelity and structure audits
+whose high findings were fixed and the fixes checked (by a re-audit or the coordinator); level 5 also needs a final
+audit after the fixes. "Reviewed" means the layout author looked at the published chip and his reports were fixed.
+
+| Dimension | 5 | 4 | 3 | 2 | 1 |
+|---|---|---|---|---|---|
+| Scale | two or more independent stated lines (scale bar, stated die size, stated lengths or pitches) agree, interval 2 % or tighter | one stated line, interval 5 % or tighter, no stated value in conflict | a stated value conflicts with the scale used, or interval 5-10 % | assumed physical sizes only (pads, bond wires, typical waveguides), or interval 10-20 % | no scale evidence, or interval wider than 20 % |
+| Placement | every drawn feature sits on its measured anchor; overlays and audits found no offset above about one feature width | small offsets found and fixed; residual offsets below one feature width | some regions placed approximately (by symmetry or pitch) | regions placed where the picture does not resolve them | placement not checked against the picture |
+| Device geometry | the main devices' dimensions are stated by the source | most stated, the rest measured on the picture | mostly measured on the picture | many dimensions assumed (tool defaults, typical values) | mostly assumed |
+| Optical connectivity | every optical chain connects end to end and matches the stated topology; strict connectivity check clean; nothing on the optical path withheld | topology complete in the netlist and drawn chains continuous; a few links assumed with a stated reason, or end parts (facet couplers and their leads) withheld | some links assumed by symmetry or convention, or parts inside the chains withheld | topology partly unknown, or chains broken in the netlist | topology not established |
+| Electrical | every electrical I/O traced from device to pad and drawn | drawn, with a few short joints withheld | partly drawn; the rest withheld with specific reasons | mostly withheld, or represented in the netlist only | not represented |
+| Completeness | 98 % or more of the netlist components drawn (LVS match exact, alias or geometry; withheld and unmatched count as not drawn) | 90-98 % | 75-90 % | 50-75 % | under 50 % |
+| Review | fidelity, structure and final audits passed; owner reviewed, no open issue | audits passed; owner feedback addressed; minor open items | audits passed; not yet reviewed by the owner, or known open defects | partly audited | not audited |
+
+## File
+
+```yaml
+# pic_layouts/chips/<slug>/scorecard.yaml
+rubric: 1
+date: 2026-12-13            # date of scoring (ISO)
+scores:
+  scale:        {score: 4, note: one plain-word line, what the score rests on}
+  placement:    {score: 4, note: ...}
+  geometry:     {score: 4, note: ...}
+  optical:      {score: 5, note: ...}
+  electrical:   {score: 3, note: ...}
+  completeness: {score: 4, note: ...}
+  review:       {score: 4, note: ...}
+basis:                      # internal references (DevLogs, audits, session dates); not shipped
+  - ...
+```
+
+Notes are plain words, one line each (about 100 characters at most), no internal ids, decision ids or DevLog
+references; `basis` holds those.

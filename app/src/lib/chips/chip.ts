@@ -21,6 +21,14 @@ export interface Micrograph {
 	locator?: string;
 	rights?: string;
 }
+/** Reconstruction confidence scorecard (rubric: pic_layouts/SCORECARD.md); scores 1-5, overall = mean. */
+export interface Scorecard {
+	rubric: number;
+	rubric_url: string;
+	date: string;
+	overall: number;
+	items: { key: string; label: string; score: number; note: string }[];
+}
 export interface Chip {
 	slug: string;
 	name: string;
@@ -39,6 +47,7 @@ export interface Chip {
 	preview_px: [number, number];
 	micrograph?: Micrograph;
 	gdsjam_example_id?: string;
+	scorecard?: Scorecard;
 	date: string;
 	/** atlas components distilled from the same paper: link targets /components#<id> */
 	components?: { id: string; label: string }[];
@@ -80,4 +89,15 @@ export function provenanceTip(c: Chip): string {
 export function countsTip(c: Chip): string {
 	const n = c.counts ?? {};
 	return [n.cells !== undefined && `${n.cells} layout cells`, n.components !== undefined && `${n.components} components`, n.connections !== undefined && `${n.connections} connections`].filter(Boolean).join(', ');
+}
+
+/** Scorecard as hover text: overall, then one line per aspect. */
+export function scorecardTip(c: Chip): string {
+	const s = c.scorecard;
+	if (!s) return '';
+	return [`Confidence ${s.overall.toFixed(1)} / 5 (scored ${s.date})`, ...s.items.map((i) => `${i.label} ${i.score}/5: ${i.note}`)].join('\n');
+}
+/** Chip list row hover: counts, then the scorecard. */
+export function rowTip(c: Chip): string {
+	return [countsTip(c), scorecardTip(c)].filter(Boolean).join('\n\n');
 }

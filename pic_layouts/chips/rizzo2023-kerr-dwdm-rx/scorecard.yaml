@@ -1,0 +1,28 @@
+# pic_layouts/chips/rizzo2023-kerr-dwdm-rx/scorecard.yaml
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 5, note: "Stated 100 um pad pitch and 127 um coupler pitch agree: 1.594 um/px, range 1.590-1.598"}
+  placement:    {score: 3, note: "Pads, traces, stages and lanes within about 1-2 px; fine fill phase estimated outside two insets"}
+  geometry:     {score: 3, note: "Only the 480 nm waveguide stated; ring, detector, heaters measured on insets; gaps assumed"}
+  optical:      {score: 3, note: "32 of 32 lanes connect input to detector; the 3 de-interleaver rings inside the chain are withheld"}
+  electrical:   {score: 4, note: "Every pad traced: detectors, monitors, filter heaters (50 d.c., RF); 3 ring heaters withheld with rings"}
+  completeness: {score: 5, note: "409 of 415 components drawn exactly (98.6 %); 6 withheld: 3 de-interleaver rings, 3 logo art"}
+  review:       {score: 4, note: "Three audits, findings fixed; reviewer's inset and fill reports fixed; live chip not yet re-reviewed"}
+basis:
+  - "params.md 'Picture and scale' (pad pitch 1.5916-1.5948, coupler pitch 1.5933-1.5961 um/px); chip.yaml scale_note"
+  - "audits/2026-12-11-rizzo2023-kerr-dwdm-rx-fidelity-audit.md: scale confirmed (pad 1.5933, coupler 1.5949), 97.5 % of metal within 3 px"
+  - "audits/2026-12-11-rizzo2023-kerr-dwdm-rx-final-audit.md section 3: pad rows, RF pads, triangles, d.c. traces match to about a pixel; de-interleaver within 1-2 die px; M2 inset attribution fixed"
+  - "params.md Fill fine classes and Withheld: fine-fill phase fitted only at filter C1 and coupler-2 monitor, elsewhere anchored at picture origin (not resolved on the die); bank-B monitor placed by the same column"
+  - "params.md 'Not stated' line 39; Unit cells: filter gaps 0.25, RMZI couplers, tap gap/length, bend radius 5, edge coupler, heater contact stack, pad opening inset [assumed]; ring, detector, comb heater, splitter, monitor tree [measured: insets]"
+  - "netlist.yaml source tags: mostly [measured] or [paper]+[measured]; 16 [assumed] terminations; 3 rmzi_ring and 3 logo withheld entries"
+  - "DevLog-028 line 64 and final audit section 4: 32/32 lanes; strict LVS 0 errors; DevLog-029 D1405/D1406: conn and nets classes, rizzo 146 net: tags, ring_filter redrawn as two half rings"
+  - "DevLog-028 D1385 and params.md Open points: hooked loop read as bottom MZI arm, RMZI ring withheld, open question for the owner; group-to-bank order assumed from the picture"
+  - "params.md Pad allocation: 50 = 32 filter heaters + 2 returns + 6 RMZI heater pads + 2 + 8 monitor pads, traced pad to device; final audit section 4: both PD-to-RF-pad connections present, heater ends on pad and common return"
+  - "outputs/lvs/report.md (2026-12-12): 415 ids, 409 resolved, 6 withheld, 449 connections, 113 nets, strict 0 findings, 0 errors; DevLog-029 live check 409/415, 449/449"
+  - "audits: structure 2026-12-11 (no high), fidelity 2026-12-11 (F1 high fixed, D1382), final 2026-12-11 (H1, H2 high fixed 2026-12-12, coordinator-confirmed, no fresh re-audit after the fixes)"
+  - "owner 2026-12-12T06:48Z session 4a82a161: 'rizzo2023's ring and PD does not match what the inset has?' -> second fix pass, D1386"
+  - "owner 2026-12-12T07:03Z session 4a82a161: 'looks like there are three layers of dummies. You should implement at least two layers of them.' -> fill classes A, B, C drawn"
+  - "owner quotes recorded in DevLog-028 lines 123-136: 'also does not match monitor inset', 'Did you and the subagent not find the higher res inset???', 'the shape of the electrodes near the ring also looks totally different ... Are you blind.' -> fixed in second fix pass"
+  - "DevLog-028 TODO line 56: 'Owner review of the live chips' still open; DevLog-029 scope: de-interleaver ring withheld still an open owner decision"
+  - "coordinator calibration and fresh scorecard audit 2026-12-13, rulings in DevLog-032 D1481 and D1484"

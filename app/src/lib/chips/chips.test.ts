@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chips } from './data';
-import { gdsjamUrl, provenanceTip } from './chip';
+import { gdsjamUrl, provenanceTip, rowTip } from './chip';
 
 describe('chips data', () => {
 	it('has the published entries with their files and images', () => {
@@ -36,5 +36,25 @@ describe('gdsjam links', () => {
 		expect(t).toContain(c.rights);
 		expect(t).toContain(c.attribution);
 		expect(t).toContain(c.date);
+	});
+});
+
+describe('confidence scorecard', () => {
+	it('scores every chip on the seven aspects, overall = mean', () => {
+		for (const c of chips) {
+			const s = c.scorecard;
+			expect(s, c.slug).toBeTruthy();
+			if (!s) continue;
+			expect(s.items.map((i) => i.key)).toEqual(['scale', 'placement', 'geometry', 'optical', 'electrical', 'completeness', 'review']);
+			for (const i of s.items) expect(i.score >= 1 && i.score <= 5 && i.note.length > 0).toBe(true);
+			const mean = s.items.reduce((a, i) => a + i.score, 0) / s.items.length;
+			expect(s.overall).toBeCloseTo(Math.round(mean * 10) / 10, 5);
+		}
+	});
+	it('shows on the list row hover', () => {
+		const c = chips[0];
+		const t = rowTip(c);
+		expect(t).toContain(`Confidence ${c.scorecard?.overall.toFixed(1)} / 5`);
+		for (const i of c.scorecard?.items ?? []) expect(t).toContain(`${i.label} ${i.score}/5: ${i.note}`);
 	});
 });

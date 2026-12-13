@@ -1,0 +1,32 @@
+# pic_layouts/chips/murakowski2024-si-awg/scorecard.yaml
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 1, note: "No scale bar; 6.5 um/px from the 81 GHz FSR and an assumed group index, likely 4.8-8.9 um/px"}
+  placement:    {score: 3, note: "Discs, bands, output slab, 51 sites measured; input slab, bus tracks, band ends by symmetry or pitch"}
+  geometry:     {score: 2, note: "Disc sizes and output slab measured; width, bend radius, taper, input slab, group index assumed"}
+  optical:      {score: 4, note: "127 arms and 51 outputs connect end to end, strict checks clean; route track order assumed"}
+  electrical:   {score: 2, note: "Pictured die has no metal, doping or Ge; phase shifters and photodiodes in the netlist only"}
+  completeness: {score: 5, note: "439 of 441 components drawn (LVS exact); phase shifters and photodiodes withheld"}
+  review:       {score: 4, note: "Fidelity and final audits fixed; 6 reviewer reports addressed; open: spiral inner radius, row 11 gap, length"}
+basis:
+  - "chip.yaml scale_note: 6.25-7.44 um/px for ng 3.7-4.4, bounded by footprint < 2 cm2 and fingernail comparison, likely 4.8-8.9"
+  - "params.md Unstated values: ng 4.2 [assumed], width 0.5 um gdsfactory default, bend 6 um companion paper, taper 15 / 1.5 um, input slab = output slab, Rowland arc, output and bus pitch [assumed]"
+  - "params.md Measured: 127 discs in 11 rows, bands per line, star necks, output slab y 1650-1748 px, 51 sites largest residual 3.9 px, logos"
+  - "DevLog-024 D1291 fidelity audit: H1 output strip on die, H2 star couplers misplaced (IoU 0.05), H3 bus bands 3-5x too narrow, H4 tangent ports; all fixed in D1294"
+  - "DevLog-024 D1294 fix pass: die bottom 1955 px, measured output slab, per-row band pitch, row 11 re-placed; open: inner-radius sawtooth, line-11 left gap"
+  - "DevLog-024 D1288: structure audit stopped when the layout changed; D1292 plan names a final structure re-audit; D1297 final pre-publish audit fixes applied"
+  - "DevLog-025 D1317: fresh-context audit of the hierarchical schematic views, no contract violation; D1318 fixes verified"
+  - "DevLog-026 D1344-D1347: Euler corners, S-bend band steps, 18 um photodiode corners; r4 checks PASS, LVS exact 439; owner 'Great. release r4'"
+  - "outputs/lvs/report.md (2026-12-10): exact 439, none 2, total 441; strict rules 0 findings; stated counts 127 arms and 51 photodiodes pass"
+  - "netlist.yaml: 2 withheld entries (PIN phase shifters, photodiodes: not functional on this wafer, p.4); 254 arm routes tagged [assumed] track order"
+  - "DevLog-029 progress 2026-12-12: conn / nets / etch strict classes pass on 5 chips incl. murakowski2024; DevLog-031 2026-12-13 regression CHECKS PASS, all classes 0"
+  - "params.md Consistency: drawn total 9.379 m vs paper about 7 m, two paper values in tension (open)"
+  - "No audit report files for this chip in DevLog/audits; audits recorded in DevLog-024 / DevLog-025 only"
+  - "owner 2026-12-10 session b53b4ea5: 'array of modulator waveguides below the logos that seems missing, plus the input and output star couplers' (fixed, D1294)"
+  - "owner 2026-12-10 session b53b4ea5: 'pitch (separation) between the horizontal waveguides are also too small' (fixed, per-row band pitch, D1294)"
+  - "owner 2026-12-10 session b53b4ea5: 'no additional vertical connection from the horizontal waveguides to the spirals' (fixed, tangent ports, D1294)"
+  - "owner 2026-12-10 (DevLog-024 D1287): 'add the logos for the pilot 2 gds as well' (drawn, D1294 / D1296)"
+  - "owner 2026-12-10 session b53b4ea5: 'schematics of the AWG chip is horrible, aspect ratio too extreme' (hierarchical views, DevLog-025, released D1319)"
+  - "owner 2026-12-11 session b53b4ea5: 'sharp bends ... should be euler bends by default'; 'the whole offset should be an s bend ... PD corners still too sharp' (r4, D1346); 'Great. release r4'"
+  - "coordinator calibration and fresh scorecard audit 2026-12-13, rulings in DevLog-032 D1481 and D1484"

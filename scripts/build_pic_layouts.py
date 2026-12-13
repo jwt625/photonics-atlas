@@ -1,6 +1,7 @@
 """Build the Chips tab view (DevLog-024 stream A): app/static/data/pic_layouts.json.
 
-Reads every `pic_layouts/chips/*/chip.yaml` (schema: pic_layouts/SCHEMA.md), validates it, checks that its images exist
+Reads every `pic_layouts/chips/*/chip.yaml` (schema: pic_layouts/SCHEMA.md) and its `scorecard.yaml` if present (rubric:
+pic_layouts/SCORECARD.md; served without its internal `basis`), validates them, checks that its images exist
 in `app/static/pic_layouts/<slug>/` and that `paper_id` names a registered source, lists the atlas components distilled
 from that paper (for `/components#<component_id>` links) and writes one JSON for the app. Inputs are read only.
 
@@ -21,6 +22,9 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationError, fie
 
 from photonics_atlas.csvio import read_csv
 from photonics_atlas.paths import ROOT
+
+sys.path.insert(0, str(ROOT))
+from pic_layouts.harness import scorecard  # noqa: E402
 
 CHIPS = ROOT / "pic_layouts" / "chips"
 STATIC = ROOT / "app" / "static"
@@ -161,6 +165,9 @@ def to_view(chip: Chip) -> dict[str, Any]:
             d["micrograph"]["rights"] = d["micrograph"].pop("license")
     if chip.paper_id:
         d["components"] = paper_components(chip.paper_id)
+    sc = scorecard.load(CHIPS / chip.slug)
+    if sc is not None:
+        d["scorecard"] = scorecard.view(sc)
     return d
 
 
