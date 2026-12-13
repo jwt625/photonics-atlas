@@ -1,0 +1,95 @@
+# Picture anchors of Fig. 1(a) (img_p03_1.png), continuous coordinates (pixel i spans [i, i + 1]). Reader: plan.py.
+# FRAME: every x / y below is in ALIGNED px: the picture rotated by scale.yaml rotation_deg (0.47 deg CCW, PIL sign)
+# about its centre, i.e. chipcfg.Frame's rotated px, in which the die is axis-aligned. measure.py measures on that
+# aligned copy; plan.py maps aligned px to GDS um with x_um = x * s, y_um = (1156 - y) * s (the Frame formula after
+# its rotation) and converts back to raw image px through the Frame for every bbox_px it writes.
+# Arm index k = 0 (top row, longest arm) .. 34 (bottom row, shortest arm); the paper's arm number n = 35 - k
+# [paper: p.11 phase shift proportional to waveguide length, linearly increasing across the 35 waveguides; p.10 Fig.
+# 6(b) cross-talk relative to waveguide 18 negative for 1-17 and positive for 19-35, so 35 is the longest arm]
+# [measured: the top row has the widest switchbacks]; phase shifters 1-17 = rows 18-34, 18-35 = rows 0-17.
+date: 2026-12-13
+
+rows:                            # rib row (centre of the bright slab stripe) of arm k in the central column
+  y0_px: 204.919                 # [measured: measure.py column rows, x 530-590, rms 0.119 px]
+  pitch_px: 9.22861              # [measured]
+  n: 35                          # [paper: p.3 35 arrayed waveguides] [measured: 35 stripes]
+
+stairs:                          # outer edge of the pink switchback triangles (outer bend edge of arm k), read on
+                                 # the band above each rib row (the switchback stack of that arm)
+  left: [-0.0035, 6.060025, 291.804976]     # [measured: measure.py, quadratic in k (numpy order), 33 rows, rms 0.42 px]
+  right: [0.00084, -5.996313, 820.576111]   # [measured: measure.py, quadratic in k, 34 rows, rms 0.56 px]
+
+column_edges:                    # inner bends of all switchbacks (edge of the dark central column), per row:
+                                 # x = x0 + slope k [measured: measure.py half-intensity edges in the gaps below rows
+                                 # 1-32, linear fit]
+  left: {x0_px: 500.167, slope_px: -0.01665}     # [measured: rms 0.05 px]
+  right: {x0_px: 612.439, slope_px: -0.01335}    # [measured: rms 0.28 px, rows 15 and 21 excluded]
+
+ps_steps:                        # phase-shifter step per row: the row stripe is bright (metal) to the right (top group)
+                                 # or to the left (bottom group) of it [measured: measure.py ps_steps: rows 0-17 step
+                                 # up, rows 18-34 step down, so the row metal runs east in rows 0-17 and west in rows
+                                 # 18-34]; read as the end of the phase-shifter metal: bottom group (inset (b)
+                                 # orientation, leads south) its east end, top group (mirrored, leads north) its west end
+  top: {x0_px: 597.44, slope_px: -5.4941, rows: [0, 17]}      # [measured: measure.py rows 2-17, rms 1.17 px]
+  bottom: {x0_px: 598.90, slope_px: -5.5964, rows: [18, 34]}  # [measured: rows 19-33, rms 0.52 px] x = x0 + slope (k - 18)
+  # Row 17 (phase shifter 18): its doped section would start 1.08 px inside the left slab taper (the taper is 121 um,
+  # 5.4 px, from the column edge); plan.py shifts it east by that amount (reported as the clamp) [assumed: the doped
+  # strips lie on the full slab; the measured step is within 1.2 px, the step-fit rms]
+
+lanes:                           # vertical lane bundles along the die edges, read as faint bands next to the die edges
+  input_x_px: 285.4              # [measured: measure.py lane band, centre x 285.1-285.8 px over y 232-510, FWHM 5 px]
+  output_x_px: 827.1             # [measured: measure.py lane band, centre x 826.6-827.5 px over y 232-510, FWHM 6-8 px]
+
+pads:                            # pad centres [measured: measure.py pad rows, 20 + 20 at 13.6 px pitch]
+  top_x_px: [408.4, 423.2, 436.3, 450.2, 463.6, 477.4, 491.1, 504.7, 518.2, 531.6, 545.6, 558.6, 572.6, 585.9, 600.1,
+             613.3, 626.8, 640.8, 654.3, 668.2]
+  bottom_x_px: [440.6, 453.9, 467.7, 481.2, 494.5, 508.5, 521.6, 535.4, 549.1, 561.7, 577.4, 589.6, 603.4, 616.7, 630.5,
+                643.5, 659.6, 671.6, 685.5, 699.0]
+  # pad -> net, in pad order (null: no net). [measured: risers (pad-width leads) under top pads 2-20 and bottom pads
+  # 1-18; the four wedges span top pads 2-11 (left) and 12-20 (right), bottom pads 1-8 (left) and 9-18 (right); the
+  # apex notches lie under top pad 12 and bottom pad 9] [assumed: the right wedges carry the right group (rows 0-17:
+  # 18 signals and their common ground), the left wedges the left group (rows 18-34: 17 signals and their ground);
+  # only the split with both apex pads on the right wedges gives each group its count; the outermost pad of the top-
+  # right and bottom-left wedges is the ground; lines are order-preserving and non-crossing, so the rows nearest a
+  # wedge reach its apex-side pads]
+  top_map: [null, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 0, 1, 2, 3, 4, 5, 6, 7, gnd_hi]
+  bottom_map: [gnd_lo, 28, 29, 30, 31, 32, 33, 34, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, null, null]
+  riser_half_width_px: 3.3       # [measured: fine stripes in pairs at pad centre +-3.3 px between the pads and the
+                                 # wedges, FFT period 6.6-6.9 px: the two edges of a pad-width lead]
+
+wedges:                          # the four bright metal wedges between the column and the pad rows: lines y = c0 + c1 x
+  # Top wedges: base on rib row 0, apex towards the top pads; bottom wedges: base on rib row 34, apex towards the bottom
+  # pads. outer = pad-side edge, inner = edge of the dark triangle between the two wedges of a pad row; tip_x = the
+  # wedge tip at the apex notch [measured: 12x crops of the aligned copy].
+  top_left:     {outer: [268.795, -0.14463], inner: [353.098, -0.29265], tip_x_px: 555.5, tail_x_px: 423.2, base_y_px: 206.5}    # [measured: measure.py wedge edges, rms 0.46 / 0.25 px; base: lower half-intensity edge on 3-px green column profiles at x 440-508 px, median 206.5, range 205.6-206.7 px, 18 columns]
+  top_right:    {outer: [105.853, 0.14860], inner: [2.657, 0.33539], tip_x_px: 561.5, tail_x_px: 667.0}       # [measured: rms 0.46 / 0.52 px]
+  bottom_left:  {outer: [452.726, 0.15061], inner: [332.161, 0.36743], tip_x_px: 545.5, tail_x_px: 440.0}     # [measured: rms 0.39 / 0.34 px]
+  bottom_right: {outer: [612.86, -0.14353], inner: [732.33, -0.35880], tip_x_px: 555.0, tail_x_px: 671.6}     # [measured: base vertices (597, 517) and (663, 517) raw px on 9x raw crops, aligned (596.5, 518.3) and (662.5, 517.8); tip (555.0, 533.2) on the 12x aligned crop; lines through these points: the callout lines of insets (c) and (d) cross this wedge, so no edge fit]
+  tail_um: 40.0                  # Tails: the outer ends of all four wedges are bands along the base, 3-4 px thick at half
+                                 # intensity, not sharp vertices [measured: column profiles: top-left y 203-206 px from x
+                                 # 430 to 450 px, top-right y 201-204 px to x 663-666 px, bottom-left y 518-521 px from x
+                                 # 441 px, bottom-right y 518-521 px to x 660-663 px]; drawn 40 um thick [assumed: within
+                                 # the band] where the edge line is lower. Tail ends tail_x_px: top-right 667 and
+                                 # bottom-left 440 px [measured: where the band fades]; top-left 423.2 and bottom-right
+                                 # 671.6 px [assumed: the band fades at x 430 and 662 px, short of the centres of top pad
+                                 # 2 and bottom pad 18, whose risers are drawn to it because the pad count needs both]
+  # Bases [measured: half-intensity edges on 3-px green column profiles (median, range): lower edge of the top wedges
+  # 206.5 (205.6-206.7, left) and 204.6 (204.4-204.9, right) px, upper edge of the bottom wedges 518.5 (517.8-519.0,
+  # left) and 518.8 (517.8-520.7, right) px, against rib rows 0 and 34 at 204.9 and 518.7 px]. The top-left base is
+  # drawn on its measured edge (base_y_px, 1.6 px south of row 0; the wedge lies over the left switchbacks of rows 0
+  # and 1, and row 0's metal runs east, away from it); the other three are drawn 21 um outside rows 0 and 34
+  # (cells.yaml trace base_offset_um), 0.6-1.2 px from their measured edges, which keeps them clear of the runs of
+  # rows 0 and 34 (the leads of those rows end 2 um before the base, cells.yaml wedge_clear_um). The inner and
+  # outer edge lines above give the inner corner K and the outer vertex O on each base.
+
+bundles:                         # neck positions of the wedge sectors on the wedge bases [assumed]. The paths from the
+                                 # row runs at the column edges to the wedges are withheld: the picture shows no metal
+                                 # inside the column (x 504-612 raw px), none in the dark triangles, and the column
+                                 # rims do not read as metal; inset (d) shows no metal within about 125 um inside and
+                                 # 300 um outside the right column edge beside row 34
+  inset_um: 30.0                 # [assumed] first sector neck 30 um plus one pitch from the column edge
+  pitch_um: 6.5                  # [assumed] neck pitch along the base (4 um necks, 2.5 um apart)
+
+star_out:                        # output star coupler
+  y_px: 521.44                   # [measured: centre of the callout circle (c) at (824.5, 522) raw px, aligned] the
+                                 # free-propagation region is centred here; x on the output lane band

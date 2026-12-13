@@ -1,0 +1,51 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 2(a) of Chen et al., Opt. Express 20(17), 18977 (2012), p.4: photograph of the entire 8 x 8 switch
+# chip. references/fig2a.png is the embedded image img_p04_1.png (2546 x 2585 px), used whole.
+# GDS um: x_um = x_px * s, y_um = (2585 - y_px) * s.
+# Fig. 2(a) carries no scale bar (pdfscale found vector bars only over panels b, e and f); every line below is on the
+# raster.
+um_per_px: 3.1225                  # [estimate: 3.118-3.127] central value of the intersected evidence intervals
+um_per_px_range: [3.118, 3.127]    # [estimate] likely range
+method: >-
+  Primary line: the 60 visible vertical waveguides of the crossover network (the other 4 run under the right metal
+  wedge) sit 25.6206 px apart (least-squares line fit x = 785.94 + 25.6206 j, rms 1.0 px over 60 lines) and the paper
+  states an 80 um waveguide pitch in the network (p.5), giving 3.1225 um/px; with +-0.05 px of fitted pitch and
+  +-0.1 % of drawn pitch the interval is 3.118-3.127. The 64 network rows (fixed-pitch fit, row 1 at y 193.9 px) and
+  the input-unit pitch on the left loops (204.7 px = 8 rows = 640 um, 3.127 um/px) agree. The stated 8 mm x 8 mm die
+  (p.1) gives 3.142 (width, 2546 px) and 3.095 (height, 2585 px): the picture edges are not crisp die edges, so this
+  is a consistency check only.
+date: 2026-12-12
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: network_vertical_pitch
+    strength: strong
+    px: 25.6206                    # [measured: least-squares pitch of the 60 visible network verticals at y 1840-1900 px, rms 1.0 px]
+    physical_um: 80                # [paper: p.5 Sec. 3.2, waveguide pitch 80 um]
+    implied_um_per_px: [3.118, 3.1225, 3.127]
+  - id: input_unit_pitch
+    strength: medium
+    px: 204.7                      # [measured: pitch of the left loop rows of the eight input units, 1x8 units of 8 outputs at 80 um]
+    physical_um: 640               # [paper: p.5 80 um pitch] x 8 outputs per 1x8 unit [paper: p.2 Sec. 2]
+    implied_um_per_px: [3.11, 3.127, 3.14]
+  - id: die_width_8mm
+    strength: weak
+    px: 2546                       # [measured: full picture width; the die edges are not crisp]
+    physical_um: 8000              # [paper: p.1 abstract, footprint 8 mm x 8 mm]
+    implied_um_per_px: [3.10, 3.142, 3.18]
+  - id: die_height_8mm
+    strength: weak
+    px: 2585                       # [measured: full picture height; the die edges are not crisp]
+    physical_um: 8000              # [paper: p.1 abstract, footprint 8 mm x 8 mm]
+    implied_um_per_px: [3.06, 3.095, 3.13]
+
+image_px:
+  width: 2546                      # [measured]
+  height: 2585                     # [measured]
+die_px: whole_image                # [measured] the photograph is cropped to the die (8 mm x 8 mm, p.1)
+rotation_deg: 0                    # [measured] no single rotation fits: the long network verticals lean 0.21 deg (x +4 px
+                                   # from y 450 to 1600 px on seven lines), the top pad rows step down 8-11 px between
+                                   # x 300 and 1500 px and are flat beyond, the right pad column steps 16 px near y 1400;
+                                   # the photograph is not one rigid frame (stitched or distorted), so no rotation is
+                                   # applied and residual placement offsets of up to about 10 px (30 um) remain
+image:
+  path: references/fig2a.png

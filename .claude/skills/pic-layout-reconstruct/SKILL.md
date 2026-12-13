@@ -180,7 +180,7 @@ its ports through the drawn core, each `via` lies on its own connection, devices
 alike; `conn.kinds` rules, built-in for crossings, on every member), `nets` (each `net:` on its ends' metal) and
 `etch` (etch layers over the core only inside `etch.overlap_allow` cells; every layers.yaml entry has a `role`, and a
 non-etch layer over the core an `over_core:` reason) must report 0; a keyhole on the core fails, elsewhere it warns:
-draw such a shape as separate polygons. `checks --selftest` (105 cases, about 5 s) must pass
+draw such a shape as separate polygons. `checks --selftest` (109 cases, about 5 s) must pass
 after any harness
 change. A new failure class found by an audit gets a negative self-test case first, then the fix.
 Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip (conn, nets and etch about 5 s of it; about
@@ -266,7 +266,7 @@ Size the waves by what the picture resolves, not by chip complexity alone. Concu
 
 | Picture | Typical | Waves |
 |---|---|---|
-| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits |
+| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits; gehl2017 (35-arm AWG, packaged die under red light, about 22 um/px) 1 session + 4 fix rounds + 3 audits (the metal was misread twice: guessed routes through the column, then assumed column-edge paths an inset contradicted; resolved by withholding them); chen2012a (3844 instances, 3.1 um/px) 1 session + 1 fix pass + 3 audits (assumed 2 um wires where the picture resolves 28 um leads) |
 | Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry |
 | Die micrograph above 10k px, under 1 um/px | Infinera class | 5 waves: scale + catalog; unit cells by family; blocks; chip + routing + metal by region + fill; two audit rounds with fix waves. About 45 runs |
 
@@ -301,6 +301,15 @@ relevant `params.md` rows, the commands to verify, and the rule to stop at the p
 - A box on the picture (map registry, annotation box) is not a measurement; die box and anchors come from scale.yaml
   and measured edges.
 - Silent fallbacks (missing config read as a default, a failed module skipped in the build) hide errors: raise.
+- Metal routes the picture does not show (pad to device lead, common grounds): draw the measured ends (pads, risers,
+  fans, device leads to where an inset shows them), withhold the path as a line instance between them with the same
+  `net:` on each connection; the metal check reads the drawn ends as one node (no split, no OPEN) and the nets check
+  still checks each end's label. Never draw an `[assumed]` path that an inset or the die contradicts, and never add
+  an assumed metal level to make it fit (gehl2017, 2026-12-13).
+- An `[assumed]` value the picture resolves is a defect: measure line and lead widths on enhanced crops before
+  assuming them (chen2012a pad leads 28 um, drawn 2 um at first).
+- Placement coordinates off the 1 nm grid leave 1-2 nm core gaps at seams that every check class passes: snap at the
+  source and merge the whole core layer to count pieces before calling routing done.
 - Page renders vs embedded images: measure on the embedded full-resolution image; page renders resample.
 - Annotation overlays on paper figures (white block boxes, labels, arrows) are not chip features.
 - Render pitfalls: a slab drawn above grating teeth hides them; an upscaled native render cannot show sub-pixel

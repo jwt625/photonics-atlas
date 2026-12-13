@@ -1,0 +1,58 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-13
+containers: '^(chen2012a_si_8x8_switch|inputs|in[1-8]|network|out[1-8]|outputs|metal_in|metal_out)$'
+bends:
+  min_radius_um: 9.0               # [measured: Fig. 2(e), the joint bend footprint 12.8 um is a 90 deg Euler bend (p 0.5) of minimum radius 9.0 um]
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:
+    # every waveguide cell: unit hairpins and S-bends, the network ridge segments and joints, the input and output
+    # routes, and the two guides of the 1x2 switch cell (four Euler S-bends each)
+    cells: '^(wg_|mzi_1x2)'
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over the smoothing window at 9 um is under 3 %
+metal:
+  min_spacing_um: 1.5              # [assumed] the bus lanes are 2 um wires at 3.85 um pitch (1.85 um gaps)
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+etch:
+  sliver_um: 0.01                  # [assumed]
+  overlap_allow: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^(in|out)[1-8]/(in|out)[1-8]_m(4\.o1|3\.o3|5\.o4|1\.o1|2\.o2|6\.o1|7\.o2)$'
+      reason: >-
+        [paper: p.2-4, Fig. 1 and 2(b)] the fourth port of each 2x2 MZI is unused in a 1x2 (or 2x1) switch cell: the
+        stage-1 cell is fed at one west port, the stage-2 cells pass light east to west from one east port, the
+        stage-3 cells take one west port; 7 per unit, 112 on the chip [measured: Fig. 2(b) the unused fork branches]
+  electrical_open_allow: []
+  port_groups:
+    - cell: '^mzi_1x2'
+      groups: [[o2, o3], [o1, o4]]
+      separate: true
+      reason: >-
+        [paper: p.4 two adiabatic 50/50 splitters] each guide of the coupled sections is its own core piece (light
+        crosses the gap evanescently): west-top -> upper arm -> east-top, west-bottom -> lower arm -> east-bottom
+    - cell: '^taper_ridge_rib'
+      groups: [[o1, o2]]
+      separate: false
+      reason: "[paper: p.5 Fig. 3(c)] one tapered core from the rib to the ridge"
+    - cell: '^crossing_ridge'
+      groups: [[o1, o2, o3, o4]]
+      separate: false
+      reason: "[paper: p.5 Fig. 3(a)] one crossing of two ridges"
+conn:
+  kinds:
+    - category: mzi
+      groups: [[o2, o3], [o1, o4]]
+      free_pieces: 0
+      reason: >-
+        [paper: p.4 symmetric MZI with two adiabatic 50/50 splitters] two separate guides through both coupled sections
+    - category: taper
+      groups: [[o1, o2]]
+      free_pieces: 0
+      reason: "[paper: p.5 Fig. 3(c) exponential ridge-rib transition] one core piece"

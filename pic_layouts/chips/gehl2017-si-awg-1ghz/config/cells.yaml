@@ -1,0 +1,107 @@
+# Cell dimensions (um). Reader: cells/*.py and plan.py. Every value tagged; params.md lists the locators.
+# Insets of Fig. 1 (p.3): (b) phase shifter 0.1796 um/px (10 um bar = 55.7 px), (c) star coupler 1.0417 um/px (50 um
+# bar = 48 px), (d) shortest switchback 0.7042 um/px (50 um bar = 71 px), (e) bend detail 0.1695 um/px (10 um bar =
+# 59 px).
+date: 2026-12-13
+
+waveguide:
+  width_um: 1.0                  # [paper: p.4 straight sections are a fully etched ridge 1 um wide]
+  bend_width_um: 0.4             # [paper: p.4 at each 180 deg bend the waveguide tapers to 400 nm]
+  min_radius_um: 20.0            # [assumed] floor of every route corner (lanes, runs, fans, I/O guides): 3.3x the
+                                 # 6 um switchback bends [paper: p.4], which are the only tighter bends
+  route_radius_um: 20.0          # [assumed] corners where a lane turns into its run
+  lane_pitch_um: 4.7             # [measured: inset (c) the 35-guide array fan is about 160 um wide where it turns
+                                 # parallel] [assumed: the lanes along the die edges keep that pitch]; the input and
+                                 # output bundles are centred on the bands of placement.yaml lanes
+
+switchback:
+  radius_um: 6.0                 # [paper: p.4 bend radius of only 6 um; Fig. 1(e) p.3] [measured: inset (e) bend outer-to-outer 12.46 um,
+                                 # pass pitch 12.06 um; inset (d) 17 passes at 17.4 inset px] circular 180 deg turns
+  turns: 16                      # [paper: p.3 caption (d) 16 bends; p.4 two sets of switchbacks each with 16 turns]
+  taper_um: 30.0                 # [measured: inset (e) 0.4 -> 1 um width transition, contrast plateau 29-39 um from
+                                 # the bend apex] linear taper on each side of a bend
+  step_deg: 1.5                  # [assumed] arc sampling (chord sagitta 0.5 nm at 6.2 um; under 4096 vertices per switchback)
+
+rib:
+  core_width_um: 1.0             # [assumed] rib width not stated; equal to the strip width (no width step on inset (d))
+  slab_width_um: 14.4            # [measured: inset (b) pale slab band 80 px at 0.1796 um/px]
+  taper_um: 121.0                # [measured: inset (d) slab taper from its tip at the switchback inner bend to the
+                                 # inset edge, at least 121 um; drawn as exactly that]
+
+phase_shifter:                   # [measured: inset (b) at 0.1796 um/px], local frame: x along the waveguide from the
+                                 # left contact centre, y up from the core centre (inset orientation: leads south)
+  extent_um: [-2.0, 41.0]        # [assumed] optical extent of the cell: the doped section (the leads and the return
+                                 # trace reach past it over the rib, -6.85 .. 57.0 um)
+  heater_gap_um: 1.8             # [paper: p.4 doped regions 1.8 um from the waveguide centre on either side]
+  heater_outer_um: 7.2           # [measured: inset (b) slab band edge] doped strips extend to the slab edge
+  heater_x_um: [-1.25, 40.25]    # [assumed] doped strips span both contact columns
+  contact_x_um: 0.0              # [measured: inset (b) left contact column centre, x origin]
+  bridge_x_um: 38.8              # [measured: inset (b) right contact column centre 216 px from the left one]
+  contact_w_um: 2.5              # [measured: inset (b) left contact metal 14 px]
+  bridge_w_um: 2.9               # [measured: inset (b) right contact metal 16 px]
+  contact_y_um: [1.1, 7.5]       # [measured: inset (b) upper-left contact metal; the lower one mirrored -7.2 .. -1.4]
+  contact_lo_y_um: [-7.2, -1.4]  # [measured: inset (b)]
+  bridge_y_um: [-9.9, 9.2]       # [measured: inset (b) right contact metal spans both doped strips]
+  via_w_um: 1.0                  # [assumed] contact slot width inside the contact metal
+  via_y_um: [2.3, 6.7]           # [assumed] contact slots inside the doped strip (dark slots on inset (b))
+  u_top_y_um: 13.9               # [measured: inset (b) copper band of the U-shaped return trace y 118-131 px, centre
+                                 # 77.5 px above the core line at y 202.5 px]
+  u_width_um: 2.25               # [measured: inset (b) 12.5 px]
+  u_right_x_um: 50.0             # [measured: inset (b) right leg copper x 1441-1452 px, centre 1447 px; left leg
+                                 # 1164-1175 px sits on the contact column]
+  lead_width_um: 12.6            # [measured: inset (b) leads 12.6-13.0 um wide]
+  lead_left_x_um: -0.55          # [measured: inset (b) left lead centre (x 1129.5-1202 px)]
+  lead_right_x_um: 50.7          # [measured: inset (b) right lead centre (x 1417-1487 px)]
+  lead_top_um: -8.8              # [measured: inset (b) top of the leads 8.8-9.2 um below the core]
+  neck_x_um: [-0.8, 1.4]         # [measured: inset (b) neck from the left lead to the lower-left contact]
+  port_y_um: -33.0               # [measured: inset (b) both leads run south at full width to the lower inset edge, 33 um
+                                 # below the core, and on past it] lead ends and the cell's electrical ports
+  inset_window_x_um: [-13.8, 61.3]  # [measured: inset (b) panel edges, figure x 1092 and 1510 px about the left
+                                 # contact column at 1168.8 px, 0.1796 um/px]; the inset shows no metal beside the cell
+  run_clear_um: 2.0              # [assumed] the row runs start this far outside the inset (b) window (the 2 um metal
+                                 # spacing floor of checks.yaml)
+  wedge_clear_um: 2.0            # [assumed: leads end before the wedge base, which is drawn 21 um outside the row
+                                 # (trace base_offset_um; the measured base edges lie within 0.3 px of rows 0 and 34,
+                                 # placement.yaml); inset (b) shows a lead length the wedge leaves no room for at these
+                                 # rows] the leads of rows 0 and 34 end this far (the 2 um metal spacing floor) before
+                                 # the wedge base: 19 um from the core
+
+star:                            # [measured: inset (c) at 1.0417 um/px] Rowland geometry [assumed]
+  n_array: 35                    # [paper: p.3 35 output waveguides]
+  n_io: 11                       # [paper: p.3 eleven input waveguides]
+  slab_length_um: 182.0          # [measured: inset (c) free-propagation region 175 px between the two apertures]
+  array_pitch_um: 2.5            # [measured: inset (c) 35 ports over 87.5 um]
+  io_pitch_um: 3.1               # [measured: inset (c) 11 ports over 34.4 um]
+  taper_length_um: 50.0          # [measured: inset (c) bright merged taper band about 50 um]
+  taper_width_um: 2.0            # [assumed] taper width at the slab (under the 2.5 um array pitch)
+  fan_radial_um: 25.0            # [measured: inset (c) the array guides stay radial for about 75 um above the slab
+                                 # face: the 50 um taper and 25 um more]
+  fan_vertical_um: 127.0         # [measured: inset (c) the fan has flared to its full width (about 160 um) and turns
+                                 # parallel about 127 um above the slab face]
+  fan_radius_um: 80.0            # [assumed] Euler bends of the flare (inset (c) shows smooth curves, no kinks)
+  io_out_pitch_um: 6.4           # [measured: inset (c) the eleven I/O guides span 63-66 um where they run parallel]
+  io_parallel_um: 126.0          # [measured: inset (c) the I/O guides diverge from the 30.5 um aperture and run
+                                 # parallel from about 100-126 um below it]
+  io_radius_um: 40.0             # [assumed] Euler bends of the I/O guides
+  io_tail_um: 20.0               # [assumed] parallel stub after the last bend; the I/O routes to the facets are withheld
+
+pad:                             # [measured: die picture, pad rows at 13.6 px pitch]
+  width_px: 8.0                  # [measured: pad width on 7x crops]
+  top_y_px: [176.84, 186.86]     # [measured: measure.py pad rows, half-intensity edges, aligned px]
+  bottom_y_px: [536.21, 545.98]  # [measured: measure.py pad rows, aligned px]
+  open_inset_um: 10.0            # [assumed] pad opening inset from the pad metal edge
+
+trace:                           # d.c. wiring: row runs from beyond the inset (b) window to the column edges and the
+                                 # wedge sectors; below the picture's resolution (the row metal is seen, its split into
+                                 # signal and ground is not); the joints from the leads to the runs and the paths
+                                 # between the column edges and the wedges are withheld
+  width_um: 4.0                  # [assumed] signal and ground runs along the rows
+  signal_offset_um: 16.5         # [assumed] signal run beside the core on the lead side; it starts beyond the inset (b)
+                                 # window, so it passes no lead; its outer edge stays 2.5 um inside a wedge base 21 um
+                                 # from row 0 / row 34
+  base_offset_um: 21.0           # [assumed] wedge base just outside the signal run of row 0 / row 34 (2.5 um gap); the
+                                 # picture puts the base on those rows within 2 px
+  neck_um: 8.0                   # [assumed] shortest vertical neck of a wedge sector at the base
+  neck_step_um: 10.0             # [assumed] neck height step between neighbouring sectors (keeps every sector at
+                                 # least 4 um wide at the base)
+  gap_um: 2.5                    # [assumed] gap between the sectors of one wedge (sub-pixel; the wedges read as filled)

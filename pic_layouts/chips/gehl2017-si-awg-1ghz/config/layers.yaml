@@ -1,0 +1,19 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: Sandia MESA silicon photonics, 250 nm Si on 3 um buried oxide [paper: p.4]. One silicon core layer; the rib
+# slab of the phase-shifter sections is the only partial etch the paper names [paper: p.4 partially etched rib]; n+
+# doped slab heaters [paper: p.4]; one metal level is seen on inset (b) (contacts, return trace, leads) and on the die
+# (pads, wedges); the metal stack is not stated.
+layers:
+  WG:        {layer: [1, 0], role: other, src: generic, desc: "Si core, 250 nm: 1 um ridge, 0.4 um at the bends, rib core [paper: p.4]"}
+  SLAB90:    {layer: [3, 0], role: other, src: generic, desc: "slab of the partially etched rib and its tapers [paper: p.4] [measured: inset (b) slab band, inset (d) taper]", over_core: "the rib slab surrounds and includes the rib core by construction (partial etch leaves the slab under the core) [paper: p.4]"}
+  HEATER:    {layer: [47, 0], role: other, src: generic, desc: "n+ doped slab strips 1.8 um from the core, in series (a resistor, not a conductor) [paper: p.4]"}
+  VIA1:      {layer: [44, 0], role: other, src: generic, desc: "contacts from the doped strips to the metal [measured: inset (b) slots]; size [assumed]"}
+  M2:        {layer: [45, 0], role: other, src: generic, desc: "the one metal seen on inset (b) and the die: contacts, return trace, leads, row runs, wedges, risers and pads [measured: inset (b), die]", over_core: "metal runs over the waveguides in the oxide cladding: the return trace and the series bridge of each phase shifter cross its rib core [measured: inset (b)], and the pad wedges lie over the top and bottom switchbacks [measured: die]"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "pad openings [assumed] over the 40 pads"}
+  DIE:       {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)", over_core: "die outline box (scale.yaml die_px), a drawing aid that covers the die"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# HEATER is a resistor; VIA1 joins it to M2 (not a conductor link).
+connectivity:
+  conductors: [M2]
+  vias: []

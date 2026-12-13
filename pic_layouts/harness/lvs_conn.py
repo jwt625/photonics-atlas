@@ -117,6 +117,67 @@ def connections(nl: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 # --- netlist ids in the GDS ---------------------------------------------------------------------------------------
+def withheld_bridges(top, x) -> tuple[list[set[int]], int, set[int]]:
+    """Island sets bridged by withheld netlist parts, for the metal split rule of checks.py: the drawn ends (terminals
+    on a conductor) of the electrical connections that run through one withheld instance with one `net:` value are one
+    node, since the part between them is described but not drawn. Withheld-to-withheld connections of the same net
+    chain. Connections without `net:` bridge nothing; an end without a terminal is not guessed. Returns (island sets
+    with 2+ islands, number of bridging withheld parts, id() of every terminal that is the drawn end of such a
+    connection: its metal continues through the withheld part, so it is not an OPEN terminal); ([], 0, set()) without
+    a netlist registry."""
+    try:
+        nl, _, _ = netlist_for(top)
+    except ValueError:
+        return [], 0, set()
+    if nl is None:
+        return [], 0, set()
+    insts = {i["id"]: i for i in nl.get("instances") or [] if isinstance(i, dict) and "id" in i}
+    withheld = {k for k, i in insts.items() if i.get("withheld")}
+    if not withheld:
+        return [], 0, set()
+    conns = [c for c in connections(nl) if c["kind"] == "electrical" and isinstance(c["net"], str) and c["net"]]
+    term = {}
+    for tm in x.terminals:
+        for apath, aport in tm.alias_at:
+            term[apath, aport] = tm
+    drawn = {c[k] for c in conns for k in ("from", "to") if c[k] not in withheld}
+    placed = place_ids(top, {i for i in drawn if i in insts})
+    parent: dict[tuple[str, str], tuple[str, str]] = {}
+
+    def find(k: tuple[str, str]) -> tuple[str, str]:
+        parent.setdefault(k, k)
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+
+    cids: dict[tuple[str, str], set[int]] = defaultdict(set)
+    ends_t: set[int] = set()
+    for c in conns:
+        ends = ((c["from"], c["from_port"]), (c["to"], c["to_port"]))
+        held = [i for i, _ in ends if i in withheld]
+        if not held:
+            continue
+        if len(held) == 2:
+            parent[find((held[0], c["net"]))] = find((held[1], c["net"]))
+            continue
+        inst, port = next(e for e in ends if e[0] not in withheld)
+        if not port or len(placed.get(inst, [])) != 1:
+            continue
+        tm = term.get((placed[inst][0].path, port))
+        if tm is not None and tm.cid is not None:
+            cids[(held[0], c["net"])].add(tm.cid)
+            ends_t.add(id(tm))
+    groups: dict[tuple[str, str], set[int]] = defaultdict(set)
+    parts: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for k, s in cids.items():
+        groups[find(k)] |= s
+        parts[find(k)].add(k[0])
+    out = [s for s in groups.values() if len(s) > 1]
+    n_parts = len({p for k, s in groups.items() if len(s) > 1 for p in parts[k]})
+    return out, n_parts, ends_t
+
+
 @dataclass
 class Placed:
     id: str

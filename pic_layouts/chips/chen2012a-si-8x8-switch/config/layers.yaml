@@ -1,0 +1,27 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: 220 nm silicon on 200 mm SOI wafers, CMOS-compatible fabrication [paper: p.3]; shallowly etched ridge
+# waveguides in the switch-cell couplers and the crossover network, fully etched narrow rib waveguides at the joints
+# [paper: p.4-5]; trenches and partial substrate removal around the phase shifters [paper: p.4]; TiN heaters [paper:
+# p.4]; silicon inverse-taper couplers with a 6 x 6 um SiO2 cantilever [paper: p.6]. One silicon core layer (WG) holds
+# every waveguide; the shallow etch beside the ridges is its own layer (the slab band of a ridge), the deep trench
+# windows, the substrate-removal region and the cantilever openings each their own layer. The metal stack is not
+# stated: one routing metal (M2) carries the heater leads, the four bus fan-outs and the pads, reached from the TiN by
+# VIA1 [assumed: one metal level; the picture shows the leads, buses and pads in one colour and no crossing of two
+# metal lines].
+layers:
+  WG:           {layer: [1, 0],  src: generic, role: other, desc: "220 nm silicon core of every waveguide: switch-cell couplers and arms, loops, S-bends, inverse tapers (rib, 0.5 um), the 6 um ridges of the crossover network and their crossings, and the exponential ridge-rib transitions [paper: p.3-6]"}
+  SHALLOW_ETCH: {layer: [2, 6],  src: generic, role: etch,  desc: "shallow etch of the ridge waveguides: the slab band beside each 6 um ridge (2.3 um each side) and its crossings, tapered to zero along each ridge-rib transition, and the slab around the coupled section of each adiabatic splitter [paper: p.4-5 shallowly-etched ridges] [measured: Fig. 2(e), 10.5 um outer edge to edge around the 6 um ridge]"}
+  DEEP_TRENCH:  {layer: [80, 0], src: custom,  role: etch,  desc: "trench windows around the phase shifters (6 x 4 per switch cell, 20.3 x 9.4 um) through which the substrate is partially removed [paper: p.4] [measured: Fig. 2(c)]"}
+  UNDERCUT:     {layer: [81, 0], src: custom,  role: other, over_core: "the substrate-removal region lies under the switch-cell arms by design (Fig. 2(c) rounded outline around the arms and windows); drawn as an outline in the lyp so the arms stay visible", desc: "region of partial substrate removal around the two phase shifters of each switch cell, two rounded rectangles of 156.6 x 36.2 um [paper: p.4] [measured: Fig. 2(c) purple rounded outline]"}
+  CANTILEVER:   {layer: [82, 0], src: custom,  role: other, over_core: "the opening under the suspended SiO2 cantilever contains the inverse taper by design; drawn as an outline in the lyp", desc: "opening around the suspended SiO2 cantilever of each edge coupler [paper: p.6 Si inverse taper and 6 um x 6 um SiO2 cantilever] [measured: Fig. 2(a) purple bars at the input and output couplers]"}
+  HEATER:       {layer: [47, 0], src: generic, role: other, over_core: "each TiN heater lies on the switch-cell arm it tunes (Fig. 2(c) pink bar over the arm)", desc: "TiN thermo-optic heaters, 224 on the chip, about 1 kOhm each [paper: p.4] [measured: Fig. 2(c) pink bar 7 um wide over each arm, contact dots at +-84.6 um]"}
+  VIA1:         {layer: [44, 0], src: generic, role: other, desc: "heater contacts, TiN to routing metal [measured: Fig. 2(c) contact dots at both heater ends] [assumed: 3 um square]"}
+  M2:           {layer: [45, 0], src: generic, role: other, over_core: "the heater buses run over the switch-cell couplers and the network waveguides (Fig. 2(a) light metal wedges and buses over the units and the top and right rows), as on the picture", desc: "routing metal: heater contact tabs, signal leads, the four bus fan-outs, the two ground buses and the 226 probe pads [paper: p.4 224 heaters on two shared ground pads] [measured: Fig. 2(a)-(c)] [assumed: one metal level]"}
+  PADOPEN:      {layer: [46, 0], src: generic, role: other, desc: "probe-pad openings [assumed: 3 um inside each pad edge, not resolved on the picture]"}
+  DIE:          {layer: [64, 0], src: generic, role: other, generic_name: FLOORPLAN, over_core: "die outline box (scale.yaml die_px), a drawing aid that covers the die; drawn as an outline in the lyp", desc: "8 mm x 8 mm die [paper: p.1], the photograph extent (scale.yaml die_px)"}
+  NET_LABEL:    {layer: [90, 0], src: custom,  role: other, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor; HEATER is a resistor (its two ends are two nets) and VIA1 only lands the TiN on M2.
+connectivity:
+  conductors: [M2]
+  vias: []

@@ -1,0 +1,74 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-13
+containers: '^(gehl2017_si_awg_1ghz|star_in|star_out|arms_hi|arms_lo|arm\d\d|dc)$'   # top + block cells
+bends:
+  min_radius_um: 20.0              # [assumed] floor of every route corner, the I/O guides and the fans (cells.yaml
+                                   # waveguide.min_radius_um); the switchback turns are the one exception below
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 1.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^sb_[lr]_a\d\d$'
+      min_radius_um: 6.0
+      reason: >-
+        [paper: p.4 switchbacks with a bend radius of only 6 um; Fig. 1(e) p.3] [measured: inset (e) bend 12.46 um
+        outer to outer] the 16 circular 180 deg turns of every switchback, drawn as measured
+  smooth:                          # centre line of every waveguide cell: tangent breaks and local radius
+    cells: '^(wg_in|wg_out|sb_l|sb_r|rib_l|rib_r)_a\d\d$'
+    # max_turn_deg and window_um not set: the defaults follow each cell's floor (routes 20 um: 1.15 deg per vertex,
+    # 6.7 um window; switchbacks 6 um: 2.09 deg, 2 um); drawn vertices turn at most 0.5 deg (routes) and 1.5 deg
+    # (switchback arcs)
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over a 2 um window at 6 um
+metal:
+  min_spacing_um: 2.0              # [assumed] the closest drawn metals are the two left contacts of a phase shifter,
+                                   # 2.5 um apart [measured: inset (b)]
+  heater_contact_cluster_um: 1.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow:
+    # one box per series bridge (the 2.9 um column plus 2 um), so no wedge or trace metal lies inside an allow box
+    - {bbox_px: [508.87, 516.15, 509.2, 517.21], reason: "[measured: inset (b) p.3] series bridge of phase shifter 1 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [514.54, 506.97, 514.87, 508.02], reason: "[measured: inset (b) p.3] series bridge of phase shifter 2 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [520.21, 497.79, 520.54, 498.84], reason: "[measured: inset (b) p.3] series bridge of phase shifter 3 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [525.88, 488.61, 526.21, 489.66], reason: "[measured: inset (b) p.3] series bridge of phase shifter 4 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [531.56, 479.42, 531.88, 480.48], reason: "[measured: inset (b) p.3] series bridge of phase shifter 5 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [537.23, 470.24, 537.56, 471.29], reason: "[measured: inset (b) p.3] series bridge of phase shifter 6 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [542.9, 461.06, 543.23, 462.11], reason: "[measured: inset (b) p.3] series bridge of phase shifter 7 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [548.57, 451.88, 548.9, 452.93], reason: "[measured: inset (b) p.3] series bridge of phase shifter 8 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [554.24, 442.69, 554.57, 443.75], reason: "[measured: inset (b) p.3] series bridge of phase shifter 9 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [559.91, 433.51, 560.24, 434.56], reason: "[measured: inset (b) p.3] series bridge of phase shifter 10 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [565.59, 424.33, 565.92, 425.38], reason: "[measured: inset (b) p.3] series bridge of phase shifter 11 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [571.26, 415.15, 571.59, 416.2], reason: "[measured: inset (b) p.3] series bridge of phase shifter 12 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [576.93, 405.96, 577.26, 407.02], reason: "[measured: inset (b) p.3] series bridge of phase shifter 13 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [582.6, 396.78, 582.93, 397.84], reason: "[measured: inset (b) p.3] series bridge of phase shifter 14 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [588.27, 387.6, 588.6, 388.65], reason: "[measured: inset (b) p.3] series bridge of phase shifter 15 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [593.95, 378.42, 594.28, 379.47], reason: "[measured: inset (b) p.3] series bridge of phase shifter 16 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [599.62, 369.23, 599.95, 370.29], reason: "[measured: inset (b) p.3] series bridge of phase shifter 17 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [508.79, 359.23, 509.12, 360.28], reason: "[measured: inset (b) p.3] series bridge of phase shifter 18 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [513.28, 350.04, 513.61, 351.09], reason: "[measured: inset (b) p.3] series bridge of phase shifter 19 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [518.85, 340.85, 519.18, 341.91], reason: "[measured: inset (b) p.3] series bridge of phase shifter 20 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [524.42, 331.67, 524.75, 332.72], reason: "[measured: inset (b) p.3] series bridge of phase shifter 21 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [529.99, 322.49, 530.32, 323.54], reason: "[measured: inset (b) p.3] series bridge of phase shifter 22 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [535.56, 313.3, 535.89, 314.36], reason: "[measured: inset (b) p.3] series bridge of phase shifter 23 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [541.13, 304.12, 541.46, 305.17], reason: "[measured: inset (b) p.3] series bridge of phase shifter 24 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [546.7, 294.94, 547.03, 295.99], reason: "[measured: inset (b) p.3] series bridge of phase shifter 25 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [552.27, 285.75, 552.6, 286.81], reason: "[measured: inset (b) p.3] series bridge of phase shifter 26 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [557.84, 276.57, 558.17, 277.62], reason: "[measured: inset (b) p.3] series bridge of phase shifter 27 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [563.41, 267.39, 563.74, 268.44], reason: "[measured: inset (b) p.3] series bridge of phase shifter 28 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [568.98, 258.2, 569.31, 259.26], reason: "[measured: inset (b) p.3] series bridge of phase shifter 29 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [574.55, 249.02, 574.88, 250.07], reason: "[measured: inset (b) p.3] series bridge of phase shifter 30 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [580.12, 239.84, 580.45, 240.89], reason: "[measured: inset (b) p.3] series bridge of phase shifter 31 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [585.69, 230.66, 586.02, 231.71], reason: "[measured: inset (b) p.3] series bridge of phase shifter 32 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [591.26, 221.47, 591.59, 222.53], reason: "[measured: inset (b) p.3] series bridge of phase shifter 33 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [596.83, 212.29, 597.16, 213.34], reason: "[measured: inset (b) p.3] series bridge of phase shifter 34 (right contact metal across both doped strips, p.4); no net of its own"}
+    - {bbox_px: [602.4, 203.11, 602.73, 204.16], reason: "[measured: inset (b) p.3] series bridge of phase shifter 35 (right contact metal across both doped strips, p.4); no net of its own"}
+ports:
+  width_tol_um: 0.001              # [assumed]
+  optical_open_allow:
+    - pattern: '^gehl2017_si_awg_1ghz/star_(in|out)\.o_io\d\d$'
+      reason: "[paper: p.3 eleven inputs and outputs, edge coupled with inverse silicon tapers] the I/O routes from the star couplers to the die edges are not visible on Fig. 1(a); the 22 stubs end open"
+  electrical_open_allow: []
+  port_groups:
+    - {cell: '^phase_shifter', groups: [[o1, o2]], reason: "[paper: p.4] one rib waveguide through the phase shifter"}
+    - {cell: '^star_coupler', groups: [[oa01, oa02, oa03, oa04, oa05, oa06, oa07, oa08, oa09, oa10, oa11, oa12, oa13, oa14, oa15, oa16, oa17, oa18, oa19, oa20, oa21, oa22, oa23, oa24, oa25, oa26, oa27, oa28, oa29, oa30, oa31, oa32, oa33, oa34, oa35, oi01, oi02, oi03, oi04, oi05, oi06, oi07, oi08, oi09, oi10, oi11]], reason: "[paper: p.3] one silicon slab free-propagation region joins every port"}

@@ -1,0 +1,72 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Gehl et al., Opt. Express 25, 6320 (2017), Fig. 1(a) p.3, photograph of the 1 GHz AWG die on a copper
+# plate, embedded image img_p03_1.png (1512 x 1156 px, panels (a)-(e); the die occupies panel (a)).
+um_per_px: 22.1949                 # [estimate: 21.69-22.70] longest arrayed-waveguide path 17.4 cm (plan.py --solve-scale)
+um_per_px_range: [21.69, 22.70]    # [estimate] "approximately 17.4 cm" read as 17.0-17.8 cm
+method: >-
+  The picture is first turned by rotation_deg so the die is axis-aligned. The arm geometry is measured in aligned px
+  (35 rib rows, the two switchback staircases, the column edges of every row, the phase-shifter steps; measure.py);
+  every arm length is then a function of the scale (lanes, routes and switchbacks drawn as built, plan.py), with the
+  arm lengths exactly L_0 - k dL and the shortest right switchback held at the inset (d) width. The scale is the one
+  at which the longest arm (top row) is the stated 17.4 cm (p.5). The 2 mm scale bar of Fig. 1(a) gives 20.83 um/px,
+  6.1 % lower; at that scale the longest arm is about 16.3 cm and the arm pitch (9.229 px, 192.2 um) is shorter than
+  one switchback stack (193.96 um), so the bar is kept as a conflicting line, not used. The pass grid, inset (d),
+  the stated footprint and the free spectral range are consistency lines.
+date: 2026-12-13
+
+evidence:
+  - id: longest_path
+    strength: strong
+    px: null                       # arm geometry in px (measure.py, plan.py), not one distance
+    physical_um: 174000            # [paper: p.5 "The longest path length on this chip is approximately 17.4 cm"]
+    implied_um_per_px: [21.689, 22.195, 22.701]   # longest arm 17.0 / 17.4 / 17.8 cm (plan.py --solve-scale)
+    note: 17.35-17.45 cm (three significant digits) gives 22.132-22.258 um/px; a physical length (an optical path of 17.4 cm would need a die near 4 mm wide)
+  - id: scale_bar_2mm
+    strength: conflict
+    px: 96                         # [measured: grey bar of Fig. 1(a), x 68-164 px, 12 rows (measure.py)]
+    physical_um: 2000              # [paper: p.3 Fig. 1(a) bar label "2 mm"]
+    implied_um_per_px: [20.619, 20.833, 21.053]   # bar ends +-0.5 px
+    note: 6.1 % below the path-length line; at 20.83 um/px the longest arm is about 16.3 cm (not 17.4) and arms 192.2 um apart cannot hold a 193.96 um switchback stack
+  - id: arm_pitch_floor
+    strength: bound
+    px: 9.22861                    # [measured: rib-row pitch in the aligned picture, 35 rows, rms 0.119 px (measure.py)]
+    physical_um: 193.96            # [paper: p.4 16 turns of 180 deg, bend radius 6 um; measured: inset (e) pass pitch 12.06 um] 16 x 12.06 + 1 um core
+    implied_um_per_px: [21.02, null, null]        # lower bound only (zero clearance between neighbouring stacks)
+  - id: pass_grid
+    strength: consistency
+    px: 9.22861                    # [measured: rib-row pitch]
+    physical_um: 205.0             # [measured: inset (e) pass pitch 12.06 um] 17 x 12.06 um
+    implied_um_per_px: [null, 22.21, null]        # the switchback field of neighbouring arms forms one uniform 12 um pass grid
+  - id: inset_d_width
+    strength: consistency
+    px: 5.69                       # [measured: shortest right stair minus its column edge, row 34 (measure.py fits), +-0.7 px]
+    physical_um: 126.3             # [measured: inset (d) outer extent of the shortest switchback, at 0.7042 um/px]
+    implied_um_per_px: [19.8, 22.2, 25.3]
+    note: weak (the stair end is one picture px wide); plan.py holds this width as the end condition of the length solve
+  - id: footprint_width
+    strength: consistency
+    px: 548.9                      # [measured on the build: x extent of the waveguide layer, 12184 um at 22.1949 um/px, aligned px 281.8-830.7]
+    physical_um: 12000             # [paper: p.3 "footprint of approximately 9 mm x 12 mm"]
+    implied_um_per_px: [20.95, 21.86, 22.77]      # 11.5-12.5 mm
+    note: the 9 mm side compares with 7.46 mm of waveguides or 8.19 mm with the pad rows (build extents); the stated size is approximate
+  - id: free_spectral_range
+    strength: consistency
+    px: null
+    physical_um: null
+    implied_um_per_px: null
+    note: >-
+      dL = 4636 um at 22.19 um/px; FSR = c / (n_g dL) = 17.5 GHz at n_g 3.7 [estimate: p.5 silicon waveguides "~2.5
+      times shorter than silica" owing to the group index, silica n_g about 1.47], 15.4-18.0 GHz for n_g 3.6-4.2. Fig.
+      8(a) p.12 shows no second order of any channel over its 1545.00-1545.14 nm window, so FSR is above about 13 GHz
+      [estimate]; both the chosen scale and the bar scale pass, so this line does not discriminate
+
+rotation_deg: 0.47                 # [measured: measure.py tilt(), raw picture: rib rows 0.41-0.43 deg, column edges 0.51-0.54 deg, pad rows 0.26-0.53 deg clockwise on screen; mean about 0.47] degrees CCW on screen (PIL sign) that align the die with the layout; at 0.47 the rows and column edges of the aligned copy are level / plumb within 0.1 deg
+image_px:
+  width: 1512                      # [measured]
+  height: 1156                     # [measured]
+die_px:
+  x: [278.5, 838.5]                # [measured: die edges on 4x crops; left edge next to the bright copper, x 275-277 px]
+  y: [119.5, 656.0]                # [measured: top edge line (topright crop), bottom edge 655.5-657 px]
+image:
+  path: repo:references/gehl2017/figures/img_p03_1.png
+figure_bbox_px: [262, 100, 856, 676]

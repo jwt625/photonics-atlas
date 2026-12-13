@@ -1,0 +1,81 @@
+# Unit-cell and routing dimensions in um, each tagged. Reader: cells/*.py and blocks/plan.py.
+# Close-up scales: Fig. 2(b) 1.873 um/px (300 um bar = 160.15 px, pdfscale), Fig. 2(c) 0.4722 um/px (50 um bar,
+# vector line 26.03 pt = 105.9 image px), Fig. 2(e) 0.4563 um/px (80 um bar = 175.32 px), Fig. 2(f) 0.4448 um/px
+# (80 um bar = 179.84 px). Local frame of a 1x8 unit: x along the switch cells (input side west), y up, origin at the
+# trench centre of the middle cell m4.
+xsection:
+  rib_width: 0.5          # [assumed] fully etched narrow rib; the paper compares a 500 x 220 nm fully etched guide (p.5) and states no rib width
+  ridge_width: 6.0        # [paper: p.5 Sec. 3.2, W = 6 um]
+  slab_margin: 2.3        # [measured: Fig. 2(e), 10.5 um between the outer dark edges around the 6 um bright ridge (x 100-200 px, y 368-391 px)]
+  bend_rmin: 9.0          # [measured: Fig. 2(e), joint bend footprint 12.8 um = a 90 deg Euler bend (p 0.5) of minimum radius 9.0 um; Fig. 2(f) loop bends about 10 um]
+  route_radius: 25.0      # [assumed] input and output fan routes, about 2.8x the minimum radius (sparse fans)
+mzi:
+  port_x: 659.0           # [measured: Fig. 2(b), coupler forks at x 93 and 797 px about the trench centre x 446 px]
+  port_dy: 5.0            # [estimate: 4-7 um, fork 5-7 px wide on Fig. 2(b)] half the port separation at each fork
+  fork_len: 40.0          # [estimate: 30-50 um, fork length on Fig. 2(b)] S-bend from the port pair into the coupled section
+  couple_end: 137.0       # [measured: Fig. 2(c), the arms leave the coupled section about 290 px (137 um) from the trench centre]
+  gap: 0.3                # [assumed] coupler gap; the adiabatic splitter's width taper and gap are not stated (p.4), drawn as two parallel guides
+  arm_x: 86.0             # [measured: Fig. 2(c), the arms reach their final separation at the trench ends, 182 px (86 um) from the centre]
+  arm_dy: 16.9            # [measured: Fig. 2(c), arms at y 76.7 and 148.3 px about the cell centre y 111.7 px]
+  pitch: 94.0             # [measured: Fig. 2(b), 7 cells at 50.17 px pitch]
+trench:
+  half_length: 78.3       # [measured: Fig. 2(c), rounded outline x 210-541.7 px]
+  lobe_height: 36.2       # [measured: Fig. 2(c), outline y 35-188.3 px, two lobes meeting at the cell centre line]
+  corner_radius: 4.0      # [estimate: 3-5 um, corner rounding on Fig. 2(c)]
+windows:
+  cols: 6                 # [measured: Fig. 2(c)]
+  pitch_x: 24.95          # [measured: Fig. 2(c), column centres 243.3-507.5 px]
+  width: 20.3             # [measured: Fig. 2(c), 43 px]
+  height: 9.44            # [measured: Fig. 2(c), 20 px]
+  rows_y: [9.44, 26.8]    # [measured: Fig. 2(c), row centres 20 and 56.7 px from the cell centre line, both lobes]
+heater:
+  bar_y: [15.0, 22.0]     # [measured: Fig. 2(c), pink bar y 65-80 px over the upper arm, 31.7-46.7 px from the centre line]
+  bar_half_length: 82.6   # [measured: Fig. 2(c), the bar spans the trench and ends at the contact dots]
+  contact_x: 84.6         # [measured: Fig. 2(c), contact dots at x 196.7 and 555 px]
+  contact_y: 23.2         # [measured: Fig. 2(c), contact dots 49.2 px from the centre line; Fig. 2(b) leads 25.6 px apart, 24 um]
+  tab_half: 2.0           # [assumed] HEATER contact tab half width around the dot
+  via: 3.0                # [assumed] VIA1 square
+  m2_tab: 6.0             # [assumed] M2 landing square over the via
+metal:
+  wire_width: 2.0         # [assumed] bus and wedge wires (inside the bundles only); below the picture's resolution (1 px = 3.1 um)
+  lead_width: 5.5         # [measured: Fig. 2(c) half-level widths of the heater leads 11-13 px = 5.2-6.1 um; Fig. 2(b) lead lines 3.3 px = 6.2 um, a blur-limited upper bound] heater leads from the contacts to the ground line and to the bundle (range 5-6 um)
+  pad_lead_width: 28.0    # [measured: Fig. 2(a), half-level duty cycle 0.40-0.55 of the 62.8 um lead pitch on four top-row and three right-column regions = 25-34 um] pad leads from the bus or wedge edge to each pad
+  bus_pitch: 3.85         # [measured: Fig. 2(a), height of the top bus at 71 gap columns against the number of wires present, 1.20-1.26 px = 3.74-3.92 um per wire (rms 0.6-0.9 px); right wedge width at 38 gap rows y 280-1000, 1.24 px = 3.87 um per wire (rms 0.5 px)] top bus, bottom bus, west bar, right wedge and the south group
+  wedge_pitch: 4.385      # [estimate: 4.0-4.6 um, left wedge 491 um wide for 112 wires between the heater contacts (x 1278.6 um) and its right edge (x 566 px)]
+  ground_width: 9.4       # [measured: Fig. 2(b), ground bus 5 px wide; Fig. 2(c) 18 px = 8.5 um] along the switch cells
+  ground_route_width: 25.0  # [measured: Fig. 2(a), ground routes away from the units read 11.2-11.8 px FWHM with a peak near the pad level; deblurred with the pad-edge blur 6.7-10 px FWHM: 15-28 um] input pad-down and horizontal arms, output vertical arm and pad arm (range 15-30 um)
+  ground_dx: 188.0        # [measured: Fig. 2(b), ground bus at x 345.5 px, 100.5 px west of the trench centre]
+  lane_clear: 8.0         # [assumed] clearance between the heater contacts and the first wedge lane
+unit:
+  out_x: 897.0            # [measured: Fig. 2(b), the ridge edges of the eight outputs start at x 925 px]
+  out_pitch: 80.0         # [paper: p.5 waveguide pitch 80 um] [measured: Fig. 2(b) outputs 43.1 px apart]
+  loop_reach_right: 73.0  # [measured: Fig. 2(b), right loops reach x 835 px, 73 um past the fork]
+  loop_reach_small: 64.0  # [measured: Fig. 2(b), small left loops reach 64 um past the fork]
+  loop_reach_big: 114.0   # [measured: Fig. 2(b), big left loops reach 114 um past the fork]
+taper:
+  plain_length: 137.0     # [measured: Fig. 2(e), 137-157 um from the full ridge width to the rib; lower end, so a joint fits two pitches] both transitions of a plain joint
+  start_length: 25.0      # [measured: Fig. 2(b), the 8 output ridges reach full contrast within 4-43 px (7-80 um, typically about 20 um) of x 925 px; Fig. 2(d), rows step to ridge contrast within 3 px (11 um); Fig. 3(c) p.5 slab narrowing with the core] row-start and vertical-end transitions, range 10-50 um
+  loop_length: 116.0      # [measured: Fig. 2(f), horizontal transition of the loop joint] the transition before the loop
+  loop_end_length: 104.0  # [measured: Fig. 2(f), the vertical transition runs from the loop end (31 um above the row) to full width 73 um below the row (bright core 5.4 um at 2f y 365 px)] the transition after the loop
+  short_length: 25.0      # [measured: Fig. 2(d), the I6-O8 and I7-O8 verticals read at ridge contrast from the corner down (corners at 2d (181, 120) and (158, 294) px); length as the row-start transitions, range 10-50 um] the vertical transition of the two plain joints with one free pitch below
+  profile_l: 200.0        # [measured: least-squares fit of w = w1 - (w1 - w0) (exp(-d / L) - exp(-T / L)) / (1 - exp(-T / L)) to the outer (core + slab) half-level width of the Fig. 2(f) horizontal and Fig. 2(e) vertical transitions, T 125-137 um: L 126-400 um (rms 0.5-0.75 um); the bright-core width gives L 120-900 um] concave, close to linear
+  samples: 48             # [assumed] polygon knots along the profile
+crossing:
+  half: 5.3               # [assumed] crossing cell boundary at half the ridge width plus the slab band (3 + 2.3 um), so the slab corners meet the segments' bands
+joint:
+  loop_back: 20.0         # [measured: Fig. 2(f), the horizontal taper ends 20 um before the vertical (tip x 345 px, vertical x 387.5 px)]
+  loop_r1: 10.2           # [measured: Fig. 2(f), least-squares fit of a left Euler bend and a right Euler bend (p 0.5) to 21 points of the loop centre line, rms 1.7 um] minimum radius of the S-bend turn (left, about 149 deg)
+  loop_r2: 14.8           # [measured: same fit] minimum radius of the loop turn (right, about 239 deg; loop 36 um across, top 61 um above the row); the first turn's angle is solved so the loop ends on the vertical
+  plain_short: [[6, 8], [7, 8]]  # [measured: Fig. 2(d), plain corners at 2d (181, 120) and (158, 294) px, no loop above either row] paths I6-O8 and I7-O8: plain joints with the short vertical transition
+coupler:
+  length: 281.0           # [measured: Fig. 2(a), coupler stubs end 90 px from the die edge]
+  tip_width: 0.2          # [assumed] inverse-taper tip; not stated (p.6 names a silicon inverse taper)
+  tip_length: 200.0       # [assumed] inverse-taper length
+  open_x: [94.0, 281.0]   # [measured: Fig. 2(a), purple cantilever bars x 30-90 px at the input couplers]
+  open_half_width: 20.0   # [measured: Fig. 2(a), bars 12-13 px tall]
+pads:
+  top_upper: [106.0, 112.0]   # [measured: Fig. 2(a), upper top row 34 px wide, y 44-80 px] width x height
+  top_lower: [84.0, 106.0]    # [measured: Fig. 2(a), lower top row 27 px wide with 13 px gaps, y 88-122 px]
+  right_inner: [128.0, 81.0]  # [measured: Fig. 2(a), inner right column x 2437-2478 px, 26 px tall]
+  right_outer: [128.0, 87.0]  # [measured: Fig. 2(a), outer right column x 2482-2523 px, 28 px tall]
+  open_inset: 3.0             # [assumed] PADOPEN inset

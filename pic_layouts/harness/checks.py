@@ -33,6 +33,10 @@
                      by that cell's owner (seen only through labels or device ports);
               split  one group (explicit, joined or mated) lies on 2+ islands (a declared but undrawn join, or
                      mated ports whose metal does not connect, e.g. M2 trace end on an M3 pad without VIA2);
+                     islands that are the drawn ends of electrical connections through one withheld netlist part
+                     with one `net:` value are one node here (lvs_conn.withheld_bridges: a route the source does
+                     not show, kept connected in the netlist); every other split still fails; a terminal that is such a
+                     drawn end is not OPEN either;
               OPEN   a terminal whose island holds only metal of its owner and no bond opening (PADOPEN over the
                      island's M3), e.g. a device M2 tab ending under a pad's M3 with no via (open terminal);
               FLOATING  a terminal island (merged through device_joins) that reaches no bond opening, no export, no
@@ -1288,8 +1292,22 @@ def metal_shorts(top, flat_names: bool = False, joins: list[tuple[str, ...]] | N
             shown = sorted("=".join(sorted(set(v))) for v in gs.values())
             issues.append(f"metal SHORT: nets {shown} are one connected conductor (cluster {cid})")
             reported.add(cid)
+    # islands bridged by a withheld netlist part (lvs_conn.withheld_bridges): one node for the split rule only (shorts,
+    # floating, open and the nets class are unchanged); every other split still fails
+    from .lvs_conn import withheld_bridges
+
+    bridges, n_bparts, bridged_ends = withheld_bridges(top, x)
+    bfind, bunion = _uf()
+    for s in bridges:
+        s0, *rest = sorted(s)
+        for c1 in rest:
+            bunion(ccid(c1), ccid(s0))
+    n_bridged = 0
     for g, cids in where.items():
         if len(cids) < 2:
+            continue
+        if bridges and len({bfind(c) for c in cids}) == 1:
+            n_bridged += 1
             continue
         mem = sorted({n for n, _ in cids.values()})
         kind = "net" if g in groups_with_label else "mated/joined ports"
@@ -1430,8 +1448,12 @@ def metal_shorts(top, flat_names: bool = False, joins: list[tuple[str, ...]] | N
                       f"{_px(p0.x, p0.y)})")
         reported.add(cid)
     opens: dict[tuple[tuple[str, ...], int], list[Terminal]] = {}
+    n_open_bridged = 0
     for tm in x.terminals:
         if tm.cls != "open":
+            continue
+        if id(tm) in bridged_ends:
+            n_open_bridged += 1  # its metal continues through a withheld netlist part (not drawn): not an open end
             continue
         hit = next((e for r, e in allow_open if r.search(tm.name)), None)
         if hit is not None:
@@ -1602,6 +1624,10 @@ def metal_shorts(top, flat_names: bool = False, joins: list[tuple[str, ...]] | N
             f"unlabelled shorts {n_unl}, floating {n_float}, spacing < {spc} um {n_spc}, heaters with M2 contacts "
             f"checked {n_htr}"]
     info += fl_info + [f"metal: {s}" for s in notes] + [f"metal: {exp_note}"]
+    if bridges:
+        info.append(f"metal: {n_bridged} nets on 2+ islands bridged by {n_bparts} withheld netlist parts (their drawn "
+                    f"ends on one net through the part; not a split); {n_open_bridged} terminals ending at a withheld "
+                    f"part not counted as OPEN")
     if amb:
         info.append(f"metal: {amb} labels without a layer suffix sit over 2+ conductors on different nets "
                     f"(bound to the topmost; use net_label(..., layer_name=...) to name a buried trace)")
@@ -3129,6 +3155,42 @@ def _selftest(root: Path) -> bool:
     except Exception as e:  # noqa: BLE001
         good, detail, lines = False, f"{type(e).__name__}: {e}", []
     verdict("nets_ambiguous", good, detail, lines)
+
+    # metal split / OPEN across a withheld netlist part: two pads labelled `e` on separate islands, no bond opening (each
+    # pad terminal alone on its island is OPEN); a withheld line between them on one net bridges the split and its two
+    # drawn ends are not OPEN; no withheld part keeps both; a withheld part joining two nets keeps the split
+    def two_pads(tag: str):
+        c = gf.Component(f"ss_selftest_bridge_{tag}")
+        for k, nm in enumerate(("pa", "pb")):
+            pc = gf.Component(f"selftest_bridge_pad_{tag}_{nm}")
+            pc.add_polygon([(0, 0), (50, 0), (50, 50), (0, 50)], layer=layer("M3"))
+            pc.add_port("e1", center=(50, 25), width=10, orientation=0, layer=layer("M3"), port_type="electrical")
+            c.add_ref(pc, name=nm).dmove((300 * k, 0))
+            net_label(c, "e", (300 * k + 25, 25))
+        return c
+
+    pads = [{"id": "pa", "category": "pad"}, {"id": "pb", "category": "pad"}]
+    wl = {"id": "w", "category": "line", "withheld": "selftest: path not shown"}
+    for tag, insts, conns, exp, exp_open in (
+            ("bridge_withheld", [*pads, wl], [{"from": "pa.e1", "to": "w.e1", "kind": "electrical", "net": "e"},
+                                              {"from": "w.e2", "to": "pb.e1", "kind": "electrical", "net": "e"}], 0, 0),
+            ("bridge_none", pads, [{"from": "pa.e1", "to": "pb.e1", "kind": "electrical", "net": "e"}], 1, 2),
+            ("bridge_no_net", [*pads, wl], [{"from": "pa.e1", "to": "w.e1", "kind": "electrical"},
+                                            {"from": "w.e2", "to": "pb.e1", "kind": "electrical"}], 1, 2),
+            ("bridge_two_nets", [*pads, wl], [{"from": "pa.e1", "to": "w.e1", "kind": "electrical", "net": "e"},
+                                              {"from": "w.e2", "to": "pb.e1", "kind": "electrical", "net": "f"}], 1, 0)):
+        d = conn_chip(tag, insts, conns)
+        try:
+            comp = two_pads(tag)
+            r = with_chip(d, lambda comp=comp, tag=tag: run_gds(comp, f"metal_{tag}", only=("metal",)))
+            n = n_of(r, "metal", "metal split")
+            n_open = n_of(r, "metal", "metal OPEN")
+            good = n == exp and n_open == exp_open
+            detail, lines = (f"metal splits {n} (expect {exp}), OPEN {n_open} (expect {exp_open})",
+                             r["metal"] + (r["metal_info"] if not good else []))
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"metal_{tag}", good, detail, lines)
     # message positions: no scale.yaml -> um; a scale.yaml without image_px raises (no silent um fallback)
     d = write_selftest_config(root / "chip_noscale")
     (d / "config" / "scale.yaml").unlink()

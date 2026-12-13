@@ -60,7 +60,10 @@ generic PDK). NET_LABEL 90/0 holds net-name texts for the checks and the LVS net
   (no layout), `count: N` for aggregates, `stated_counts` (the paper's counts, checked), `nets` (expected NET_LABEL
   names). Electrical connections carry `net: <qualified NET_LABEL name>` (required where their metal is labelled and
   `nets` is listed; checked against the label on each end's island). A withheld part drawn as its parent names the
-  parent port it stands for in `parent_port:` (else the nearest parent port to its bbox_px). Repeated structures come from a committed
+  parent port it stands for in `parent_port:` (else the nearest parent port to its bbox_px). A metal route the source
+  does not show (pad to device lead, common ground) is a withheld line instance between the drawn ends, each
+  connection with the same `net:`: the metal check then reads the drawn end islands as one node (no split) and their end terminals as continuing (not OPEN), the nets
+  check still checks each drawn end's label. Repeated structures come from a committed
   generator script in the chip folder, not hand-copied entries.
 - Build: `build.py` with `main()` (argparse defaults) and package-relative imports, run through
   `python -m pic_layouts.harness.run --chip <chip> build` (importlib, so hyphenated slugs work). New chips: no
@@ -91,7 +94,7 @@ slivers; holes or keyhole cut lines fail on the core layers and warn on the othe
 solid). Every exception or allowlist entry carries a reason (startup error otherwise)
 and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
 or a wrong picture size raise. Net names: `checks.net_label(component, "name", (x_um, y_um))`, qualified by the holding
-instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 105 known-bad /
+instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 109 known-bad /
 known-good cases in a temp folder. Negative tests: `harness/negtest.py` (GDS / config copies under
 `<chip>/.scratch/negtests/`, removed by the helper when every case is caught, kept otherwise), `--only <class>`;
 `swap_names`, `rewire` and `swap_labels` make the route-name swap, crossing-to-bar and consistent net swap cases.
