@@ -48,6 +48,7 @@
 | D1484 | Fresh scorecard audit rulings. Accepted: placement 4 -> 3 for rombouts2024 (17 MMI ends not resolved, IoU 0.74-0.86), infinera (areas under wire bundles compared at block level, open residuals 10-30 px) and POET (dummy ends estimated, 1-3 px = 15-45 um vs 20 um lines); rizzo2023 optical 4 -> 3 (rings inside the de-interleaver chain withheld) and electrical 5 -> 4 (3 ring heaters withheld); chen2012a scale 4 -> 5 (stated die agrees on both axes within 1.3 %); POET geometry 2 -> 3 (78 % measured, same as infinera's 76 %); "owner" and internal jargon removed from notes. Not accepted: liu2023 scale stays 4 (the stated 2.8 mm length's extent on the picture is assumed: a check, not a line; rubric clarified); rombouts2024 review stays 3 (audits passed = high findings fixed and checked; final audit needed only for 5; rubric clarified); hu2025a placement stays 4 (borderline, audit agreed) |
 | D1485 | Owner 2026-12-13: "draw a fucking radar plot instead of stupid text. Update both app. Also i dont see it on live gdsjam dashboard's "i" hover. ADD IT THERE TOO, and make the hover click stay-able instead of disappear." Radar plot (7 axes on a 1-5 grid, overall and date above, the hovered axis's note below) replaces the text rows in gdsjam's LVS "i" popover and is added to the gallery card "i" (the "dashboard": landing-page example gallery; now click-to-pin, popover moved to body so it is not inside the card button) and the side-panel example hover card. Atlas: a Score column (overall) whose hover shows the same radar and click pins it; the scorecard text is removed from the name-cell and row hovers (row hover back to counts) |
 | D1486 | Owner 2026-12-13: "always report me the results from local served ver first, and then deploy" - written into the global CLAUDE.md (rule 18) and memory coding.md |
+| D1487 | Owner 2026-12-13: "if you break live prod, top priority should always be fixing it unless you absolutely need my input" - a broken live site is fixed first, without asking; no local servers or side work meanwhile |
 | D1483 | Scoring by one fresh agent per chip from the record only (owner: "no additional ingestion / raw material inspection unless really needed"); owner messages extracted from the atlas and gdsjam Claude Code logs 2026-12-01 onward; infinera from its own project's DevLogs and session logs |
 
 ## TODO
@@ -59,8 +60,8 @@
 - [x] ~~lvs_export scorecard hook + manifest-only revision tool~~ dropped (D1480)
 - [x] gdsjam type, lookup, popover, tests (2026-12-13)
 - [x] Atlas deploy; gdsjam PR merged + release web-v0.3.15 (2026-12-13)
-- [ ] Radar plot in both apps, gallery i pinnable (D1485): atlas deploy, gdsjam PR #97 + web-v0.3.16
-- [ ] Live checks
+- [x] Radar plot in both apps, gallery i pinnable (D1485): atlas 21947f7, gdsjam PR #97 + web-v0.3.16
+- [x] Live checks (after the deploy incident below)
 
 ## Progress log
 
@@ -96,3 +97,14 @@
   radar on hover (3/3 runs), pinned after leave, note on axis hover, outside click closes, selected chip unchanged;
   0 console errors; screenshots viewed (one fix: Completeness label clipped, viewBox widened; Score header wrapped, column
   68 px). gdsjam pnpm check 0/0, 700 tests pass; atlas svelte-check 0/0, chips tests 5 pass. gdsjam PR #97.
+- 2026-12-13: gdsjam web-v0.3.16 deployed (run 49156028069); live gallery "i" radar check passed (hover, pin, note,
+  outside close, 0 console errors).
+- 2026-12-13 incident: atlas deploy of 21947f7 (run 49155824461) reported success, but the GitHub Pages origin served
+  0-byte bodies for 11 of the JS files (entry app.DZgDho-R.js and 10 chunks); Cloudflare cached them
+  (cache-control max-age=14400), so every live page threw "(intermediate value).start is not a function". The build and
+  the downloaded CI artifact both ran clean locally. Fix: `gh run rerun 49155824461` (attempt 2, success 20:07Z); the
+  origin then served the right bytes and the edge entries expired and refetched (cf-cache-status EXPIRED/MISS).
+  Verified live: 86/86 `_app` js/css files match the artifact sizes, browser byte-compare of the /chips load 0 diffs,
+  /, /components, /chips, /history 0 page errors; Chips Score column radar: hover, pinned after leave, axis note,
+  selected chip unchanged, outside click closes, 0 page errors (screenshot viewed). Lesson: after an atlas deploy,
+  size-check the live `_app` assets against the artifact (an empty file means re-run the deploy) before anything else.
