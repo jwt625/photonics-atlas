@@ -19,6 +19,7 @@ noise allowance (about 0.3 deg per vertex) plus the floor limit exceeds 1 deg, s
     m  the shared crossing cell redrawn as a bar, all 41 instances -> conn (each one against the crossing rule)
     l  labels soa_i1o1 and soa_i2o2 swapped (both names stay, consistent swap) -> nets (the trace of path i1o1 carries
        soa_i2o2; the name-set compare of `nets:` passes)
+    active  SOA i1o2 electrode bar (M3) shifted 20 um off its guide -> active (OFF-CORE)
 Run from the repository root:
     uv run python -m pic_layouts.chips.rombouts2024-inp-bs-switch.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -92,6 +93,14 @@ def label_swap(v: Variant) -> None:
     v.move_label("metal", "^soa_i1o1$", p.x, p.y)
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block split2 shifted 0.5 um", lambda v: v.move("top", "split2", 0.5)),
     Case("b", "metal", "M3 bridge between pads n5 and n6", bridge),
@@ -108,6 +117,8 @@ CASES = [
     Case("l", "nets", "labels soa_i1o1 and soa_i2o2 swapped", lambda v: v.swap_labels("metal", "soa_i1o1", "soa_i2o2")),
     Case("m", "conn", "shared crossing cell redrawn as a bar",
          lambda v: v.rewire("fabric", "x_i4o4_i2o2", [("o1", "o4"), ("o2", "o3")], width=WG_WIDTH, shared=True)),
+    Case("active", "active", "SOA i1o2 electrode bar shifted 20 um off its guide",
+         shift_device("fabric", "i1o2_soa", "M3", 0.0, 20.0)),
 ]
 
 

@@ -31,3 +31,31 @@ ports:
     - {cell: '^mon_pd$', groups: [[o1, o2, o3, o4]], reason: "[measured: monitor inset] the four monitor waveguides end on one photodiode bar (four Ge segments on one Si bar)"}
   optical_open_allow: []
   electrical_open_allow: []
+active:                            # contact / heater metal of the active devices over their waveguide core
+  devices:
+    - cells: '^ring_filter'
+      layers: [HEATER]
+      max_gap_um: 0.1
+      reason: >-
+        Add-drop ring internal heater drawn as a disc r 2.5 um inside the annulus (inner edge r 2.54 um), from the dark
+        ring interior on the inset [measured: interior dark out to r 2.23-2.54 um, config/cells.yaml ring heater_r_um];
+        its doping extent is [assumed: not resolved], so the drawn disc may stop 0.04 um short of the ring
+    - cells: '^loop_heater$'
+      layers: [HEATER_C]
+      min_overlap_um: 0.3
+      reason: >-
+        De-interleaver loop phase shifters: comb heater on the widened loop waveguide [paper: p.12 thermo-optic phase
+        shifter in the ring and the bottom arm; p.5 Fig. 3a] [measured: die picture heater spans, params.md Stage 1 /
+        Stage 2a / 2b]
+    - cells: '^pd_ge$|^mon_pd$'
+      layers: [GE]
+      min_overlap_um: 0.3
+      reason: >-
+        Waveguide-integrated Ge-on-Si photodiodes (drop-port and monitor) on their silicon body [paper: p.4; p.11; p.8 Fig.
+        6a labels]
+    - cells: '^pd_ge$|^mon_pd$'
+      layers: [M3]
+      min_overlap_um: 0.3
+      reason: >-
+        Photodiode contact lines on the photodiode body [measured: ring inset and monitor inset, config/cells.yaml pd /
+        monitor]

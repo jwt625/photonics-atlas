@@ -18,6 +18,7 @@ check class to fail (exit 1 with a non-zero count). Harness: pic_layouts/harness
        carries the other heater's name; the name-set compare of `nets:` passes)
     l  RF line tr_rf2 (RF pad 2 to the west MZM arm) cut across its middle -> metal (the electrode side and the pad
        side are two islands of one labelled net)
+    active  laser 1 section electrodes (M3) shifted 70.5 um north, off the ridge -> active (OFF-CORE, 4 pieces)
 Run from the repository root:
     uv run python -m pic_layouts.chips.fandino2016-inp-mwp-filter.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -95,6 +96,14 @@ def cut_rf2(v: Variant) -> None:
     v.cut_metal("lead_tr_rf2", "M3", (m[0] - 5.0, m[1] - h, m[0] + 5.0, m[1] + h))
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block mzm shifted 0.5 um", lambda v: v.move("fandino2016_inp_mwp_filter", "mzm", 0.5)),
     Case("b", "metal", "M3 bridge between pads t01 and t02", bridge),
@@ -110,6 +119,8 @@ CASES = [
     Case("k", "nets", "labels rz_h_ul_e1 and rz_h_ur_e1 swapped",
          lambda v: v.swap_labels("metal", "rz_h_ul_e1", "rz_h_ur_e1")),
     Case("l", "metal", "RF line tr_rf2 cut", cut_rf2),
+    Case("active", "active", "laser 1 section electrodes shifted 70.5 um north",
+         shift_device("laser1", "tl1", "M3", 0.0, 70.5)),
 ]
 
 

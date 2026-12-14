@@ -26,6 +26,8 @@ check class to fail (exit 1 with a non-zero count). Harness: pic_layouts/harness
     p4  MZ switch ch01_mz redrawn as two guides o2-o4, o1-o3 (ports kept) -> conn (kind rule: o2-o3 and o1-o4)
     p5  C-DC ch01_cdc_u redrawn as one guide o2-o3 plus o1-o4 joined by a bridge -> conn (kind rule: two separate cores)
     p6  FILL box over an arm of every MZ switch                     -> etch (COVER: a layer over the core undeclared)
+    active  the shared MZ heater cell (HEATER) shifted 20 um south -> active (OFF-CORE: the 16 lower-arm heaters leave
+            both arms; the 16 upper-arm ones still overlap a core, core: chip, and pass)
 
 Run from the repository root:
     uv run python -m pic_layouts.chips.ikeda2020-si-wss-16ch.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
@@ -144,6 +146,14 @@ def cdc_bridge(v: Variant) -> None:
     v.add_box(cell.name, "WG", (200.0, -0.6, 202.0, 0.0))
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block turns shifted 0.5 um", lambda v: v.move("top", "turns", 0.5)),
     Case("b", "ports", "bus link ch01_ch02_bu deleted", lambda v: v.delete_instance("row1", "ch01_ch02_bu")),
@@ -167,6 +177,8 @@ CASES = [
          lambda v: v.rewire("row1", "ch01_mz", [("o2", "o4"), ("o1", "o3")], width=0.45)),
     Case("p5", "conn", "bus and drop guide of the channel-1 C-DC cell joined by a WG bridge", cdc_bridge),
     Case("p6", "etch", "FILL box over the upper arm of every MZ switch", fill_over_arm),
+    Case("active", "active", "MZ heater cell shifted 20 um south: the 16 lower-arm heaters leave both arms",
+         shift_device("row1", "ch01_hl", "HEATER", 0.0, -20.0)),
 ]
 
 

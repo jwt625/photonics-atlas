@@ -29,6 +29,8 @@ Variant edits (instance = (parent cell, instance name); names are the GDS instan
     move_label(cell, pattern, x, y)             move matching texts to (x, y) um
     add_box(cell, layer, (x0, y0, x1, y1))      add a rectangle (a bridge, a stray shape, etch over the core: etch)
     cut_metal(cell, layer, (x0, y0, x1, y1))    subtract a box from the cell's own shapes on a layer (an open)
+    shift_layer(cell, layer, dx, dy=0)          shift the cell's own shapes on a layer by (dx, dy) um, children kept
+                                                (a heater off its arm, a contact beside its guide: active)
 
 Each case writes <out>/neg_<tag>.gds (and config copies under <out>/cfg_<tag>/) plus <out>/neg_<tag>.log. Default out
 is <chip>/.scratch/negtests/. Cleanup: run_cases removes the copies it wrote when every case passes (logs stay), and
@@ -204,6 +206,16 @@ class Variant:
             s.delete()
         shapes.insert(reg - cut)
 
+    def shift_layer(self, cell: str, layer: str | tuple[int, int], dx: float, dy: float = 0.0) -> int:
+        """Shift the cell's own shapes on `layer` by (dx, dy) um (child cells are not touched); returns the count."""
+        shapes = self.cell(cell).shapes(self.layer(layer))
+        hits = [s for s in shapes.each() if not s.is_text()]
+        if not hits:
+            raise ValueError(f"no {layer} shapes of its own in {cell}")
+        for s in hits:
+            s.transform(kdb.DTrans(dx, dy))
+        return len(hits)
+
     def write(self, path: Path) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.layout.write(str(path))
@@ -214,6 +226,7 @@ class Variant:
 class Case:
     tag: str
     expect: str                                     # class that must fail: wg optical metal ports bends conn nets etch
+                                                    # active
     note: str
     edit: Callable[[Variant], Any] | None = None    # None: the unmodified GDS
     extra: list[str] = field(default_factory=list)  # extra checks arguments (--min-radius 95)

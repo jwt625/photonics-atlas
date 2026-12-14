@@ -36,7 +36,7 @@ tagged `[assumed]`.
 | `scale.yaml` | chipcfg | `um_per_px` + range + evidence, `image_px`, `die_px`, `rotation_deg`, `image` (path, tiles), `figure_bbox_px` |
 | `layers.yaml` | chipcfg, checks, lyp | layer map; `role: etch \| other` on every layer (unset: a name ending in ETCH is etch), `over_core:` reason on a non-etch layer drawn over the optical core; `connectivity` (conductors, vias); validated at checks startup; list only drawn layers |
 | `render.yaml` | render, lyp | background, render classes (color, alpha, grow_px), `no_edge_classes` |
-| `checks.yaml` | checks | `containers` regex (required), `conn` (optional `layers`: optical core, default [WG]; `kinds`: per-kind port groups with a reason; `kind_allow`: ids, full match), `etch` (`sliver_um`, `overlap_allow` with optional `layers` and `max_area_um2`), `bends` (optional `smooth`: centre-line tangent-break and radius check of the cells its `cells` regex names; a `bends.exceptions` entry with a `cell` regex and no `path` sets those cells' floor radius there too, so measured tight bends stay checked for kinks), `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`); every list entry has a `reason` |
+| `checks.yaml` | checks | `containers` regex (required), `conn` (optional `layers`: optical core, default [WG]; `kinds`: per-kind port groups with a reason; `kind_allow`: ids, full match), `etch` (`sliver_um`, `overlap_allow` with optional `layers` and `max_area_um2`), `bends` (optional `smooth`: centre-line tangent-break and radius check of the cells its `cells` regex names; a `bends.exceptions` entry with a `cell` regex and no `path` sets those cells' floor radius there too, so measured tight bends stay checked for kinks), `metal` (`floating_metal_allow`, `floating_metal`), `ports` (`width_tol_um`, `optical_open_allow`, `electrical_open_allow`, `port_groups`), `active` (`devices`: `cells` regex, contact / heater `layers`, `min_overlap_um` or `max_gap_um`, optional `pieces: each \| any`, `core: cell \| chip`); every list entry has a `reason` |
 | `lvs.yaml` | lvs_export, publish | GDS, top cell, registry / schematic source, names, provenance (`generated_at`), golden paths |
 | `lyp.yaml` | lyp, publish | KLayout layer properties: groups, patterns, visibility, output names (`output`, `hf_name`); required for publish |
 | `cells.yaml` | the chip's cells | unit-cell dimensions in um, each tagged (template pattern) |
@@ -91,13 +91,19 @@ AMBIGUOUS: give line cells ports at their ends). `etch`: no layer over the optic
 layers in (layer, datatype) order, so a layer over the core hides it): etch layers only inside `etch.overlap_allow`
 cells (grating teeth), other layers only with an `over_core:` reason; pieces thinner than `etch.sliver_um` are grid
 slivers; holes or keyhole cut lines fail on the core layers and warn on the others (gdsjam fills some keyholes
-solid). Every exception or allowlist entry carries a reason (startup error otherwise)
+solid). `active`: contact / heater metal of the cells named in `active.devices` over their own core (or the chip's
+core under them, `core: chip`): each connected piece on the entry's `layers` overlaps the core by a strip at least
+`min_overlap_um` wide (OFF-CORE with the gap in um, THIN), or lies within `max_gap_um` of it (electrodes beside the
+guide); `pieces: any` needs only one piece (ground contacts beside the guide); a matched cell without that metal or
+without core fails; findings name the instance path. No `active` section: not checked (info); `--only active`
+without `active.devices` raises; `devices: []` declares none. Every exception or allowlist entry carries a reason (startup error otherwise)
 and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
 or a wrong picture size raise. Net names: `checks.net_label(component, "name", (x_um, y_um))`, qualified by the holding
-instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 109 known-bad /
+instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 135 known-bad /
 known-good cases in a temp folder. Negative tests: `harness/negtest.py` (GDS / config copies under
 `<chip>/.scratch/negtests/`, removed by the helper when every case is caught, kept otherwise), `--only <class>`;
-`swap_names`, `rewire` and `swap_labels` make the route-name swap, crossing-to-bar and consistent net swap cases.
+`swap_names`, `rewire` and `swap_labels` make the route-name swap, crossing-to-bar and consistent net swap cases;
+`shift_layer` (one layer of a cell moved, children kept) makes the heater-off-its-arm / contact-beside-the-guide case.
 
 ## Figures
 - Compare: `render --compare` (picture | layout | overlay, cyan outlines). `grow=True` emulates picture appearance and

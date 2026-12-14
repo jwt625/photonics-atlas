@@ -26,6 +26,9 @@ continuity inside port faces and along two-port routes). Harness: pic_layouts/ha
     q  labels heater_C2 and heater_C3 swapped at both ends -> nets (consistent swap: the C2 trace carries heater_C3;
                                                      the name-set compare of `nets:` and the metal checks pass)
     r  names busA3 and busA4 swapped, geometry kept -> conn (each bus lies on the other's connection)
+    active  loop heater comb (HEATER_C) shifted 20 um off the widened loop guide, all 3 loop heaters -> active (OFF-CORE)
+    active_ring  ring heater disc (HEATER) shifted 20 um west, all 32 add-drop filters share the cell -> active (FAR,
+                                                     gap about 10 um: the curved-piece gap once read 0 and passed)
 Ports for the rebuilt routes are read from the GDS given by --gds (default outputs/layout.gds).
 Run from the repository root:
     uv run python -m pic_layouts.chips.rizzo2023-kerr-dwdm-rx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
@@ -199,6 +202,14 @@ def _no_ring_exception(cfg: dict) -> None:
     cfg["bends"]["exceptions"] = []
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block bankB shifted 0.5 um", lambda v: v.move("top", "bankB", 0.5)),
     Case("b", "ports", "route dropA3 deleted", lambda v: v.delete_instance("bankA", "dropA3")),
@@ -219,6 +230,10 @@ CASES = [
     Case("q", "nets", "labels heater_C2 and heater_C3 swapped at both ends",
          lambda v: v.swap_labels("dc", "heater_C2", "heater_C3")),
     Case("r", "conn", "names busA3 and busA4 swapped", lambda v: v.swap_names("bankA", "busA3", "busA4")),
+    Case("active", "active", "loop heater comb shifted 20 um off the widened loop guide (all 3 loop heaters)",
+         shift_device("deint", "s1_heater", "HEATER_C", 0.0, 20.0)),
+    Case("active_ring", "active", "ring heater disc shifted 20 um west (all 32 add-drop filters share the cell)",
+         shift_device("bankA", "ringA1", "HEATER", -20.0, 0.0)),
 ]
 
 

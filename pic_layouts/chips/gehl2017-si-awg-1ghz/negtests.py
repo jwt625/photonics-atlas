@@ -31,6 +31,8 @@ check class to fail (exit 1 with a non-zero count). Harness: pic_layouts/harness
     t  riser of sec_a32 cut next to the wedge           -> metal (the detached sector, with its neck port, is an open
                                                            terminal)
     u  sector of sec_a32 deleted down to its riser stub -> ports (the neck port has no metal)
+    active  doped heater strips (HEATER) of phase shifters 1 and 35 (shared cell) shifted 10 um across the rib
+            -> active (FAR: 4 strips beyond 1.4 um)
 No etch case: the process has no etch-only layer (the rib slab is drawn as SLAB90, not as an etch).
 Ports for the rebuilt sections are read from the GDS given by --gds (default outputs/layout.gds).
 Run from the repository root:
@@ -271,6 +273,14 @@ def no_heater_via(v: Variant) -> None:
     sh.clear()
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block arms_lo shifted 0.5 um", lambda v: v.move("top", "arms_lo", 0.5)),
     Case("b", "ports", "route wg_in_a20 deleted", lambda v: v.delete_instance("arm20", "wg_in_a20")),
@@ -294,6 +304,8 @@ CASES = [
     Case("s", "ports", "port o2 of sb_r_a20 defined 0.5 um off its guide", move_port_meta("sb_r_a20", "o2", 0.0, 0.5)),
     Case("t", "metal", "riser of sec_a32 cut next to the wedge", riser_cut_near_wedge),
     Case("u", "ports", "wedge sector of sec_a32 deleted down to its riser stub", sector_deleted),
+    Case("active", "active", "doped heater strips of phase shifters 1 and 35 (shared cell) shifted 10 um",
+         shift_device("arm35", "ps_a35", "HEATER", 0.0, 10.0)),
 ]
 
 

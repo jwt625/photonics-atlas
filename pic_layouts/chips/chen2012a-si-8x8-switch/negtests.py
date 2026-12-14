@@ -17,6 +17,8 @@ check class to fail (exit 1 with a non-zero count). Harness: pic_layouts/harness
         core piece; two separate 2 um guides fail it; a 6 um bar cannot be drawn as two separate guides here)
     p6  SHALLOW_ETCH box over the centre of every crossing core      -> etch
     p7  the shared crossing cell redrawn as a 2 um bar, all 784 crossings -> conn (the same one-piece rule)
+    active  the upper-arm heater cell (HEATER) shifted 20 um away from both arms, all 112 placements
+            -> active (OFF-CORE)
 
 Run from the repository root:
     uv run python -m pic_layouts.chips.chen2012a-si-8x8-switch.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
@@ -98,6 +100,14 @@ def pad_bridge(v: Variant) -> None:
     v.add_box("metal_in", "M2", (a.right - 2.0, yc - 5.0, b.left + 2.0, yc + 5.0))
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block out3 shifted 0.5 um", lambda v: v.move("top", "out3", 0.5)),
     Case("b", "ports", "row segment p11_r0 deleted", lambda v: v.delete_instance("network", "p11_r0")),
@@ -118,6 +128,8 @@ CASES = [
          lambda v: v.add_box("crossing_ridge", "SHALLOW_ETCH", (-1.0, -1.0, 1.0, 1.0))),
     Case("p7", "conn", "the shared crossing cell redrawn as a 2 um bar (o1-o4, o2-o3), all 784 crossings: one-piece rule",
          lambda v: v.rewire("network", "x21_13", [("o1", "o4"), ("o2", "o3")], width=BAR_W, shared=True)),
+    Case("active", "active", "upper-arm heater cell shifted 20 um off its arm (all 112 placements)",
+         shift_device("in1", "in1_m1_h1", "HEATER", 0.0, 20.0)),
 ]
 
 

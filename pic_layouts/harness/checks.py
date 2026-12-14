@@ -115,6 +115,17 @@
             (COVER otherwise; such a layer is then not measured). Pieces thinner than etch.sliver_um (default 0.01 um,
             at most 0.05; grid rounding at diagonal edges) are counted as info. Polygons with holes or keyhole cut lines
             fail on the core layers (KEYHOLE) and are WARNING lines on the others (gdsjam fills some keyholes solid).
+  (i) active  contact / heater metal of active devices over their waveguide core (conn.layers, default WG):
+            checks.yaml active.devices [{cells: regex on cell names, layers: [contact / heater layers], min_overlap_um
+            | max_gap_um, pieces: each | any, core: cell | chip, reason}]. For every placement of a matching cell the
+            shapes on `layers` (cell subtree, merged into connected pieces) are measured against the core drawn inside
+            that cell (core: chip = any core of the checked top under the placement, for heater cells drawn over a
+            separate route): with min_overlap_um each piece must overlap the core by a strip at least that wide
+            (OFF-CORE with the gap in um, THIN with the overlap width); with max_gap_um each piece must lie within that
+            distance (FAR; electrodes beside the guide, thin-film LN); pieces: any = at least one piece passes (ground
+            contacts beside the guide). A matched cell without metal on `layers` (NO METAL) or, with core: cell, without
+            core (NO CORE) fails. Findings name the instance path and cell. Without an `active` section: info line,
+            not checked; `--only` naming active (not the full run) without active.devices raises; devices: [] = none.
 Every exception / allowlist entry reports how often it was used (info); entries used 0 times give a WARNING.
 Containers: the checked top cell plus cells whose name matches config/checks.yaml `containers` (a regex, required:
 no default) or --containers (overrides the config).
@@ -129,8 +140,10 @@ Validation at startup (run(), well under 1 s; ValueError naming the file and the
                [lower, via, upper] layer names with lower / upper conductors;
   checks.yaml  `containers` present (unless --containers); every entry of ports.optical_open_allow,
                ports.electrical_open_allow, ports.port_groups, metal.device_joins, metal.device_same_net,
-               metal.floating_metal_allow, bends.exceptions, conn.kind_allow and etch.overlap_allow has a non-empty
-               `reason` and its required keys (regexes compile, bends exceptions name a path or a cell);
+               metal.floating_metal_allow, bends.exceptions, conn.kind_allow, etch.overlap_allow and active.devices
+               has a non-empty `reason` and its required keys (regexes compile, bends exceptions name a path or a cell;
+               active.devices: layers from layers.yaml and not the core, exactly one of min_overlap_um / max_gap_um,
+               pieces each | any, core cell | chip, no unknown keys);
                metal.floating_metal is issue | info (info needs floating_metal_reason); etch.sliver_um > 0; --only
                names known check classes.
 Info only (counted or listed, never a failure): electrical ports on non-conductor layers; port mating inside
@@ -141,20 +154,20 @@ no `nets:`; sub-checks skipped for absent optional layers; the bend table.
 
 CLI (repository root):
       uv run python -m pic_layouts.harness.checks --chip DIR GDS [--cell NAME]
-             [--only wg,optical,metal,ports,bends,conn,nets,etch]
+             [--only wg,optical,metal,ports,bends,conn,nets,etch,active]
              [--containers REGEX] [--min-radius UM] [--tol 0.005] [--flat-names] [--no-joins]
       uv run python -m pic_layouts.harness.checks --selftest   (known-bad and known-good cases, own temp config)
 --containers overrides config/checks.yaml `containers`; --flat-names compares bare label names (also against the
 netlist `nets:`); --no-joins ignores declared net_joins. A full run on a large chip can take minutes (the 441-instance
 AWG chip takes about 130-150 s), so negative tests (a copy of the GDS or config broken on purpose)
-should run only the class they target: --only wg | optical | metal | ports | bends | conn | nets | etch.
+should run only the class they target: --only wg | optical | metal | ports | bends | conn | nets | etch | active.
 Exit code 1 if any issue: WG overlap, optical port without WG / broken route WG / broken or joined port group, metal
 short (labelled, unlabelled, across device) / split / open / floating terminal / floating piece / spacing / heater
 contact / unplaced label / net missing or extra versus the netlist, unmated optical port not allowlisted, optical port
 width mismatch, electrical port without metal, bend below the project minimum without an exception, tangent break or
 centre-line radius below the minimum (bends.smooth), a drawn connection, via or device kind unlike the netlist
 (conn), an electrical connection whose `net:` is not on its metal or is missing (nets), etch over the optical core
-outside the allowlist (etch). Warnings (polygons with holes or keyholes; join
+outside the allowlist (etch), contact / heater metal of an active device off its core (active). Warnings (polygons with holes or keyholes; join
 names that match nothing, expected when checking a subsystem alone; allowlist entries used 0 times) do not fail.
 """
 
@@ -168,6 +181,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import klayout.db as kdb
 import numpy as np
@@ -235,10 +249,15 @@ def check_config(config_dir: Path | None = None) -> dict:
 # allowlist / exception lists in checks.yaml: every entry is a mapping with a non-empty `reason`
 REASON_LISTS = (("ports", "optical_open_allow"), ("ports", "electrical_open_allow"), ("ports", "port_groups"),
                 ("metal", "device_joins"), ("metal", "device_same_net"), ("metal", "floating_metal_allow"),
-                ("bends", "exceptions"), ("conn", "kind_allow"), ("etch", "overlap_allow"))
+                ("bends", "exceptions"), ("conn", "kind_allow"), ("etch", "overlap_allow"), ("active", "devices"))
 # keys allowed in the new sections and their entries (older sections keep their open schema)
-SECTION_KEYS = {"conn": {"layers", "kind_allow", "kinds"}, "etch": {"sliver_um", "overlap_allow"}}
-ENTRY_KEYS = {"kind_allow": {"ids", "reason"}, "overlap_allow": {"cells", "reason", "layers", "max_area_um2"}}
+SECTION_KEYS = {"conn": {"layers", "kind_allow", "kinds"}, "etch": {"sliver_um", "overlap_allow"},
+                "active": {"devices"}}
+ENTRY_KEYS = {"kind_allow": {"ids", "reason"}, "overlap_allow": {"cells", "reason", "layers", "max_area_um2"},
+              "devices": {"cells", "layers", "min_overlap_um", "max_gap_um", "pieces", "core", "reason"}}
+ACTIVE_PIECES = ("each", "any")  # active.devices pieces: every metal piece over the core, or at least one
+ACTIVE_CORE = ("cell", "chip")   # active.devices core: the core drawn inside the matched cell, or any core under it
+ACTIVE_SEARCH_UM = 500.0         # gaps are measured up to this distance; farther: reported as beyond it
 SLIVER_MAX_UM = 0.05  # etch.sliver_um upper bound: a grid sliver, never a real overlap
 
 
@@ -252,7 +271,7 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
     the caller passes its own regex); floating_metal mode and width tolerance well formed."""
     if not isinstance(cfg, dict):
         raise ValueError(f"{where}: not a mapping")
-    for sec in ("ports", "metal", "bends", "conn", "etch"):
+    for sec in ("ports", "metal", "bends", "conn", "etch", "active"):
         if cfg.get(sec) is not None and not isinstance(cfg[sec], dict):
             raise ValueError(f"{where}: `{sec}` is not a mapping")
     for sec, key in REASON_LISTS:
@@ -271,7 +290,7 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
             need = {"optical_open_allow": ("pattern",), "electrical_open_allow": ("pattern",),
                     "device_joins": ("ports",), "device_same_net": ("ports",), "port_groups": ("cell", "groups"),
                     "floating_metal_allow": ("bbox_px",), "kind_allow": ("ids",),
-                    "overlap_allow": ("cells",)}.get(key, ())
+                    "overlap_allow": ("cells",), "devices": ("cells", "layers")}.get(key, ())
             for f in need:
                 if e.get(f) in (None, "", []):
                     raise ValueError(f"{tag} has no `{f}`: {e!r}")
@@ -346,6 +365,7 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
         ma = e.get("max_area_um2")
         if ma is not None and not (_is_num(ma) and ma > 0):
             raise ValueError(f"{where}: etch.overlap_allow[{k}].max_area_um2 must be a positive number, got {ma!r}")
+    validate_active_config(cfg, where, cl or ["WG"])
     for k, r in enumerate((cfg.get("conn") or {}).get("kinds") or []):
         tag = f"{where}: conn.kinds[{k}]"
         if not isinstance(r, dict):
@@ -372,6 +392,38 @@ def validate_check_config(cfg: dict, where: str = "checks.yaml", need_containers
         raise ValueError(f"{where}: ports.width_tol_um must be a number >= 0, got {wt!r}")
     if need_containers:
         containers_regex(cfg, where)
+
+
+def validate_active_config(cfg: dict[str, Any], where: str, core: Sequence[str]) -> None:
+    """active.devices entries (the generic reason / regex / key checks ran in validate_check_config): `layers` a
+    non-empty list of layers.yaml names other than the core, exactly one of min_overlap_um (> 0) or max_gap_um (>= 0),
+    pieces each | any, core cell | chip."""
+    ac = cfg.get("active")
+    if ac is None:
+        return
+    devs = ac.get("devices")
+    if not isinstance(devs, list):
+        raise ValueError(f"{where}: active.devices must be a list ([] for a chip without active devices), got {devs!r}")
+    for k, e in enumerate(devs):
+        tag = f"{where}: active.devices[{k}]"
+        lv = e.get("layers")
+        if not (isinstance(lv, list) and lv and all(isinstance(n, str) and n in layer_map() for n in lv)):
+            raise ValueError(f"{tag}: layers must be a non-empty list of layers.yaml names (contact / heater metal), "
+                             f"got {lv!r}")
+        if set(lv) & set(core):
+            raise ValueError(f"{tag}: layers {sorted(set(lv) & set(core))} is the optical core (conn.layers)")
+        has_ov, has_gap = "min_overlap_um" in e, "max_gap_um" in e
+        if has_ov == has_gap:
+            raise ValueError(f"{tag}: give exactly one of min_overlap_um (metal over the core) or max_gap_um (metal "
+                             f"beside the core): {e!r}")
+        v = e["min_overlap_um"] if has_ov else e["max_gap_um"]
+        if not (_is_num(v) and (v > 0 if has_ov else v >= 0)):
+            raise ValueError(f"{tag}: {'min_overlap_um must be > 0' if has_ov else 'max_gap_um must be >= 0'} um, "
+                             f"got {v!r}")
+        if e.get("pieces", "each") not in ACTIVE_PIECES:
+            raise ValueError(f"{tag}: pieces must be one of {list(ACTIVE_PIECES)}, got {e.get('pieces')!r}")
+        if e.get("core", "cell") not in ACTIVE_CORE:
+            raise ValueError(f"{tag}: core must be one of {list(ACTIVE_CORE)}, got {e.get('core')!r}")
 
 
 def validate_layers(cc: chipcfg.ChipConfig | None = None) -> None:
@@ -756,6 +808,178 @@ def polygon_holes(top, core: Sequence[str] = ("WG",)) -> tuple[list[str], list[s
             warns.append(f"WARNING {txt}")
     return issues, warns
 
+
+
+# --- (i) active devices: contact / heater metal over the waveguide core ----------------------------------------
+def _pt_seg(px: int, py: int, a: kdb.Edge) -> float:
+    """Distance (dbu) from a point to a segment; a degenerate (point) segment is a point."""
+    vx, vy = a.p2.x - a.p1.x, a.p2.y - a.p1.y
+    ll = vx * vx + vy * vy
+    t = 0.0 if ll == 0 else min(1.0, max(0.0, ((px - a.p1.x) * vx + (py - a.p1.y) * vy) / ll))
+    return math.hypot(a.p1.x + t * vx - px, a.p1.y + t * vy - py)
+
+
+def _edge_gap(a: kdb.Edge, b: kdb.Edge) -> float:
+    """Distance (dbu) between two segments that do not cross (pieces checked here do not overlap the core).
+    Computed here: separation_check returns degenerate (point) edges on curved polygons, and KLayout 0.30.5 reads 0
+    for EdgePair.distance() and Edge.euclidian_distance() of a point edge."""
+    return min(_pt_seg(a.p1.x, a.p1.y, b), _pt_seg(a.p2.x, a.p2.y, b), _pt_seg(b.p1.x, b.p1.y, a),
+               _pt_seg(b.p2.x, b.p2.y, a))
+
+
+def _gap_um(piece: kdb.Region, core: kdb.Region, dbu: float, search_um: float = ACTIVE_SEARCH_UM) -> float | None:
+    """Euclidean distance (um) from a metal piece to the nearest core shape; 0 when they overlap or touch; None when
+    no core lies within search_um."""
+    if not (piece & core).is_empty():
+        return 0.0
+    um = 0.5
+    while True:  # growing search radius: one separation check over a large radius costs seconds on curved cores
+        um = min(um, search_um)
+        d = max(1, round(um / dbu))
+        near = core & kdb.Region(piece.bbox().enlarged(d, d))
+        if not near.is_empty():
+            ep = piece.separation_check(near, d, False, kdb.Metrics.Euclidian, None, None, None, False)
+            ds = [_edge_gap(e.first, e.second) for e in ep.each()]
+            if ds:
+                return min(ds) * dbu
+        if um >= search_um:
+            return None
+        um *= 4
+
+
+def _overlap_width_um(ov: kdb.Region, dbu: float, hi_um: float) -> float:
+    """Widest strip (um, to 1 dbu) that fits inside the overlap region: the largest erosion h that leaves something,
+    width 2 (h + 1) dbu."""
+    lo, hi = -1, max(1, round(hi_um / dbu / 2))  # ov.sized(-lo) non-empty (lo -1: nothing tested), sized(-hi) empty
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if ov.sized(-max(0, mid)).is_empty():
+            hi = mid
+        else:
+            lo = mid
+    return 2 * (lo + 1) * dbu
+
+
+def active_report(top: Any, cfg: dict[str, Any] | None = None, max_lines: int = 40) -> tuple[list[str], list[str]]:
+    """Contact / heater metal of active devices over their waveguide core (checks.yaml active.devices [{cells,
+    layers, min_overlap_um | max_gap_um, pieces, core, reason}]). For every placement of a cell whose name matches
+    `cells`, the shapes on `layers` (cell subtree, merged into connected pieces) are measured against the core
+    (conn.layers, default WG): with min_overlap_um each piece must overlap the core by a strip at least that wide
+    (OFF-CORE: no overlap, the gap in um; THIN: overlap narrower); with max_gap_um each piece must lie within that
+    distance of the core (beside-the-guide electrodes, e.g. thin-film lithium niobate); pieces: any = at least one
+    piece passes (contacts beside the guide, e.g. ground lines). core: cell = the core drawn inside the matched cell
+    (default), chip = any core of the checked top under the placement (heater cells drawn over a separate route).
+    A matched cell without metal on `layers` (NO METAL) or, with core: cell, without core (NO CORE) fails."""
+    cfg = cfg if cfg is not None else check_config()
+    ly = top.kcl.layout
+    dbu = ly.dbu
+    core_names = list((cfg.get("conn") or {}).get("layers") or ["WG"])
+    devs = (cfg.get("active") or {}).get("devices")
+    if devs is None:
+        return [], ["active: no active.devices in checks.yaml, not checked"]
+    if not devs:
+        return [], ["active: active.devices is empty (no active devices declared), nothing checked"]
+
+    def lis(names: Sequence[str]) -> list[int]:
+        return [li for li in (ly.find_layer(*layer(n)) for n in names) if li is not None]
+
+    core_li = lis(core_names)
+    flat_cache: dict[tuple[int, tuple[int, ...]], kdb.Region] = {}
+
+    def flat(ci: int, lv: list[int]) -> kdb.Region:
+        k = (ci, tuple(lv))
+        if k not in flat_cache:
+            r = kdb.Region()
+            for li in lv:
+                r += kdb.Region(ly.cell(ci).begin_shapes_rec(li))
+            flat_cache[k] = r.merged()
+        return flat_cache[k]
+
+    def chip_core(box: kdb.Box) -> kdb.Region:
+        r = kdb.Region()
+        for li in core_li:
+            r += kdb.Region(top.kdb_cell.begin_shapes_rec_touching(li, box))
+        return r.merged()
+
+    def judge(piece: kdb.Region, core: kdb.Region, e: dict[str, Any]) -> tuple[bool, str, float]:
+        """(ok, finding text, gap um for ranking) of one metal piece against the core, both in one frame."""
+        g = _gap_um(piece, core, dbu)
+        gtxt = f"more than {ACTIVE_SEARCH_UM:g} um" if g is None else f"{g:.2f} um"
+        rank = math.inf if g is None else g
+        if "max_gap_um" in e:
+            ok = g is not None and g <= float(e["max_gap_um"]) + dbu
+            return ok, f"FAR: gap {gtxt} to the core (rule: within max_gap_um {e['max_gap_um']})", rank
+        mo = float(e["min_overlap_um"])
+        if g is None or g > 0:
+            return False, f"OFF-CORE: gap {gtxt} to the core (rule: overlap at least {mo:g} um wide)", rank
+        ov = piece & core
+        if not ov.sized(-max(0, round(mo / dbu / 2) - 1)).is_empty():
+            return True, "", 0.0
+        w = _overlap_width_um(ov, dbu, mo)
+        return False, (f"THIN: overlaps the core by a strip at most {w:.3f} um wide, {ov.area() * dbu * dbu:.2f} um2 "
+                       f"(rule: at least {mo:g} um)"), 0.0
+
+    issues: list[str] = []
+    info = [f"active: {len(devs)} device entries against core {core_names}"]
+    for k, e in enumerate(devs):
+        rx = re.compile(e["cells"])
+        lv = lis(e["layers"])
+        mode_core, mode_pieces = e.get("core", "cell"), e.get("pieces", "each")
+        where = f"active.devices[{k}] {e['cells']!r}"
+        placements = [(c, t, p) for c, t, p in _walk(top, lambda ci, rx=rx: bool(rx.search(ly.cell(ci).name)))
+                      if rx.search(c.name)]
+        cells_hit = sorted({c.name for c, _t, _p in placements})
+        mine: list[str] = []
+        n_pieces = 0
+        local: dict[int, list[tuple[bool, str, float, kdb.Box]] | str] = {}
+        for c, t, path in placements:
+            ci = c.cell_index()
+            pstr = "/".join(path) or top.name
+            metal = flat(ci, lv) if lv else kdb.Region()
+            if metal.is_empty():
+                mine.append(f"active NO METAL {pstr} (cell {c.name}): no shapes on {e['layers']} ({where})")
+                continue
+            if mode_core == "cell":
+                if ci not in local:
+                    core = flat(ci, core_li) if core_li else kdb.Region()
+                    if core.is_empty():
+                        local[ci] = f"no core {core_names} drawn inside the cell (core: chip measures the chip's core)"
+                    else:
+                        local[ci] = [(*judge(kdb.Region(poly), core, e), poly.bbox()) for poly in metal.each()]
+                res = local[ci]
+                if isinstance(res, str):
+                    mine.append(f"active NO CORE {pstr} (cell {c.name}): {res} ({where})")
+                    continue
+                res = [(ok, txt, g, b.transformed(t)) for ok, txt, g, b in res]
+            else:
+                mt = metal.transformed(t)
+                d = round(ACTIVE_SEARCH_UM / dbu)
+                core = chip_core(mt.bbox().enlarged(d, d))
+                res = [(*judge(kdb.Region(poly), core, e), poly.bbox()) for poly in mt.each()]
+            n_pieces += len(res)
+            bad = [r for r in res if not r[0]]
+            if mode_pieces == "any" and len(bad) < len(res):
+                continue
+            if mode_pieces == "any":
+                bad = sorted(bad, key=lambda r: r[2])[:1]
+                lead = f"none of {len(res)} {'+'.join(e['layers'])} pieces passes; closest"
+            else:
+                lead = f"{'+'.join(e['layers'])} piece"
+            for _ok, txt, _g, b in bad[:4]:
+                cen = b.to_dtype(dbu).center()
+                mine.append(f"active {txt.split(':')[0]} {pstr} (cell {c.name}): {lead} at {_px(cen.x, cen.y)} "
+                            f"{txt.split(': ', 1)[1]} ({where})")
+            if len(bad) > 4:
+                mine.append(f"active {pstr} (cell {c.name}): {len(bad) - 4} more failing pieces ({where})")
+        if len(mine) > max_lines:
+            mine = [*mine[:max_lines], f"active: {len(mine) - max_lines} more findings for {where}"]
+        issues += mine
+        info.append(f"entry {where}: used {len(placements)}x ({len(placements)} instances of {len(cells_hit)} cells"
+                    f"{': ' + ', '.join(cells_hit[:4]) + (' ...' if len(cells_hit) > 4 else '') if cells_hit else ''})"
+                    f", {n_pieces} metal pieces checked, {len(mine)} findings")
+        if not placements:
+            info.append(f"WARNING entry {where} matched no cell (stale entry?)")
+    return issues, info
 
 
 # --- shared extraction: labels, terminals, conductor islands --------------------------------------------------
@@ -2113,7 +2337,7 @@ def optical_continuity(top, containers: str | None = None, eps_um: float = EPS_U
 
 
 # --- runner ------------------------------------------------------------------------------------------------------
-FAIL_KEYS = ("wg", "optical", "metal", "ports", "bends", "conn", "nets", "etch")
+FAIL_KEYS = ("wg", "optical", "metal", "ports", "bends", "conn", "nets", "etch", "active")
 
 
 def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
@@ -2128,6 +2352,9 @@ def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
     unknown = [k for k in only if k not in FAIL_KEYS]
     if unknown:
         raise ValueError(f"--only: unknown check class {unknown} (classes {list(FAIL_KEYS)})")
+    if "active" in only and set(only) != set(FAIL_KEYS) and (cfg.get("active") or {}).get("devices") is None:
+        raise ValueError(f"{where}: --only active needs an active.devices list (cell patterns with their contact / "
+                         "heater layers; [] for a chip without active devices)")
     res: dict[str, list[str]] = {}
     try:
         if "wg" in only:
@@ -2157,6 +2384,8 @@ def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
             hi, hw = polygon_holes(top, (cfg.get("conn") or {}).get("layers") or ["WG"])
             res["etch"] += hi
             res["etch_info"] += hw
+        if "active" in only:
+            res["active"], res["active_info"] = active_report(top, cfg)
     finally:
         _CTX.clear()
     if verbose:
@@ -3191,6 +3420,121 @@ def _selftest(root: Path) -> bool:
         except Exception as e:  # noqa: BLE001
             good, detail, lines = False, f"{type(e).__name__}: {e}", []
         verdict(f"metal_{tag}", good, detail, lines)
+    # active devices (fandino2016 laser electrodes 36-40 um beside the guide passed every class): contact / heater
+    # metal over the core of its own cell (or the chip's core under it), per piece or any piece, or within a gap
+    def act_cell(name: str, wg: tuple[float, ...], metal: list[tuple[str, tuple[float, ...]]]) -> Any:
+        d = gf.Component(name)
+        if wg:
+            d.add_polygon([(wg[0], wg[1]), (wg[2], wg[1]), (wg[2], wg[3]), (wg[0], wg[3])], layer=layer("WG"))
+        for lname, (x0, y0, x1, y1) in metal:
+            d.add_polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], layer=layer(lname))
+        return d
+
+    def act_layout(tag: str, wg: tuple[float, ...], metal: list[tuple[str, tuple[float, ...]]], n: int = 1,
+                   route: tuple[float, ...] | None = None) -> Any:
+        """Container ss_selftest_act_<tag>: n instances dev1.. of one device cell (200 um apart in y); route: a WG
+        route cell (own instance `rt`) drawn under the first device."""
+        c = gf.Component(f"ss_selftest_act_{tag}")
+        d = act_cell(f"selftest_act_dev_{tag}", wg, metal)
+        for k in range(n):
+            c.add_ref(d, name=f"dev{k + 1}").dmove((0, 200 * k))
+        if route is not None:
+            c.add_ref(act_cell(f"selftest_act_route_{tag}", route, []), name="rt")
+        return c
+
+    def act_cfg(**entry: Any) -> dict[str, Any]:
+        e = {"cells": "^selftest_act_dev_", "layers": ["M3"], "min_overlap_um": 1.0, "reason": "selftest"}
+        e.update(entry)
+        return cfg_with(active={"devices": [{k: v for k, v in e.items() if v is not None}]})
+
+    laser_wg = (0.0, -1.0, 300.0, 1.0)
+
+    def sections(y0: float, y1: float) -> list[tuple[str, tuple[float, ...]]]:
+        return [("M3", (10, y0, 140, y1)), ("M3", (150, y0, 190, y1)), ("M3", (200, y0, 290, y1))]
+
+    htr_wg = (0.0, -0.25, 200.0, 0.25)
+    gsg = [("M3", (0, -5, 200, 5)), ("M3", (0, 20, 200, 50)), ("M3", (0, -50, 200, -20))]
+    gsg_off = [("M3", (0, 8, 200, 15)), ("M3", (0, 20, 200, 50)), ("M3", (0, -50, 200, -20))]
+    tfln = [("M3", (0, 3, 200, 20)), ("M3", (0, -20, 200, -3))]
+    tfln_wg = (0.0, -0.5, 200.0, 0.5)
+    for tag, args, cfg, exp, words in (
+            ("laser_beside", (laser_wg, sections(37, 67), 2), act_cfg(), 6, ["OFF-CORE", "gap 36.00 um", "dev2 "]),
+            ("laser_over", (laser_wg, sections(-10, 20), 2), act_cfg(), 0, ["used 2x"]),
+            ("heater_over", (htr_wg, [("HEATER", (0, -1, 200, 1))]), act_cfg(layers=["HEATER"], min_overlap_um=0.4),
+             0, []),
+            ("heater_shifted", (htr_wg, [("HEATER", (0, 2, 200, 4))]), act_cfg(layers=["HEATER"], min_overlap_um=0.4),
+             1, ["OFF-CORE", "gap 1.75 um"]),
+            ("heater_thin", (htr_wg, [("HEATER", (0, 0.15, 200, 2.15))]),
+             act_cfg(layers=["HEATER"], min_overlap_um=0.4), 1, ["THIN", "0.100 um"]),
+            ("gsg_each", (laser_wg, gsg), act_cfg(), 2, ["OFF-CORE", "gap 19.00 um"]),
+            ("gsg_any", (laser_wg, gsg), act_cfg(pieces="any"), 0, []),
+            ("gsg_any_none", (laser_wg, gsg_off), act_cfg(pieces="any"), 1, ["none of 3", "gap 7.00 um"]),
+            ("tfln_gap_ok", (tfln_wg, tfln), act_cfg(min_overlap_um=None, max_gap_um=5.0), 0, []),
+            ("tfln_gap_far", (tfln_wg, tfln), act_cfg(min_overlap_um=None, max_gap_um=2.0), 2, ["FAR", "gap 2.50 um"]),
+            ("no_metal", (laser_wg, []), act_cfg(), 1, ["NO METAL"]),
+            ("unused_entry", (laser_wg, sections(37, 67)), act_cfg(cells="^no_such_cell$"), 0, ["WARNING", "matched no"]),
+            ("chip_core_ok", ((), [("HEATER", (0, -1, 200, 1))], 1, htr_wg),
+             act_cfg(layers=["HEATER"], min_overlap_um=0.4, core="chip"), 0, []),
+            ("chip_core_cell", ((), [("HEATER", (0, -1, 200, 1))], 1, htr_wg),
+             act_cfg(layers=["HEATER"], min_overlap_um=0.4), 1, ["NO CORE"]),
+            ("chip_core_off", ((), [("HEATER", (0, 10, 200, 12))], 1, htr_wg),
+             act_cfg(layers=["HEATER"], min_overlap_um=0.4, core="chip"), 1, ["OFF-CORE", "gap 9.75 um"])):
+        try:
+            r = run_gds(act_layout(tag, *args), f"active_{tag}", only=("active",), cfg=cfg)
+            lines = r["active"] + r["active_info"]
+            good = len(r["active"]) == exp and all(any(w in s for s in lines) for w in words)
+            detail = f"active findings {len(r['active'])} (expect {exp}{'; ' + ', '.join(words) if words else ''})"
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"active_{tag}", good, detail, lines if not good else lines[:2])
+    # curved pieces (rizzo2023 ring heater moved 20 um west read gap 0): separation_check returns degenerate (point)
+    # edges whose EdgePair.distance() is 0; a 64-vertex disc 6.32 um beside a 256-vertex ring must read its true gap
+    def circle_pts(cx: float, cy: float, r: float, n: int) -> list[tuple[float, float]]:
+        return [(round(cx + r * math.cos(2 * math.pi * k / n), 3), round(cy + r * math.sin(2 * math.pi * k / n), 3))
+                for k in range(n)]
+
+    def curved(tag: str) -> Any:
+        c = gf.Component(f"ss_selftest_act_{tag}")
+        d = gf.Component(f"selftest_act_dev_{tag}")
+        ring = kdb.DPolygon([kdb.DPoint(x, y) for x, y in circle_pts(0, 0, 3.18, 256)])
+        ring.insert_hole([kdb.DPoint(x, y) for x, y in circle_pts(0, 0, 2.54, 256)])
+        d.add_polygon(ring, layer=layer("WG"))
+        d.add_polygon(circle_pts(-12.0, 0, 2.5, 64), layer=layer("HEATER"))
+        c.add_ref(d, name="dev1")
+        return c
+
+    for tag, cfg, words in (
+            ("curved_far_gap", act_cfg(layers=["HEATER"], min_overlap_um=None, max_gap_um=0.1), ["FAR", "gap 6.3"]),
+            ("curved_far_overlap", act_cfg(layers=["HEATER"], min_overlap_um=0.3), ["OFF-CORE", "gap 6.3"])):
+        try:
+            r = run_gds(curved(tag), f"active_{tag}", only=("active",), cfg=cfg)
+            lines = r["active"] + r["active_info"]
+            good = len(r["active"]) == 1 and all(any(w in x for x in r["active"]) for w in words)
+            detail = f"active findings {len(r['active'])} (expect 1; {', '.join(words)})"
+        except Exception as e:  # noqa: BLE001
+            good, detail, lines = False, f"{type(e).__name__}: {e}", []
+        verdict(f"active_{tag}", good, detail, lines if not good else lines[:1])
+    base = {"cells": "^selftest_act_dev_", "layers": ["M3"], "min_overlap_um": 1.0, "reason": "selftest"}
+    for tag, bad_entry, words in (
+            ("no_layers", {k: v for k, v in base.items() if k != "layers"}, ["active.devices[0]", "layers"]),
+            ("no_reason", {k: v for k, v in base.items() if k != "reason"}, ["active.devices[0]", "reason"]),
+            ("both_rules", {**base, "max_gap_um": 3.0}, ["exactly one", "min_overlap_um"]),
+            ("no_rule", {k: v for k, v in base.items() if k != "min_overlap_um"}, ["exactly one"]),
+            ("core_layer", {**base, "layers": ["M3", "WG"]}, ["optical core"]),
+            ("bad_pieces", {**base, "pieces": "most"}, ["pieces"]),
+            ("unknown_key", {**base, "min_overlap": 1.0}, ["unknown keys"])):
+        good, detail = raises(lambda bad_entry=bad_entry: validate_check_config(
+            cfg_with(active={"devices": [bad_entry]}), "selftest"), words)
+        verdict(f"config_validation_active_{tag}", good, detail)
+    good, detail = raises(lambda: run(tiny("activemissing"), only=("active",), verbose=False, joins=[], cfg=cfg0),
+                          ["--only active", "active.devices"])
+    verdict("config_validation_active_missing", good, detail)
+    try:
+        r = run(tiny("activeempty"), only=("active",), verbose=False, joins=[], cfg=cfg_with(active={"devices": []}))
+        good, detail = not r["active"] and "empty" in r["active_info"][0], f"{r['active_info'][0]} (expect empty, 0)"
+    except Exception as e:  # noqa: BLE001
+        good, detail = False, f"{type(e).__name__}: {e}"
+    verdict("active_devices_empty", good, detail)
     # message positions: no scale.yaml -> um; a scale.yaml without image_px raises (no silent um fallback)
     d = write_selftest_config(root / "chip_noscale")
     (d / "config" / "scale.yaml").unlink()

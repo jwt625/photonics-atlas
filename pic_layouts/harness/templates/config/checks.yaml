@@ -24,6 +24,15 @@ metal:
 etch:
   sliver_um: 0.01                  # [assumed] etch-over-core pieces thinner than this are grid-rounding slivers (info)
   overlap_allow: []                # {cells: regex, reason}: etch drawn over the core inside these cells (grating teeth)
+active:                            # contact / heater metal of active devices over their waveguide core (conn.layers)
+  devices:                         # [] for a chip without active devices; `--only active` without this list raises
+    - cells: '^heater_ps$'         # regex (search) on cell names; every placement is checked, findings name its path
+      layers: [HEATER]             # contact / heater layers measured against the core (merged into connected pieces)
+      min_overlap_um: 0.4          # each piece overlaps the core by a strip at least this wide; or max_gap_um: X for
+                                   # electrodes beside the guide (thin-film LN): each piece within X um of the core
+      # pieces: each               # each (default) | any: at least one piece passes (ground contacts beside the guide)
+      # core: cell                 # cell (default): the core inside the matched cell | chip: any core under it
+      reason: "[assumed] toy: the heater strip runs over its 0.5 um arm"
 ports:
   width_tol_um: 0.001              # [assumed] mated optical ports must have equal widths within this
   optical_open_allow: []           # {pattern: regex on <container>/<instance>.<port>, reason}

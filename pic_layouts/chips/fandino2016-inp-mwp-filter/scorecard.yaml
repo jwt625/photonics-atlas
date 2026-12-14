@@ -6,9 +6,9 @@ scores:
   placement:    {score: 3, note: "Routes, rings, pads within 1-2 px; a 5 px laser line offset fixed; edge-guide runs spread by estimate"}
   geometry:     {score: 3, note: "1.5 um width, 150 um bends stated; MMIs, ring couplers, electrodes, pads measured; widths estimated"}
   optical:      {score: 4, note: "All chains connect as in the paper's diagram; strict checks clean; facet converters, a stub end withheld"}
-  electrical:   {score: 4, note: "29 of 29 nets traced pad to device; laser section strips, lead dots withheld; RF arm order assumed"}
-  completeness: {score: 4, note: "178 of 194 components drawn (92 %); 16 withheld: facet converters, unresolved marks, substrate return"}
-  review:       {score: 3, note: "Fidelity, structure and final audits passed after two fix passes; not yet reviewed live"}
+  electrical:   {score: 4, note: "29 of 29 nets traced pad to device; laser contacts on the ridge; 2 gold marks withheld; RF arm order assumed"}
+  completeness: {score: 4, note: "178 of 192 components drawn (93 %); 14 withheld: facet converters, a stub end, marks, substrate return"}
+  review:       {score: 4, note: "Three audits and a post-fix audit; owner's laser contact report fixed; live chip not re-reviewed"}
 basis:
   - "params.md Scale: no scale bar; die width / height one-sided bounds at most 7.82 / 7.83 um/px (right and bottom edges are photo cuts); pad-row symmetry 7.74-7.77 [estimate]; result 7.81 [7.74-7.83]"
   - "params.md Scale checks: 150 um bend circle fits 7.59-8.03 um/px; racetrack perimeter vs 20 GHz FSR needs an unstated group index (3.67-3.69)"
@@ -19,17 +19,21 @@ basis:
   - "params.md Edge waveguide bundles: four guides per edge, run positions [estimate] at 1 px pitch inside a saturated band; netlist.yaml 8 estimate tags on edge_n / edge_s routes"
   - "params.md Platform: 1.5 um width, 150 um bend radius, 3.6 um etch, 5.5 dB/cm stated [paper: p.9, p.4]; Measured component values: MMIs, ring couplers, racetrack turns, electrodes, pads, lasers, photodiodes measured; MMI / coupler widths [estimate]; heater strip and contacts [assumed]"
   - "params.md Not stated in the paper: MMI widths and ports, ring coupler geometry, heater and electrode sizes, laser section lengths, photodiode length, pad size, crossing design, routing"
-  - "netlist.yaml source tag occurrences: [paper 102, [measured 316, [assumed 17, [estimate 8, [atlas 4; 16 instances with withheld:"
+  - "netlist.yaml source tag occurrences after the laser fix: [paper 102, [measured 314, [assumed 15, [estimate 8, [atlas 4; 14 instances with withheld:"
   - ".scratch/run_checks_20261213-211104.log: CHECKS PASS all 8 classes 0; conn 61 optical connections, findings 0; nets 29 of 29"
   - "audits/2026-12-13-fandino2016-inp-mwp-filter-final-audit.md Other checks: lasers, Input, aux inputs / outputs, Output, MZM, PM, 2 x 3 MZI and 4 photodiodes form one network; 8 edge guides separate by design"
   - "outputs/lvs/report.md: stated counts 7 / 7 pass (2 lasers, 4 PDs, 4 RF pads, 6 RAMZI heaters, 2 3 dB couplers, 2 MZM phase shifters, 3 PDs at the 2 x 3 MZI)"
   - "netlist.yaml withheld optical: 7 spot-size converters (5 left facet, 2 right facet; plan view not resolved) and the 3 dB coupler stub termination; crossings plain [assumed]; 2 x 3 MZI delay loop listed as a device (harness workaround, DevLog-033 D1522)"
-  - "params.md Electrical regions: north / south pad rows, RF column drawn; substrate return withheld (not on the picture); laser section strips, MZM gold segment, lead dots withheld (identity not resolved); RF pad 2 = west MZM arm [assumed]"
-  - "audits/2026-12-13-fandino2016-inp-mwp-filter-final-audit.md Electrical regions: every region correct or acceptable; 'No electrical line a human can follow on the picture is missing'"
-  - "Electrical: scorer proposed 5 (rombouts2024); coordinator ruled 4 (DevLog-033 D1527, reason restated in D1529): unresolved, possibly metal features withheld (two strips between laser sections, the MZM gold segment, four lead dots); level 4 per the clarified anchor (small metal features withheld)"
-  - "outputs/lvs/report.md and .scratch/run_lvs_20261213-211104.log: exact 178, alias 0, geometry 0, none 16 (all withheld), total 194; strict 0 findings; nets 29 = 29"
+  - "params.md Electrical regions: north / south pad rows, RF column, laser section contacts on the ridge (pad box, strip, section 3 lower link) drawn; substrate return withheld (not on the picture); MZM gold segment, lead dots withheld (identity not resolved); RF pad 2 = west MZM arm [assumed]"
+  - "audits/2026-12-13-fandino2016-inp-mwp-filter-final-audit.md Electrical regions marked correct, but missed that the laser section electrodes sat 36-40 um north of the guide (owner review, DevLog-033 D1530)"
+  - "Electrical: pre-fix 4 (DevLog-033 D1527, D1529) was too high in hindsight (8 of 29 nets did not reach their device, level 3 at most); after the laser fix 4: MZM gold segment and four lead dots withheld (small metal features), RF arm order assumed (audits/2026-12-14-fandino2016-inp-mwp-filter-laser-fix-audit.md section 5, D1531)"
+  - "outputs/lvs/report.md after the laser fix: exact 178, alias 0, geometry 0, none 14 (all withheld: 7 spot-size converters, term_c3, tl1_mark, tl2_mark, mzm_gold_w, heater_lead_dots, substrate_return, mark_text_green), total 192; strict 0 findings; nets 29 = 29"
   - "audits: structure (0 high, 1 medium, 4 low), fidelity (1 high, 7 medium, 8 low), fixed per DevLog-033 D1524; final re-audit accept after fixes (20 fixed, 3 partly, new 0 high, 1 medium, 4 low), fixed per D1525"
   - "DevLog-033 progress 2026-12-13 21:12: second fix pass RUN PASS, coordinator viewed the laser 2 corner and north-east fan compares; no re-audit after the second fix pass"
-  - "DevLog-033 TODO open: owner go, publish; D1524 S2 heater check and harness gaps deferred"
+  - "DevLog-033 TODO: published 2026-12-13 (Hugging Face jwt625/gdsii 07f9dbf2); D1524 S2 heater check and harness gaps deferred"
   - "owner 2026-12-13 (DevLog-033 Request): 'run two more pic reconstruction from the queue following the corresponding skill' (no chip-specific feedback)"
+  - "owner review 2026-12-13 23:05 (DevLog-033 D1530): 'the top two groups of electrodes are not even in touch with the waveguides' - fixed: 8 laser sections drawn as pad box + contact strip on the ridge (+ section 3 lower link), tl1_strip / tl2_strip removed, blue regions withheld with metal gaps drawn"
+  - "audits/2026-12-14-fandino2016-inp-mwp-filter-laser-fix-audit.md: accept, 0 high, 1 medium (M1 scorecard text), 6 lows; laser metal within 0.3 px; all other active devices on their guides; checks 9 classes 0 incl. active; active negtest caught; lvs exact 178 / none 14; Hugging Face files byte-identical to the build"
+  - "Review 3 -> 4 (laser-fix audit section 5, DevLog-033 D1531): owner finding fixed and checked by a post-fix audit, as hu2025a, rizzo2023 and poet-800g; not 5, owner has not re-reviewed after the fix"
+  - "Open lows kept for the next republish (D1531): L3 laser 1 gap 1-2 about 1 px east of a faint dip, L4 2 x 3 MZI heater east lead end 13-16 um west, L7 laser 1 row drift up to 0.45 px; L6 west-arm gold segment stays withheld; L2 / L5 text fixed in params.md and placement comments"
   - "scored by a fresh-context agent 2026-12-13, calibrated against rombouts2024, chen2012a, gehl2017 and liu2023 scorecards (DevLog-032 D1481, D1484); coordinator calibration DevLog-033 D1527, scorecard audit audits/2026-12-13-fandino2016-ikeda2020-scorecard-audit.md (no score change), rulings D1529"

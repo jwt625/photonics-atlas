@@ -777,6 +777,31 @@ def test_negtest_helper(tmp_path: Path) -> None:
     assert (out / "neg_noop.gds").is_file()  # kept for inspection when a case is not caught
 
 
+def test_negtest_shift_layer_active(tmp_path: Path) -> None:
+    """shift_layer moves one layer of a cell (children kept); the toy heater shifted off its arm fails `active`, the
+    unshifted toy passes it, and a heater moved along its arm still passes."""
+    nt = _mod("negtest")
+    chip_dir = make_chip(tmp_path / "chip")
+    _mod("chipcfg").use(chip_dir)
+    gds = chip_dir / "outputs" / "layout.gds"
+    v = nt.Variant(gds)
+    assert v.shift_layer("heater_ps", "HEATER", 0.0, 5.0) == 1
+    box = next(iter(v.cell("heater_ps").shapes(v.layer("HEATER")).each())).dbox
+    assert (box.bottom, box.top) == pytest.approx((4.0, 6.0))
+    with pytest.raises(ValueError):
+        v.shift_layer("dfb", "HEATER", 1.0)
+    code, text = nt.run_checks(chip_dir, gds, "active")  # own process: a second toy import renames cells in-process
+    assert code == 0 and "used 2x" in text, text
+    out = tmp_path / "neg"
+    cases = [nt.Case("heater_off", "active", "heater strip 5 um off its arm",
+                     lambda v: v.shift_layer("heater_ps", "HEATER", 0.0, 5.0))]
+    assert nt.run_cases(chip_dir, cases, out=out) == 0
+    assert "OFF-CORE" in (out / "neg_heater_off.log").read_text()
+    along = [nt.Case("along", "active", "heater moved along its arm", lambda v: v.shift_layer("heater_ps", "HEATER",
+                                                                                               20.0))]
+    assert nt.run_cases(chip_dir, along, out=out) == 1
+
+
 def test_runner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     run = _mod("run")
     chip_dir = make_chip(tmp_path / "toy-chip")

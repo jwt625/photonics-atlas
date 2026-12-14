@@ -11,6 +11,7 @@ every case is caught; logs stay).
     f  move the ch4 lower label onto the upper electrode -> metal (SHORT: two names on one island)
     g  swap the names of routes mod1_in and mod1_link -> conn (each route's ports on the other's pieces)
     h  swap the ch1 upper and lower electrode labels -> nets (netlist net not on its electrode)
+    active  ch1 upper electrode (M3) shifted 20 um away from the cavity -> active (FAR, beyond 1.0 um)
 Run from the repository root:
     uv run python -m pic_layouts.chips.liu2023-tfln-wdm-tx.negtests [--gds PATH] [--out DIR] [--keep] [--tags a,c]
 """
@@ -36,6 +37,14 @@ def label_swap(v: Variant) -> None:
     v.move_label("mod_ch4", "_lower$", up.x + 5.0, up.y)
 
 
+def shift_device(parent: str, name: str, layer: str, dx: float, dy: float):
+    """Shift the contact / heater layer of the cell placed as parent/name by (dx, dy) um (every placement of that
+    cell moves with it): the active check must report the metal off its guide."""
+    def edit(v: Variant) -> None:
+        v.shift_layer(v.layout.cell(v.inst(parent, name).cell_index).name, layer, dx, dy)
+    return edit
+
+
 CASES = [
     Case("a", "ports", "block mod2 shifted 0.5 um", lambda v: v.move("top", "mod2", 0.5)),
     Case("b", "metal", "M3 bridge across the ch1 electrode gap", bridge),
@@ -47,6 +56,8 @@ CASES = [
          lambda v: v.swap_names("mod_ch1", "mod1_in", "mod1_link")),
     Case("h", "nets", "ch1 electrode labels swapped",
          lambda v: v.swap_labels("mod_ch1", "ch1_electrode_upper", "ch1_electrode_lower")),
+    Case("active", "active", "ch1 upper electrode shifted 20 um away from the cavity",
+         shift_device("mod_ch1", "mod1_el_top", "M3", 0.0, 20.0)),
 ]
 
 

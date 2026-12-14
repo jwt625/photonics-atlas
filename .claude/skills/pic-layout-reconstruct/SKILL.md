@@ -191,7 +191,12 @@ its ports through the drawn core, each `via` lies on its own connection, devices
 alike; `conn.kinds` rules, built-in for crossings, on every member), `nets` (each `net:` on its ends' metal) and
 `etch` (etch layers over the core only inside `etch.overlap_allow` cells; every layers.yaml entry has a `role`, and a
 non-etch layer over the core an `over_core:` reason) must report 0; a keyhole on the core fails, elsewhere it warns:
-draw such a shape as separate polygons. `checks --selftest` (109 cases, about 5 s) must pass
+draw such a shape as separate polygons. `active` (2026-12-13): each configured active cell (laser sections, modulator
+and phase-shifter electrodes, heaters, photodiode contacts; `active.devices` in checks.yaml, rules `min_overlap_um`
+over the guide or `max_gap_um` beside it, each with a `reason`) has its contact / heater metal on its waveguide;
+OFF-CORE / THIN / FAR findings give the gap in um; every chip with active devices configures it and carries one
+`shift_layer` negtest that moves a contact off its guide (away from every other guide; `core: chip` cells can pass
+a shift onto a neighbouring arm). `checks --selftest` (135 cases, about 3 s) must pass
 after any harness
 change. A new failure class found by an audit gets a negative self-test case first, then the fix.
 Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip (conn, nets and etch about 5 s of it; about
@@ -384,7 +389,7 @@ uv run python -m pic_layouts.harness.tiles deskew <src> <out> --deg D
 uv run python -m pic_layouts.harness.tiles crop --chip <chip> x0 y0 x1 y1 --scale 2 --out <png> [--picture P]
 uv run python -m pic_layouts.harness.render --chip <chip> <gds> --bbox x0 y0 x1 y1 --scale 2 --compare --out <png>
 uv run python -m pic_layouts.harness.render --chip <chip> <gds> --die-compare --out <png> [--picture P]
-uv run python -m pic_layouts.harness.checks --chip <chip> <gds> [--only wg,optical,metal,ports,bends,conn,nets,etch]
+uv run python -m pic_layouts.harness.checks --chip <chip> <gds> [--only wg,optical,metal,ports,bends,conn,nets,etch,active]
 uv run python -m pic_layouts.harness.checks --selftest
 uv run python -m pic_layouts.harness.lvs_export --chip <chip> [--check] [--lenient] [--date D]
 uv run python -m pic_layouts.harness.lyp --chip <chip> [--check]
