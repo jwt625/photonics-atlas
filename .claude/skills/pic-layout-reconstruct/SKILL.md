@@ -242,11 +242,20 @@ pilots came back with real errors.
 After acceptance, score the chip against `pic_layouts/SCORECARD.md` from the record only (params.md, netlist tags,
 check / LVS results, audit reports, the owner's feedback in the DevLog and session logs; no new paper or picture reads,
 owner 2026-12-13). One fresh agent writes `scorecard.yaml` (notes: plain words, one line, about 100 characters; internal
-references only in `basis:`); the coordinator compares it with the other chips (the same situation gets the same level)
-and runs `uv run python -m pic_layouts.harness.scorecard check`. Rescore when the chip is rebuilt or the owner reviews
-it. Shown in the Chips list hover (chip-name cell and row) and in gdsjam's LVS "i" popover; the scorecard is not in
-the manifest and nothing goes to Hugging Face for it (owner 2026-12-13: "only gdsii and lyp goes into huggingface",
-with the LVS manifest).
+references only in `basis:`, last line naming the calibration and audit); each score cites its evidence in `basis:`.
+Eval: (1) the coordinator calibrates it against the other chips' scorecards (the same situation gets the same level;
+read the rubric's anchor clarifications: a stated scale line counts only when its extent is located on the picture,
+"audits passed" = high findings fixed and checked, level 5 review also needs a final audit, completeness counts LVS
+exact + alias + geometry, optical 4 allows withheld end parts); (2) one fresh-context audit agent re-scores every aspect
+from the cited evidence and reports disagreements; (3) the coordinator rules on each disagreement in the DevLog
+(accepted / not accepted with the reason) and tightens the rubric wording when a ruling exposes an ambiguous anchor,
+then rescores every chip the clarification touches; (4) `uv run python -m pic_layouts.harness.scorecard check` (all
+valid, keys in order, no internal tokens in notes). Rescore when the chip is rebuilt or the owner reviews it: the
+owner's own review of schematic or components is evidence for optical / completeness / review, cite it. Shown as a radar
+plot (7 axes, overall, note of the hovered axis): atlas Chips list Score column (hover, click pins), gdsjam LVS "i"
+popover, gallery card "i" (click pins) and the side-panel example hover card. The scorecard is not in the manifest and
+nothing goes to Hugging Face for it (owner 2026-12-13: "only gdsii and lyp goes into huggingface", with the LVS
+manifest).
 
 ### k. Publish and gdsjam examples PR
 Names: `<slug>_layout_<YYYYMMDD>.{gds,lvs.json,lyp}` (`lvs.yaml` `published_gds_name`, `lyp.yaml` `hf_name`; the
@@ -269,7 +278,12 @@ behind the card's "i" icon popover (owner 2026-12-11: "put additional text into 
 and in EXAMPLES_README.md. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
 owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
 Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
-new files. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
+new files. After merge delete the PR branch on GitHub and locally, and any worktree made for it (owner 2026-12-13:
+"they should always be cleaned up right after merge"; both repos have delete-on-merge on). After every gdsjam or atlas
+deploy, size-check every built file live against the deploy artifact (`gh run download`), not one page load: GitHub
+Pages served 0-byte JS after successful deploys on 2026-12-13 and Cloudflare kept them; an empty file means re-run the
+deploy, and if an edge still holds it, a patch release renames the main bundle (DevLog-032). A broken live site is
+fixed first, without asking. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
 Scorecards in gdsjam: regenerate `src/lib/examples/scorecards.ts` with `uv run python -m pic_layouts.harness.scorecard ts
 <gdsjam>/src/lib/examples/scorecards.ts` (keyed by `gdsjam_example_id`, biome-stable output) in the same PR; gdsjam finds
 the card by the loaded manifest's file name, so `?example=` and the Chips-tab `?url=&lvs=` loads both show it.
