@@ -54,8 +54,8 @@ Workflow: `.claude/skills/talk-ingest/SKILL.md` run order (steps 0-12), as writt
 - [x] Summaries (layer-1 decks)
 - [x] Extract + audit + merge: 1-1, 1-4, 1-5, 3-2, 3-3
 - [x] Citations resolved, curation adds, standards rows
-- [ ] Packaging atlas talk route (infrastructure) + 13 decks + packaging parts of 1-1, 3-3
-- [ ] Checks, local screenshots, commit, deploy, live check (both repos)
+- [x] Packaging atlas talk route (infrastructure) + 13 decks + packaging parts of 1-1, 3-3
+- [x] Checks, local screenshots, commit, deploy, live check (both repos)
 
 ## Progress
 
@@ -91,3 +91,11 @@ Workflow: `.claude/skills/talk-ingest/SKILL.md` run order (steps 0-12), as writt
   detail and deep link fine, 0 console errors.
 - 2026-12-14 10:09 Packaging atlas: 13 of 15 decks merged (455 findings, 70 citations; audits in its DevLog/audits);
   McCann and Latkowski packaging items in audit. Rulings D1561.
+- 2026-12-14 10:15 Photonics commit 13cd37b pushed; Pages deploy succeeded; after the edge wait the live
+  `data/talks.json` is byte-identical to the committed view (383053 bytes); `shot.mjs` against
+  https://outside5sigma.com/photonics-atlas (finding `fd_repp2025_3_2_vert-f05`): Reliability 473, 12193 components,
+  deep link opens the row and keeps `?view=reliability`, 0 console errors. Local dev server stopped.
+- 2026-12-14 10:15 Packaging atlas: all 15 batches merged (492 findings, 80 citations; 14 citations resolved on
+  Crossref); commit d2b09b7 there (talk files only; its uncommitted paper-ingest work untouched); deploy running.
+- 2026-12-14 10:23 Packaging atlas live: deploy of d2b09b7 succeeded, live talks.json identical to the committed view,
+  `/talks` shows 15 talks and 492 findings, deep link works, 0 console errors (DevLog-020 there). Run complete.
