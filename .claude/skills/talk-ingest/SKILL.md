@@ -5,7 +5,8 @@ description: Ingest conference talk slide decks (corpus `talk`, e.g. IEEE REPP 2
 
 # Conference talk slides ingest
 
-Plan and decisions: `DevLog/DevLog-034-conference-talk-slides-ingest.md` (D1540-D1546). Schema:
+Plan and decisions: `DevLog/DevLog-034-conference-talk-slides-ingest.md` (D1540-D1555). Prompt templates for the
+extractor, auditor and final audit agents: `briefs.md` (this folder). Headless UI check: `shot.mjs` (this folder). Schema:
 `data/schema/talks.schema.yaml` (rules t1-t5); table rules `src/photonics_atlas/rules_talks.py`.
 
 ## Layers
@@ -21,13 +22,46 @@ Routing (`talks.route`): `photonics` and `mixed` talks get layers 2-4 here (for 
 optical-link and co-packaged-optics content); `packaging` talks belong to the advanced-packaging-atlas (its
 DevLog-019 TODO).
 
-## Coordinator commands
+## Owner gates and feedback (2026-12-13 / 14)
+
+- A new event starts with a pilot of 2-3 decks through every layer, a fresh audit, the local build and screenshots,
+  then a stop for the owner's review. The rest follows after his go.
+- A go of the form "go on with X, then cmt and deploy when done" covers steps 3-12 below without further questions:
+  audit rulings are the coordinator's, recorded as decisions in the DevLog; stop only on a blocker.
+- Packaging-route decks: the photonics atlas gets layer 1 only (cache, registry, talks row, summary); their content
+  goes to the advanced-packaging-atlas (a TODO DevLog there, or its own ingest workflow when the owner asks for it).
+  Mixed decks: the extractor lists the packaging-only items, and the coordinator appends them to that repo's DevLog.
+- Commit only this run's files; other sessions' uncommitted files (and `.DS_Store`) stay out of the commit.
+
+## Run order (end to end)
+
+| # | Step | Command / output | Check |
+|---|---|---|---|
+| 0 | DevLog | new `DevLog/DevLog-NNN-<event>-talks.md`: request quote, input, plan, TODO; decisions continue the D series | plan written before any run |
+| 1 | Cache | `talk_extract.py --inbox <download dir> --event <slug> --url-base <public folder URL> [--dry-run]` | inbox untouched; per deck `source.json` layout (2-up / 1-up), empty and low-text slides, the no-frame-text warning |
+| 2 | Talks table | one row per deck in `data/talks/talks.csv`: title, speakers, affiliations and session as printed on the event's program / abstracts page (fetched once, saved under the scratchpad) and the title slide (co-authors there count), `org_ids` only for existing orgs, route, notes (title / speaker differences between program and deck) | missing orgs listed in the DevLog TODO |
+| 3 | Register | `talk_register_sources.py` (idempotent) | `sources.csv` rows `talk:<talk_id>`, `slides` filled |
+| 4 | Summaries | packaging decks: one summaries agent (`briefs.md`); photonics / mixed decks: the extractor | `validate_db.py` 0 errors |
+| 5 | Extract | one extractor per photonics / mixed deck, batch `talk_<phase>_<short>` (`briefs.md`); at most 10 agents at once | extractor dry-run 0 errors; save its final message as `<batch>/REPORT.md` |
+| 6 | Audit | one fresh auditor per deck, two split by slide range above about 60 findings (`briefs.md`) | save the report as `DevLog/audits/<date>-talk-<batch>-audit.md` |
+| 7 | Rulings | answer the auditor's questions (decision ids in the DevLog), copy the corrected CSVs into `<batch>/audited/` | rulings appended to the audit file |
+| 8 | Merge | `talk_merge_staging.py <batch>/audited --dry-run`, then without | 0 errors; totals per talk |
+| 9 | Citations, standards | Crossref, one request per work, generic client name; confirmed `lit_queue` papers as `adds:` in `config/literature/curation/talks_<event>.yaml` (`lit_curator_adds.py --dry-run --offline`; adds outside the local pool show unresolved until the daily online run); designations printed on slides and missing from `standards.csv` added by hand (append-only); then `standard_ids` from `standard_printed` | citation status matches its record |
+| 10 | Views and checks | `build_views.py`; restore any view whose only diff is `generated_on`; `validate_db.py --quiet` (0 errors; warnings vs the baseline explained); `pytest -q tests/test_talks.py tests/test_views.py`; `ruff check`, `ruff format --check`, `mypy`; in `app/`: `pnpm check`, `pnpm test`, `pnpm build` | all pass; record counts in the DevLog |
+| 11 | Privacy and local look | grep committed files for e-mails, phones, internal ids, emoji; dev server in tmux on a free port (`pnpm dev --port <p> --host 127.0.0.1`); `node .claude/skills/talk-ingest/shot.mjs <local url> <scratch dir> <a new finding id> "<family>"`; look at every PNG | 0 console errors; deep link reveals its row and keeps `?view=reliability`; detail panel readable |
+| 12 | Commit, deploy, live check | `git add` the run's files by name; one-line message; push to main (Pages deploy workflow); watch the run in the background; wait 5 min for the Cloudflare edge; `curl -sI` the page and `data/talks.json` (size equals the local build); `shot.mjs` against the live URL; stop the dev server; DevLog progress entry, commit and push | live matches local |
+
+Also after step 8 for mixed decks: append the extractors' "Packaging-atlas items" to the advanced-packaging-atlas
+DevLog (that file alone committed there). Open items (unlinked multi-source rows, missing orgs, standards the id
+pattern rejects, component metrics found) go into the DevLog TODO.
+
+## Commands (detail)
 
 ```sh
 uv run python scripts/talk_extract.py --inbox <download dir> --event <event slug> --url-base <public folder URL>
-# edit data/talks/talks.csv (title, speakers, affiliations as printed, org ids, route, session) for new talks
-uv run python scripts/talk_register_sources.py            # sources.csv rows + talks.slides; idempotent
-uv run python scripts/talk_merge_staging.py data/_staging/talks/<batch> --dry-run   # 0 errors, then without
+uv run python scripts/talk_register_sources.py
+uv run python scripts/talk_merge_staging.py data/_staging/talks/<batch>/audited --dry-run
+uv run python scripts/build_views.py
 uv run python scripts/validate_db.py --quiet
 ```
 
@@ -160,3 +194,16 @@ slide with a number, criterion, test condition or mechanism table). Write `DevLo
 - Micro-LED rows use family `laser` ("Laser / light source"). System-scale failure rates (FIT, MTBF, interruption
   rates) are `field_data` whether the test was stressed or not; the stress goes in `condition`.
 - A FIT derived from zero observed failures (1e9 / device-hours) is a bound: say so in `parameter` and notes.
+
+## Pitfalls (phase 2 and deploy, 2026-12-14)
+
+- Write split-audit and merge steps against `<batch>/audited/`; an auditor's scratch copy is not a batch.
+- Rebuilding views after midnight changes `generated_on` in every view: restore the views the run did not change
+  (compare as JSON without `generated_on`) so the commit holds only real changes.
+- In zsh, a file list in one variable is not word-split: use an array (`files=(a b); grep -l x $files`).
+- A detail panel value and its parameter need a separator; check the detail screenshot of a row with a parameter.
+- A finding deep link (`/components#fd_...`) must switch to Reliability mode and keep `?view=reliability` after the
+  panel closes; `shot.mjs` prints both URLs.
+- The Cloudflare edge serves the previous build for several minutes after the deploy run ends: check the live site
+  after 5 minutes, never sooner.
+
