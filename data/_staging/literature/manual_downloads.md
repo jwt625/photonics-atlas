@@ -1,8 +1,8 @@
 # Manual downloads (DevLog-006 S7)
 
-Generated 2026-12-12 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
+Generated 2026-12-13 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
 
-Total: 1195
+Total: 1199
 
 | # | day | class | save_as | year | venue | title | doi | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -1197,7 +1197,11 @@ Total: 1195
 | 1189 | 229 | phase_shifter | zhang2021g.pdf | 2021 | Applied Physics Letters | Myths and truths about optical phase change materials: A perspective | 10.1063/5.0054114 | oa_publisher: blocked on 2026-12-13 |
 | 1190 | 229 | resonator | dirani2018.pdf | 2018 | Applied Physics Letters | Annealing-free Si3N4 frequency combs for monolithic integration with Si photonics | 10.1063/1.5038795 | oa_publisher: not_pdf on 2026-12-13 |
 | 1191 | 229 | resonator | rao2017.pdf | 2017 | Applied Physics Letters | Second-harmonic generation in single-mode integrated waveguides based on mode-shape modulation | 10.1063/1.4978696 | oa_publisher: blocked on 2026-12-13 |
-| 1192 | 230 | laser | kuyken2016.pdf | 2016 | Nanophotonics | Nonlinear optical interactions in silicon waveguides | 10.1515/nanoph-2016-0001 | De Gruyter blocks the browser (D147) |
-| 1193 | 230 | laser | yang2023a.pdf | 2023 | Nanophotonics | Advances in silicon‐based, integrated tunable semiconductor lasers | 10.1515/nanoph-2022-0699 | De Gruyter blocks the browser (D147) |
-| 1194 | 230 | polarization | zhou2018.pdf | 2018 | Nanophotonics | All‐in‐one silicon photonic polarization processor | 10.1515/nanoph-2019-0310 | De Gruyter blocks the browser (D147) |
-| 1195 | 230 | splitter | zhao2024.pdf | 2024 | Nanophotonics | Low sidelobe silicon optical phased array with Chebyshev amplitude distribution | 10.1515/nanoph-2023-0507 | De Gruyter blocks the browser (D147) |
+| 1192 | 230 |  | cai2012.pdf | 2012 | Science | Integrated Compact Optical Vortex Beam Emitters | 10.1126/science.1226528 | oa_publisher: blocked on 2026-12-14 |
+| 1193 | 230 | laser | kuyken2016.pdf | 2016 | Nanophotonics | Nonlinear optical interactions in silicon waveguides | 10.1515/nanoph-2016-0001 | De Gruyter blocks the browser (D147) |
+| 1194 | 230 | laser | yang2023a.pdf | 2023 | Nanophotonics | Advances in silicon‐based, integrated tunable semiconductor lasers | 10.1515/nanoph-2022-0699 | De Gruyter blocks the browser (D147) |
+| 1195 | 230 | micro_optics | khorasaninejad2016.pdf | 2016 | Science | Metalenses at visible wavelengths: Diffraction-limited focusing and subwavelength resolution imaging | 10.1126/science.aaf6644 | oa_publisher: blocked on 2026-12-14 |
+| 1196 | 230 | photodetector | bonneau2012a.pdf | 2012 | Physical Review Letters | Fast Path and Polarization Manipulation of Telecom Wavelength Single Photons in Lithium Niobate Waveguide Devices | 10.1103/physrevlett.108.053601 | oa_publisher: blocked on 2026-12-14 |
+| 1197 | 230 | polarization | zhou2018.pdf | 2018 | Nanophotonics | All‐in‐one silicon photonic polarization processor | 10.1515/nanoph-2019-0310 | De Gruyter blocks the browser (D147) |
+| 1198 | 230 | resonator | kippenberg2008.pdf | 2008 | Science | Cavity Optomechanics: Back-Action at the Mesoscale | 10.1126/science.1156032 | oa_publisher: blocked on 2026-12-14 |
+| 1199 | 230 | splitter | zhao2024.pdf | 2024 | Nanophotonics | Low sidelobe silicon optical phased array with Chebyshev amplitude distribution | 10.1515/nanoph-2023-0507 | De Gruyter blocks the browser (D147) |

@@ -1,0 +1,143 @@
+# Audit patch lit_610 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_610-audit.md).
+# sakaguchi2012: 24 metrics: 23 ok / 1 imprecise (Fig. 15 sum range end); 3 components imprecise (note wording, cross-note to the companion paper).
+# yao2020: 14 metrics: 10 ok / 4 imprecise (includes: both facets); 1 component imprecise (class edge, note wording).
+# xu2014b: 15 metrics ok; 1 component ok.
+# li2018g: 20 metrics: 16 ok / 4 imprecise (TE extinction conflict note; SEM-label basis x3); 1 component imprecise (note wording).
+# yu2019: 9 metrics ok; 2 components imprecise (note wording).
+# Batch: 82 metrics: 73 ok / 9 imprecise / 0 wrong; 8 components: 1 ok / 7 imprecise / 0 wrong; 0 misses.
+# After the patch: 8 components, 82 metrics.
+components:
+  cmp_lit_sakaguchi2012_mcf1_19core:
+    notes: 'Fab empty: the abstract says ''we fabricated'' the fiber and the multiplexer, but the authors are at NICT, Furukawa
+      Electric (Fitel Photonics Laboratory) and Optoquest, and no sentence names the org that made it. Fiber properties at
+      1550 nm in Table II (p.3): cable cutoff 1325-1528 nm (all-core average 1392 nm), dispersion about 19.5 ps/nm/km, dispersion
+      slope 0.063 ps/nm2/km, PMD 0.03-0.08 ps/km^0.5 and macrobending loss 0.3-0.5 dB/turn at R = 5 mm: not entered (no matching
+      atlas parameter for cutoff, PMD or dispersion in ps/nm/km; per-turn loss of a full fiber loop not converted to a 90-degree
+      bend). Some outer cores show added loss above 1580 nm from coating interaction (p.2, Fig. 3). Table I lists crosstalk
+      per length of -42 dB/km at 1550 nm for this fiber (p.1): no matching atlas parameter for crosstalk per length. The 305
+      Tb/s transmission used a 10.1 km 19-core fiber sample (p.5); the paper does not say it is MCF #1 (MCF #1 was characterized
+      over 10.4 km), so the system-level aggregated crosstalk of about -23 dB at 1550 nm and -17 dB at 1610 nm into channel
+      1 through multiplexer, fiber and demultiplexer (p.6, Fig. 12(b)) is not entered on this row. Design excess loss of the
+      outermost cores below 0.001 dB/km for the 200 um cladding (simulated, p.2, Fig. 1(a)) is a leakage term, not entered.'
+    why: 'plain wording for atlas readers: ''no parameter'' names the bookkeeping, not the reason (p.1 Table I, p.3 Table
+      II values not entered)'
+  cmp_lit_sakaguchi2012_mcf2_19core:
+    notes: 'Fab empty: the abstract says ''we fabricated'' the fiber and the multiplexer, but the authors are at NICT, Furukawa
+      Electric (Fitel Photonics Laboratory) and Optoquest, and no sentence names the org that made it. Fabricated to reduce
+      crosstalk (Sec. V, p.7). Spatial efficiency N / Dclad^2 = 6.7 relative to SMF (p.7). Group-average properties at 1550
+      nm in Table III (p.7): cable cutoff 1412-1525 nm (some cores above 1530 nm, average below), dispersion 19.7-19.9 ps/nm/km,
+      PMD 0.06-0.10 ps/km^0.5, macrobending loss 0.3-0.4 dB/turn at R = 5 mm: not entered (no matching atlas parameter; the
+      bending value is a loss per full loop). The paper states crosstalk per length 8 dB lower than MCF #1 (p.7); crosstalk
+      per length has no matching atlas parameter.'
+    why: 'plain wording for atlas readers: ''no parameter'' names the bookkeeping, not the reason (p.7 Table III, p.7 Sec.
+      V values not entered)'
+  cmp_lit_sakaguchi2012_sdm_mux_19ch:
+    notes: 'Fab empty: the abstract says ''we fabricated'' the fiber and the multiplexer, but the authors are at NICT, Furukawa
+      Electric (Fitel Photonics Laboratory) and Optoquest, and no sentence names the org that made it. Custom-made free-space
+      coupling device with fiber in and fiber out (MCF and 19 SMFs), kept as a fiber-coupled passive part. The 7-channel prototype
+      is the authors'' earlier work (p.4) and is not entered. Loss budget terms of the MUX-MCF-DEMUX pair (p.4): connector
+      < 0.5 dB (maker specification), two uncoated MCF facets 0.3 dB, AR-coated surfaces 0.2-0.3 dB (estimated), mode-field
+      mismatch at both fiber facets about 0.4 dB in total (numerical calculation): not entered (partial budget terms). Inner
+      / outer beam cone angles of 1 / 2 deg for an assumed 35 um pitch (p.3-4) not entered. Measurement wavelength of the
+      insertion loss and crosstalk is not stated. The device description (two prism layers, 19 SMF collimators, 30 cm x 43
+      cm volume, 0.5 mm centre beam, fMFC 2 mm assumed) and the 1.3 +/- 0.2 dB MUX-MCF-DEMUX loss match the 19-channel coupling
+      device that Klaus et al. (same group) report in IEEE Photonics Technology Letters 2012; neither paper cites the other,
+      so whether both describe the same physical units is not stated.'
+    why: 'cross-note for atlas readers: same device description and loss value as the merged 19-channel free-space coupler
+      of the companion paper (p.4 Sec. III); kept on both rows because each paper prints the values as its own measurement'
+  cmp_lit_yao2020_fiber_taper_ln_ridge:
+    class: fiber_chip_coupler.edge
+    notes: 'Cached text is the arXiv v1 preprint of the Optics Express paper; values could differ from the journal version.
+      Fab Zhejiang University (borderline): the acknowledgment thanks two named people from Zhejiang University for preparing
+      the FIB milling that cut the fiber taper and smoothed the waveguide facets (p.7); the fiber taper is pulled on the authors''
+      home-built puller (p.2), and the LN waveguide process is only described with reference to the authors'' earlier papers
+      (p.2), with authors at Zhejiang University, East China Normal University and SIOM. Platform empty: the paper calls it
+      a ridge waveguide but does not say whether a slab remains after the CMP etch. Not entered: propagation loss 0.042 dB/cm
+      and about 0.04 dB/cm (reported in the authors'' earlier papers, p.2); taper transmittance > 98 % for a biconical taper
+      (fiber-puller capability, refs. 32-33); ''coupling loss deviation less than 0.02 dB'' over 1520-1570 nm (p.5; definition
+      not stated, and the Fig. 5 TE points spread about 0.04 dB). Abstract and conclusion call 0.86 dB the minimum TM loss,
+      but Fig. 3(c) shows TM loss falling to 0.76 dB at 2.0 um diameter; 0.86 dB is the value at the 1.4 um TE-optimal diameter.'
+    why: 'class: a tapered fiber butt-coupled to a chip facet is filed as an edge coupler in the merged atlas (tapered-fiber
+      facet coupling of Si wires, SOA and PPLN chips); the other subtype holds evanescent / adiabatic tapered-fiber interfaces
+      (p.3-4 Sec. 3, Fig. 3(a): butt coupling in direct contact with the facet). Notes: internal org id replaced by the name;
+      the paper says the two people are from Zhejiang University, not that they are staff (p.7 acknowledgment)'
+  cmp_lit_li2018g_adc3_pbs_340nm:
+    notes: 'Fab Zhejiang University: ''we design and fabricate a compact PBS'' (p.1) and both authors are at Zhejiang University
+      (p.1); process EBL, ICP etch, 2 um PECVD SiO2 (p.4-5). No facility named; the acknowledgment lists grants only. Measured
+      transmissions are normalized to a straight waveguide with the same grating couplers on the chip; the paper notes small
+      spectral differences between grating couplers as a normalization error (p.5). The body (p.5) states ER about 12 dB (TM)
+      and about 20 dB (TE) over 1530-1610 nm, the conclusion about 10 / 20 dB over 1535-1610 nm; the abstract bounds are entered.
+      TE through-port loss is described only as ''low-loss'' (Fig. 11(a)), not entered. Simulated excess loss < 0.5 dB holds
+      over an 80 nm band (p.4); its band edges are not printed. Not entered: left power below -40 dB at the optimal w2 (Fig.
+      3, design step).'
+    why: 'plain wording for atlas readers: the note named the fab by its internal org id (p.1)'
+  cmp_lit_yu2019_ln_wg_800x800:
+    notes: 'Cached text is the arXiv v1 preprint of the Optics Letters paper; values could differ from the journal version.
+      Fab Harvard University and facility Harvard CNS: ''Device fabrication is performed at the Harvard University Center
+      for Nanoscale Systems (CNS)'' (p.4 acknowledgment). Film: 800 nm X-cut LN on 2 um SiO2 on Si, supplied by NanoLN (p.1);
+      EBL with HSQ, Ar+ RIE, BOE mask removal (p.1-2). Pumped with 1506 nm femtosecond OPO pulses (80 MHz) in the TE mode
+      along the crystal y axis. Not entered (no matching atlas parameter): supercontinuum span 400-2400 nm (2.58 octaves)
+      at 185 pJ in the waveguide (p.3), f_CEO beat 30 dB SNR at 1 MHz RBW (p.3, Fig. 5), SHG onset at 38 pJ and the Raman
+      features near 1660 / 1730 nm. Simulated GVD for 800 / 1300 / 2300 nm top widths is shown only as curves (Fig. 1(b)),
+      not read off. The 800 x 1300 and 800 x 2300 nm waveguides (Fig. 4) carry no value of their own and are not rows.'
+    why: 'plain wording for atlas readers: internal org id and registry wording in the note (p.4 acknowledgment, p.3 values
+      not entered)'
+  cmp_lit_yu2019_input_facet:
+    notes: 'Cached text is the arXiv v1 preprint of the Optics Letters paper; values could differ from the journal version.
+      Fab Harvard University and facility Harvard CNS: ''Device fabrication is performed at the Harvard University Center
+      for Nanoscale Systems (CNS)'' (p.4 acknowledgment). Film: 800 nm X-cut LN on 2 um SiO2 on Si, supplied by NanoLN (p.1);
+      EBL with HSQ, Ar+ RIE, BOE mask removal (p.1-2). Input facet of the supercontinuum waveguide; the input coupling optics
+      are not described, the output is collected with a lensed fiber (p.2). The pulse energies in the waveguide are extrapolated
+      from this coupling loss (p.2). Facet preparation not stated.'
+    why: 'plain wording for atlas readers: the note named the fab by its internal org id (p.4 acknowledgment)'
+metrics:
+  cmp_lit_sakaguchi2012_mcf2_19core-m5:
+    value_max: '37.4'
+    notes: 'Read off Fig. 15: about -33.1 dB (core 1) to -37.4 dB (core 10; core 8 about -37.3 dB), reading uncertainty +/-
+      0.5 dB.'
+    why: 'Fig. 15 re-read against the -30 / -35 / -40 dB grid lines: the most negative sum is core 10 (about -37.4 dB), core
+      8 about -37.3 dB (p.7 Fig. 15)'
+  cmp_lit_yao2020_fiber_taper_ln_ridge-m1:
+    includes: Fresnel reflection at the uncoated input and output facets of the LN waveguide (the reason the paper gives for
+      the gap to simulation)
+    why: p.5 Sec. 4 attributes the excess over simulation to Fresnel reflection at both the uncoated input and output facets;
+      the includes field named only one facet (m1, m2) or was empty (m3, m4, same measurement)
+  cmp_lit_yao2020_fiber_taper_ln_ridge-m2:
+    includes: Fresnel reflection at the uncoated input and output facets of the LN waveguide (the reason the paper gives for
+      the gap to simulation)
+    why: p.5 Sec. 4 attributes the excess over simulation to Fresnel reflection at both the uncoated input and output facets;
+      the includes field named only one facet (m1, m2) or was empty (m3, m4, same measurement)
+  cmp_lit_yao2020_fiber_taper_ln_ridge-m3:
+    includes: Fresnel reflection at the uncoated input and output facets of the LN waveguide (the reason the paper gives for
+      the gap to simulation)
+    why: p.5 Sec. 4 attributes the excess over simulation to Fresnel reflection at both the uncoated input and output facets;
+      the includes field named only one facet (m1, m2) or was empty (m3, m4, same measurement)
+  cmp_lit_yao2020_fiber_taper_ln_ridge-m4:
+    includes: Fresnel reflection at the uncoated input and output facets of the LN waveguide (the reason the paper gives for
+      the gap to simulation)
+    why: p.5 Sec. 4 attributes the excess over simulation to Fresnel reflection at both the uncoated input and output facets;
+      the includes field named only one facet (m1, m2) or was empty (m3, m4, same measurement)
+  cmp_lit_li2018g_adc3_pbs_340nm-m2:
+    notes: 'Abstract ''> 20 dB''; body and conclusion ''about 20 dB''. Fig. 11(a) does not show 20 dB everywhere in the span:
+      the TE cross-port trace rises to about -15 dB near 1540 nm and near 1590 nm while the through port sits about 1-2 dB
+      down, i.e. about 13-14 dB (low-resolution figure, +/- 1 dB); the printed bound is kept.'
+    why: conflict between the printed TE bound (abstract, body, conclusion) and the plotted Fig. 11(a) spectra (p.5); kept
+      as printed with the conflict in notes
+  cmp_lit_li2018g_adc3_pbs_340nm-m15:
+    basis: measured
+    notes: Fig. 10(b) SEM label '~290 nm' on the fabricated device (design 280 nm); a dimension printed on an SEM image is
+      an SEM measurement, not a figure reading.
+    why: 'basis: an SEM-measured dimension is measured (fabricated-device dimension printed as a label on the SEM image, no
+      reading off an axis; the merged SEM-label rows are mostly measured) (p.5 Fig. 10(b))'
+  cmp_lit_li2018g_adc3_pbs_340nm-m16:
+    basis: measured
+    notes: Fig. 10(b) SEM label '~740 nm' on the fabricated device (design 745 nm); a dimension printed on an SEM image is
+      an SEM measurement, not a figure reading.
+    why: 'basis: an SEM-measured dimension is measured (fabricated-device dimension printed as a label on the SEM image, no
+      reading off an axis; the merged SEM-label rows are mostly measured) (p.5 Fig. 10(b))'
+  cmp_lit_li2018g_adc3_pbs_340nm-m17:
+    basis: measured
+    notes: Fig. 10(b) SEM label '~220 nm' on the fabricated device (design 217 nm); a dimension printed on an SEM image is
+      an SEM measurement, not a figure reading.
+    why: 'basis: an SEM-measured dimension is measured (fabricated-device dimension printed as a label on the SEM image, no
+      reading off an axis; the merged SEM-label rows are mostly measured) (p.5 Fig. 10(b))'

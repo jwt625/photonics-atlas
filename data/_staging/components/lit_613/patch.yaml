@@ -1,0 +1,138 @@
+# Audit patch lit_613 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_613-audit.md).
+# dupuis2016: 12 metrics: 6 ok / 0 imprecise / 6 wrong; 3 components: 0 ok / 1 imprecise / 2 wrong (4 x 4 fabric and
+#   crossing rows deleted: the 4 x 4 is reviewed from the authors' ref. [23], Fig. 6(a) replots that paper's spectra, and
+#   the crossing values sit in the same review passage and equal that paper's printed crossing values).
+# lee2009a: 18 metrics: 17 ok / 1 imprecise (band on the GHz bandwidth row); 2 components: 1 ok / 1 imprecise (note wording).
+# jeong2015: 29 metrics ok; 3 components: 2 ok / 1 imprecise (note wording).
+# stabile2011: 29 metrics: 25 ok / 4 imprecise (abstract locator, abstract per-180-degree wording, Fig. 5 conflict note);
+#   4 components: 2 ok / 2 imprecise (note wording).
+# Batch: 88 metrics: 77 ok / 5 imprecise / 6 wrong; 12 components: 5 ok / 5 imprecise / 2 wrong; 0 misses added.
+# After the patch: 10 components, 82 metrics.
+components:
+  cmp_lit_dupuis2016_mzs_fabric_8x8:
+    notes: 'Fab IBM: the authors state that they designed and fabricated the 4 x 4 and 8 x 8 fabrics in IBM''s CMOS Integrated
+      Nano Photonics technology CMOS9WG (p.4 Sec. III-A; p.5 Sec. III-B, printed there as ''CMS9WG''); all authors at the
+      IBM T. J. Watson Research Center (two formerly). Platform soi: the paper ties the birefringence of its couplers and
+      phase shifters to the SOI waveguide geometry (p.6 Sec. IV); the waveguide cross-section is not stated in this paper.
+      Three MZ stages with 12 push-pull elementary cells, used here as a blocking 8 x 8 butterfly with every cell as a 2 x 2
+      element (Fig. 5(b)); the same three-stage topology used as a strictly non-blocking 4 x 4 (first and last stages as
+      1 x 2 / 2 x 1 elements, Fig. 5(a)) is presented as a review of the authors'' ref. [23]. The higher crosstalk than in
+      the 4 x 4 use is attributed to the blocking topology and to small V_pi/2 differences between the diodes, all driven
+      at one supply VOS (p.5). Each cell has two forward-biased p-i-n phase shifters connected to inverter-based CMOS drivers
+      addressed through a serial-to-parallel interface; phase trimmers driven by external DACs (p.5). Optical bandwidth
+      limited by the one-section directional couplers (p.5). Dynamic reconfiguration (p.6, Fig. 8): CW laser at 1265 nm,
+      eight switch states held 150 ns each, all 64 paths recorded on a sampling scope, proper routing and nanosecond-scale
+      switching shown, no self-heating observed at VOS 1.025 V; no transition time is printed. Serial interface: 28-bit
+      shift register, 24 bits used (one per phase shifter), clocked at 250 MHz from a 1 GHz data generator (p.6). Not
+      entered: the 4 x 4 configuration values (insertion loss 1-3 dB, crosstalk about -23 dB, Fig. 6(a), p.5), which this
+      invited paper reviews from the authors'' ref. [23] (its Fig. 6(a) replots that paper''s measured spectra); the
+      crossing values of a separate test site (about 0.2 dB per crossing, -38 dB crosstalk at 1270 nm, p.5), printed in the
+      same review passage and equal to the crossing values of ref. [23]; the single 2 x 2 MZ switch, nested MZ switch,
+      p-i-n phase shifter, heater and transient values of Sec. II (p.2-4), which this invited paper reproduces from the
+      authors'' refs. [21] and [22] (Figs. 1-3 ''after reference''); the optimum switch supply over the 24 p-i-n diodes,
+      mean 1.025 V and standard deviation 4 mV (p.5, attributed to ref. [23]; a pi/2 drive voltage of a forward-biased
+      diode, no matching atlas parameter); the 5 x 3 mm die holding two switch devices (Fig. 4, after ref. [23]).'
+    why: 'the 4 x 4 and crossing rows are deleted (see delete_components): the note no longer points to a 4 x 4 row of this
+      paper and now says why those values are not entered; topology / driver sentences moved here from the deleted 4 x 4
+      row (p.5 Sec. III-A / III-B); "no parameter" reworded for atlas readers'
+  cmp_lit_lee2009a_ring_switch_2x2:
+    notes: 'Fab and facility: the Cornell Nanofabrication Facility, named as the place where the device was fabricated (p.2
+      Sec. II). Platform soi: whether the Si layer is etched through is not stated. Operation (p.2): unpumped, each input is
+      dropped by one ring into the other waveguide (bar state); a pump blue-shifts both rings'' modes so the probe passes the
+      waveguide crossing (cross state). Pumps: ITU C51 (1536.6 nm) co-propagating, 18 dBm average, and C18 (1563.1 nm)
+      counter-propagating, 17 dBm average, both before injection, 12.8 ns pulses every 102.4 ns in the dynamic tests (p.3,
+      p.5). The two rings'' modes are aligned by heating one ring with a 532 nm laser spot (p.3); chip on a TEC; a polarizer
+      after the chip passes the quasi-TM polarization (p.4). Inverse-taper mode converters at the chip edges (no values).
+      Ring geometry and FSR are on the separate resonator row for the same physical rings. Not entered: static power
+      penalties of Table I (six channels, both states) and the dynamic penalties 1.9 dB extra on in0-out0 and 3.5 dB on
+      in0-out1 at 10 Gb/s NRZ (p.6; no matching atlas parameter); receiver-sensitivity shift of about 0.1 dB with the five
+      other channels off, negligible interchannel crosstalk up to 23 mW injected (p.5, Fig. 5; no matching atlas parameter);
+      ring insertion loss about 1-2 dB (p.6, cited to the authors'' earlier letter, ref. [16]). Journal version of the
+      authors'' ECOC 2008 paper (ref. [19]).'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.5-6 penalties not entered)'
+  cmp_lit_jeong2015_mrr_delayline_demux_1x4:
+    notes: 'Fabrication sentence is passive (p.3 Sec. III, 193 nm ArF-immersion lithography on a 300 mm SOI wafer); all
+      authors at PETRA. The acknowledgment (p.7) thanks the TIA-Super Clean Room Management Office, AIST, and named staff for
+      technical support and device fabrication: fab AIST kept as borderline, facility TIA Super Clean Room. Platform soi: the
+      Si-nanowire waveguide is not stated as etched through. Structure (p.2-4, Fig. 1, Fig. 7): two-stage 1 x 2 MMI split
+      region, four delay lines (path differences 2 dL, 0, dL, 3 dL) with all-pass MRR phase controllers on three of them, and
+      a Banyan-type coupler of four 3-dB directional couplers with phase shifters and taper-shaped cross junctions (identical
+      dummy junctions on the outer paths); round-trip length of each ring about 87.5 um; no thermal tuners. Not entered:
+      measured shape factor (1-dB / 10-dB bandwidth ratio) about 0.80, against about 0.31 and 0.59 for the two conventional
+      DMZI DeMUXs fabricated in the same process, and calculated shape factors about 0.87 / 0.32 / 0.66 (p.3, p.5, Fig. 8(b);
+      no matching atlas parameter); temperature tolerance of about +/-40 K inferred from the 1-dB width (p.5, no matching
+      atlas parameter); insertion loss (spectra shown normalized, no value printed). The authors attribute the high
+      crosstalk, by calculation, to deviation from the ring anti-resonance condition (p.6-7). Earlier conference version: the
+      authors'' ECOC 2014 paper (ref. [18]).'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.5 shape factor not entered)'
+  cmp_lit_stabile2011_wg_microbend_r20:
+    notes: 'Simulation paper: no device was fabricated, fab empty. Tools: 2-D and 3-D FDTD (Omnisim), film mode matching and
+      eigenmode expansion (Fimmwave / FIMMprop) (p.2). Loss values are for 180-degree bends with the optimum
+      straight-to-bend offsets of Fig. 3, from 2-D FDTD, so substrate leakage and sidewall scattering are not included
+      (p.3-4). Text values for this design (p.4-5): 1.2 % of the input power coupled into radiative modes at the first
+      offset, 0.2 % into the fundamental TM mode, an extra loss of order 1.4 % through substrate leakage (3-D FDTD); mode
+      powers of Table I (86.2 % into the fundamental TE-like bend mode, 84.2 % after 180 deg); equivalent azimuthal mode
+      number 255 at 1550 nm. Not entered (no matching atlas parameter): a +/-100 nm microbend width variation gives
+      +/-0.01 dB loss variation in the whispering gallery regime against +/-0.10 dB in the single-mode regime (p.4, Fig. 5;
+      also in the abstract, p.1); polarization conversion varies by only +/-0.1 dB over microbend width at 10 deg tilt
+      (p.6). Polarization conversion lengths of 200 / 150 um are cited to ref. [21], not entered.'
+    why: 'plain wording for atlas readers ("no parameter" reworded); the abstract (p.1, read from a render of the PDF page)
+      prints the same +/-100 nm / +/-0.01 / +/-0.10 dB values'
+  cmp_lit_stabile2011_wg_microbend_r5:
+    notes: 'Simulation paper: no device was fabricated, fab empty. Tools: 2-D and 3-D FDTD (Omnisim), film mode matching and
+      eigenmode expansion (Fimmwave / FIMMprop) (p.2). Loss values are for 180-degree bends with the optimum
+      straight-to-bend offsets of Fig. 3, from 2-D FDTD, so substrate leakage and sidewall scattering are not included
+      (p.3-4). Loss below 15 um outer radius is dominated by imperfect mode matching at the junctions (p.4). Equivalent
+      azimuthal mode number 59 at 1550 nm; cutoff width of the fundamental TE-like bend mode 0.8 um (p.5). Not entered (no
+      matching atlas parameter): a +/-100 nm feature variation gives +/-0.35 dB loss variation in the single-mode regime,
+      relaxing to +/-0.07 dB in the whispering gallery regime (p.4, Fig. 5).'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.4 tolerance values not
+      entered)'
+metrics:
+  cmp_lit_lee2009a_ring_d100um-m4:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: 'Printed ''0.1 nm (12.5 GHz) on average''; how it was obtained is not stated. Band from the C-band probe channels
+      (p.3).'
+    why: 'same printed value as the 0.1 nm row, which carries the C band inferred from the ITU C-band probe channels (p.3
+      Sec. III-C); the GHz row lacked it'
+  cmp_lit_stabile2011_wg_microbend_r20-m1:
+    locator: p.6 Sec. VII; p.1 Abstract; p.4 Fig. 4
+    notes: 'Printed losses ''of order 0.2 dB/180 deg'' for 20 um radius microbends (conclusion) and ''losses down to 0.2
+      dB/180 deg'' (abstract); the Fig. 4 total-loss point at 20 um reads about 0.18 dB (+/-0.03 dB). The 20 um curve of
+      Fig. 5 (inner-radius sweep) levels off near 0.13 dB.'
+    why: 'p.1 abstract (rendered from the PDF; the page has no figure render and its text layer drops the numbers) prints
+      the same 0.2 dB/180 deg; Fig. 5 (p.4) plateau read for completeness'
+  cmp_lit_stabile2011_wg_microbend_r20-m2:
+    notes: 'Printed ''below -25 dB/90 deg'' for tilts below 2 deg (sign), stated for the Fig. 7 microbends of 5 and 20 um
+      outer radius (p.6 Sec. VI and conclusion); Fig. 7(a) 90-degree point at 2 deg reads about -25.5 dB. The abstract (p.1)
+      prints ''polarization conversion of down to -25 dB/180 deg'', per 180 rather than per 90 degrees; the 90-degree body
+      value is entered.'
+    why: 'p.1 abstract (rendered from the PDF) states the bound per 180 deg, the body (p.6) per 90 deg; conflict noted, body
+      value kept (it matches the Fig. 7 90-degree points)'
+  cmp_lit_stabile2011_wg_microbend_r5-m1:
+    notes: 'Read off Fig. 4 (total losses, filled squares; reading uncertainty about +/-0.03 dB). The 5 um curve of Fig. 5
+      (inner-radius sweep, same 2-D FDTD) ends at about 0.96 dB at a 5 um microbend width, the inner-radius-0 design, about
+      0.2 dB below this Fig. 4 point; the paper does not comment on the difference.'
+    why: 'Fig. 5 (p.4, embedded image): the dash-dot 5 um curve ends at width 5 um (inner radius 0) at about -0.96 dB versus
+      -1.19 dB in Fig. 4 for the same design; conflict noted, Fig. 4 value kept'
+  cmp_lit_stabile2011_wg_microbend_r5-m2:
+    notes: 'Printed ''below -25 dB/90 deg'' for tilts below 2 deg (sign), stated for the Fig. 7 microbends of 5 and 20 um
+      outer radius (p.6 Sec. VI and conclusion); Fig. 7(b) 90-degree point at 2 deg reads about -29 dB. The abstract (p.1)
+      prints ''polarization conversion of down to -25 dB/180 deg'', per 180 rather than per 90 degrees; the 90-degree body
+      value is entered.'
+    why: 'p.1 abstract (rendered from the PDF) states the bound per 180 deg, the body (p.6) per 90 deg; conflict noted, body
+      value kept (it matches the Fig. 7 90-degree points)'
+delete_components:
+- id: cmp_lit_dupuis2016_mzs_fabric_4x4
+  why: 'reproduced from the authors'' own earlier paper (rule 3, D259a; D789 refinement for invited reviews): the paper
+    reviews the 4 x 4 from ref. [23] (p.2 Sec. I "We also review ... 4 x 4 [23]"; p.5 Sec. III-B "4 x 4 strictly
+    nonblocking fabric [23]", valid configurations [23], VOS distribution [23]); Fig. 6(a) overlays the same 16 measured
+    transmittances as ref. [23] Fig. 8 (cached lit:dupuis2015a, already merged; the T24 / T31 crosstalk dips near 1.265 um
+    at about -28 / -26 dB match); the printed 1-3 dB / about -23 dB differ from ref. [23] (1.5-3 dB, worst about -25 dB)
+    only as a coarser summary of the overlaid curves. Drops 4 metrics'
+- id: cmp_lit_dupuis2016_mmi_crossing
+  why: 'crossing sentence (p.5 Sec. III-B) sits in the passage that introduces the fabric as the ref. [23] design and
+    prints exactly the crossing values of ref. [23] (about 0.2 dB, -38 dB at 1270 nm; merged lit:dupuis2015a crossing
+    row) for the same CMOS9WG fabric; reproduced own values (D259a / D789; suzuki2019a precedent of
+    values equal to the merged earlier paper). Drops 2 metrics'

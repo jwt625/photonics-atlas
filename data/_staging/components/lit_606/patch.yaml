@@ -1,0 +1,140 @@
+# Audit patch lit_606 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_606-audit.md).
+# zhuang2009: 26 metrics ok; 5 components: 1 ok / 4 imprecise (note wording or a note pointing to an added row); 3 misses added.
+# ballance2016: no rows (trapped-ion atomic physics; bench-top lasers, AOMs, fibres and an ion trap).
+# huynh2013: 6 metrics ok; 1 component imprecise (note wording).
+# moser2014: 37 metrics ok; 3 components imprecise (note wording).
+# Batch: 69 metrics: 69 ok / 0 imprecise / 0 wrong; 9 components: 1 ok / 8 imprecise / 0 wrong; 3 misses added.
+# After the patch: 9 components, 72 metrics.
+components:
+  cmp_lit_zhuang2009_obfn_8x1_orr_delays:
+    notes: 'Optical beamforming network (OBFN) of the beamformer chip (p.3 Fig. 2; p.6 Fig. 6): one ORR per delay element
+      in stages 1 and 2, two ORRs in stage 3; each ORR has an MZI-based tunable coupler and a phase heater; the seven combiners
+      are tunable MZIs; the same chip carries the sideband filter and the carrier re-insertion coupler (37 chromium heaters,
+      41 bond pads, 8 inputs, 10 outputs). The ring array is entered as one row: the atlas has no delay-line class. Measured
+      for TE light through polarization-maintaining fibers (p.7). Not entered: per-stage delay tuning requirements 68 /
+      136 / 272 ps and the 2.05 GHz design bandwidth (design requirements, p.3); linear-delay optical bandwidth 1 GHz (kept
+      in the delay conditions, no delay-bandwidth parameter); RF phase error below pi/10 rad over 1-2 GHz (p.10, no matching
+      atlas parameter); tunable combiners compensate power differences up to about 12 dB between two branches (p.9, no matching
+      atlas parameter; largest loss difference on this chip about 4 dB); total excess loss 14-21 dB of the modulated paths
+      (p.9, a sum of estimates); coherent combining of four inputs with about 6 dB RF gain per doubling (p.11, system level).
+      Fab LioniX: ''For the realization of the beamformer chip the TriPleX waveguide technology of LioniX B.V. was used''
+      (p.5-6 Sec. III-B), and LioniX staff are acknowledged for technical assistance during the device fabrication (p.11
+      Acknowledgment); three authors are at LioniX B.V., the others at the University of Twente. Process name as printed.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_zhuang2009_osbf_mzi_ring:
+    notes: 'Sideband filter for single-sideband suppressed-carrier modulation, fed by the OBFN output on the same chip (p.3-4
+      Fig. 3 inset; p.6 Fig. 7, folded layout); all couplers and phases tunable by chromium heaters. Design: MZI FSR 6.70
+      GHz, ring FSR 3.35 GHz, ring power coupling 0.78 (p.4). Measured through the chip input of the OBFN path without ORRs,
+      normalized to the response with no filter in the path; the Fig. 11 dB levels are the measured electrical levels halved
+      (optical response). Not entered: passband, transition band and stopband widths of about 3, 1 and 1.7 GHz (Fig. 11;
+      the 3 GHz arrow sits near -5 dB, no matching atlas width parameter for these definitions); the stopband is narrower
+      than the 2.05 GHz design because the ring FSR came out not exactly half the MZI FSR (fabrication inaccuracy, p.8).
+      Fab LioniX: ''For the realization of the beamformer chip the TriPleX waveguide technology of LioniX B.V. was used''
+      (p.5-6 Sec. III-B), and LioniX staff are acknowledged for technical assistance during the device fabrication (p.11
+      Acknowledgment); three authors are at LioniX B.V., the others at the University of Twente. Process name as printed.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_zhuang2009_cr_heater:
+    notes: 'Heaters of all tunable couplers and phase shifters of the beamformer chip (37 per chip, p.5); driven by 14-bit
+      DACs; phase proportional to dissipated power (p.7). Heater designed to run about 80 C above room temperature for a
+      long mean time to failure (p.4). 2 pi at 25 V; the atlas voltage parameter is per pi and the phase follows the square
+      of the voltage, so 25 V stays in this note; the power per pi is entered as half of the 700 mW per 2 pi (phase proportional
+      to dissipated power, p.7). Fab LioniX: ''For the realization of the beamformer chip the TriPleX waveguide technology
+      of LioniX B.V. was used'' (p.5-6 Sec. III-B), and LioniX staff are acknowledged for technical assistance during the
+      device fabrication (p.11 Acknowledgment); three authors are at LioniX B.V., the others at the University of Twente.
+      Process name as printed.'
+    why: plain wording for atlas readers ('registry' rewritten); note now points to the added power-per-pi row (p.7 Sec.
+      III-C)
+  cmp_lit_huynh2013_sgdbr_laser:
+    notes: 'Laser under test (p.4-5 Sec. III, IV-C); maker, material, output power and temperature are not stated, nor whether
+      it was purchased; platform left empty. Measured by the delayed self-heterodyne method with phase-modulation detection
+      (12 km SMF delay, about 60 us; 2 GHz phase-modulation carrier; 20 GSa/s real-time capture; p.3). Not entered (no matching
+      atlas parameter): FM-noise model flicker term K1 = 4.5e12 Hz^2 (f1 = 47.1 MHz) and, with all sections biased, random-walk
+      term K2 = 3.5e21 Hz^3 (f2 = 191.5 MHz); break frequency near 50 MHz; excess noise below 200 MHz (gain only) and up
+      to about 400 MHz (all sections); phase-error variance about 0.04 rad^2 at 0.8 ns (Fig. 6(b)). The white-FM band (about
+      1 to below 6 GHz) and the relaxation oscillation near 6 GHz are cited from refs. [11]-[13]. Section V results are
+      system simulations.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_moser2014_vcsel_5um:
+    notes: 'MCEF 14.8 GHz/sqrt(mA) at 25 C and 17.6 at 85 C (p.3). Not entered: f3dB change +13 % between 25 and 85 C (Fig.
+      4(a), no matching atlas parameter); EDR 100 fJ/bit at 31.8 Gb/s for M = 1.7 and the M-factor sweeps of Fig. 5; EDR
+      129 fJ/bit at the zero-change current (p.5; M and temperature of that calculation not restated). Fab TU Berlin: the
+      authors write ''We perform selective oxidation ... using a proprietary home-built oxidation system'' (p.3); all four
+      authors are at TU Berlin (one also at King Abdulaziz University). The epitaxial wafers were grown by IQE plc (commercial
+      foundry, p.2 and Acknowledgment): wafer supplier, named here and not entered as fab. Design emission ~980 nm (gain-to-etalon
+      offset -16 nm, PL peak ~964 nm) is a design statement without a spectrum: not entered. MCEF (slope of the 3-dB bandwidth,
+      not of the relaxation-oscillation frequency) has no matching atlas parameter: not entered. Energy-per-bit rows rest
+      on the assumed M-factor (bit rate = M x f3dB); no transmission experiment is reported in this paper.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_moser2014_vcsel_6um:
+    notes: 'MCEF 10.5 GHz/sqrt(mA) at 25 C and 14.5 at 85 C (p.3). Not entered: f3dB change +47 % between 25 and 85 C (Fig.
+      4(a), no matching atlas parameter); EDR 343 fJ/bit at the zero-change current (p.5; M and temperature of that calculation
+      not restated); M-factor sweeps of Fig. 5. Fab TU Berlin: the authors write ''We perform selective oxidation ... using
+      a proprietary home-built oxidation system'' (p.3); all four authors are at TU Berlin (one also at King Abdulaziz University).
+      The epitaxial wafers were grown by IQE plc (commercial foundry, p.2 and Acknowledgment): wafer supplier, named here
+      and not entered as fab. Design emission ~980 nm (gain-to-etalon offset -16 nm, PL peak ~964 nm) is a design statement
+      without a spectrum: not entered. MCEF (slope of the 3-dB bandwidth, not of the relaxation-oscillation frequency) has
+      no matching atlas parameter: not entered. Energy-per-bit rows rest on the assumed M-factor (bit rate = M x f3dB);
+      no transmission experiment is reported in this paper.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_moser2014_vcsel_7um:
+    notes: 'MCEF 7.8 GHz/sqrt(mA) at 25 C and 10.5 at 85 C (p.3). Not entered: f3dB change +89 % between 25 and 85 C (Fig.
+      4(a), no matching atlas parameter); EDR 425 fJ/bit at the zero-change current (p.5; M and temperature of that calculation
+      not restated); about 63 Gb/s expected for M = 2.46 (p.3, projection). Fab TU Berlin: the authors write ''We perform
+      selective oxidation ... using a proprietary home-built oxidation system'' (p.3); all four authors are at TU Berlin
+      (one also at King Abdulaziz University). The epitaxial wafers were grown by IQE plc (commercial foundry, p.2 and Acknowledgment):
+      wafer supplier, named here and not entered as fab. Design emission ~980 nm (gain-to-etalon offset -16 nm, PL peak
+      ~964 nm) is a design statement without a spectrum: not entered. MCEF (slope of the 3-dB bandwidth, not of the relaxation-oscillation
+      frequency) has no matching atlas parameter: not entered. Energy-per-bit rows rest on the assumed M-factor (bit rate
+      = M x f3dB); no transmission experiment is reported in this paper.'
+    why: 'plain wording for atlas readers: ''registry'' / ''no parameter'' name the bookkeeping, not the reason'
+  cmp_lit_zhuang2009_untapered_facet_pmf:
+    notes: 'Input / output facets at 250 um pitch (entered), pigtailed with polarization-maintaining fiber array units glued
+      after active alignment (p.5-6); the facets were deliberately not tapered to protect yield (p.9). Who glued the fiber
+      arrays is not stated; fab refers to the chip facet. Lower future losses (well below 1 dB per facet with tapers) are
+      an expectation citing ref. [5], not entered. Fab LioniX: ''For the realization of the beamformer chip the TriPleX
+      waveguide technology of LioniX B.V. was used'' (p.5-6 Sec. III-B), and LioniX staff are acknowledged for technical
+      assistance during the device fabrication (p.11 Acknowledgment); three authors are at LioniX B.V., the others at the
+      University of Twente. Process name as printed.'
+    why: note follows the added pitch row (p.5 Sec. III-A)
+add_metrics:
+- metric_id: cmp_lit_zhuang2009_untapered_facet_pmf-m3
+  component_id: cmp_lit_zhuang2009_untapered_facet_pmf
+  parameter: mfd_fiber_um
+  value: '10'
+  unit: um
+  qualifier: approx
+  condition: polarization-maintaining fiber of the glued fiber array units
+  basis: specification
+  locator: p.8 Sec. IV-C
+  notes: Printed 'roughly 10 um' for the PMF mode field diameter (cause of the about 5 dB facet loss against the roughly
+    3 um chip mode).
+  why: 'miss: p.8 Sec. IV-C states the MFD of the fiber the facet couples to (roughly 10 um) next to the chip mode (entered);
+    a purchased fiber''s nominal MFD is a specification value'
+- metric_id: cmp_lit_zhuang2009_untapered_facet_pmf-m4
+  component_id: cmp_lit_zhuang2009_untapered_facet_pmf
+  parameter: pitch_um
+  value: '250'
+  unit: um
+  condition: input / output waveguide pitch at the chip facet, standard pitch of commercial PM fiber array units
+  basis: design_target
+  locator: p.5 Sec. III-A
+  notes: ''
+  why: 'miss: p.5 Sec. III-A mask requirement ''standard pitch of 250 um'' of the input and output waveguides (stated only
+    in the component notes)'
+- metric_id: cmp_lit_zhuang2009_cr_heater-m4
+  component_id: cmp_lit_zhuang2009_cr_heater
+  parameter: p_pi_mw
+  value: '350'
+  unit: mW
+  band: c_band
+  wavelength_inferred: 'true'
+  condition: 'electrical power for a pi phase shift: half of the printed 700 mW per 2 pi, phase proportional to the dissipated
+    heater power'
+  basis: author_estimate
+  locator: p.7 Sec. III-C; p.4 Sec. III-A
+  notes: 700 mW / 2 = 350 mW; the paper states the phase is proportional to the dissipated power (p.7); the 700 mW itself
+    is of unstated origin (design choice on p.4, chip property on p.7), so the half is an estimate too. No wavelength printed
+    with the value; C-band light source (p.4).
+  why: 'miss: the atlas phase-shifter power metric is per pi; the paper prints 700 mW per 2 pi and phase proportional to
+    power (p.7 Sec. III-C), so the per-pi value follows by halving (as merged abediasl2015, arsanjani2024); basis follows
+    the unstated origin of the 700 mW'

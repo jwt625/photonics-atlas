@@ -1,0 +1,99 @@
+# Audit patch lit_603 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_603-audit.md).
+# zhong2020: 1 component / 1 metric wrong (detectors of the experiment = setup equipment) -> deleted; 0 rows.
+# boes2019: 11 metrics ok; 3 components: 2 ok / 1 imprecise (note wording).
+# kobayashi2020: 7 metrics ok; 1 component imprecise (note wording; fab NTT kept, see audit question 2).
+# furuya2015: 9 metrics ok; 1 component imprecise (platform soi_strip -> soi for consistency, note wording).
+# mishra2021: 15 metrics: 14 ok / 1 imprecise (stated 1.064 um wavelength flagged inferred); 3 components imprecise (org id in notes).
+# Batch: 43 metrics: 41 ok / 1 imprecise / 1 wrong; 9 components: 2 ok / 6 imprecise / 1 wrong; 0 misses.
+# After the patch: 8 components, 42 metrics.
+components:
+  cmp_lit_boes2019_sin_lnoi700_wg:
+    notes: 'Measured to test whether the cross-section of ref. [5] suffers lateral leakage. Not entered: additional TE loss
+      of about 9 dB/cm for wavelengths below ~1.485 um (p.6, Fig. 6(a)), an excess over the longer-wavelength loss, not a
+      propagation loss (no matching atlas parameter for an excess loss of a waveguide); Fabry-Perot fringe period ~0.11 nm
+      from the facet reflections (p.6; no FSR parameter for this class); simulated longest leakage wavelength ~1.51 um for
+      700 nm LN and ~22 nm shift per 10 nm film thickness (p.6-7). The simulated reference cross-section (SiN 2 um wide, 400
+      nm thick, 380 nm etch, p.4) is a model input, not stated as the fabricated geometry. Fab empty: first-person ''we fabricated''
+      (p.6, p.7) with authors at RMIT University and UC Santa Barbara (two orgs, no fabricating org named); fabrication steps
+      follow ref. [5]. Facilities: the acknowledgment names the facilities and assistance of the Micro Nano Research Facility
+      (MNRF) and the Australian Microscopy & Microanalysis Research Facility at RMIT University (p.8). Cached text is the
+      arXiv v2 preprint of the Optics Express paper.'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.6 additional TE loss not
+      entered)'
+  cmp_lit_kobayashi2020_ppln_opa_half:
+    notes: 'Implemented OPA (Fig. 2): PBS, PPLN 1 / PPLN 2 for parametric gain of the X / Y tributaries, PPLN 3 / PPLN 4 generating
+      the SH pumps from a 5 kHz ECL at 1545.32 nm, PBC; only half of the proposed eight-module configuration, so in transmission
+      it amplifies one band (41 x 125 GHz = 5.125 THz) while the idlers fill the other (p.2-4). High-power EDFAs for the pump
+      and the filters are setup parts, not rows. Not entered (no matching atlas parameter): no gain overshoot in the 1 kHz
+      on / off transient test at -10 dBm and 15 dB gain (Fig. 6) or when switching between 1 and 41 channels (Fig. 10); input
+      dynamic range at least 16 dB with no NGMI degradation (p.5, Fig. 11); 41 x 800 Gb/s PS-36QAM over 3 x 30.8 km with all
+      channels above the NGMI threshold (p.6). The 5.6 dB idler-rejection filter (abstract) / 5.5 dB wavelength blocker (p.4)
+      is a loop part. Fab NTT: the paper calls the 4-port PPLN module and the PPLN waveguides in-house (p.2, p.3), the module
+      in Fig. 3 carries the NTT label (p.3), and all authors are at NTT Corporation laboratories (p.1). Journal extension
+      of the authors'' ECOC 2020 paper (ref. [24]); values kept.'
+    why: notes name the fab org by its registry id and say "no parameter"; plain words for atlas readers (p.1-3); the Fig.
+      3 module photo (p.3) also shows the NTT label
+  cmp_lit_furuya2015_mzi_isolator_rps20p51:
+    platform: soi
+    notes: 'One of a set fabricated with reciprocal phase shifter lengths around the 25.53 um design; 20.51 um gave the athermal
+      backward response (p.6). Nonreciprocal phase shifter length 270 um set in the design for a -pi/2 shift at 1550 nm (p.5).
+      Not entered (no matching atlas parameter for isolators): isolation-wavelength drift of the backward response vs temperature,
+      about -0.01 nm/K for this device and about -0.037 / +0.041 nm/K for the 19.10 / 24.01 um siblings (Fig. 11, p.6), which
+      have no other reported value; the m = 32 MZI isolator (22.78 um path difference) used to extract the Ce:YIG coefficients,
+      with drifts 0.067 (no field), 0.13 (forward) and 0.046 nm/K (backward) after the correction factor (p.4-5); material
+      coefficients dn/dT 9.1e-5 /K and dtheta_F/dT 44 deg/cm/K of Ce:YIG (p.4-5). Earlier results (30 dB isolation with 13
+      dB loss, > 20 dB over 8 nm, 39 nm) are cited from refs. [9], [10] and not entered. Fab Tokyo Institute of Technology:
+      first-person ''we fabricate and demonstrate'' (p.2), ''we fabricated an MZI isolator'' (p.3, p.6), all authors at Tokyo
+      Institute of Technology (p.1). Platform soi as for the other Ce:YIG-on-silicon isolators: a fully etched 220 x 550 nm
+      Si wire with the bonded Ce:YIG die as upper cladding.'
+    why: 'platform soi_strip -> soi for consistency with the merged Ce:YIG / Si isolators, including the same group''s MZI
+      isolators (30 merged garnet-on-Si rows use soi, one soi_rib, none soi_strip); the guiding Si wire sits under a garnet
+      cladding, not an oxide-clad strip (p.2 Sec. II-B). Notes: org id and "no parameter" replaced by plain words'
+  cmp_lit_mishra2021_lnos_ppln_shg:
+    notes: 'One row for the population: ten poling periods x two top widths on one chip (Fig. 2(d)); Fig. 3(b) shows seven
+      waveguides without saying which width, so values are not split per device. Not entered: uncorrected SHG efficiencies
+      (up to about 290 %/W-cm2, Fig. 3(b)), which the paper says overestimate because the wavelength-dependent throughput
+      was not taken into account (p.3); phase-matching bandwidths (no frequency converter bandwidth parameter); fitted effective
+      poling-period shift ~20 nm (p.3). Not entered: the exponential loss coefficient used for the correction, 1.7 to 0 /cm
+      over 2.95-3.325 um, is an excess relative to the best-throughput wavelength from the normalized throughput of Fig. 3(a),
+      not an absolute propagation loss (attributed tentatively to OH absorption, p.3). Sidewall angle printed as ''~11.5 degrees''
+      without saying from which reference: not entered (the atlas stores the angle to the film plane). The DFG results of
+      the same chip and the output collection are separate rows of this paper. Fab Stanford University: first-person ''We
+      fabricated the device'' (p.2) and ''Devices were fabricated at the Stanford Nanofabrication Facility ..., the Stanford
+      Nano Shared Facilities ..., and the Cell Sciences Imaging Facility'' (p.4 Funding), a stated place; the same three are
+      facilities. Authors at Stanford (Ginzton Laboratory) and one at NTT Research. Cached text is the arXiv v1 preprint;
+      the source row is the CLEO 2021 paper of the same title, so values may differ in that version.'
+    why: the note named the fab org by its registry id; plain words for atlas readers (p.2, p.4 Funding)
+  cmp_lit_mishra2021_lnos_ppln_dfg:
+    notes: 'One row for the population: eight poling periods x two top widths (Fig. 2(e)); Fig. 3(c) shows three waveguides
+      without saying which width. The DF power was linear in the TE signal power (signal varied by rotating its polarization);
+      generated photons stayed below 5 % of the pump photons, the low-conversion limit (p.2-3). Not entered: phase-matching
+      bandwidths (no frequency converter bandwidth parameter). Not entered: the exponential loss coefficient used for the
+      correction, 1.7 to 0 /cm over 2.95-3.325 um, is an excess relative to the best-throughput wavelength from the normalized
+      throughput of Fig. 3(a), not an absolute propagation loss (attributed tentatively to OH absorption, p.3). Sidewall angle
+      printed as ''~11.5 degrees'' without saying from which reference: not entered (the atlas stores the angle to the film
+      plane). Geometry is entered on the SHG row of this paper (same chip). Fab Stanford University: first-person ''We fabricated
+      the device'' (p.2) and ''Devices were fabricated at the Stanford Nanofabrication Facility ..., the Stanford Nano Shared
+      Facilities ..., and the Cell Sciences Imaging Facility'' (p.4 Funding), a stated place; the same three are facilities.
+      Authors at Stanford (Ginzton Laboratory) and one at NTT Research. Cached text is the arXiv v1 preprint; the source row
+      is the CLEO 2021 paper of the same title, so values may differ in that version.'
+    why: the note named the fab org by its registry id; plain words for atlas readers (p.2, p.4 Funding)
+  cmp_lit_mishra2021_facet_output:
+    notes: 'Output facet of the PPLN waveguides (SHG and DFG rows of this paper) with a reflective objective (Thorlabs LMM-40X-P01,
+      p.2); these collection efficiencies convert detected powers to in-waveguide powers. Calibration method not stated. Fab
+      Stanford University: first-person ''We fabricated the device'' (p.2) and ''Devices were fabricated at the Stanford Nanofabrication
+      Facility ..., the Stanford Nano Shared Facilities ..., and the Cell Sciences Imaging Facility'' (p.4 Funding), a stated
+      place; the same three are facilities. Authors at Stanford (Ginzton Laboratory) and one at NTT Research. Cached text
+      is the arXiv v1 preprint; the source row is the CLEO 2021 paper of the same title, so values may differ in that version.'
+    why: the note named the fab org by its registry id; plain words for atlas readers (p.2, p.4 Funding)
+metrics:
+  cmp_lit_mishra2021_facet_output-m1:
+    wavelength_inferred: ''
+    notes: printed '~25% +/- 1% at 1.064 um' (measured); calibration method not stated
+    why: 'p.2 prints the collection efficiency ''at 1.064 um'': a stated wavelength, not inferred'
+delete_components:
+- id: cmp_lit_zhong2020_snspd_100ch
+  why: 'setup equipment: the 100 SNSPDs are the detectors of the boson-sampling experiment, described in the main text only
+    by an average efficiency of 81 % with the characterization in the uncached supplement (p.6); co-authors developing them
+    (p.16) does not make the paper a detector result (same ruling as the TES detectors of the merged arrazola2021 chip); zhong2020
+    then has no rows'

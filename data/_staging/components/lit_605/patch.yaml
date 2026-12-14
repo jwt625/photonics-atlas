@@ -1,0 +1,188 @@
+# Audit patch lit_605 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_605-audit.md).
+# coldren2011: 9 metrics: 8 ok / 1 imprecise (fiber-overlap loss excludes the labelled taper propagation loss); 1 component ok.
+# yuan2020: 25 metrics ok; 1 component imprecise (note wording).
+# kobayashi2009: 27 metrics: 20 ok / 7 imprecise (bandwidth spans, Fig. 15 note, test-EAM voltage range); 7 components: 2 ok / 5 imprecise (notes); 20 attributes ok.
+# fujioka2010: 69 metrics ok; 12 components: 3 ok / 9 wrong (fab org_nec on the Table I taper test structures, fabrication not stated for them).
+# Batch: 130 metrics: 122 ok / 8 imprecise / 0 wrong; 21 components: 6 ok / 6 imprecise / 9 wrong (fab field only); 20 attributes ok; 0 misses.
+# After the patch: 21 components, 130 metrics, 20 attributes.
+components:
+  cmp_lit_kobayashi2009_eam_200um:
+    notes: 'Fab NTT: the authors write that they fabricated the EML (abstract, p.1; Sec. III, p.4) and all authors are at
+      NTT Photonics Laboratories. Integrated after a 450 um DFB section and a 50 um isolation region (laser row of this paper).
+      Drive electronics not described. The measured chirp parameter (about -0.5 at -2.6 V, 40 C, Fig. 16) and the power penalty
+      have no matching atlas parameter and are kept in the 10 Gb/s data-rate condition; the microwave return loss of Fig.
+      9 has no printed value.'
+    why: plain wording for atlas readers ("registry parameter" names the bookkeeping); the return loss is not kept anywhere,
+      Fig. 9 prints no value (p.4 Fig. 9; p.5 Sec. IV, Fig. 16)
+  cmp_lit_kobayashi2009_eam_150um:
+    notes: 'Fab NTT: the authors write that they fabricated the EML (abstract, p.1; Sec. III, p.4) and all authors are at
+      NTT Photonics Laboratories. Integrated after a 450 um DFB section and a 50 um isolation region (laser row of this paper).
+      Drive electronics not described. The power penalty (below 2 dB after 2 km SMF) has no matching atlas parameter and is
+      kept in the 40 Gb/s data-rate condition; no chirp value is reported for this EAM (Fig. 16 is the 200 um EAM); the microwave
+      return loss of Fig. 9 has no printed value.'
+    why: plain wording for atlas readers; the chirp measurement of Fig. 16 belongs to the 200 um EAM, not this row (p.5 Sec.
+      IV, Fig. 16 caption; p.4 Fig. 9)
+  cmp_lit_kobayashi2009_test_eam_8qw_61mev:
+    notes: 'Fab NTT: the authors write that they fabricated the 8-well MQW test EAMs (Sec. II-B, p.2) and all authors are
+      at NTT Photonics Laboratories. Test EAM used to choose the EA MQW; EAM length and temperature not stated. The text prints
+      60 meV for this device in Sec. II-B (p.3) and 61 meV elsewhere.'
+    why: the fabrication sentence for these test EAMs is the Sec. II-B one ("we fabricated 8-well MQW EAMs", p.2), not the
+      EML sentence; org unchanged
+  cmp_lit_kobayashi2009_test_eam_8qw_170mev:
+    notes: 'Fab NTT: the authors write that they fabricated the 8-well MQW test EAMs (Sec. II-B, p.2) and all authors are
+      at NTT Photonics Laboratories. Test EAM used to choose the EA MQW; EAM length and temperature not stated.'
+    why: the fabrication sentence for these test EAMs is the Sec. II-B one ("we fabricated 8-well MQW EAMs", p.2), not the
+      EML sentence; org unchanged
+  cmp_lit_kobayashi2009_test_eam_8qw_250mev:
+    notes: 'Fab NTT: the authors write that they fabricated the 8-well MQW test EAMs (Sec. II-B, p.2) and all authors are
+      at NTT Photonics Laboratories. Test EAM used to choose the EA MQW; EAM length and temperature not stated.'
+    why: the fabrication sentence for these test EAMs is the Sec. II-B one ("we fabricated 8-well MQW EAMs", p.2), not the
+      EML sentence; org unchanged
+  cmp_lit_yuan2020_sige_sacm_apd:
+    notes: 'Fab IME: the paper states that the fabrication process was finished by the Institute of Microelectronics (IME),
+      Singapore (p.7-8 Sec. III). All values on the 4 um x 10 um device; temperature controlled by a TEC under the wafer.
+      The TM grating-coupler loss (about 15 dB) is cited to the group''s earlier paper and not entered. Values with no matching
+      atlas parameter: breakdown voltage temperature coefficient 4.2 mV/C (23-90 C, Fig. 2(c)); bandwidth change about -0.09
+      %/C and GBP change about -0.24 %/C (30-90 C); dark-current activation energy about 0.4 eV (Fig. 4(b)); capacitance density
+      about 0.8 fF/um2 at -10 V; impulse-response FWHM about 14.5 ps at 90 C. An enhanced GBP of about 300 GHz is also mentioned
+      in Sec. II-D without a temperature (not entered).'
+    why: plain wording for atlas readers ("registry parameter" names the bookkeeping; p.2-5 values unchanged)
+  cmp_lit_fujioka2010_sion_si_taper_h395_w116:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h395_w161:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h395_w263:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h270_w116:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h270_w161:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h270_w263:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h167_w116:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h167_w161:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+  cmp_lit_fujioka2010_sion_si_taper_h167_w263:
+    fab_org_ids: ''
+    notes: 'Fab empty: the taper test structures are ''specially fabricated'' silicon waveguides with no org named (Sec. II-A,
+      p.2); the first-person fabrication sentence (Sec. III, p.3) covers the laser chip with its 220 nm high Si wire, not
+      these 395 / 270 / 167 nm high test cores. Authors at NEC Corporation, Green Innovation Laboratories (two of them also
+      with PETRA, one now at AIST). One of nine tip sizes in Table I, measured on specially fabricated waveguides with cascaded
+      tapers. The text summarizes the result as 0.2 dB conversion loss and reflection below 3 x 10^-3 without naming a tip
+      size. How the tip sizes were determined is not stated.'
+    why: 'fab is per component: the ''we fabricated'' sentence (p.3 Sec. III) names the resonator chip and SOA mounting area;
+      the Table I test tapers are described only passively (''specially fabricated'', p.2 Sec. II-A), and author affiliation
+      alone does not set fab'
+metrics:
+  cmp_lit_kobayashi2009_eam_200um-m1:
+    condition: small-signal E/O response of the 200 um EAM, measured span 0-40 GHz (Fig. 9); bias and temperature not stated
+    why: measured span belongs in the modulator bandwidth condition (p.4 Fig. 9 axis 0-40 GHz)
+  cmp_lit_kobayashi2009_eam_200um-m2:
+    condition: small-signal E/O response at the operating bias of each temperature from -25 to 100 C (Vb -3.8 V at -25 C,
+      -3.2 V at 0 C, -2.9 V at 25 C, -2.6 V at 45 C, -1.3 V at 100 C, Fig. 10 legend); plotted span 0-20 GHz, so the bound
+      is the edge of the measured span
+    why: 'p.4 Fig. 10 frequency axis ends at 20 GHz: the "over 20 GHz" bound is set by the plotted span, which a reader needs
+      to know'
+  cmp_lit_kobayashi2009_eam_200um-m3:
+    notes: 'Wavelength not printed with the value; the device is described as a 1.55-um EML (lasing 1540.7 nm at -30 C to
+      1555.6 nm at 110 C, p.5). Estimated detuning about 60 nm at 100 C and 130 nm at -20 C. Fig. 15: the -30 C curve levels
+      off at about 13.5 dB at -5 V, slightly below the printed ''over 14 dB at all operating temperatures''; the -10 C curve
+      at about 15 dB.'
+    why: 'p.5 Fig. 15 render: the -30 C trace saturates at about -13.5 dB, below the text bound; value kept as printed with
+      the figure discrepancy noted'
+  cmp_lit_kobayashi2009_eam_150um-m1:
+    condition: small-signal E/O response of the 150 um EAM, measured span 0-40 GHz (Fig. 9); bias and temperature not stated
+    why: measured span belongs in the modulator bandwidth condition (p.4 Fig. 9 axis 0-40 GHz)
+  cmp_lit_kobayashi2009_test_eam_8qw_61mev-m1:
+    condition: static extinction ratio, saturated at about 17 dB; detuning between DFB lasing and absorption peak about 100
+      nm; applied voltage 0 to -4 V (Fig. 4)
+    why: 'p.2 Fig. 4: the extinction curves span 0 to -4 V; an EAM static ER needs its voltage range in condition'
+  cmp_lit_kobayashi2009_test_eam_8qw_170mev-m1:
+    condition: static extinction ratio, did not saturate, above 20 dB; detuning between DFB lasing and absorption peak about
+      100 nm; applied voltage 0 to -4 V (Fig. 4)
+    why: 'p.2 Fig. 4: the extinction curves span 0 to -4 V; an EAM static ER needs its voltage range in condition'
+  cmp_lit_kobayashi2009_test_eam_8qw_250mev-m1:
+    condition: static extinction ratio, did not saturate, above 20 dB; detuning between DFB lasing and absorption peak about
+      100 nm; applied voltage 0 to -4 V (Fig. 4)
+    why: 'p.2 Fig. 4: the extinction curves span 0 to -4 V; an EAM static ER needs its voltage range in condition'
+  cmp_lit_coldren2011_mode_transformer-m1:
+    excludes: propagation loss through the tapers (about 0.8 dB, labelled separately in the figure)
+    notes: Peak of the simulated coupling-loss curve read from Fig. 11 (plotted as about -0.3 dB on a negative axis), uncertainty
+      about +/-0.1 dB. Mode-overlap coupling to the lensed fiber only; the figure labels the taper propagation loss (about
+      0.8 dB) separately. Wavelength not stated for Fig. 11; the tutorial's InGaAsP platform operates in the 1550 nm range
+      (p.4 Sec. III-A, p.9 Sec. IV-D).
+    why: 'p.5 Fig. 11: the top panel is fiber-to-mode overlap only; the "propagation loss ~0.8 dB" label of the middle panel
+      is not in it, so the 0.3 dB per-coupler value must say what it excludes; source sign quoted'

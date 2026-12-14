@@ -1,0 +1,72 @@
+# Audit patch lit_612 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_612-audit.md).
+# tait2014: no rows (architecture proposal; design example rests on cited or unstated inputs).
+# padmaraju2014: 5 metrics ok; 1 component wrong (fab: the acknowledgment names CMC Microsystems and IME Singapore for
+#   the fabrication of the chips; note wording also rewritten).
+# bois2015: 59 metrics ok; 14 components ok.
+# han2018b: 43 metrics: 42 ok / 1 wrong (40 V on-state drive voltage entered as pull-in voltage); 4 components: 1 ok /
+#   3 imprecise (note wording; the switch-cell note also takes the 40 V / 25 V drive voltages).
+# Batch: 107 metrics: 106 ok / 0 imprecise / 1 wrong; 19 components: 15 ok / 3 imprecise / 1 wrong; 0 misses.
+# After the patch: 19 components, 106 metrics.
+components:
+  cmp_lit_padmaraju2014_ring_r15_heater:
+    fab_org_ids: org_astar_ime;org_cmc_microsystems
+    notes: 'Ti-based thin-film heater directly above the ring, separated by 1 um of oxide (heater-to-ring gap not entered:
+      no matching atlas parameter for rings); the drop port ends in a defect-enhanced Si photodiode used to monitor the dropped
+      power (no photodiode values reported). The ring is used as a single-channel drop filter locked to one laser, not in
+      a WDM path. Heater temperature tuning range ''tested to be > 80 K on our device'' (p.6; no matching atlas parameter).
+      Chip fiber-to-fiber coupling loss about 20 dB (p.4; coupler type not stated, not entered). Initial resonance about 1559.2
+      nm, locked to a laser at about 1560 nm (Fig. 9). Fab: the acknowledgment thanks CMC Microsystems and IME Singapore ''for
+      enabling work in the design and fabrication of the silicon photonic chips'' (p.7): IME (A*STAR Institute of Microelectronics)
+      as the fabricating foundry and CMC Microsystems as the access provider named for the fabrication. The process is not
+      named. No facility.'
+    why: 'p.7 Acknowledgment names CMC Microsystems and IME Singapore for enabling the design and fabrication of the silicon
+      photonic chips: a stated fabrication org (the foundry) and an access provider named for fabrication, both fab orgs as
+      in the merged dumais2016 (CMC thanked for fabrication support) and anthony2019 rows; the row said the acknowledgment
+      lists funding only. Note wording also made plain (no "parameter" bookkeeping)'
+  cmp_lit_han2018b_mems_switch_50x50:
+    notes: 'Input (Bus1) and output (Bus2) waveguides on two separate crystalline Si layers, so the crossbar has no waveguide
+      crossings; light passes one switching cell (a pair of adiabatic couplers) per path; edge couplers at one chip edge,
+      1 x 64 fiber array for the measurements (p.2-5). Cell values are on the unit-cell row and bus losses on the bus-waveguide
+      row of this paper. Polarization-dependent delay 44 ps for the longest path is on the bus-waveguide row (no matching
+      atlas parameter for a switch). Not entered: the projections of < 2 dB total on-chip loss and 0.4 dB (Sec. IV) / < 0.5
+      dB (Conclusions) PDL, which assume a propagation loss below 1 dB/cm that was not achieved. Measurement wavelength of
+      the loss and PDL data (Fig. 5, Tables I-II) is not stated; the unit-cell spectrum (Fig. 7) covers 1530-1610 nm. Fab:
+      ''we fabricated a prototype switch in the Marvell Nanofabrication Laboratory at the University of California, Berkeley
+      using a 20-mask process'' (p.3 Sec. III): first-person statement with the place named, so fab UC Berkeley and facility
+      Marvell Nanofabrication Laboratory; all authors were at UC Berkeley when the work was done (several have since moved).'
+    why: 'plain wording for atlas readers: "no switch parameter" names the bookkeeping, not the reason (p.6 delay)'
+  cmp_lit_han2018b_switch_cell:
+    notes: 'OFF state: couplers more than 800 nm above both buses; ON state: pulled to 80 nm (gap set by lithographic mechanical
+      stoppers). Coupler1 is about twice as far from Bus1 as Coupler2 from Bus2, so Coupler1 uses a two-stage cascaded actuator
+      (p.3). Bistable: the text says both polarizations turn on at 40 V and off at 25 V (p.5); these are the drive voltages
+      of the ON and OFF states, not the actuator instability point: the Fig. 6 transfer curves jump at about 32-33 V (reading
+      +/- 1 V) and reach the ON level near 40 V, so no pull-in voltage is entered. Less than 3.4 dB variation over 1530-1610
+      nm for both polarizations, normalized to the TE maximum (p.5, Fig. 7; no matching atlas parameter for a switch). Coupler2
+      (150 -> 800 nm over 90 um) has no reported value of its own and is not a separate row; Coupler1 has its own row. Reliability
+      is cited from the authors'' earlier paper and not entered. Fab: ''we fabricated a prototype switch in the Marvell Nanofabrication
+      Laboratory at the University of California, Berkeley using a 20-mask process'' (p.3 Sec. III): first-person statement
+      with the place named, so fab UC Berkeley and facility Marvell Nanofabrication Laboratory; all authors were at UC Berkeley
+      when the work was done (several have since moved).'
+    why: 'p.5 Sec. III / Fig. 6: the 40 V / 25 V of the text are on- and off-state drive voltages (the transfer curves step
+      at about 32-33 V and reach the ON level near 40 V), recorded here after the pull-in row is deleted; "no parameter" wording
+      made plain'
+  cmp_lit_han2018b_bus_waveguides:
+    notes: 'Losses from the slope of the linear fit of the switch insertion loss vs optical path length (Fig. 5), i.e. Bus1
+      and Bus2 together; also printed as 0.046 dB/cell (TE) and 0.098 dB/cell (TM). The PDL slope of the waveguides is printed
+      as 3.6 dB/cm (Table II; no matching atlas parameter for a per-length PDL). Polarization-mode dispersion 17 ps/cm measured,
+      assuming Bus1 and Bus2 have the same PMD (p.6; no matching atlas parameter for a per-length value). Most of the loss
+      is attributed to fabrication imperfection (sidewall roughness, residues). Fab: ''we fabricated a prototype switch in
+      the Marvell Nanofabrication Laboratory at the University of California, Berkeley using a 20-mask process'' (p.3 Sec.
+      III): first-person statement with the place named, so fab UC Berkeley and facility Marvell Nanofabrication Laboratory;
+      all authors were at UC Berkeley when the work was done (several have since moved).'
+    why: 'plain wording for atlas readers: "no per-length parameter" names the bookkeeping, not the reason (p.5 Table II, p.6
+      PMD not entered)'
+metrics: {}
+delete_metrics:
+- id: cmp_lit_han2018b_switch_cell-m8
+  why: 'p.5 Sec. III prints "turn on at 40 V, and turn off at 25 V" as the voltages of the two states of the bistable cell;
+    Fig. 6 (both polarizations) shows the abrupt transition (the instability) at about 32-33 V and the ON level reached near
+    40 V, with less than about 1 V between the up and down jumps, so 40 V is a drive voltage for a stated switch state, which
+    the pull-in parameter definition excludes. Both voltages kept in the switch-cell notes'
+delete_components: []
+add_metrics: []

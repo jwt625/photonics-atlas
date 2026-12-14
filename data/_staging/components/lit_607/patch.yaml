@@ -1,0 +1,181 @@
+# Audit patch lit_607 (fresh-context audit 2026-12-13, DevLog/audits/2026-12-13-lit_607-audit.md).
+# wey2019: no rows (PON standards tutorial; standard values, cited penalties and supplier feedback only).
+# sapra2020: 9 metrics: 8 ok / 1 wrong (power handling 3.01 dBm deleted, statement moved to notes); 1 component imprecise (notes follow the deletion).
+# rosenfeld2020: 17 metrics: 15 ok / 2 imprecise (gamma basis measured; detector B dark counts 6.1 -> 5.7 kHz); 4 components: 3 ok / 1 imprecise (note wording); 4 misses added (coupler peak IL and 1-dB width, SNSPD film thickness and wire width).
+# tatum2014: 25 metrics: 24 ok / 1 imprecise (room temperature not a number); 7 components: 6 ok / 1 imprecise (note wording); 4 misses added (VCSEL 3-dB bandwidths at 4 and 10 mA, 25 and 95 C).
+# Batch: 51 metrics: 47 ok / 3 imprecise / 1 wrong; 12 components: 9 ok / 3 imprecise / 0 wrong; 8 misses added.
+# After the patch: 12 components, 58 metrics.
+components:
+  cmp_lit_sapra2020_inverse_gc_2um:
+    notes: 'Input coupler of the waveguide-integrated dielectric laser accelerator; excited by a normally incident 40 um (1/e2)
+      free-space beam from a 300 fs, 100 kHz OPA, not a fiber. Fabricated on the accelerator chip, but every coupler performance
+      value printed is a 3D FDTD simulation; no measured coupling efficiency is reported. Fab Stanford University: the author
+      contributions name the fabricating authors (all at the Ginzton Laboratory, Stanford), and the methods state fabrication
+      at SNF and SNSF; the acknowledgment says part of the work was performed at SNSF / SNF. The authors attribute the saturation
+      of the maximum energy modulation above 2 mW average incident power (300 fs pulses at 100 kHz, 40 um normally incident
+      free-space spot, 274 MV/m peak field) to damage of the input couplers (p.3); an inference from the accelerator output
+      for a pulsed free-space beam, so it is not entered as a power-handling value. The accelerator itself (1.21 keV energy
+      gain over 30 um, 40.3 MeV/m gradient) is not a photonic component class and is not entered. Values from the arXiv v1
+      preprint of the Science paper; the journal version may differ.'
+    why: 'p.3: the 2 mW statement moves to the notes with the deleted power-handling row (pulsed free-space average power,
+      damage inferred from the accelerator saturation, not a coupler measurement)'
+  cmp_lit_rosenfeld2020_si_strip_510x340:
+    notes: 'Fab CORNERSTONE: the methods state the chip fabrication was courtesy of the Cornerstone foundry based at the University
+      of Southampton, and the acknowledgment says the chip was fabricated as part of the CORNERSTONE project. One row for
+      the waveguide cross-section used in the photon-pair source spirals (7.2 mm spiral for the loss and pair measurements,
+      17.5 mm spiral for the nonlinearity measurement, two 7.39 mm sources in the interference circuit); spiral length in
+      each condition. Not entered (no matching atlas parameter): waveguide two-photon absorption coefficient alpha_TPA = 24.4
+      +/- 3.3 1/(W m) and the bulk-equivalent n2 = 15.3 +/- 1.9 x 1e-18 m2/W and beta_TPA = 0.557 +/- 0.07 cm/GW (p.4); phase-matched
+      stimulated four-wave mixing over at least 60 nm, limited by the grating couplers (p.4, Fig. 2(f)); photon-pair figures
+      (on-chip generation efficiency 11 MHz/W2, probability 0.28/W2 per pulse, CAR 25.7 +/- 1.1, net coincidence rate 112
+      +/- 3 Hz on 7.2 mm and 224 Hz on 17.5 mm, p.4). Values from the arXiv v2 preprint of the Optics Express paper; the journal
+      version may differ.'
+    why: plain wording for atlas readers ("no registry parameter" names the bookkeeping; p.4 values not entered)
+  cmp_lit_tatum2014_vcsel_850_28g:
+    notes: 'Fab empty: the paper says the devices were grown by MOCVD and fabricated in a production fabrication facility
+      without naming it; authors at Finisar, OFS and Broadcom. Typical operating bias about 7.5 mA over the operating temperature
+      range; RMS spectral width 0.297-0.403 nm at 6 / 8 mA and 10-80 C (Fig. 2 labels, no matching atlas parameter). Not entered:
+      PAM4 12.5 GBd over 2 m and 300 m OM3 (Fig. 8(b), no pass criterion printed for that link); link sensitivities and the
+      SWDM link-budget table (Table I, standard / proposed specifications). The SWDM set (850-980 nm) is entered as separate
+      rows.'
+    why: plain wording for atlas readers ("no registry parameter" names the bookkeeping; p.2 Fig. 2 not entered)
+metrics:
+  cmp_lit_rosenfeld2020_si_strip_510x340-m2:
+    basis: measured
+    notes: printed 203 +/- 26 1/(W m); fit of the authors' own self-phase-modulation data (retrieved nonlinear phase versus
+      peak power, with the free-carrier terms fitted from their own transmission data)
+    why: 'p.4 and p.7 Methods (Phase retrieval): a standard fit of the authors'' own measurement is measured, as for the merged
+      gamma values fitted from own four-wave-mixing or gain data; the printed value is unchanged, no arithmetic of ours'
+  cmp_lit_rosenfeld2020_nbn_snspd_2um-m5:
+    value: '5700'
+    notes: read off the Fig. 3(d) DCR curve (vector trace) at 8.1 uA, about 5.7 kHz (reading uncertainty about +/-0.3 kHz);
+      the marked line in Fig. 3(d) sits at about 8.4 uA (about 7.3 kHz there) and the Fig. 3(e) caption gives 8.4 / 7.9 uA
+      for A / B, so the operating bias of B is not consistent within the paper
+    why: 'p.3 Fig. 3(d) re-read from the vector curve: right axis 5 kHz per 21.4 pt with zero on the SDE zero line, x axis
+      38.6 pt per uA; the curve is at 5.7 kHz at 8.1 uA (6.2 kHz at 8.2 uA, 7.3 kHz at the 8.4 uA marker), not 6.1 kHz'
+  cmp_lit_tatum2014_vcsel_850_28g-m11:
+    temperature_k: ''
+    notes: temperature printed only as room temperature (no value), so the temperature column is left empty
+    why: p.3 Sec. III prints "at room temperature" with no value; a bare room temperature is not entered as a number (merged
+      convention for unstated room temperatures)
+delete_metrics:
+- id: cmp_lit_sapra2020_inverse_gc_2um-m6
+  why: 'p.3: 2 mW is the average power of a 300 fs, 100 kHz free-space beam above which the accelerator modulation saturates,
+    and coupler damage is the authors'' inference from that, not a coupler measurement; next to CW power-handling values of
+    fiber-coupled devices it would read as a 2 mW limit. Statement kept in the component notes'
+add_metrics:
+- metric_id: cmp_lit_rosenfeld2020_vgc-m2
+  component_id: cmp_lit_rosenfeld2020_vgc
+  parameter: insertion_loss_db
+  value: '6.0'
+  unit: dB
+  basis: extracted_from_figure
+  locator: p.2 Fig. 2(e)
+  qualifier: approx
+  wavelength_nm: '2041'
+  polarization: te
+  scope: per_coupler
+  method: unspecified
+  condition: peak of the single vertical grating coupler transmission spectrum (Fig. 2(e)); fiber V-groove array
+  notes: 'read off the vector trace of Fig. 2(e): peak about -6.0 dB near 2041 nm (reading uncertainty about +/-0.2 dB); at
+    the 2.0715 um pump the trace reads about -7.9 dB, against the -7.3 dB printed in the text'
+  why: 'miss: p.2 Fig. 2(e) is the single grating coupler transmission spectrum; its peak (marked by the grey guide line)
+    is the primary coupler metric and was not entered'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_rosenfeld2020_vgc-m3
+  component_id: cmp_lit_rosenfeld2020_vgc
+  parameter: bw_1db_nm
+  value: '46'
+  unit: nm
+  basis: extracted_from_figure
+  locator: p.2 Fig. 2(e)
+  qualifier: approx
+  wavelength_nm: '2015'
+  wavelength_max_nm: '2061'
+  polarization: te
+  condition: 1-dB width of the single grating coupler transmission spectrum around its peak near 2041 nm
+  notes: 'read off the vector trace of Fig. 2(e): within 1 dB of the peak from about 2015 to 2061 nm (reading uncertainty
+    about +/-3 nm)'
+  why: 'miss: p.2 Fig. 2(e) gives the full coupler spectrum; the 1-dB width is readable on both sides of the peak (the 3-dB
+    width is not: the low-wavelength edge lies below the 2.0 um end of the plot)'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_rosenfeld2020_nbn_snspd_2um-m6
+  component_id: cmp_lit_rosenfeld2020_nbn_snspd_2um
+  parameter: absorber_thickness_nm
+  value: '4'
+  unit: nm
+  basis: design_target
+  locator: p.4
+  condition: NbN film (magnetron sputtered)
+  why: 'miss: p.4 states the NbN film thickness of the detectors; merged SNSPD rows carry the film thickness'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_rosenfeld2020_nbn_snspd_2um-m7
+  component_id: cmp_lit_rosenfeld2020_nbn_snspd_2um
+  parameter: absorber_width_um
+  value: '0.1'
+  unit: um
+  basis: derived
+  locator: p.4
+  condition: width of the superconducting nanowire meander
+  notes: printed 100 nm wide wire; 100 nm = 0.1 um
+  why: 'miss: p.4 states the 100 nm nanowire width; merged SNSPD rows carry it as absorber_width_um (nm to um rescale)'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_tatum2014_vcsel_850_28g-m13
+  component_id: cmp_lit_tatum2014_vcsel_850_28g
+  parameter: bw3db_ghz
+  value: '12.9'
+  unit: GHz
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3
+  qualifier: approx
+  temperature_k: '298.15'
+  condition: bias 4 mA, 25 C; normalized |S21| from a lightwave component analyzer, not corrected for the VCSEL impedance
+  notes: first -3 dB crossing of the rippled Fig. 3 trace; reading uncertainty about +/-0.7 GHz; the 4 mA trace peaks about
+    2 dB above the low-frequency level before it falls
+  why: 'miss: p.2 Fig. 3 shows five bias currents (4, 6, 8, 10, 12 mA) at 25 and 95 C; the 4 and 10 mA traces were not entered
+    while the other three were (same reading method, pixel-traced on the embedded figure)'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_tatum2014_vcsel_850_28g-m14
+  component_id: cmp_lit_tatum2014_vcsel_850_28g
+  parameter: bw3db_ghz
+  value: '17.9'
+  unit: GHz
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3
+  qualifier: approx
+  temperature_k: '298.15'
+  condition: bias 10 mA, 25 C; normalized |S21| from a lightwave component analyzer, not corrected for the VCSEL impedance
+  notes: first -3 dB crossing of the rippled Fig. 3 trace; reading uncertainty about +/-0.7 GHz; the 10 mA trace is partly
+    hidden behind the 12 mA trace
+  why: 'miss: p.2 Fig. 3 shows five bias currents (4, 6, 8, 10, 12 mA) at 25 and 95 C; the 4 and 10 mA traces were not entered
+    while the other three were (same reading method, pixel-traced on the embedded figure)'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_tatum2014_vcsel_850_28g-m15
+  component_id: cmp_lit_tatum2014_vcsel_850_28g
+  parameter: bw3db_ghz
+  value: '13.1'
+  unit: GHz
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3
+  qualifier: approx
+  temperature_k: '368.15'
+  condition: bias 4 mA, 95 C; normalized |S21| from a lightwave component analyzer, not corrected for the VCSEL impedance
+  notes: first -3 dB crossing of the rippled Fig. 3 trace; reading uncertainty about +/-0.7 GHz
+  why: 'miss: p.2 Fig. 3 shows five bias currents (4, 6, 8, 10, 12 mA) at 25 and 95 C; the 4 and 10 mA traces were not entered
+    while the other three were (same reading method, pixel-traced on the embedded figure)'
+  verified_on: '2026-12-13'
+- metric_id: cmp_lit_tatum2014_vcsel_850_28g-m16
+  component_id: cmp_lit_tatum2014_vcsel_850_28g
+  parameter: bw3db_ghz
+  value: '17.2'
+  unit: GHz
+  basis: extracted_from_figure
+  locator: p.2 Fig. 3
+  qualifier: approx
+  temperature_k: '368.15'
+  condition: bias 10 mA, 95 C; normalized |S21| from a lightwave component analyzer, not corrected for the VCSEL impedance
+  notes: first -3 dB crossing of the rippled Fig. 3 trace; reading uncertainty about +/-0.7 GHz; the 10 mA trace is partly
+    hidden behind the 8 and 12 mA traces
+  why: 'miss: p.2 Fig. 3 shows five bias currents (4, 6, 8, 10, 12 mA) at 25 and 95 C; the 4 and 10 mA traces were not entered
+    while the other three were (same reading method, pixel-traced on the embedded figure)'
+  verified_on: '2026-12-13'
