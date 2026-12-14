@@ -151,3 +151,7 @@ out), push and deploy, live check after the Cloudflare edge settles.
   on every committed file (contact data only in the git-ignored text.md caches). Local screenshots: Reliability 274,
   switch fabric 31, Tao Yang deep link reveals its row, 0 console errors; fixed the detail panel running value and
   parameter together. Committed and pushed to main (deploy workflow on push).
+- 2026-12-14 09:15 UTC Deployed: commit 439edcd pushed to main, deploy workflow run succeeded (09:08 UTC). Live check
+  after 5 min: https://outside5sigma.com/photonics-atlas/components?view=reliability returns 200, data/talks.json is
+  217,647 bytes (same as the local build); headless check shows Reliability 274, the Tao Yang deep link reveals its
+  row and keeps ?view after close, 0 console errors. Local dev server (tmux atlas_talks_47613) stopped.
