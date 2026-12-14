@@ -108,3 +108,13 @@
   /, /components, /chips, /history 0 page errors; Chips Score column radar: hover, pinned after leave, axis note,
   selected chip unchanged, outside click closes, 0 page errors (screenshot viewed). Lesson: after an atlas deploy,
   size-check the live `_app` assets against the artifact (an empty file means re-run the deploy) before anything else.
+- 2026-12-14 incident 2 (gdsjam): gdsjam.com rendered unstyled; GitHub Pages served `assets/index-CfF5LuvK.js` (967,025 B
+  in the artifact) and `version.json` as 0 bytes, with no deploy since the 20:00Z live check. Re-run of the web-v0.3.16
+  deploy restored GitHub; one Cloudflare edge (LAX) cached the empty copy during the re-run window until its 10-min edge
+  lifetime ended (02:38Z); browsers keep it up to 4 h (Cloudflare browser cache override max-age=14400), and the atlas
+  iframe has its own cache partition. web-v0.3.17 (same commit a2a3e05) was never served: Pages keys a deployment by
+  commit. gdsjam PR #98 (DevLog-008-27, docs only) merged as bbce133, web-v0.3.18 released (owner go): new main
+  `index-DlIix1LK.js`; live 103/103 files match the artifact (3 edge + 1 origin request each), gdsjam.com 3 fresh loads
+  styled with 9 gallery cards and 0 errors, atlas /chips embed loads chen2012a with 0 errors (screenshot viewed).
+  Branches: 11 merged gdsjam branches, 2 worktrees and atlas `eo-consolidation` deleted; delete-on-merge enabled on both
+  repos (owner: "they should always be cleaned up right after merge"). Skill step k updated (c07cf49).
