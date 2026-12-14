@@ -1,0 +1,52 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 1(d) of Fandino et al., Nature Photonics (2016), doi:10.1038/nphoton.2016.233 (arXiv 1612.06999 copy, p.4): the die
+# photograph, cropped without resampling from the embedded page image img_p04_1.png (2606 x 1357 px) at the box
+# (926, 792, 1706, 1312) px -> references/fig1d.png (780 x 520 px). No scale bar.
+# Evidence: the stated die size (6 x 4 mm2, caption of Fig. 1(d), pp.4-5) against the die outline on both axes.
+um_per_px: 7.81                    # [estimate: 7.74-7.83] inside both one-sided die bounds and the pad-row symmetry line below
+um_per_px_range: [7.74, 7.83]      # [estimate] lower end from the pad-row symmetry line, upper end the one-sided die bounds
+method: >-
+  The top and left die edges show the yellow edge line (x / y 7.5-11 px); the right and bottom edges are photo cuts
+  (page white from x 775.5 px and y 519.5 px, dark die surface up to both cuts, no edge line), so the die spans at
+  least 767 x 511 px and both die-size lines are one-sided: at most 7.82 um/px (6 mm) and 7.83 um/px (4 mm). If the
+  south pad row is inset like the north row (pad centre 16.5 px from the edge line), the die is about 515.5 px tall,
+  7.76 um/px (estimate). Central value 7.81 kept, range 7.74-7.83 (upper end the die bounds, valid if the die is at
+  least the nominal 6 x 4 mm2; dicing tolerance not stated). Consistency checks only: clean routing corners fit
+  circles of 18.7-19.8 px (146-154 um at 7.81, the stated 150 um minimum radius, p.9); the racetrack perimeter (about 522 px = 4.08 mm) gives a group index of 3.68 for the
+  stated 20 GHz FSR (p.4); the group index is not stated. Effect of the range on placement: under 3 px across the die.
+date: 2026-12-13
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: die_width
+    strength: medium, one-sided (upper bound on um/px)
+    px: 767                        # [measured: die edge line at x 7.5-11 px on the left; the right side is the photo cut at x 775.5 px with die surface up to it, so the width is at least 767 px]
+    physical_um: 6000              # [paper: pp.4-5 Fig. 1 caption (d), fabricated die 6x4 mm2]
+    implied_um_per_px: [null, null, 7.82]   # at most
+  - id: die_height
+    strength: medium, one-sided (upper bound on um/px)
+    px: 511                        # [measured: die edge line at y 7.5-11 px at the top; the bottom is the photo cut at y 519.5 px (dark die surface to the cut at x 770), so the height is at least 511 px]
+    physical_um: 4000              # [paper: pp.4-5 Fig. 1 caption (d), fabricated die 6x4 mm2]
+    implied_um_per_px: [null, null, 7.83]   # at most
+  - id: pad_row_symmetry
+    strength: weak
+    px: 515.5                      # [estimate: the south pad row inset from the bottom edge like the north row from the top (pad centre 16.5 px from the edge line)]
+    physical_um: 4000              # [paper: pp.4-5]
+    implied_um_per_px: [7.74, 7.76, 7.77]   # +-1 px
+  - id: bend_radius
+    strength: check
+    px: 19.2                       # [measured: ray-centroid circle fits of the clean routing corners, 18.7-19.8 px (rms 0.06-0.10 px): laser 1 line 19.05 / 19.77 / 18.69, laser 2 foot 19.17, 2 x 3 MZI return U 19.70 / 19.49]
+    physical_um: 150               # [paper: p.9 deep etch allows a tight bending radius of 150 um]
+    implied_um_per_px: [7.59, 7.81, 8.03]
+
+image_px:
+  width: 780                       # [measured]
+  height: 520                      # [measured]
+die_px:                            # die outline: left and top from the yellow edge line; right and bottom are photo cuts (the die extends to them at least)
+  x: [9.5, 774.5]                  # [measured: left edge line half-step crossing; right: 1 px inside the photo cut at x 775.5 px, the die may extend further]
+  y: [9.5, 518.5]                  # [measured: top edge line half-step crossing; bottom: 1 px inside the photo cut at y 519.5 px, the die may extend further]
+rotation_deg: 0                    # [measured: the two upper racetrack tops read y 139.1 and 138.6 px 300 px apart (0.1 deg), within the cut error]
+image:
+  path: references/fig1d.png       # local crop of the paper's embedded image (not committed)
+crop_of:                           # provenance of the crop (not read by the harness)
+  source: references/fandino2016/figures/img_p04_1.png
+  box_px: [926, 792, 1706, 1312]

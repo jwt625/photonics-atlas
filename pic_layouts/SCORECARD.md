@@ -10,9 +10,15 @@ note says what the score rests on. Rescore when the chip is rebuilt or reviewed 
 
 ## Scale
 
-Every dimension is 1-5. A level applies when its anchor holds; between two anchors take the lower. Overall = mean of the
+Every dimension is 1-5. A level applies when its anchor holds; between two anchors take the lower; a case that misses
+an anchor and matches none below it takes the next level down. Overall = mean of the
 seven, one decimal. A stated scale line counts only when what it measures is located on the picture (a stated length
-whose extent on the picture is assumed is a check, not a line). "Audits passed" means fidelity and structure audits
+whose extent on the picture is assumed is a check, not a line). A stated length located at one end only (the other
+end cut off by the photograph) gives a one-sided bound: it counts as a line only together with a second located line
+that sets the other bound. A scale bar on a companion picture counts as one line on this picture when two or more
+lengths measured on both pictures carry it over and agree within the interval. "Feature width" in Placement is the
+width on the picture (the larger of the drawn width and the picture's line width); regions outside the paper's
+circuit (test or decorative structures) count when drawn. "Audits passed" means fidelity and structure audits
 whose high findings were fixed and the fixes checked (by a re-audit or the coordinator); level 5 also needs a final
 audit after the fixes. "Reviewed" means the layout author looked at the published chip and his reports were fixed.
 
@@ -20,9 +26,9 @@ audit after the fixes. "Reviewed" means the layout author looked at the publishe
 |---|---|---|---|---|---|
 | Scale | two or more independent stated lines (scale bar, stated die size, stated lengths or pitches) agree, interval 2 % or tighter | one stated line, interval 5 % or tighter, no stated value in conflict | a stated value conflicts with the scale used, or interval 5-10 % | assumed physical sizes only (pads, bond wires, typical waveguides), or interval 10-20 % | no scale evidence, or interval wider than 20 % |
 | Placement | every drawn feature sits on its measured anchor; overlays and audits found no offset above about one feature width | small offsets found and fixed; residual offsets below one feature width | some regions placed approximately (by symmetry or pitch) | regions placed where the picture does not resolve them | placement not checked against the picture |
-| Device geometry | the main devices' dimensions are stated by the source | most stated, the rest measured on the picture | mostly measured on the picture | many dimensions assumed (tool defaults, typical values) | mostly assumed |
+| Device geometry | the main devices' dimensions are stated by the source | most stated, the rest measured on the picture; a few minor parts (tapers, gaps, terminations) assumed | mostly measured on the picture | many dimensions assumed (tool defaults, typical values) | mostly assumed |
 | Optical connectivity | every optical chain connects end to end and matches the stated topology; strict connectivity check clean; nothing on the optical path withheld | topology complete in the netlist and drawn chains continuous; a few links assumed with a stated reason, or end parts (facet couplers and their leads) withheld | some links assumed by symmetry or convention, or parts inside the chains withheld | topology partly unknown, or chains broken in the netlist | topology not established |
-| Electrical | every electrical I/O traced from device to pad and drawn | drawn, with a few short joints withheld | partly drawn; the rest withheld with specific reasons | mostly withheld, or represented in the netlist only | not represented |
+| Electrical | every electrical I/O traced from device to pad and drawn; nothing on the metal withheld (a feature drawn by interpretation counts when an audit accepted it; a back-side or substrate contact is not an electrical I/O) | drawn, with a few short joints, small metal features or devices withheld, or a few widths assumed | partly drawn; the rest withheld with specific reasons | mostly withheld, or represented in the netlist only | not represented |
 | Completeness | 98 % or more of the netlist components drawn (LVS match exact, alias or geometry; withheld and unmatched count as not drawn) | 90-98 % | 75-90 % | 50-75 % | under 50 % |
 | Review | fidelity, structure and final audits passed; owner reviewed, no open issue | audits passed; owner feedback addressed; minor open items | audits passed; not yet reviewed by the owner, or known open defects | partly audited | not audited |
 

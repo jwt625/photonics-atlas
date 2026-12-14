@@ -1,0 +1,19 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: Oclaro non-insulating InP generic platform of the PARADIGM multi-project wafer run [paper: p.9]: n-doped
+# InP substrate, InGaAsP multi-quantum-well core, p-doped InP cladding, deep etch about 3.6 um [paper: p.9]. The
+# picture does not separate etch depths, so all waveguides are drawn on WG. One metal layer is drawn (pads, leads,
+# RF lines, modulator electrodes, laser section electrodes, photodiode contacts); thermo-optic heater strips on
+# HEATER. Active (gain, absorber) regions are not resolved on the picture and are not drawn.
+layers:
+  WG:         {layer: [1, 0], role: other, src: generic, desc: "waveguide core, deep etched [paper: p.9]"}
+  HEATER:     {layer: [47, 0], role: other, src: generic, desc: "thermo-optic heater strip between the two lead ends [paper: p.4 thermo-optic heaters] [measured: lead ends on the picture]", over_core: "thermo-optic heater strip above the waveguide it tunes, by construction [paper: p.4]"}
+  M3:         {layer: [49, 0], role: other, src: generic, desc: "top metal: DC pads, RF pads, leads, RF lines, modulator and laser electrodes, photodiode contacts [measured: gold on the picture]", over_core: "top metal above the core: laser section contact strips on the ridge, modulator electrodes on the arms, heater contacts, photodiode contacts and leads crossing waveguides"}
+  PADOPEN:    {layer: [46, 0], role: other, src: generic, desc: "bond opening over the pads [paper: p.9 the DC and RF pads are wire bonded]"}
+  DIE:        {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)", over_core: "die outline box (scale.yaml die_px), a drawing aid that covers the die, not a process layer"}
+  METAL_MARK: {layer: [92, 0], role: other, src: custom, desc: "text and logo on the picture ('VLC-PARADIGM', 'Run 3', 'Output', 'Input', the VLC logo and 'PHOTONICS'); not connected, not a net [measured]"}
+  NET_LABEL:  {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor, no vias. HEATER is a resistor (not a conductor): its two contacts are two nets.
+connectivity:
+  conductors: [M3]
+  vias: []

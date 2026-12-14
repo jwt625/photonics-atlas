@@ -78,6 +78,16 @@ such as the fetch extra). Run from the repository root. The one way to build and
   set: the owner's reading of the picture is `[measured: owner reading <date>, ...]`, vendor press values are
   `[estimate: <vendor> press <year>, ...]`; chip.yaml uses `source:` instead of `citation:`.
 - Render only when asked or at an inspection point; one figure per question, looked at before it is cited.
+- The coordinator orchestrates and does not do detailed fixes: geometry, cells, config and `.lyp` changes go to fix
+  subagents (one per chip folder, one for the harness); the coordinator confirms findings, writes the briefs, checks
+  the results on the figures and records decisions. A finding the coordinator confirms, or one the owner reports, is
+  fixed at once without asking the owner (owner 2026-12-13: "WHY ARE YOU EVEN ASKING??? Go ahead. Let the subagents
+  do it.").
+- Active devices: every laser section, modulator, phase-shifter, heater and photodiode contact lies on its waveguide
+  (physics), and the picture usually shows the contact metal on the ridge or arm; pads beside the guide feed it, they
+  are not the electrode. Owner 2026-12-13, fandino2016: "the top two groups of electrodes are not even in touch with
+  the waveguides" (laser pads drawn 36-40 um off the guide; the bright segmented bar under them was the contact
+  metal; both audits passed it).
 
 ## Workflow
 
@@ -224,6 +234,12 @@ trip). Preview: `run ... preview` (`pic_layouts/render_preview.py <gds> <lyp> <p
 app/static/pic_layouts/<slug>/micrograph.jpg` (at most 4096 px, quality 80). `chip.yaml` per `pic_layouts/SCHEMA.md`
 (citation, `paper_id`, scale and die notes with ranges, counts from the manifest, files, credit); then
 `uv run python scripts/build_pic_layouts.py --check`.
+Layer styles (`lyp.yaml`): metal and electrode layers get a light standard hatch (shaded, not solid and not outline
+only), so the guide under them stays visible (owner 2026-12-13: "make the electrodes shaded but not filled. Right now
+they are boundary only ... and it is confusing"); look at the result in gdsjam, not only in the KLayout preview.
+Owner review before publishing: serve gdsjam locally (its repo's dev server, `pnpm exec vite --port <free> --strictPort
+--host 127.0.0.1`, in tmux) and the three outputs from a small CORS file server on another free port, linked under
+their published names; give the owner `?url=&lvs=&lyp=` links (owner 2026-12-13: "local gdsjam. No need to run both").
 
 ### j. Audit and coordinator check (before anything is published)
 Fresh-context audit agents, read-only, two lenses (fidelity; structure), each writing a report with severities:
@@ -263,7 +279,9 @@ manifest's `design.gdsFile` must name the GDS). A changed file set republished o
 revision suffix on all three names, `<slug>_layout_<YYYYMMDD>r<N>` (N = 2, 3, ...); names already on Hugging Face or in
 a gdsjam release are never overwritten. `publish --chip <dir> stage --date YYYY-MM-DD` (lyp.yaml required;
 the names must carry that date) copies the three files to `outputs/publish/` and records size, sha256 and source;
-upload with the printed `hf upload` command after the coordinator's acceptance and the owner's go; then `publish
+upload with the printed `hf upload` command after the coordinator's acceptance (a request to run chips from the
+queue is the owner's go to publish them: do not ask again, owner 2026-12-13 "why are you asking? is the instruction in
+the skill not clear enough?"; when the owner asks to review first, publish once the review's fixes are accepted); then `publish
 --chip <dir> verify` (fails when the build changed since staging; each resolve URL: HTTP 200, same size, same sha256;
 404 and network errors are FAIL lines) and record the commit and hashes in the DevLog. A changed layout or manifest is published under a new date.
 gdsjam examples: branch + PR in the gdsjam repo adding the chip to `src/lib/examples/examples.ts` (`url`, `lvsUrl`,
@@ -294,7 +312,7 @@ Size the waves by what the picture resolves, not by chip complexity alone. Concu
 
 | Picture | Typical | Waves |
 |---|---|---|
-| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits; gehl2017 (35-arm AWG, packaged die under red light, about 22 um/px) 1 session + 4 fix rounds + 3 audits (the metal was misread twice: guessed routes through the column, then assumed column-edge paths an inset contradicted; resolved by withholding them); chen2012a (3844 instances, 3.1 um/px) 1 session + 1 fix pass + 3 audits (assumed 2 um wires where the picture resolves 28 um leads) |
+| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits; gehl2017 (35-arm AWG, packaged die under red light, about 22 um/px) 1 session + 4 fix rounds + 3 audits (the metal was misread twice: guessed routes through the column, then assumed column-edge paths an inset contradicted; resolved by withholding them); chen2012a (3844 instances, 3.1 um/px) 1 session + 1 fix pass + 3 audits (assumed 2 um wires where the picture resolves 28 um leads); fandino2016 (InP MWP filter, 194 components, 7.8 um/px, dark-field) and ikeda2020 (Si 16-ch WSS, 291 components, 4.35 um/px) each 1 session + 2 fix passes + 3 audits, about 6 runs (both builds withheld leads the picture shows or drew them too thin; the final audit found more traceable leads and a 5 px misplaced line: budget the second fix pass) |
 | Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry |
 | Die micrograph above 10k px, under 1 um/px | Infinera class | 5 waves: scale + catalog; unit cells by family; blocks; chip + routing + metal by region + fill; two audit rounds with fix waves. About 45 runs |
 
@@ -334,6 +352,11 @@ relevant `params.md` rows, the commands to verify, and the rule to stop at the p
   `net:` on each connection; the metal check reads the drawn ends as one node (no split, no OPEN) and the nets check
   still checks each end's label. Never draw an `[assumed]` path that an inset or the die contradicts, and never add
   an assumed metal level to make it fit (gehl2017, 2026-12-13).
+- An allowlist entry can read "used 0 times" and still be needed: the use counter of `electrical_open_allow` counts
+  OPEN uses only, while the FLOATING check also reads it (ikeda2020: deleting a "stale" entry gave 32 FLOATING
+  findings). Delete an entry only after a check run without it.
+- Leads sharing a band the picture does not separate: draw each lead at the measured band edges / pitch with an
+  `[estimate]` tag, never withhold the band (ikeda2020: 11 leads first withheld as "no line leaves it there").
 - An `[assumed]` value the picture resolves is a defect: measure line and lead widths on enhanced crops before
   assuming them (chen2012a pad leads 28 um, drawn 2 um at first).
 - Placement coordinates off the 1 nm grid leave 1-2 nm core gaps at seams that every check class passes: snap at the

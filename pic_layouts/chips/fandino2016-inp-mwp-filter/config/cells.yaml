@@ -1,0 +1,83 @@
+# Unit-cell parameters (assumptions only, no logic). Reader: cells/*.py, blocks/plan.py. Units um unless stated.
+# Lengths read on the picture are given in px and converted with scale.yaml um_per_px in blocks/plan.py. Rows: params.md.
+date: 2026-12-13
+
+xsection:
+  wg_width: 1.5                     # [paper: p.9 waveguide width of 1.5 um]
+  bend_radius: 150.0                # [paper: p.9 tight bending radius of 150 um (deep etch)]; routing corners whose circle fits on the picture fix them are circular arcs of the radius given at the waypoint (config/placement.yaml, mostly this 150 um); the other corners are Euler bends with this minimum radius unless the measured waypoints leave less room (cells listed one by one in checks.yaml bends.exceptions)
+  euler_p: 0.5                      # [assumed] partial-Euler fraction (gdsfactory default) for routing corners and S-bends
+  ring_corner: circular             # [measured: circle fit of the upper-left racetrack west turn, centre (149.5, 170.2) px, R 29.9-32 px, vertex x 120 px at the tangent x 152 px; an Euler (p 0.5) 180 deg turn of the same 64.5 px diameter would reach 52 px past the tangent, the picture shows 32 px. The racetrack perimeter sets the stated 20 GHz FSR (p.4), so the turns are drawn as measured]
+  step_deg: 0.35                    # [assumed] largest turn per centre-line vertex (under the 0.42 deg tangent-break limit at R 150 um, 1 nm grid)
+
+mmi_rz:                             # RAMZI input / output 3 dB couplers (2 x 2 MMI) [paper: p.3 two 3 dB couplers]
+  length_px: 24.0                   # [measured: uniform bands x 108-127.5 px (west) and 612-640 px (east) on 6x grid crops; mean of 19.5 and 28 px]
+  width: 16.0                       # [estimate: 8-30 um; band FWHM 4-5.5 px against 4.0 px for a single waveguide]
+  port_offset: 4.0                  # [assumed] access ports at +-W/4; the two ports merge into one 4 px band on the picture
+
+cpl_ring:                           # ring-to-arm couplers: custom 2 x 2 MMIs with a tapered body [paper: p.4]
+  length_px: 160.5                  # [measured: racetrack tangent points x 152.0-312.4 px (upper left) and 436.8-597.7 px (upper right), the coupler fills the straight between the two turns]
+  taper_px: 51.0                    # [measured: body widens from the ends to a uniform middle section over x 152-203 and 262-312 px (6x grid crop)]
+  end_width: 8.0                    # [estimate: 6-12 um; not resolved]
+  mid_width: 16.0                   # [estimate: 10-25 um; the middle section reads slightly wider than the ends]
+  port_offset: 2.5                  # [assumed] ring and arm ports inside the end width; not resolved
+
+mzm_split:                          # MZM input splitter [assumed] 1 x 2 MMI: type not stated, a short widened section on the picture
+  length_px: 12.0                   # [measured: widened band y 113-125 px at x 720 px (5x grid crop)]
+  width: 10.0                       # [estimate: 6-15 um]
+  port_offset: 3.0                  # [assumed]
+
+mzm_comb:                           # MZM output combiner, 2 x 2 MMI (two outputs on the picture)
+  length_px: 41.0                   # [measured: merged band y 318-363 px at x 720 px (5x grid crop); the output 1 U (circle fit 19.5 px centred at y 358.6 px) leaves vertically at y 358.8 px, so the band y 359-363 px is the two outputs under the blur; body y 317.8-358.8 px]
+  width: 12.0                       # [estimate: 8-20 um]
+  port_offset: 3.0                  # [assumed]
+
+cpl3:                               # 3 dB coupler joining the Input waveguide and the phase modulator line (2 x 2 MMI)
+  length_px: 42.0                   # [measured: single band y 262-309 px at x 652-654 px, the Input guide joining from the west below y 310 (peaks x 649 / 653); above y 261 the two outputs resolve (peaks x 651 / 655); circle fits of the east output (132 um, rms 0.24 px, ridge centroids; 169 um, rms 0.58 px, ray fit) put its vertical tangent at y 265-268 px, inside the band, so the coupler face is set at y 267 px and the band y 262-267 px is the two outputs diverging under the blur; body y 267-309 px]
+  width: 16.0                       # [estimate: 8-25 um]
+  port_offset: 4.0                  # [assumed]
+
+mzi_mmi2:                           # 2 x 3 MZI input coupler (2 x 2 MMI)
+  length_px: 45.0                   # [measured: band x 595-640 px at y 436 px]
+  width: 16.0                       # [estimate]
+  port_offset: 3.0                  # [assumed]
+
+mzi_mmi3:                           # 2 x 3 MZI output coupler (3 x 3 MMI) [paper: p.3 tunable 2x3 MZI]
+  length_px: 75.0                   # [measured: band x 388-463 px at y 437 px; the fan of three guides meets it at x 385 px]
+  width: 24.0                       # [estimate: 15-35 um]
+  port_offset: 5.0                  # [assumed] outer ports at +-5 um, middle port at 0
+
+pdc:                                # photodiode tap couplers: 1 x 2 MMI, input east, two outputs west (aux out, photodiode)
+  length_px: 23.0                   # [measured: band x 322-345 px on the three rows (6x grid crop)]
+  width: 24.0                       # [estimate: band 7-9 px tall including the blur]
+  port_offset: 6.0                  # [assumed]
+
+phase:                              # modulator electrode sections (MZM arms, PM) [paper: p.3 electro-optic phase shifters]
+  electrode_width: 28.0             # [measured: max-gradient edge pairs 3.1-4.2 px on the G and R channels (MZM west 3.61 / 4.23, east 3.23 / 4.06, PM 3.14 / 4.11 px): 25-33 um]
+
+heater:                             # thermo-optic heater cell: strip plus one contact under each lead end
+  strip_width: 4.0                  # [assumed] heater strip not resolved; wider than the 1.5 um waveguide
+  contact: 12.0                     # [assumed] square contact under each lead end, a little wider than the lead
+
+laser:                              # DBR laser sections [paper: p.3 tunable DBR lasers]; function of each section not stated
+  electrode_height_px: 14.5         # [measured: pad boxes y 56-70.4 px (laser 1) and 47.5-62.1 px (laser 2), down to the bright contact bar on the ridge (bar 7.2-7.6 px, 56-59 um; config/placement.yaml tl1 / tl2)] (not read by the build: placement.yaml el_y)
+
+pd:                                 # waveguide photodiodes (PD 1-3 at the 2 x 3 MZI outputs, PD 4 at the filter output) [paper: p.3]
+  length_px: 15.0                   # [measured: bright stub x 297-312 px on the three rows]
+  contact_px: 5.0                   # [measured: gold contact 4-6 px]
+
+pad_dc:                             # DC pads on the north and south edges [paper: p.9 up to 48 DC pads on the upper and lower facets]
+  size_px: [12.0, 12.0]             # [measured: width from max-gradient edges on all 32 pads, median 11.91 px (IQR 11.70-12.00), 93 um; height measured to at least 10 px (north bottom edges y 31.3 px, south top edges y 502.8 px), the rest under the edge waveguide bundles, drawn square]
+  opening_inset: 8.0                # [assumed] bond opening inset
+
+pad_rf:                             # RF pads near the east facet [paper: p.9 up to 4 RF pads close to the right facet]
+  diameter_px: 13.0                 # [measured: round pads about 13 px across]
+  opening_inset: 10.0               # [assumed]
+
+trace:
+  lead_width: 30.0                  # [measured: half-level widths 3.6-4.4 px in the lead bundles at 6.0-6.5 px pitch (gaps at 20 % of the lead contrast; a 10 um lead would leave them at 42-56 %), max-gradient widths 3.4-4.3 px on single leads, edge doublets on every lead: 27-34 um]
+  rf_width: 30.0                    # [measured: half-level / max-gradient widths 31-38 um (pad 2 line 33-38, pad 3 33-39, pad 4 stub 31-33 um); FWHM 4.2-4.5 px]
+  corner_radius: 20.0               # [estimate: 8-24 um] centre-line radius of every lead corner: the picture shows the lead corners rounded with an outer radius of about 3-5 px (23-39 um), less the 15 um half width; reduced where a jog is shorter, never under 0.525 x the width
+  step_deg: 5.0                     # [assumed] largest turn per vertex of a rounded lead corner (metal, no tangent rule)
+
+crossing:
+  arm_length: 20.0                  # [assumed] crossing plan view not resolved; short enough for the 12.6 px (98 um) between the crossings on the x 720 px line

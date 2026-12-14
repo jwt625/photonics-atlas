@@ -1,0 +1,127 @@
+# Picture anchors in image px of references/fig2.png (Fig. 2 p.3, img_p03_2.png, 1117 x 423 px), each measured
+# (measure.py prints them). Reader: blocks/plan.py. Waveguide positions are band centre lines (single minima of the
+# about 2.5 px wide bands).
+cells:
+  col_x: [358.55, 487.64, 616.47, 746.46, 875.19, 1004.74]   # [measured: midpoint of the leftmost and rightmost U-turn of each cell, two lines per row, mean over the rows of each column; spans 114.5-116.5 px]
+  row_y: [99.70, 207.61, 315.11]                              # [measured: mean of the four guide minima of each row (G channel; upper bus, upper inner guide, lower inner guide, lower bus: 80.06 / 88.98 / 110.62 / 119.15, 187.96 / 196.75 / 218.70 / 227.04, 295.32 / 304.23 / 326.03 / 334.87), 30 / 30 / 20 samples at cell centre + 33 to + 45 px, measure.py rows_fig2]
+  # channel number -> (row, column) [paper: p.3 Fig. 2 labels Ch.1, 2, 3 on the top row, 7 and 13 at the left of
+  # rows 2 and 3] [estimate: the other channels follow left to right]
+  rows: [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16]]
+io:
+  photo_x0: 109.0           # [measured: left edge of the photograph (half level between the white margin and the die)]
+  photo_y0: 43.0            # [measured: top edge of the photograph]
+  photo_y1: 419.0           # [measured: bottom edge of the photograph]
+  pol_y: {ref: 163.25, i1: 216.97, i2: 271.78, o2: 325.41, o1: 378.84}   # [measured: through guide between the two stages, x 146 px]
+  vert_x: {ref: 159.4, i1: 161.7, i2: 164.0, o1: 167.5, o2: 171.3}       # [measured: left vertical bundle, single guide 5.3 px FWHM at y 240-260 (I2 at 163.9), two guides 7 px at y 90-110 and 180-200, output pair 8 px at y 390-400 (O1 left)] [estimate: positions inside a bundle, 2-4 px apart]
+  bottom_y: {o2: 405.3, o1: 408.3}                                        # [measured: two minima of the bottom line pair at x 380-505 px]
+  bottom_vert_x: {o2: 813.7, o1: 817.3}                                   # [measured: right end of row 3, bundle FWHM 812-818.5 px, minima 814 and 817]
+  r12_vert_x: {inner: 1074.25, outer: 1079.15}                            # [measured: right end of rows 1-2, bundle FWHM 1071.6-1081.8 px] [estimate: two guides 4.9 px apart]
+  r23_vert_x: {outer: 286.0, inner: 290.0}                                # [measured: left end of rows 2-3, minima 286 and 290 px at y 250-280]
+polarizer:
+  # Dump legs: band minima on the rows 3-10 px below each through guide, the same on all five polarizers within
+  # 0.5 px (I1 rows 221-225: 119.44, 120.41, 121.07, 121.50, 121.35 px for the west leg). Each leg runs straight and
+  # diagonally down from the through guide, about 34 deg from vertical; its tip reads as a dark round end about 5 px
+  # across, where the minima stop moving. [top_x, end_x, end_dy] in px: top = the line through the rows 4-7 px below
+  # the guide extrapolated to the guide, end = where x stops changing, end_dy = rows below the through guide there.
+  # The tap guide lies 0.17 px below the through guide: one band with it.
+  stage1_legs: [[116.7, 121.4, 7.0], [142.4, 137.0, 8.0]]   # [measured: slopes +0.69 and -0.67 px per row]
+  stage2_leg: [152.5, 157.4, 7.0]                            # [measured: slope +0.7 px per row]
+  stage2_end_x: 158.0            # [estimate: 157-160 px, the stage-2 east end is hidden by the vertical guides]
+  port_x: 155.0                  # [assumed] east end of the drawn polarizer cell on the through guide, west of the first route corner (reference vertical 159.4 px less one 14.2 um corner)
+  west_x: 109.0                  # [measured] west end of the drawn through guide: the left edge of the photograph (the edge couplers lie outside it)
+strips:
+  # Wide vertical metal strips, one per switch column (half-level edges of the G channel over four bands free of
+  # waveguides, measure.py; the red marks they leave on the bottom line pair, x 355-372, 484-502, 613-631, 742-760 px,
+  # agree for columns 1-4). All six reach the bottom edge of the photograph (G 50-75 down to y 411-418 px, contrast
+  # 34-46).
+  x: [[355.5, 372.9], [486.0, 502.7], [613.2, 631.0], [743.3, 760.9], [830.8, 849.1], [960.3, 978.2]]
+  side: [east, east, east, east, west, west]   # [measured: the strip covers the east contact pair of the switches in columns 1-4 (left edge at the east pads' left edge) and the west pair in columns 5-6 (right edge at the west pads' right edge)]
+  # top end: `photo` = the strip runs on past the photograph top edge; `row1_pads` = it ends at the north edge of the
+  # row-1 contact pads it covers [measured: G along the strip centre above row 1 reads background, 137-139 for strip
+  # 2 at y 47-67 px; strips 2, 5, 6 interior 128 / 117 / 90 against flanks 143-90 / 121-114 / 88-95, strips 1, 3, 4
+  # interior 77-85 against flanks 90-140] [estimate: the end itself lies under the row-1 bus band, y 75-85 px]
+  top: [photo, row1_pads, photo, photo, row1_pads, row1_pads]
+leads:
+  # Heater leads traced on Fig. 2 (G channel on 6-8x crops; a lead crossing a guide leaves a red dot on it, R 40-124
+  # above the guide's own level): centre x of the vertical run, px (measure.py leads_fig2, contrast centroid over
+  # guide-free bands, FWHM 6-8 px against 6.7-6.9 px for an 11 um guide band). Each runs from the photograph top edge
+  # down to the inner-guide level of its heater's arm, then along that inner guide to the heater's own contact pad;
+  # the end row is where the line and its red dots stop. They sit on a 25.84 px (112.4 um) grid tied to the cell
+  # columns (cell centre - 78.5 / - 52.7 / - 26.9 / - 1.0 / + 24.8 / + 50.6 px).
+  ch01_hu: 306.06    # [measured: top edge to the row-1 upper inner guide (red dot on the upper bus at x 306, line gone between the inner guides), red on the guide to the west pad]
+  ch01_hl: 280.40    # [measured: top edge to y 107-110 px, then east along the row-1 lower inner guide into channel 1 (line stops above the lower bus, red on the guide from x 300 px)]
+  ch07_hu: 254.55    # [measured: top edge to y 196 px, L east to the row-2 first cell (horizontal visible x 255-283 px), red on its upper inner guide]
+  ch07_hl: 228.59    # [measured: top edge to y 218 px, L east to the row-2 first cell, red on its lower inner guide]
+  ch13_hu: 203.03    # [measured: top edge to y 304 px, L east to channel 13, red on its upper inner guide]
+  ch13_hl: 175.90    # [measured: top edge to y 326 px, L east to channel 13, red on its lower inner guide]
+  ch02_hu: 460.72    # [measured: top edge across the row-1 upper bus (red dot R +93) onto the upper west contact pad of channel 2; no red dot on any guide below]
+  ch03_hu: 587.39    # [measured: top edge across the row-1 upper bus (red dot R +72) onto the upper west contact pad of channel 3]
+  ch08_hu: 435.51    # [measured: top edge across row 1 (red dots on both buses) to the row-2 upper inner guide (red dot on the row-2 upper bus, line gone between the row-2 inner guides on the 8x crop), red on the guide to the west pad of channel 8]
+  ch08_hl: 409.52    # [measured: top edge across row 1 (red dots on all four guides) to the row-2 lower inner guide (no red dot on the row-2 lower bus), red on the guide from x 405 px across the U-turn to the west pad of channel 8]
+  ch15_hu: 564.53    # [measured: red dots on the upper bus of rows 1, 2 and 3 and the row-2 lower bus; line between rows 2 and 3 (contrast 35), gone between the row-3 inner guides; red on the row-3 upper inner guide to the west pad of channel 15]
+  ch15_hl: 538.64    # [measured: top edge to the row-3 lower inner guide (contrast 33-36 in every gap, red dots on every guide of rows 1-2 and on the row-3 upper guides, none on the row-3 lower bus); red on the guide from x 535 px to the west pad of channel 15]
+  ch06_hu: 1004.03   # [measured: top edge across the row-1 upper bus (red dot R +56) onto the upper east contact pad of channel 6]
+  ch06_hl: 1030.00   # [measured: top edge to the row-1 lower inner guide (red dots on the upper bus and upper inner guide, none on the lower bus); red continuous along the lower inner guide from x 1031 px west to the east pad of channel 6]
+  ch12_hu: 1055.97   # [measured: top edge across row 1 (red dots on all four guides) to the row-2 upper inner guide (red dot on the row-2 upper bus, none below); red continuous along that guide from x 1057 px west to the east pad of channel 12]
+  strip_c2_top: 487.47   # [measured: line from the top edge to the row-1 upper bus over the upper east contact pad of channel 2, which strip 2 covers below row 1; contrast 43, FWHM 8 px, narrower than the 17 px strip]
+  # Leads seen only as the red segment on an inner guide (Fig. 1 p.2: red from the contact pad to cell x 3.5 um; Fig. 2:
+  # red on both west inner guides of every column 1-4 cell, R 63-126 against 24-42 on guides without a lead): drawn
+  # from the pad to the cell's west end; their path from there is not resolved. Column 6: channel 12's lower arm.
+  east_segments:
+    ch12_hl: 1060.0  # [measured: red continuous along the row-2 lower inner guide from the east pad to x 1060 px, rising again at the turn guides x 1071-1082 px]
+  # Rest of a lead beyond its inner-guide segment, followed on Fig. 2 (6-8x G and RGB crops; G half-level edges, R
+  # gap maxima between leads): [x0, x1] px of the vertical run from the photograph top edge down to the heater's
+  # inner-guide level, where it turns along that guide onto the drawn segment. Inside a band the leads are not
+  # separated on the picture: the boundaries between them are the measured R gap maxima and the half-level edges where
+  # the band narrows (a pair leaves at each row), each lead keeps a 4 um gap (cells.yaml lead.through_gap) to its
+  # neighbours and to other metal, and the order follows from the leads not crossing (the pair that leaves at the
+  # higher row lies nearest its cells, the upper arm's lead beside the lower arm's) [estimate: lead widths and order
+  # inside a band].
+  rests:
+    - leads: {ch16_hl: [631.92, 636.86], ch16_hu: [637.78, 641.95], ch10_hl: [642.87, 647.39], ch10_hu: [648.31, 652.76], ch04_hl: [653.68, 658.12], ch04_hu: [659.04, 664.23]}
+      src: >-
+        [measured: Fig. 2 band beside strip 3 from the photograph top edge, east edge 664.2 / 653.4 / 642.6 px above
+        rows 1 / 2 / 3 and strip only (631.0 px) below row 3, two leads leaving at each row; between the inner guides
+        of rows 1 / 2 / 3 its east edge reads 658.9 / 648.1 / 637.3 px (only the lower arm's lead goes on); R gap
+        maxima 631.7, 637.4, 642.2, 647.6, 653.0, 658.3 px above row 1; red on the column-3 east inner guides from
+        the strip to the U-turn (x 631-675 px) and across the column 3/4 gap at the inner-guide levels (G 68-86 there
+        against 116-120 in the column 1/2 gap of row 1, which no lead crosses)]
+    - leads: {ch14_hl: [373.82, 378.37], ch14_hu: [380.86, 386.34]}
+      src: >-
+        [measured: Fig. 2 band beside strip 1 from the photograph top edge to row 3, east edge 386.1-386.8 px at all
+        heights, R gap 380.1-380.8 px and lead centres 375.9-376.4 / 383.5-383.8 px; between the row-3 inner guides
+        only the west lead goes on (east edge 378.4 px); the column-1 cell's east inner guides of row 3 are red over
+        their whole length (x 374-415 px) and the column 1/2 gap of row 3 is dark there (G 61-68 against 112); on
+        rows 1-2 only the band crossing is red]
+    - leads: {ch09_hl: [568.21, 572.23], ch09_hu: [573.15, 577.53], ch03_hl: [578.45, 582.37]}
+      src: >-
+        [measured: Fig. 2 between the leads of channels 15 (x 564.5 px) and 3 (x 587.4 px) the band is dark without a
+        gap from the top edge (G 89-95 at x 565-583 px), R lead centres 570.0, 575.5, 581.2 px and gaps 567.1, 572.7,
+        577.9 px above row 1; it narrows to x 578.1 px between rows 1 and 2 (lead centres 569.7, 575.7 px) and to the
+        lead of channel 15 alone (567.6 px) between rows 2 and 3; the east lead stays 4 um west of the upper contact
+        pad of channel 3]
+    - leads: {ch12_hl: [1079.12, 1084.64]}
+      src: >-
+        [measured: Fig. 2 line at x 1081.9 px (G minimum, 29 below its surround, FWHM 5 px) from the photograph top
+        edge down beside and over the row-1-to-2 turn guides to the row-2 lower inner-guide level (y 219 px, where the
+        line ends), on the 25.8 px lead grid of column 6 (leads at 1004.0, 1030.0, 1056.0 px); the lead runs west along
+        that level to the drawn segment (G 46-52 at x 1065-1072 px against 73-80 above, red on the turn guides at x
+        1076-1080 px)] [measured: width, Fig. 1 leads 24 um]
+  # Leads of channels 5 and 11 [measured: Fig. 2 L-shaped band]: a leg from the row-1 east contact pads of column 5 up
+  # to the photograph top edge, x 871.0-893.1 px above row 1 (four leads at 5.5 px, R gaps 876.7, 881.0, 886.7 px) and
+  # x 881.8-893.1 px between rows 1 and 2 (the two leads of channel 11); an arm east from the leg at y 49.9-61.0 px
+  # (two leads) out to x 980.8 px, the lower lead alone east of x 951 px (y 55.9-60.9 px); two single lines up from the
+  # arm to the top edge at x 950.9 and 977.7 px. Channel 5's leads go straight up the west half of the leg; channel
+  # 11's turn east along the arm, the upper one to the exit at 950.9 px, the lower one to 977.7 px [estimate: order
+  # by non-crossing]. Channel 5's lower-arm lead passes the upper contact pad on its east side, 4 um from it and from
+  # the channel-11 leads (x 879.0-880.8 px) [estimate: the picture does not resolve this 2 px channel].
+  col5:
+    vert: {ch05_hu: [870.97, 876.26], ch05_hl: [877.18, 880.84], ch11_hu: [881.76, 886.99], ch11_hl: [887.91, 893.13]}
+    by_pad: {ch05_hl: [879.02, 880.84]}
+    arm_y: {ch11_hu: [49.95, 54.98], ch11_hl: [55.90, 61.04]}
+    exit_x: {ch11_hu: 950.92, ch11_hl: 977.68}
+  # Metal joined to a strip at the photograph top edge (x0, y0, x1, y1 px; the side that touches the strip is the
+  # strip's edge) [measured: Fig. 2 G half-level edges].
+  strip_extras:
+    lead_c2_east: [502.7, 43.0, 522.06, 96.98]   # [measured: band x 502.9-522.1 px (G 82 against 143), from the top edge to y 97.0 px over the row-1 upper inner guide (red x 503-520 px there), abutting strip 2 at its top end; 19.2 px (84 um), the strip width]
+    lead_c1_west: [323.14, 43.0, 355.5, 62.35]   # [measured: block x 323.1 px to strip 1 (no gap), y top edge to 62.4 px (G 75 against 125); 32 x 19 px, larger than a fill square (24.2 px) and off the fill grid]

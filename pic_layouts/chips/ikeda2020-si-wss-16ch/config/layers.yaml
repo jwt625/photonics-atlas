@@ -1,0 +1,22 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: silicon waveguides, 300-mm CMOS R&D foundry, 45-nm ArF immersion lithography [paper: p.3]; the
+# C-DC gratings are sidewall corrugations of the guides [paper: p.2]; thermo-optic micro-heaters on the MZ switch
+# arms [paper: p.3, p.6]. Etch depth, core thickness, cladding, heater material and metal stack are not stated. One silicon core layer
+# (WG) holds every waveguide; the heater film (HEATER) is a resistor reached from one routing metal (M2) through VIA1
+# [assumed: one metal level; the picture shows the contact pads, the wide column strips and the heater leads in one
+# colour family]. The dummy fill of Fig. 2 is one class of squares (one size, one grid) on its own layer; its colour
+# changes from violet on the left to magenta on the right with x, a gradient of the micrograph (square R / G rises
+# linearly with x, one population), so one layer; its process layer is not stated.
+layers:
+  WG:        {layer: [1, 0],  src: generic, role: other, desc: "silicon cores: buses and C-DC gratings, drop guides, U-turns, MZ switches, polarizers, input / output and row-to-row routes [paper: p.2-3] [measured: Fig. 1, Fig. 2]"}
+  HEATER:    {layer: [47, 0], src: generic, role: other, over_core: "each micro-heater lies on the MZ arm it tunes, from contact pad to contact pad over the arm corners (Fig. 1 p.2)", desc: "thermo-optic micro-heaters, one on each arm of the 16 MZ switches (32) [paper: p.3, p.6 one of two micro-heaters] [measured: Fig. 1 contact pads at both ends of each arm] [assumed: material]"}
+  VIA1:      {layer: [44, 0], src: generic, role: other, desc: "heater contacts, two bars in each contact pad [measured: Fig. 1 p.2, the two bars in each dark contact square]"}
+  M2:        {layer: [45, 0], src: generic, role: other, over_core: "the contact pads sit on the arm corners, the column strips and the heater leads cross the waveguides of their column, and each lead runs along an inner guide to its contact pad: the red segments on the inner guides of Fig. 1 p.2 and Fig. 2 p.3 are guide cores seen through the lead", desc: "routing metal: heater contact pads, the six wide column strips over the shared contact pads, and the heater leads to the top pad row where Fig. 2 shows them [measured: Fig. 1, Fig. 2] [assumed: one metal level]"}
+  FILL:      {layer: [82, 0], src: custom,  role: other, desc: "dummy fill, one class: 105 um squares (24.2 px) on a staggered grid of 154.6 x 155.0 um pitch, odd grid columns offset in y, clear of guides, strips and leads; squares cut by the photograph edge drawn clipped to it [measured: Fig. 2, measure.py] [assumed: process layer not stated]"}
+  DIE:       {layer: [64, 0], src: generic, role: other, generic_name: FLOORPLAN, over_core: "picture window box (scale.yaml die_px), a drawing aid that covers the circuit; drawn as an outline in the lyp", desc: "extent of the Fig. 2 photograph (the die size is not stated; the edge couplers lie outside the picture)"}
+  NET_LABEL: {layer: [90, 0], src: custom,  role: other, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor; HEATER is a resistor (its two ends are two nets) and VIA1 only lands it on M2.
+connectivity:
+  conductors: [M2]
+  vias: []

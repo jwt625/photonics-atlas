@@ -1,0 +1,86 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-13
+containers: '^(ikeda2020_si_wss_16ch|io|row[1-3]|turns|metal)$'   # top + block cells
+bends:
+  min_radius_um: 7.0               # [estimate: 6-9 um] the cell's U-turn and MZ corners (cells.yaml xsection.bend_rmin);
+                                   # the routes use 10 um
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^polarizer_dc'
+      min_radius_um: 3.0
+      reason: >-
+        [measured: Fig. 2 p.3, each dump leg leaves the through guide at about 34 deg from vertical: a turn of about
+        124 deg from the coupled line] [assumed: 3 um radius, under one picture px] the corners where the polarizer
+        tap guides turn into their dump legs
+  smooth:                          # centre line of every routed waveguide, both MZ guides and the polarizer taps
+    # cdc_PN* are left out: straight corrugated guides with straight tapers, no bends; their grating steps read as
+    # tangent breaks of 90 deg
+    cells: '^(rt_|mz_switch|polarizer_dc)'
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over the smoothing window at 7 um is under 3 %
+metal:
+  min_spacing_um: 2.0              # [assumed] the closest drawn metals are an inner-guide lead segment and another
+                                   # heater's lead crossing past its end, 4 um apart (cells.yaml lead.through_gap)
+  heater_contact_cluster_um: 10.0  # [assumed] above the 5 um gap between the two contact bars of one pad (one contact
+                                   # place per pad) and far below the 128.5 um between the two pads of a heater, so a
+                                   # heater with its vias missing at one end fails
+  device_joins: []
+  device_same_net: []
+etch:
+  sliver_um: 0.01                  # [assumed]
+  overlap_allow: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^io/pol_(ref|i1|i2|o1|o2)\.o1$'
+      reason: >-
+        [paper: p.3 inverse-taper SSCs at the chip edge] [measured: Fig. 2 the five polarizer guides run past the left
+        edge of the photograph] the edge couplers and the guides to them are not on the picture (withheld ssc_*)
+    - pattern: '^io/wg_ref\.o2$'
+      reason: >-
+        [paper: p.4 reference waveguide with only polarizers] [measured: Fig. 2 the reference guide leaves the top
+        edge of the photograph] its continuation is not on the picture (withheld ref_rest)
+  # Used by the FLOATING class (each heater's own-end island holds one device and no bond opening); the use counter
+  # counts OPEN-class uses only, so it reads 0 here.
+  electrical_open_allow:
+    - pattern: '^row[1-3]/(lead_ch\d\d_h[ul](_rest)?\.e[12]|ch(0[1-4]|0[7-9]|10|1[3-6])_h[ul]\.e1|ch(0[56]|1[12])_h[ul]\.e2)$'
+      reason: >-
+        [measured: Fig. 2 p.3] [paper: p.3 wire-bonded to a chip carrier] the island of each heater's own contact pad
+        and its drawn lead (the run traced from the photograph top edge, the segment on the inner guide and the rest
+        followed beyond it) leaves the picture at its top edge, or ends past its segment (channel 2's lower arm), on
+        its way to its bond pad in the die-edge pad rows (Fig. 3 p.3; the pads and the one undrawn lead rest are
+        withheld with the same net); no pad opening layer is drawn. Only the own-end heater ports (e1 in columns 1-4,
+        e2 in columns 5-6) and the lead ports match
+  port_groups:
+    - cell: '^cdc_PN'
+      groups: [[o2, o3], [o1, o4]]
+      separate: true
+      reason: >-
+        [paper: p.2 Fig. 1, contra-directional coupler of two guides 250 nm apart] the bus (o2-o3) and the drop guide
+        (o1-o4) are separate cores; light crosses the gap through the grating
+    - cell: '^mz_switch'
+      groups: [[o2, o3], [o1, o4]]
+      separate: true
+      reason: >-
+        [paper: p.2 2 x 2 MZ switch with two directional couplers] each guide is its own core (light crosses the
+        coupler gaps evanescently): west-top -> upper arm -> east-top, west-bottom -> lower arm -> east-bottom
+    - cell: '^polarizer_dc'
+      groups: [[o1, o2]]
+      separate: false
+      reason: "[paper: p.2 DC-based polarizer] one through guide; the tap guides are separate cores off every port"
+conn:
+  kinds:
+    - category: cdc
+      groups: [[o2, o3], [o1, o4]]
+      free_pieces: 0
+      reason: "[paper: p.2 Fig. 1] bus and drop guide, two separate cores"
+    - category: mz
+      groups: [[o2, o3], [o1, o4]]
+      free_pieces: 0
+      reason: "[paper: p.2 2 x 2 MZ switch] two separate guides through both directional couplers"
+    - category: polarizer
+      groups: [[o1, o2]]
+      free_pieces: 2
+      reason: "[paper: p.2 DC-based polarizer] [measured: Fig. 2 two tap guides with dump legs below the through guide]"

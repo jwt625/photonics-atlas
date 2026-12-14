@@ -1,0 +1,34 @@
+# pic_layouts/chips/ikeda2020-si-wss-16ch/scorecard.yaml
+rubric: 1
+date: 2026-12-13
+scores:
+  scale:        {score: 4, note: "70 um bar on the cell picture, carried over by bus pitch and turn span: 4.35 um/px (4.33-4.37)"}
+  placement:    {score: 3, note: "Rows, pads, leads within 0.1-1 px; rows 0.5 px south left as is; leads inside bands spread by estimate"}
+  geometry:     {score: 4, note: "Contra-directional coupler widths, gap, periods stated; switch measured; switch gap, polarizer assumed"}
+  optical:      {score: 4, note: "Both buses pass all 16 cells to both outputs as stated; strict checks clean; edge couplers withheld"}
+  electrical:   {score: 3, note: "32 heaters, 6 strips and leads drawn on 38 nets; bond pads and strip lines off the picture, withheld"}
+  completeness: {score: 3, note: "238 of 291 netlist components drawn (82 %); 53 withheld: pads, edge couplers, off-picture lines"}
+  review:       {score: 3, note: "Three audits passed after two fix passes; not yet reviewed live; a few dark lines unresolved"}
+basis:
+  - "params.md Scale: Fig. 1 70 um bar 1.0152 um/px; bus pitch 4.28-4.37 and U-turn span 4.33-4.42 um/px carried to Fig. 2 (strong); Table 1 L about 500 um gives about 4.5, weak check (approximate value, footprint extents assumed); result 4.35 [4.33-4.37]"
+  - "Scale scored 4: one stated line (the bar) transferred through one unit cell by two measured lengths, not two independent stated lines; the approximate C-DC length is a check, not a conflict; liu2023 level-4 situation"
+  - "audits/2026-12-13-ikeda2020-si-wss-16ch-fidelity-audit.md Passed checks: bar re-measured 1.0159 um/px (0.07 %); bus pitch 39.0-39.5 px vs 39.08; inner guides 93.5 vs 93.3 um"
+  - "audits/2026-12-13-ikeda2020-si-wss-16ch-final-audit.md F1: lead top-band centres within 0.1-1.0 px of drawn (largest ch13_hl 0.9 px); F5 rows 0.5 px (2.2 um) south, upper buses -0.7 to -1.0 px, left as is (DevLog-033 D1526)"
+  - "DevLog-033 progress 2026-12-13 21:27: second fix pass drew the 11 lead remainders with in-band positions tagged estimate (18-24 um widths, 4 um gaps), ch05 / ch11 order estimated; params.md Open doubts: ch12_hl join under the turn guides estimated; params.md input vertical bundle positions and polarizer stage-2 end estimated"
+  - "Placement scored 3: the in-band lead positions are spread by equal pitch inside measured band edges (anchor 3 'by pitch'); fandino2016 level-3 situation (edge-guide runs spread by estimate)"
+  - "params.md Contra-directional coupler: W1 / W2, G, L, periods per channel, dW1 / dW2, Gaussian apodization [paper: p.3 Table 1]; apodization width, grating alignment, duty [assumed]"
+  - "params.md MZ switch / Polarizer / Routing: switch geometry and contact pads measured on Fig. 1; coupler gap 300 nm [assumed]; heater width [estimate 2-5 um]; polarizer gap, widths, taper [assumed]; routing width, route bend radius [assumed]"
+  - "netlist.yaml source tag occurrences: [paper 202, [measured 636, [estimate 13, [assumed 0, [atlas 0; 53 instances with withheld:"
+  - ".scratch/run_checks_20261213-212510.log: CHECKS PASS all 8 classes 0; conn 104 optical connections, findings 0; nets 127 electrical connections, findings 0"
+  - "audits/2026-12-13-ikeda2020-si-wss-16ch-final-audit.md Netlist lanes: bus walks I1 -> cells 1-6, 12-7, 13-16 -> O1 and I2 -> O2; drop and switch walks reach both outputs from both inputs"
+  - "netlist.yaml withheld optical: 5 edge couplers and facet guides (ssc_ref, ssc_i1, ssc_i2, ssc_o1, ssc_o2; chip edge left of the photograph) and ref_rest (reference guide past the picture top); 5 drawn ends abutting a withheld end"
+  - "DevLog-033 progress 2026-12-13 21:27: all heater leads on the picture drawn on their heater nets except the ch02_hl remainder (column 1/2 gap reads light); band x 503-522 px and top-left block drawn on strip nets (identity estimated)"
+  - "netlist.yaml withheld electrical: 40 bond pads (die-edge pad rows, Fig. 3 p.3, about 800 um outside Fig. 2), 6 strip lines to them, lead_ch02_hl_rest; params.md metal stack and strip identity as M2 [assumed / estimate]"
+  - "Electrical scored 3: every lead on the picture is drawn, but no heater net reaches a drawn pad; the withheld pads and 800 um strip lines are not 'a few short joints' (anchor 4), so anchor 3 'partly drawn, the rest withheld with specific reasons'; gehl2017 level-3 situation (lines to the pads withheld); stricter than fandino2016 (DevLog-033 D1527: withheld short features, pads drawn, 4)"
+  - "outputs/lvs/report.md and .scratch/run_lvs_20261213-212510.log: exact 238, alias 0, geometry 0, none 53 (all withheld), total 291; strict 0 findings; nets 38 = 38; stated counts 16 MZ / 32 C-DC / 32 heaters / 4 polarizers / 4 port couplers pass"
+  - "audits: structure (0 high, 2 medium, 1 low), fidelity (2 high, 2 medium, 3 low), fixed per DevLog-033 D1523; final re-audit accept after fixes (8 fixed, 2 partly, new 1 high, 1 medium, 3 low), fixed per D1526 (N4 kept with reason, N5 deferred to the harness list)"
+  - ".scratch/run_negtests_20261213-212510.log: NEGATIVE TESTS PASS; DevLog-033 progress 21:27: negtests 18 / 18, rerun byte-identical; coordinator viewed the column 3/4 and x 503-522 band compares and reran checks and LVS; no re-audit after the second fix pass"
+  - "DevLog-033 TODO open: owner go, publish; harness gaps H1-H5, N5 and the open-allow use counter deferred"
+  - "params.md Not drawn table: other dark lines and areas (x 797 px line, x 896-928 / y 43-50 px area, x 671-696 and 778-803 px bands) not resolved and not in the netlist; open item (DevLog-033 TODO), keeps review at 3"
+  - "owner 2026-12-13 (DevLog-033 Request): 'run two more pic reconstruction from the queue following the corresponding skill' (no chip-specific feedback)"
+  - "scored by a fresh-context agent 2026-12-13, calibrated against rombouts2024, chen2012a, gehl2017 and liu2023 scorecards (DevLog-032 D1481, D1484) and fandino2016 (DevLog-033 D1527); coordinator calibration DevLog-033 D1528, scorecard audit audits/2026-12-13-fandino2016-ikeda2020-scorecard-audit.md (no score change), rulings D1529"

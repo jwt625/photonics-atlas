@@ -1,0 +1,233 @@
+# Placement anchors in image px of references/fig1d.png (780 x 520 px, rotation 0). Readers: blocks/plan.py (layout,
+# via chipcfg Frame px -> um) and netlist_gen.py (picture boxes). Every value is [measured] on the picture unless
+# tagged otherwise: band centres from luminance cuts across the guides (centroid below half depth; .scratch helpers),
+# band and bar ends on 4-8x grid crops; +-1 px for band centres, +-2 px for ends and corner positions.
+# A coordinate given as "<device>.<port>.x" / ".y" takes that port's value (so a crossing sits exactly on the line it
+# cuts). Routes: `from` / `to` are device ports ("dev.port") or facet points [x, y]; `pts` are waypoints between them:
+#   [x, y]          corner (partial Euler bend, minimum radius `r` um, default cells.yaml xsection.bend_radius)
+#   [x, y, R]       corner drawn as a circular arc of radius R um: the corners whose circle fits on the picture fix
+#                   them (ray-centroid fits, rms 0.05-0.3 px; R 150 um where the fits read 143-158 um, the stated
+#                   bend radius p.9; the measured value otherwise)
+#   "=" in x or y   take that value from the previous point; ">" from the next point (the `to` port for the last)
+#   [sh, x, y]      one S-bend with horizontal ends from the previous point to (x, y); [sv, x, y] vertical ends;
+#                   [sh] / [sv] alone: S-bend to the `to` port
+#   [ray_y, dev.port, y]  the point on the straight line through that port (along its axis) at height y
+# Every corner whose bend does not fit between the measured neighbours is reduced to fit (the build logs it and fails
+# unless checks.yaml bends.exceptions lists the cell with its floor and reason). Values are snapped to the 1 nm grid
+# after the px -> um conversion.
+date: 2026-12-13
+
+devices:
+  # ---- tunable DBR lasers [paper: p.3 TL 1 and an extra tunable DBR laser]: waveguide row, section electrodes, lead landings
+  # Each section electrode is one metal island: pad box (el_y, sections) + contact strip on the ridge (bar_y, strips) + an
+  # optional lower link box (links: [x0, x1, top y]) that joins its strip from the bar top up to `top`.
+  tl1: {kind: laser, block: laser1, x: [232.2, 401.0], y_wg: 74.0, el_y: [56.0, 70.4], bar_y: [70.4, 77.6], sections: [[234.0, 298.0], [300.0, 316.0], [318.0, 357.5], [382.0, 396.0]], strips: [[232.2, 298.0], [299.0, 316.3], [317.3, 381.1], [385.0, 392.6]], links: [[357.5, 381.1, 66.2]], land: [266.0, 307.8, 337.8, 388.9]}
+  # [measured: bright bar under the pad boxes, half-level edges on luminance columns (dark level 45) every 10-15 px over x 240-378 px: top 70.1-70.7 px, bottom 77.5-77.8 px, drawn 70.4-77.6 px (7.2 px, 56 um); centre 73.8-74.2 px (median 73.96), so the waveguide is at y 74.0 px (was 73.6 px; the output guide east of the laser reads 74.0-74.1 px at x 405-420 px by the same method). West end of the bar x 232.2 px (half level, rows y 72-74), the waveguide rear end there. Pad boxes on 5x grid crops (rim highlights), unchanged; their bottom is the bar top (no dark gap between box and bar: luminance 87-115 over y 68-70 px). Gaps in the bar: narrow luminance and R-B dips at x 297.7 px and 316.8 px (rows y 72-74), 2-25 % deep against the bar, width under the 4.6 px blur, about 1 px [estimate: 0.6-1.3 px from the dip depth]; drawn 1 px wide centred on the dip, kept inside the box gap (298-300 / 316-318 px) so no box overhangs the next strip: 298.0-299.0 px (dip 297.7 px) and 316.3-317.3 px. Blue gap x 381.1-385.0 px (half level between bar and blue, rows y 72-74): no metal there (isolation between sections 3 and 4). Section 4 strip x 385.0-392.6 px; blue, metal-free ridge x 392.6-401 px. Lower link of section 3: gold strip x 357.5-381.1 px from the bar top up to y 66.2 px (half level, columns x 362 / 370 / 376 px), continuous with box 3 at x 357-359 px (rows y 67-68), ending at the blue gap. Lead landings from cuts at y 52 px.]
+  tl2: {kind: laser, block: laser2, x: [422.3, 592.0], y_wg: 65.9, el_y: [47.5, 62.1], bar_y: [62.1, 69.7], sections: [[423.3, 488.3], [490.8, 505.0], [507.5, 548.3], [572.5, 585.8]], strips: [[422.3, 488.3], [489.3, 506.2], [507.2, 571.1], [575.3, 582.5]], links: [[548.3, 571.1, 58.2]], land: [455.4, 497.0, 527.0, 577.8]}
+  # [measured: bright bar half-level edges over x 430-575 px: top 61.7-62.3 px, bottom 69.5-69.8 px, drawn 62.1-69.7 px (7.6 px, 59 um); centre 65.6-66.0 px (median 65.89), so the waveguide is at y 65.9 px (was 65.6 px; the output guide reads 65.7-66.1 px at x 596-605 px). West end of the bar x 422.3 px. Pad boxes on a 6x grid crop, unchanged; bottom = bar top. Gaps in the bar: dips at x 488.3 px and 506.7 px (rows y 64-66), about 1 px [estimate: 0.6-1.3 px]; drawn 488.3-489.3 px (kept inside the box gap 488.3-490.8 px, 0.5 px east of the dip) and 506.2-507.2 px. Blue gap x 571.1-575.3 px (no metal); section 4 strip x 575.3-582.5 px; blue, metal-free ridge x 582.5-591 px. Lower link of section 3: x 548.3-571.1 px up to y 58.2 px (columns x 555-565 px). Lead landings from cuts at y 44-46 px.]
+
+  # ---- dual-drive MZM [paper: p.3 symmetric MZI with one electro-optic phase shifter on each arm]
+  mzm_split: {kind: mmi, cell: mzm_split, nw: 1, ne: 2, block: mzm, at: [720.2, 119.0], rot: -90}   # [measured: widened band y 113-125 px on the x 720.2 px line (cut y 100)]
+  mzm_ps1: {kind: phase, block: mzm, x: 713.5, y: [197.0, 290.6]}     # [measured: left arm x 713.5 px (cut y 225); colour along the arm (R-B of the brightest px, 3 px steps): gold y 199-285 px, bare white guide y 163-196 px, so the electrode starts at y 197 px; its RF line leaves at y 288.65 px, the electrode end is set half the RF line width below it]
+  mzm_ps2: {kind: phase, block: mzm, x: 727.0, y: [150.0, 245.6]}     # [measured: right arm x 727.0 px; electrode to y 245 px, RF line at y 243.7 px]
+  mzm_comb: {kind: mmi, cell: mzm_comb, nw: 2, ne: 2, block: mzm, at: [720.0, 338.3], rot: -90}  # [measured: merged band y 318-363 px, x 719.9-720.2 px (cuts y 340 / 362); the output 1 U fits a circle of 19.5 px centred at y 358.6 px, so its vertical tangent, the coupler face, is at y 358.8 px and the band y 359-363 px is the two outputs under the blur; body y 317.8-358.8 px]
+
+  # ---- phase modulator on the second laser line [paper: p.3 phase modulator]
+  pm: {kind: phase, block: pmod, x: 746.4, y: [108.0, 200.3]}           # [measured: x 746.4 px (cuts y 100 / 225); gold electrode y 108-198 px, RF stub at y 198.4 px]
+
+  # ---- RAMZI filter [paper: p.3-4 symmetric MZI loaded with four rings, two 3 dB couplers, tapered-body MMI couplers]
+  rz_mmi_w: {kind: mmi, cell: mmi_rz, nw: 2, ne: 2, block: ramzi, at: [117.75, 209.9]}    # [measured: band x 108-127.5 px, centre y 209.9 px]
+  rz_mmi_e: {kind: mmi, cell: mmi_rz, nw: 2, ne: 2, block: ramzi, at: [626.0, 208.1]}     # [measured: band x 612-640 px, centre y 208.1 px]
+  rz_c_ul: {kind: cpl_ring, block: ramzi, at: [232.2, 203.6], ring: up}     # [measured: racetrack tangents x 152.0-312.4 px; arm-ring band y 203.6 px]
+  rz_c_ur: {kind: cpl_ring, block: ramzi, at: [517.25, 203.6], ring: up}    # [measured: racetrack vertices x 404.8 / 629.7 px]
+  rz_c_ll: {kind: cpl_ring, block: ramzi, at: [232.0, 214.5], ring: down}   # [measured: vertices x 119.9 / 344.1 px; band y 214.5 px]
+  rz_c_lr: {kind: cpl_ring, block: ramzi, at: [516.9, 214.5], ring: down}   # [measured: vertices x 404.5 / 629.3 px]
+  # heaters: [x of the two lead ends], y = the guide they sit on (racetrack straight or arm), side the leads come from
+  rz_h_ul: {kind: heater, block: ramzi, x: [220.6, 247.5], y: 139.1, side: n}   # [measured: lead ends on 4x crops; racetrack top y 139.1 px]
+  rz_h_ur: {kind: heater, block: ramzi, x: [504.0, 530.6], y: 138.7, side: n}   # [measured: racetrack top y 138.6-138.8 px]
+  rz_h_ll: {kind: heater, block: ramzi, x: [219.0, 247.0], y: 279.25, side: s}  # [measured: racetrack bottom y 279.1-279.4 px]
+  rz_h_lr: {kind: heater, block: ramzi, x: [503.5, 530.5], y: 278.2, side: s}   # [measured: racetrack bottom y 278.0-278.4 px]
+  rz_h_au: {kind: heater, block: ramzi, x: [362.0, 389.3], y: 195.6, side: n}   # [measured: upper arm y 195.6 px between the couplers (x 345-400 px)]
+  rz_h_al: {kind: heater, block: ramzi, x: [361.5, 388.9], y: 221.8, side: s}   # [measured: lower arm y 221.8 px]
+
+  # ---- 3 dB coupler joining the Input waveguide and the phase modulator line
+  cpl3: {kind: mmi, cell: cpl3, nw: 2, ne: 2, block: coupler, at: [653.2, 288.0], rot: 90}  # [measured: band x 652-654 px; body y 267-309 px, see cells.yaml cpl3]
+
+  # ---- photodiode at the filter output [paper: p.3 PD 4]
+  pd4: {kind: pd, block: rx, at: [750.4, 345.5], rot: -90, contact_at: 12.5, e_side: 1}   # [measured: bright stub x 750.4 px ending at y 330 px, gold contact centred y 333 px]
+
+  # ---- 2 x 3 MZI with three photodiodes [paper: p.3 tunable 2x3 MZI with three DC photodiodes at its output]
+  mzi_mmi2: {kind: mmi, cell: mzi_mmi2, nw: 2, ne: 2, block: mzi23, at: [617.5, 436.0]}   # [measured: band x 595-640 px, y 436.0 px]
+  mzi_mmi3: {kind: mmi, cell: mzi_mmi3, nw: 3, ne: 3, block: mzi23, at: [425.5, 436.8]}   # [measured: band x 388-463 px, y 436.8-437.1 px]
+  mzi_h: {kind: heater, block: mzi23, x: [512.0, 538.0], y: 475.5, side: s}               # [measured: lead ends at (512, 476) and (538, 476) px; arm y 475.5 px (cut x 500)]
+  x1: {kind: crossing, block: mzi23, at: [477.5, 423.0], angle: 55.0}                     # [measured: 8x grid crop; the delay arm crosses its own loop side (x 477.5-477.8 px, cut y 430) at y 421-425 px, the crossing branch runs at 55-60 deg]; drawn in chip axes (arm o1-o3 at 55 deg, arm o2-o4 vertical), arm ends on the 1 nm grid
+  pdc1: {kind: mmi, cell: pdc, nw: 2, ne: 1, block: mzi23, at: [333.5, 397.9]}            # [measured: band x 322-345 px; branches y 394.5 / 401.3 px at x 300-305 px]
+  pdc2: {kind: mmi, cell: pdc, nw: 2, ne: 1, block: mzi23, at: [333.5, 436.8]}            # [measured: branches y 433.6 / 440.5 px; centred on the 3 x 3 MMI row (437.05 px measured)]
+  pdc3: {kind: mmi, cell: pdc, nw: 2, ne: 1, block: mzi23, at: [333.5, 476.75]}           # [measured: branches y 473.5 / 480.0 px]
+  pd1: {kind: pd, block: mzi23, at: [312.0, 401.3], rot: 0, contact_at: 6.5, e_side: -1}  # [measured: bright stub x 297-312 px, gold contact at x 303-308 px, y 401.3 px]
+  pd2: {kind: pd, block: mzi23, at: [312.0, 440.5], rot: 0, contact_at: 6.5, e_side: -1}  # [measured]
+  pd3: {kind: pd, block: mzi23, at: [312.0, 480.0], rot: 0, contact_at: 6.5, e_side: -1}  # [measured]
+
+  # ---- waveguide crossings (routes block); the crossing plan view is not resolved [assumed: plain 90 deg crossing of two straights]
+  x_in: {kind: crossing, block: routes, at: [85.0, 329.8], angle: 90.0}         # [measured: Input row y 329.8 px crosses the photodiode 4 line x 85 px (5x crop)]
+  x_c682: {kind: crossing, block: routes, at: [681.3, 247.6], angle: 90.0}      # [measured: coupler output row y 247.6-249 px crosses the MZM output 1 line x 681.3-681.4 px (cuts y 225 / 300)]
+  x_o2_pm: {kind: crossing, block: routes, at: [mzm_comb.o3.x, 385.4], angle: 90.0}     # [measured: phase modulator return row y 385.4 px on the MZM output 2 line]
+  x_o2_pd4: {kind: crossing, block: routes, at: [mzm_comb.o3.x, 398.0], angle: 90.0}    # [measured: photodiode 4 line row y 397.5-398 px]
+  x_o2_a1: {kind: crossing, block: routes, at: [mzm_comb.o3.x, 437.6], angle: 90.0}    # [measured: aux input 1 row centroids y 437.4-437.7 px at x 700-725 px, falling to 435.4-435.8 px at x 650-660 px (the input coupler port)]
+  x_o2_a2: {kind: crossing, block: routes, at: [mzm_comb.o3.x, 469.9], angle: 90.0}    # [measured: aux input 2 row centroids y 469.8-470.0 px at x 650-725 px]
+  x_r_a2: {kind: crossing, block: routes, at: [648.6, 469.9], angle: 90.0}              # [measured: the MZM output 2 return line x 648.6 px crosses aux input 2]
+
+  # ---- pads [paper: p.9 DC pads on the upper / lower facets, RF pads close to the right facet]
+  # pad ids: pad_t01..t16 (north row, west to east), pad_b01..b16 (south row), pad_rf1..rf4 (east column, south to north)
+
+pads:
+  top: {y: 25.3, x: [56.4, 88.6, 120.7, 152.6, 184.7, 216.4, 248.4, 280.7, 312.5, 344.9, 376.9, 408.9, 441.2, 472.9, 504.9, 536.9]}   # [measured: pad centres from cuts at y 30 px; bottom edges at y 31.3 px (max-gradient), so the 12 px pad centre is y 25.3 px; the top edges are under the north waveguide bundle]
+  bottom: {y: 508.8, x: [56.0, 88.0, 120.5, 152.0, 184.0, 217.0, 249.0, 281.0, 312.5, 345.0, 377.0, 409.0, 440.0, 472.5, 504.5, 536.5]}  # [measured: cuts at y 503-508 px; top edges at y 502.8 px (max-gradient), so the 12 px pad centre is y 508.8 px; the bottom edges are under the south waveguide bundle]
+  rf: {x: 762.5, y: [333.0, 288.1, 243.7, 198.4]}   # [measured: round pads, centres on a 5x crop]; numbered by function from Fig. 1(b) p.4 and p.9 (pad 1 photodiode 4, pads 2-3 the MZM arms, pad 4 the phase modulator); on the die they run south to north (Fig. 1(b) draws them top to bottom); which MZM arm is pad 2 and which pad 3 is [assumed] (pad 2 = west arm; Fig. 3(a) draws pad 2 on the upper arm of a schematic only)
+
+# Facet points of the withheld spot-size converters (left facet, angled about 7.5 deg; right facet, angled 6.8 deg).
+# The right and bottom die edges are photo cuts (scale.yaml): guides there are drawn to the die box.
+facets:
+  ssc_out: [9.5, 203.2]      # [measured: guide y 202.6 px at x 14 rising to 197.9 px at x 50 (7.4 deg), extended to the die edge]
+  ssc_in: [9.5, 335.6]       # [measured: y 335.0 px at x 14 to 330.0 px at x 50]
+  ssc_ao1: [9.5, 396.6]      # [measured: y 396.0 px at x 14, about 7 deg up to x 50]
+  ssc_ao2: [9.5, 428.6]      # [measured: y 428.0 px at x 14]
+  ssc_ao3: [9.5, 460.7]      # [measured: y 460.1 px at x 14]
+  ssc_ai1: [774.5, 432.8]    # [measured: ridge centroids straight from (733, 437.8) px to the facet, slope -0.120 (6.8 deg), extended to the die box x 774.5 px]
+  ssc_ai2: [774.5, 464.9]    # [measured: straight from (733, 469.8) px, slope -0.119 (6.8 deg), extended to the die box x 774.5 px]
+  term_c3: [648.6, 229.0]    # [measured: stub up x 648.4-648.6 px from y 250 px, ending at y 228-238 px in an orange tip]
+
+routes:
+  # ---- laser lines
+  r_tl1: {block: routes, from: tl1.o1, to: mzm_split.o1, pts: [[628.0, "=", 150], ["=", 34.0, 150], [720.2, "=", 150]]}   # [measured: rise x 626.5-628.9 px (cuts y 45-55), row y 34.0 px (cuts x 650 / 700), down x 720.2 px; corner circle fits 149 / 154 / 146 um, rms 0.06-0.10 px]
+  r_tl2: {block: routes, from: tl2.o1, to: pm.o1, pts: [[619.5, "=", 150], ["=", 26.6, 154], [746.4, "=", 150]]}   # [measured: rise x 617.4-619.6 px; row y 26.6 px: lower half-level edge 28.91 +-0.03 px over x 643-715 px less half the single-guide width (laser 1 row FWHM 4.66 px), the upper edge merges into the north bundle (dip at y 22-23 px); down x 746.4 px; circle fits: foot 150-155 um (rms 0.12 px), west upper corner 153-158 um (rms 0.08-0.16 px), drawn 154 um, the most the 39 px rise leaves after the 150 um foot; east corner 139-149 um, centre 144 um (inner-edge and ridge fits, rms 0.04-0.18 px, scaled by the same fits on the drawn layout; the outer side borders the edge-bundle fan), drawn 150 um]
+  # ---- MZM arms
+  mzm_a1_in: {block: mzm, from: mzm_split.o3, to: mzm_ps1.o1, pts: [[sv, 713.5, 150.0]]}   # [measured: arms reach x 713.5 / 727 px by y 145-150 px; bare guide on to the electrode at y 197 px]
+  mzm_a2_in: {block: mzm, from: mzm_split.o2, to: mzm_ps2.o1, pts: [[sv]]}
+  mzm_a1_out: {block: mzm, from: mzm_ps1.o2, to: mzm_comb.o1, pts: [["=", 298.0], [sv]]}   # [measured: arms converge over y 300-318 px]
+  mzm_a2_out: {block: mzm, from: mzm_ps2.o2, to: mzm_comb.o2, pts: [["=", 298.0], [sv]]}
+  # ---- MZM output 1 -> RAMZI east coupler (lower east port); crosses the coupler output row
+  r_mo1_1: {block: routes, from: mzm_comb.o4, to: x_c682.o4, pts: [["=", 378.2, 149.5], [681.3, "=", 149.5]]}   # [measured: U bottom y 378 px, circle fit R 19.5 px (152 um) centred (700.2, 358.6) px; the U width between the coupler port (x 719.6 px) and the crossing line (x 681.3 px), 38.3 px, leaves 149.6 um for two quarter circles]
+  r_mo1_2: {block: routes, from: x_c682.o2, to: rz_mmi_e.o4, pts: [["=", ">"]]}                    # [measured: turns west at y 208-210 px into the east coupler]
+  # ---- MZM output 2 -> 2 x 3 MZI input coupler (lower east port), four crossings on x 720.4 px and one on x 648.6 px
+  r_mo2_1: {block: routes, from: mzm_comb.o3, to: x_o2_pm.o2, pts: []}
+  r_mo2_2: {block: routes, from: x_o2_pm.o4, to: x_o2_pd4.o2, pts: []}
+  r_mo2_3: {block: routes, from: x_o2_pd4.o4, to: x_o2_a1.o2, pts: []}
+  r_mo2_4: {block: routes, from: x_o2_a1.o4, to: x_o2_a2.o2, pts: []}
+  r_mo2_5: {block: routes, from: x_o2_a2.o4, to: x_r_a2.o4, pts: [["=", 496.0, 150], [648.6, "=", 150]]}    # [measured: bottom U at y 496 px, return up x 648.6 px; corner circle fits 152 / 154 um, rms 0.07-0.09 px]
+  r_mo2_6: {block: routes, from: x_r_a2.o2, to: mzi_mmi2.o4, pts: [["=", ">"]]}
+  # ---- phase modulator line -> 3 dB coupler (lower right port), crossing the MZM output 2 line
+  r_pm_1: {block: routes, from: pm.o2, to: x_o2_pm.o3, pts: [["=", 385.4, 169]]}                # [measured: down x 746.4 px to the corner, row y 385.4 px; corner circle fit 21.66 px = 169 um, rms under 0.3 px (fidelity audit; a second fit reads 179 um, rms 0.74)]
+  r_pm_2: {block: routes, from: x_o2_pm.o1, to: cpl3.o1, pts: [[">", "="]]}                       # [measured: up x 653.5 px into the coupler]
+  # ---- Input waveguide (left facet) -> 3 dB coupler (lower left port), crossing the photodiode 4 line
+  r_in_1: {block: routes, from: [9.5, 335.6], to: x_in.o1, pts: [[50.5, 329.8]]}
+  r_in_2: {block: routes, from: x_in.o3, to: cpl3.o2, pts: [[128.0, "="], ["=", 290.0, 150], [572.2, "=", 150], ["=", 339.0], [">", "="]]}  # [measured: up x 126-128 px, row y 290 px (upper of a pair 2-3 px apart), down x 572.2 px (cut), row y 339-342 px, up into the coupler at x 649-653 px; the two row corners fit circles of 145 / 142 um (fidelity audit)]
+  # ---- 3 dB coupler output -> RAMZI east coupler (upper east port); unused upper left port: stub to a termination
+  r_c3_1: {block: routes, from: cpl3.o4, to: x_c682.o1, pts: [["=", 247.6, 150]]}                # [measured: east output centroids (655.3, 261) to (662.8, 250) px, row y 247.6-249 px; circle fits 132 (rms 0.24 px) and 169 um (rms 0.58 px)]
+  r_c3_2: {block: routes, from: x_c682.o3, to: rz_mmi_e.o3, pts: [[707.0, "=", 150], ["=", 168.7, 150], [666.5, "=", 150], ["=", ">"]]}   # [measured: up x 707.0 px (cut y 225), loop top y 168.7 px, down x 666.5 px; corner circle fits 149 / 143-165 / 153 um, rms 0.06-0.22 px; the last corner into the coupler is not resolved (Euler)]
+  c3_stub: {block: coupler, from: cpl3.o3, to: [648.6, 229.0], pts: [[sv, 648.6, 249.0]]}         # [measured: west output centroids x 651.1 (y 261) to 648.4-648.6 px (y 250), then straight up to y 228 px]
+  # ---- RAMZI output (left facet) and photodiode 4 line
+  r_out: {block: routes, from: [9.5, 203.2], to: rz_mmi_w.o2, pts: [[50.5, 197.6], [64.0, "="], [sh]]}   # [measured: 5x crop, descends x 55-92 px into the west coupler]
+  r_pd4_1: {block: routes, from: rz_mmi_w.o1, to: x_in.o2, pts: [[85.0, "="]]}                     # [measured: leaves the west coupler down-left into x 85 px]
+  r_pd4_2: {block: routes, from: x_in.o4, to: x_o2_pd4.o1, pts: [["=", 355.5, 150], [133.0, "=", 150], ["=", 293.0, 150], [567.0, "=", 150], ["=", 344.0, 150], [642.0, "="], ["=", 398.0, 150]]}  # [measured: U bottom y 355.5-356.1 px, up x 132-133 px, row y 293 px (lower of the pair), down x 567 px, row y 344 px, down x 640-645 px, row y 397.5-398 px; circle fits: U 157 / 147 um (rms 0.05-0.10 px), row pair 152 / 130-142 um, lower corners 122-158 / 156-184 um; the corner at (642, 344) px is not resolved (Euler)]
+  r_pd4_3: {block: routes, from: x_o2_pd4.o3, to: pd4.o1, pts: [[750.4, "="]]}                    # [measured: up x 750.4 px to the photodiode]
+  # ---- RAMZI arms and racetracks (ring routes: circular turns, see cells.yaml xsection.ring_corner)
+  rz_arm_u1: {block: ramzi, from: rz_mmi_w.o3, to: rz_c_ul.o1, pts: [[sh]]}
+  rz_arm_l1: {block: ramzi, from: rz_mmi_w.o4, to: rz_c_ll.o2, pts: [[sh]]}
+  rz_arm_u2: {block: ramzi, from: rz_c_ul.o4, to: rz_h_au.o1, pts: [[sh, 352.0, 195.6]]}          # [measured: rises to y 195.6 px by x 345-350 px]
+  rz_arm_u3: {block: ramzi, from: rz_h_au.o2, to: rz_c_ur.o1, pts: [[397.0, "="], [sh]]}          # [measured: descends over x 400-430 px]
+  rz_arm_u4: {block: ramzi, from: rz_c_ur.o4, to: rz_mmi_e.o2, pts: [[sh]]}
+  rz_arm_l2: {block: ramzi, from: rz_c_ll.o3, to: rz_h_al.o1, pts: [[sh, 352.0, 221.8]]}
+  rz_arm_l3: {block: ramzi, from: rz_h_al.o2, to: rz_c_lr.o2, pts: [[397.0, "="], [sh]]}
+  rz_arm_l4: {block: ramzi, from: rz_c_lr.o3, to: rz_mmi_e.o1, pts: [[sh]]}
+  rz_ring_ul_a: {block: ramzi, ring: east, from: rz_c_ul.o3, to: rz_h_ul.o2}
+  rz_ring_ul_b: {block: ramzi, ring: west, from: rz_h_ul.o1, to: rz_c_ul.o2}
+  rz_ring_ur_a: {block: ramzi, ring: east, from: rz_c_ur.o3, to: rz_h_ur.o2}
+  rz_ring_ur_b: {block: ramzi, ring: west, from: rz_h_ur.o1, to: rz_c_ur.o2}
+  rz_ring_ll_a: {block: ramzi, ring: east, from: rz_c_ll.o4, to: rz_h_ll.o2}
+  rz_ring_ll_b: {block: ramzi, ring: west, from: rz_h_ll.o1, to: rz_c_ll.o1}
+  rz_ring_lr_a: {block: ramzi, ring: east, from: rz_c_lr.o4, to: rz_h_lr.o2}
+  rz_ring_lr_b: {block: ramzi, ring: west, from: rz_h_lr.o1, to: rz_c_lr.o1}
+  # ---- 2 x 3 MZI: delay arm (with its own crossing x1), heated lower arm, aux inputs, fan to the tap couplers
+  mzi_d1: {block: mzi23, from: mzi_mmi3.o4, to: x1.o1, pts: [[ray_y, x1.o1, "="]]}                 # [measured: branch leaves the 3 x 3 MMI at x 466-471 px heading up at 55-60 deg]
+  mzi_d2: {block: mzi23, from: x1.o3, to: x1.o2, pts: [[ray_y, x1.o3, 406.9], [533.2, "="], ["=", 366.9, 150], [477.5, "=", 150]]}   # [measured: row y 406.9 px (cut x 505), up x 533.2 px (cut y 400), loop top y 366.9 px (cut x 510), down x 477.5 px; loop-top circle fits 149 / 159 um, rms 0.22-0.49 px]
+  mzi_d3: {block: mzi23, from: x1.o4, to: mzi_mmi2.o2, pts: [[477.5, 446.5, 169], [537.0, "="], ["=", 366.1, 150], [576.4, "=", 150], ["=", ">"]]}   # [measured: loop bottom y 446.5 px (cut x 500), up x 535-540 px (centre 537), second loop top y 366.1 px (cut x 560), down x 576.4 px (cuts y 420 / 455); circle fits: loop bottom 167-175 um (rms 0.12-0.18 px), drawn 169 um; second loop top 143-153 um (rms 0.09 px)]
+  mzi_lo1: {block: mzi23, from: mzi_mmi3.o5, to: mzi_h.o1, pts: [[476.0, "="], ["=", 475.5]]}       # [measured: down x 476.0 px (cuts y 455-460), row y 475.5 px]
+  mzi_lo2: {block: mzi23, from: mzi_h.o2, to: mzi_mmi2.o1, pts: [[560.0, "="], ["=", ">"]]}         # [measured: up x 560 px (cut y 455)]
+  mzi_f1: {block: mzi23, from: mzi_mmi3.o3, to: pdc1.o3, pts: [[sh]]}                               # [measured: fan from x 385 px up to the tap row y 397.9 px by x 355 px]
+  mzi_f2: {block: mzi23, from: mzi_mmi3.o2, to: pdc2.o3, pts: []}
+  mzi_f3: {block: mzi23, from: mzi_mmi3.o1, to: pdc3.o3, pts: [[sh]]}
+  mzi_p1: {block: mzi23, from: pdc1.o1, to: pd1.o1, pts: [[sh]]}
+  mzi_p2: {block: mzi23, from: pdc2.o1, to: pd2.o1, pts: [[sh]]}
+  mzi_p3: {block: mzi23, from: pdc3.o1, to: pd3.o1, pts: [[sh]]}
+  r_ao1: {block: routes, from: pdc1.o2, to: [9.5, 396.6], pts: [[sh, 300.0, 394.5], [290.0, "="], [sh, 225.0, 409.4], [100.0, "="], [sh, 62.0, 391.0], [50.5, "="]]}   # [measured: y 394.5 px at x 300, S-bend over x 225-290 px down to 409.4 px, rises over x 70-100 px to the angled converter]
+  r_ao2: {block: routes, from: pdc2.o2, to: [9.5, 428.6], pts: [[sh, 300.0, 433.6], [290.0, "="], [sh, 250.0, 441.5], [100.0, "="], [sh, 62.0, 423.0], [50.5, "="]]}
+  r_ao3: {block: routes, from: pdc3.o2, to: [9.5, 460.7], pts: [[sh, 300.0, 473.5], [100.0, "="], [sh, 62.0, 455.1], [50.5, "="]]}
+  r_ai1_1: {block: routes, from: [774.5, 432.8], to: x_o2_a1.o3, pts: [[734.7, 437.6]]}          # [measured: straight at 6.8 deg from the facet to x 733 px (ridge centroids, slope -0.120), horizontal west of it at y 437.6 px; the corner where the two lines meet]
+  r_ai1_2: {block: routes, from: x_o2_a1.o1, to: mzi_mmi2.o3, pts: [[705.0, "="], [sh, 655.0, ">"]]}   # [measured: row centroids y 437.4-437.7 px at x 700-725, 435.4-436.1 px at x 650-665: one S-bend over x 655-705 px]
+  r_ai2_1: {block: routes, from: [774.5, 464.9], to: x_o2_a2.o3, pts: [[732.2, 469.9]]}          # [measured: straight at 6.8 deg from the facet to x 733 px (slope -0.119), horizontal west of it at y 469.9 px; the corner where the two lines meet]
+  r_ai2_2: {block: routes, from: x_o2_a2.o1, to: x_r_a2.o3, pts: []}
+  r_ai2_3: {block: routes, from: x_r_a2.o1, to: mzi_mmi3.o6, pts: [[635.0, "="], [sh, 555.0, 492.9], [472.5, "="], ["=", ">"]]}   # [measured: slants from (620, 472) to (565, 490) px, row y 492.9 px (cut x 500), up x 472.5 px (cuts y 455-460)]
+
+  # ---- waveguide bundles along the north and south die edges (block edge): four guides each, facet to facet, not part
+  # of the paper's circuit (unconnected). Count [measured: four luminance maxima where each corner fan reaches a facet:
+  # north-west x 12 px y 28 / 32 / 35 / 38, x 21 px 26 / 31 / 34 / 36; north-east x 771 px y 26 / 30 / 33 / 37, x 774 px
+  # 25 / 29 / 33 / 37; south-west x 12 px y 497 / 500 / 505 / 508, x 21 px 499 / 502 / 504 / 509; south-east x 770 px y
+  # 498 / 501 / 504 / 509; 9x enhanced crops; Fig. 1(c) p.4 draws about four grey (waveguide-coloured) lines per edge].
+  # Facet ends [measured] as listed; fan extents [measured: where the fan lines merge into the band, +-3 px]; the run
+  # positions are [estimate]: the band is saturated along the run (north half-level envelope y 14.5-20 px at x 80-560;
+  # south only its top edge, y 512.4-514.4 px, above the photo cut at y 519.5 px), so the four guides are spread over it
+  # at 1 px pitch. North-east fan [measured: column cuts x 704-774 px; the band top edge leaves y 15 px at x 722-726 px and
+  # reaches the facet row (y 23 px edge) by x 752-756 px; the lowest guide runs outside the laser 2 east corner with a dip
+  # between them (x 730-748 px, y 25-36 px), reaching y 35-37 px by x 756-766 px; no crossing with the laser 2 line on the
+  # picture]: one S-bend per guide, start x 722 / 721 / 720.5 / 720 px and end x 756 / 760 / 763 / 766 px (guides 1-4),
+  # straight to the facet; the per-guide split of the envelope is [estimate]. South-east [measured: column cuts x 565-770
+  # px; the band top edge falls from y 512.4 px (x 565) to 507.6 px over x 570-672 px, then stays at y 507.2-508.0 px with
+  # its lower edge at y 517.2-517.6 px over x 672-715 px (guides spread evenly over that envelope: 509.9 / 511.6 / 513.4 /
+  # 515.1 px), and fans to the facet from x 715 px]. Bend shapes: Euler S-bends over the measured fan extents (shape not
+  # resolved).
+  edge_n1: {block: edge, from: [9.5, 28.0], to: [774.5, 25.5], pts: [[sh, 42.0, 15.8], [722.0, "="], [sh, 756.0, 25.5]]}
+  edge_n2: {block: edge, from: [9.5, 31.5], to: [774.5, 29.5], pts: [[sh, 42.0, 16.8], [721.0, "="], [sh, 760.0, 29.5]]}
+  edge_n3: {block: edge, from: [9.5, 34.5], to: [774.5, 33.0], pts: [[sh, 42.0, 17.8], [720.5, "="], [sh, 763.0, 33.0]]}
+  edge_n4: {block: edge, from: [9.5, 37.5], to: [774.5, 37.0], pts: [[sh, 42.0, 18.8], [720.0, "="], [sh, 766.0, 37.0]]}
+  edge_s1: {block: edge, from: [9.5, 497.0], to: [774.5, 498.0], pts: [[sh, 60.0, 515.0], [570.0, "="], [sh, 672.0, 509.9], [715.0, "="], [sh]]}
+  edge_s2: {block: edge, from: [9.5, 500.5], to: [774.5, 501.0], pts: [[sh, 60.0, 516.0], [570.0, "="], [sh, 672.0, 511.6], [715.0, "="], [sh]]}
+  edge_s3: {block: edge, from: [9.5, 505.0], to: [774.5, 504.5], pts: [[sh, 60.0, 517.0], [570.0, "="], [sh, 672.0, 513.4], [715.0, "="], [sh]]}
+  edge_s4: {block: edge, from: [9.5, 508.0], to: [774.5, 509.0], pts: [[sh, 60.0, 518.0], [570.0, "="], [sh, 672.0, 515.1], [715.0, "="], [sh]]}
+
+# Metal leads (pad -> device electrical port): path = pad centre, waypoints (px, same "=" / ">" rules), device port.
+traces:
+  # north row: RAMZI heaters (racetracks UL / UR, upper arm) and the two lasers
+  tr_t01: {pad: pad_t01, to: rz_h_ul.e1, pts: [["=", 118.4], [">", "="]]}   # [measured: lead row y 118.4 px (cut x 200)]
+  tr_t02: {pad: pad_t02, to: rz_h_ul.e2, pts: [["=", 112.4], [">", "="]]}   # [measured: row y 112.4 px]
+  tr_t03: {pad: pad_t03, to: rz_h_au.e1, pts: [["=", 105.6], [">", "="]]}   # [measured: row y 105.5-105.6 px]
+  tr_t04: {pad: pad_t04, to: rz_h_au.e2, pts: [["=", 99.6], [">", "="]]}    # [measured: row y 99.4-100.1 px]
+  tr_t05: {pad: pad_t05, to: rz_h_ur.e1, pts: [["=", 92.7], [">", "="]]}    # [measured: row y 92.5-93.3 px, down x 502.5-504 px (4x crop)]
+  tr_t06: {pad: pad_t06, to: rz_h_ur.e2, pts: [["=", 86.3], [">", "="]]}    # [measured: row y 86.1-86.5 px, down x 530-531 px]
+  # laser leads: down from the pad, a 45 deg jog, a horizontal run, a rounded corner down onto the section electrode
+  # [measured: 9x gridded enhanced crops; run rows from luminance centroids over 4-12 columns (+-0.3 px); verticals x 248.1 / 280.5 / 312.6 / 441.2 / 473.2 / 505.5 px within 0.6 px of the pad centres; jogs about 5 px (laser 1) and 6 px (laser 2) at 45 deg, +-1 px]
+  tr_t07: {pad: pad_t07, to: tl1.e1, pts: [["=", 41.7], [253.4, 46.7], [">", "="]]}   # [measured: run y 46.6-46.9 px]
+  tr_t08: {pad: pad_t08, to: tl1.e2, pts: [["=", 39.1], [285.7, 44.1], [">", "="]]}   # [measured: run y 43.9-44.4 px]
+  tr_t09: {pad: pad_t09, to: tl1.e3, pts: [["=", 36.5], [317.5, 41.5], [">", "="]]}   # [measured: run y 41.5 px]
+  tr_t10: {pad: pad_t10, to: tl1.e4, pts: [["=", 38.9], [">", "="]]}        # [measured: row y 38.9 px (centroids x 354-378) to x 388.9 px]
+  tr_t13: {pad: pad_t13, to: tl2.e1, pts: [["=", 34.5], [447.2, 40.5], [">", "="]]}   # [measured: run y 40.5-40.6 px]
+  tr_t14: {pad: pad_t14, to: tl2.e2, pts: [["=", 34.0], [478.9, 40.0], [">", "="]]}   # [measured: run y 39.9-40.0 px]
+  tr_t15: {pad: pad_t15, to: tl2.e3, pts: [["=", 33.3], [510.9, 39.3], [">", "="]]}   # [measured: run y 39.3-39.4 px]
+  tr_t16: {pad: pad_t16, to: tl2.e4, pts: [["=", 38.5], [">", "="]]}        # [measured: row y 38.4-38.5 px (centroids x 536-568) to x 577.8 px]
+  # south row: RAMZI heaters (racetracks LL / LR, lower arm), photodiodes 1-3, 2 x 3 MZI heater
+  tr_b01: {pad: pad_b01, to: rz_h_ll.e1, pts: [["=", 487.0], [104.7, "="], ["=", 373.5], [184.1, "="], ["=", 317.5], [">", "="]]}   # [measured: lead map, nested bus; corners +-1.5 px]
+  tr_b02: {pad: pad_b02, to: rz_h_ll.e2, pts: [["=", 493.0], [112.5, "="], ["=", 379.5], [190.0, "="], ["=", 323.0], [">", "="]]}   # [measured: first row 488-494 px (nested below the pad 1 row)]
+  tr_b03: {pad: pad_b03, to: rz_h_al.e1, pts: [["=", 386.0], [196.6, "="], ["=", 330.5], [">", "="]]}
+  tr_b04: {pad: pad_b04, to: rz_h_al.e2, pts: [["=", 392.5], [203.5, "="], ["=", 336.5], [">", "="]]}
+  tr_b05: {pad: pad_b05, to: rz_h_lr.e1, pts: [["=", 399.5], [209.6, "="], ["=", 342.5], [">", "="]]}   # [measured: row y 343 px (341.7 px at x 450)]
+  tr_b06: {pad: pad_b06, to: rz_h_lr.e2, pts: [["=", 349.0], [">", "="]]}                                 # [measured: row y 348-349.5 px]
+  tr_b07: {pad: pad_b07, to: pd1.e1, pts: [["=", 420.0], [">", "="]]}       # [measured: 6x crop, row y 420 px]
+  tr_b08: {pad: pad_b08, to: pd2.e1, pts: [["=", 461.5], [">", "="]]}       # [measured: row y 461.5 px]
+  tr_b09: {pad: pad_b09, to: pd3.e1, pts: [["=", 495.0], [">", "="]]}       # [measured: jog at y 495 px]
+  tr_b15: {pad: pad_b15, to: mzi_h.e1, pts: [["=", 494.0], [">", 479.5]]}   # [measured: 5x crop, lead bends from the pad to (512, 476) px]
+  tr_b16: {pad: pad_b16, to: mzi_h.e2, pts: [["=", 494.0], [">", 479.5]]}
+  # RF lines to the east pads (rf1..rf4)
+  tr_rf1: {pad: pad_rf1, to: pd4.e1, rf: true, pts: [["=", ">"]]}                     # [measured: short stub at y 333 px]
+  tr_rf2: {pad: pad_rf2, to: mzm_ps1.e1, rf: true, pts: [["=", ">"]]}                 # [measured: straight line y 288.65 px over the right arm and the PM line]
+  tr_rf3: {pad: pad_rf3, to: mzm_ps2.e1, rf: true, pts: [["=", 243.7], [743.0, "="], [740.5, 234.5], [735.5, 234.5], [733.0, ">"]]}   # [measured: 5x crop, line from the electrode end with one raised bump x 733-743 px, rounded top (about 5 px across) at y 234.5 px; corners rounded (cells.yaml trace.corner_radius, reduced to fit at the top)]
+  tr_rf4: {pad: pad_rf4, to: pm.e1, rf: true, pts: [["=", ">"]]}                      # [measured: stub y 198.4-198.7 px]

@@ -1,0 +1,60 @@
+# Unit-cell dimensions in um, each tagged. Reader: cells/devices.py and blocks/plan.py.
+# Cell-level source: the micrograph of one 2 x 2 single-channel WSS in Fig. 1 p.2 (img_p02_1.png, 823 x 890 px),
+# scale 1.0152 um/px from its 70 um bar (68.95 px between half-level edge crossings, x 237.87-306.82 px at y 858-868).
+# Local frame of a unit cell: x along the buses (west to east), x = 0 at the west end of the C-DCs; y up, y = 0 on the
+# centre line of the MZ switch (the line through both directional couplers). Inset px are converted with
+# x_um = (x_px - 220.55) * 1.0152 and y_um = (736.4 - y_px) * 1.0152; waveguide centre lines are the midpoints of the
+# two edge minima of each waveguide band (the guides read as bands about 11 um wide on the inset).
+xsection:
+  width: 0.45             # [assumed] routing strip width, not stated; equal to the wider C-DC guide W2 (Table 1 p.3)
+  bend_rmin: 7.0          # [estimate: 6-9 um] Euler (p 0.5) minimum radius of the cell's 90 deg turns; the outer edge of the 11 um band turns with about 13 um radius on the inset; footprint 9.9 um per 90 deg turn
+  route_rmin: 10.0        # [assumed] I/O and row-to-row route corners, the picture's corners are under 3 px (13 um) at 4.35 um/px
+  route_step: 10.0        # [measured: Fig. 2, guides of one vertical bundle 2.3-5 px apart; 10 um radius step between nested corners] [assumed]
+cell:
+  bus_dy: 84.53           # [measured: Fig. 1 inset, buses at y 653.2 and 819.73 px (edge-pair midpoints at x 600 px), 169.06 um apart]
+  inner_dy: 46.65         # [measured: Fig. 1 inset, the inner guides and the MZ arms at y 690.3 and 782.2 px, 93.3 um apart]
+  cdc_length: 484.5       # [measured: Fig. 1 inset, U-turn outer centre lines at x 210.8 and 707.5 px less one 90 deg turn footprint each; paper Table 1 p.3 states about 500 um (3 % longer)]
+  route_west_x: 74.37     # [measured: Fig. 1 inset, vertical of the west route into the west coupler at x 293.8 px (rows 712-760)]
+  mz_west_x: 124.52       # [measured: Fig. 1 inset, vertical from the west coupler to the arms at x 343.2 px]
+  mz_east_x: 228.88       # [measured: Fig. 1 inset, vertical from the arms to the east coupler at x 446.0 px]
+  route_east_x: 279.54    # [measured: Fig. 1 inset, vertical of the east route out of the east coupler at x 495.9 px]
+  mz_port_west_x: 60.0    # [assumed] seam between the route cells and the MZ switch cell, on the straight inner guide
+  mz_port_east_x: 294.0   # [assumed] seam on the east side, on the straight inner guide
+cdc:
+  w_bus: 0.35             # [paper: p.3 Table 1, W1 = 350 nm; the bus side, Fig. 1 p.2 drawing linked to the upper C-DC]
+  w_drop: 0.45            # [paper: p.3 Table 1, W2 = 450 nm]
+  gap: 0.25               # [paper: p.3 Table 1, G = 250 nm]
+  dw_bus: 0.04            # [paper: p.3 Table 1, modulation depth dW1 = 40 nm]
+  dw_drop: 0.06           # [paper: p.3 Table 1, modulation depth dW2 = 60 nm]
+  taper: 5.0              # [assumed] linear width taper of the bus guide between the routing width and W1 at each end
+  bus_ext: 10.0           # [assumed] straight W1 bus beyond each grating end before the taper (the drop guide turns away there)
+  apod_a: 4.0             # [assumed] Gaussian apodization dW(z) = dW0 exp(-a ((z - Lg / 2) / Lg)^2) over the grating length Lg; the paper states Gaussian apodization (p.2, Table 1 p.3) without its width
+  chunk_periods: 200      # [assumed] polygons of 200 grating periods (GDSII vertex limit 8190)
+  # [measured: Fig. 5 p.5, grating-period panel, 16 points read on its 1 nm grid; Table 1 p.3 states 351-386 nm in
+  # 2- or 3-nm intervals] channel k takes the k-th period in wavelength order [estimate: the channel numbers of Fig. 2
+  # and Fig. 6 p.6 follow the wavelength]
+  periods_nm: [351, 353, 356, 358, 360, 363, 365, 367, 370, 372, 374, 377, 379, 381, 384, 386]
+mz:
+  dc_gap: 0.3             # [assumed] coupler gap, not stated
+heater:
+  width: 3.5              # [estimate: 2-5 um] the heated arms read 14.5 px between their edge minima on the inset against 11.1 px on unheated guides
+  pad_x: [112.1, 240.6]   # [measured: Fig. 1 inset, contact pad centres at x 331 and 457.5 px, both arms]
+  pad_w: 28.4             # [measured: Fig. 1 inset, dark contact squares 28 px wide (x 316.7-345 px)]
+  pad_h: 30.5             # [measured: Fig. 1 inset, 30 px tall (y 673.3-703.3 px), centred on the arm]
+  via_dx: 4.5             # [measured: Fig. 1 inset, two contact bars ("II") at x 323-328 and 332-337 px in each pad]
+  via_w: 4.0              # [measured: Fig. 1 inset, bars 4-5 px wide]
+  via_h: 15.0             # [measured: Fig. 1 inset, bars 15 px tall (y 680-695 px)]
+lead:
+  width: 24.0             # [measured: Fig. 1 p.2 lead bands B1 / B3 / B4 24, 24 and 24.5 um wide (half-level G, y 600-612 px); Fig. 2 lines 6-8 px FWHM against 6.7-6.9 px for an 11 um guide band, deconvolved 17-24 um]
+  on_guide_width: 10.0    # [estimate: 8-11 um] the lead part that lies on an inner guide reads as the red guide band itself (11 um on Fig. 1), not wider
+  west_end_x: 3.5         # [measured: Fig. 1 p.2, red on the west inner guides from x 224 px = cell x 3.5 um to the contact pad]
+  through_gap: 4.0        # [assumed] clearance kept between an inner-guide segment and another heater's lead crossing it (two independently driven heaters; above the 2 um spacing rule); the picture does not resolve a gap this small
+polarizer:
+  # Leg positions are image px in config/placement.yaml (polarizer); the tap guides run below the through guide and
+  # turn down into dump legs.
+  gap: 0.3                # [assumed] tap-guide gap, not stated
+  tip: 0.15               # [assumed] width at the end of each dump leg
+  leg_rmin: 3.0           # [assumed] turn from the coupled section into a dump leg, under one picture px (4.35 um)
+  end_taper: 10.0         # [assumed] straight taper at the stage-2 east end (no leg seen there)
+  leg_taper: 30.0         # [assumed] length of the linear taper to the tip at the end of each dump leg
+  width: 0.45             # [assumed] tap-guide width, equal to the routing width

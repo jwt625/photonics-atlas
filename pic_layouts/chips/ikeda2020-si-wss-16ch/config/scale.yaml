@@ -1,0 +1,45 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 2 of Ikeda et al., Opt. Express 28(18), 26861 (2020), p.3: microscope image of the 2 x 2 16-ch WSS
+# circuit. references/fig2.png is the embedded image img_p03_2.png (1117 x 423 px), used whole.
+# GDS um: x_um = x_px * s, y_um = (423 - y_px) * s.
+# Fig. 2 carries no scale bar (pdfscale: no vector line over the image). The micrograph of one single-channel cell
+# (Fig. 1 p.2, img_p02_1.png) has a 70 um bar: 68.95 px between its half-level edge crossings (x 237.87-306.82 px at
+# y 858-868 px), 1.0152 um/px [1.005-1.025] on that picture. Cell lengths measured there carry the scale over.
+um_per_px: 4.35                    # [estimate: 4.33-4.37] central value of the intersected evidence intervals
+um_per_px_range: [4.33, 4.37]      # [estimate] likely range
+method: >-
+  Two lines transfer the Fig. 1 scale bar to Fig. 2 through one unit cell: the bus pitch (169.06 um on Fig. 1, 39.08 px
+  on Fig. 2, mean of 24 columns over the three rows) gives 4.326 [4.28-4.37], and the span between the outer centre
+  lines of the two U-turns of a cell (504.3 um on Fig. 1, 115.5 px on Fig. 2, mean of the 16 cells) gives 4.366
+  [4.33-4.42]. Their intersection is 4.33-4.37, central 4.35. The stated C-DC length (about 500 um, Table 1 p.3) plus
+  the two U-turn footprints gives about 4.50: the paper value is approximate, so it is a consistency check only (the
+  Fig. 1 cell is 3 % shorter than 500 um). The cell pitch along a row (129.2 px, 562 um) leaves 47 um bus links
+  between the 514.5 um cells, consistent with Fig. 2.
+date: 2026-12-13
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: bus_pitch_via_fig1_bar
+    strength: strong
+    px: 39.08                      # [measured: Fig. 2, upper-to-lower bus distance, 24 columns between the switches over 3 rows, 38.96-39.24 px]
+    physical_um: 169.06            # [measured: Fig. 1 p.2, buses at y 653.2 and 819.73 px x 1.0152 um/px from the 70 um bar]
+    implied_um_per_px: [4.28, 4.326, 4.37]
+  - id: uturn_span_via_fig1_bar
+    strength: strong
+    px: 115.5                      # [measured: Fig. 2, outer centre lines of the two U-turns of each cell, 16 cells, 114.5-116.5 px]
+    physical_um: 504.3             # [measured: Fig. 1 p.2, U-turn outer centre lines at x 210.8 and 707.5 px x 1.0152 um/px]
+    implied_um_per_px: [4.33, 4.366, 4.42]
+  - id: cdc_length_stated
+    strength: weak
+    px: 115.5                      # [measured: as above]
+    physical_um: 520               # [paper: p.3 Table 1, L about 500 um] plus two 90 deg U-turn footprints (about 10 um each) [estimate]
+    implied_um_per_px: [4.3, 4.50, 4.7]
+
+image_px:
+  width: 1117                      # [measured]
+  height: 423                      # [measured]
+die_px:                            # [measured] the photograph window (white page margin outside it); the die edges
+  x: [109, 1113]                   # are not on the picture (the edge couplers lie left of it)
+  y: [43, 419]
+rotation_deg: 0                    # [measured] the buses tilt at most 1 px over 550 px (0.1 deg); no rotation applied
+image:
+  path: references/fig2.png
