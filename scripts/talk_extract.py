@@ -11,8 +11,8 @@ Layouts: 2-up portrait handouts (two slide frames per page, header / footer outs
 1-up pages (one slide per page). Slide M on a 2-up page N is 2N-1 (top) or 2N (bottom), so an empty frame never
 shifts later locators; `slides` = highest index with a frame or text.
 
-Usage: uv run python scripts/talk_extract.py --inbox DIR --event repp2026 --url-base URL [--only stem,..] [--force]
-       [--dry-run]
+Usage: uv run python scripts/talk_extract.py --inbox DIR --event repp2026 --url-base URL [--only stem,..]
+       [--strip-prefix REPP-] [--force] [--dry-run]
 """
 
 from __future__ import annotations
@@ -38,7 +38,9 @@ DPI = 150
 LOW_TEXT = 40  # characters: a slide below this is flagged (picture-only slide)
 
 
-def talk_id(event: str, stem: str) -> str:
+def talk_id(event: str, stem: str, strip: str = "") -> str:
+    if strip and stem.lower().startswith(strip.lower()):
+        stem = stem[len(strip) :]
     return f"{event}_" + re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")
 
 
@@ -130,6 +132,7 @@ def main() -> int:
     ap.add_argument("--event", required=True, help="event slug, e.g. repp2026")
     ap.add_argument("--url-base", required=True, help="public folder URL the PDFs were downloaded from")
     ap.add_argument("--only", default="", help="comma-separated file stems")
+    ap.add_argument("--strip-prefix", default="", help="file stem prefix left out of the talk id, e.g. REPP-")
     ap.add_argument("--force", action="store_true", help="re-extract talks that already have text.md")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -141,7 +144,7 @@ def main() -> int:
     today = dt.date.today().isoformat()
     with RunLog("talk_extract", args.dry_run) as log:
         for pdf in pdfs:
-            tid = talk_id(args.event, pdf.stem)
+            tid = talk_id(args.event, pdf.stem, args.strip_prefix)
             out = TALKS / tid
             if (out / "text.md").exists() and not args.force:
                 log.event("extract", "skip_present", talk_id=tid)

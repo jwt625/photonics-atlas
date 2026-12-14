@@ -29,7 +29,11 @@ DevLog-019 TODO).
 - A go of the form "go on with X, then cmt and deploy when done" covers steps 3-12 below without further questions:
   audit rulings are the coordinator's, recorded as decisions in the DevLog; stop only on a blocker.
 - Packaging-route decks: the photonics atlas gets layer 1 only (cache, registry, talks row, summary); their content
-  goes to the advanced-packaging-atlas (a TODO DevLog there, or its own ingest workflow when the owner asks for it).
+  goes to the advanced-packaging-atlas, which has the same route since 2026-12-14 (its `.claude/skills/talk-ingest/`,
+  tables `data/talks/`, Talks tab; copy the cache dirs there, write its talks rows, one extractor per deck). Decks
+  about neither (e.g. silent data corruption in AI hardware) get layer 1 here only.
+- "Run them through the same workflow end to end" (owner, 2026-12-14) = all steps for both atlases through deploy,
+  no pilot stop.
   Mixed decks: the extractor lists the packaging-only items, and the coordinator appends them to that repo's DevLog.
 - Commit only this run's files; other sessions' uncommitted files (and `.DS_Store`) stay out of the commit.
 
@@ -58,7 +62,8 @@ pattern rejects, component metrics found) go into the DevLog TODO.
 ## Commands (detail)
 
 ```sh
-uv run python scripts/talk_extract.py --inbox <download dir> --event <event slug> --url-base <public folder URL>
+uv run python scripts/talk_extract.py --inbox <download dir> --event <event slug> --url-base <public folder URL> \
+    --only <stem,stem,..> [--strip-prefix REPP-]   # --only when the inbox holds other PDFs (a Downloads folder)
 uv run python scripts/talk_register_sources.py
 uv run python scripts/talk_merge_staging.py data/_staging/talks/<batch>/audited --dry-run
 uv run python scripts/build_views.py
@@ -207,3 +212,28 @@ slide with a number, criterion, test condition or mechanism table). Write `DevLo
 - The Cloudflare edge serves the previous build for several minutes after the deploy run ends: check the live site
   after 5 minutes, never sooner.
 
+- Modelled or assumed failure-rate budgets (a waterfall of per-part FIT bounds) are `performance_value`;
+  `field_data` is for observed fleet or test statistics. System operating targets (uptime, failover time, MTTR,
+  diagnostics coverage) are `design_rule`; `qualification_rule` only for targets parts are qualified against (D1559).
+- A footnote naming the source of one input of the speaker's own model makes only that input's row relayed; rows
+  derived from it keep the link with `cited` empty (D1559).
+- Model or simulation output (simulated curves, model lifetimes) is basis `speaker_statement`; `speaker_data` only for
+  measured, test or field data (D1560).
+- Gridline brackets go in `value` / `value_max` when they are the honest reading; a marker on a gridline is `approx`
+  at that gridline (D1560). Served citations print a site name and date, not a bare URL path.
+- One row per lookup: a qualification table (AEC-Q100 Table 2) is one row per test with grades, alternatives and the
+  sample plan in `condition`, not one row per grade; a mission-profile table is one row per profile quantity (D1561).
+- Acronyms and region codes stay as printed unless the slide expands them (ME, NA, HTD, BPM, CIP); a guessed
+  expansion counts as wrong. A value without a printed unit goes to notes, not `value` (D1561).
+- Protocol or interface labels on a diagram (GEM, SECS) are not cited works: keep them in `standard_printed` when they
+  name the interface, no citation row. Vehicle-architecture counts, vendor product maps, publication-count charts
+  and intro taglines are removed. A hedged slide claim ("may be") keeps the hedge (D1561).
+- Mixed decks (photonics plus packaging): the photonics extraction drops rows without an optical part; a second
+  extractor takes those items, listed by the coordinator, into the advanced-packaging-atlas batch
+  `talk_r25_<name>_pkg`.
+- Auditors write only inside their own `audit_<short>/` folder, never in the scratchpad root: two auditors overwrote
+  each other's `render.py` (2026-12-14). Extractor reports may quote ids that differ from the CSV; audit by the CSV ids.
+- New `standards.csv` ids follow D59: `std_` plus the designation without the body prefix (`std_dr_4_14` for JEDEC
+  DR 4.14); the validator rejects `std_jedec_dr_4_14`.
+- Packaging atlas (since 2026-12-14): `validate_talks.py`, `talk_merge_staging.py`, `build_talks_view.py`; never run its
+  `build_views.py` while its paper tables carry uncommitted work; commit only the talk files by name.

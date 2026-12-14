@@ -2,7 +2,7 @@
 
 Fill the `<...>` fields. They come from the 2026-12-13 / 14 REPP 2026 run (DevLog-034), where these prompts produced 0
 wrong numbers over 274 findings. Every prompt is self-contained: the agent sees only what is written here plus the
-files it is told to read. Put the scratch folder of each agent under the session scratchpad, one folder per agent.
+files it is told to read. Put the scratch folder of each agent under the session scratchpad, one folder per agent; renders and helper scripts go only there, never in the scratchpad root.
 
 ## Extractor (one per deck)
 
