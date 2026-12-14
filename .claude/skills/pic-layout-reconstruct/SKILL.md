@@ -282,7 +282,7 @@ new files. After merge delete the PR branch on GitHub and locally, and any workt
 "they should always be cleaned up right after merge"; both repos have delete-on-merge on). After every gdsjam or atlas
 deploy, size-check every built file live against the deploy artifact (`gh run download`), not one page load: GitHub
 Pages served 0-byte JS after successful deploys on 2026-12-13 and Cloudflare kept them; an empty file means re-run the
-deploy, and if an edge still holds it, a patch release renames the main bundle (DevLog-032). A broken live site is
+deploy, and if an edge or browser still holds it, a patch release on a new commit renames the main bundle (Pages keys a deployment by commit, so a release on the same commit is not served; DevLog-032). A broken live site is
 fixed first, without asking. Then set `gdsjam_example_id` in `chip.yaml` and rerun `scripts/build_pic_layouts.py`.
 Scorecards in gdsjam: regenerate `src/lib/examples/scorecards.ts` with `uv run python -m pic_layouts.harness.scorecard ts
 <gdsjam>/src/lib/examples/scorecards.ts` (keyed by `gdsjam_example_id`, biome-stable output) in the same PR; gdsjam finds
