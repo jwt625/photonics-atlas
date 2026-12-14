@@ -14,6 +14,7 @@ SCHEMA_FILES = [
     ROOT / "data" / "schema" / "components.schema.yaml",
     ROOT / "data" / "schema" / "supply.schema.yaml",
     ROOT / "data" / "schema" / "people.schema.yaml",
+    ROOT / "data" / "schema" / "talks.schema.yaml",
 ]
 PARAMETERS = ROOT / "data" / "schema" / "component_parameters.yaml"
 LAYOUTS = ROOT / "data" / "schema" / "component_layouts.yaml"

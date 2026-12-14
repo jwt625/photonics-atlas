@@ -9,6 +9,8 @@
 	import LayoutViews from '../../lib/layout/LayoutViews.svelte';
 	import { templateFor } from '../../lib/layout/resolve';
 	import { pubTip, venueYear } from '../../lib/pub';
+	import Findings from '../../lib/talks/Findings.svelte';
+	import { familyCounts, loadTalks, talks } from '../../lib/talks/talks.svelte';
 	import { attrRows, attrRowTip, attrText, attrValueLabel, attrValues, defaultAttrs, rankAttrs } from '../../lib/attributes';
 	import Chips from '../../lib/table/Chips.svelte';
 	import ColumnChooser from '../../lib/table/ColumnChooser.svelte';
@@ -37,6 +39,10 @@
 	let chosen = $state<Record<string, string[]>>({});
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let pendingHash = '';
+	// Components or talk findings (DevLog-034); ?view=reliability, #fd_... selects a finding
+	let mode = $state<'components' | 'reliability'>('components');
+	let selF = $state('');
+	let revealF = $state('');
 
 	const tryHash = () => {
 		const id = pendingHash;
@@ -54,9 +60,23 @@
 	};
 	onMount(() => {
 		loadComponents();
+		loadTalks();
+		if (new URLSearchParams(location.search).get('view') === 'reliability') mode = 'reliability';
 		const fromHash = () => {
 			const h = safeDecode(location.hash.slice(1));
 			if (!h) return;
+			if (h.startsWith('fd_')) {
+				// a shared finding link carries no ?view: add it so a reload or a closed panel stays in Reliability
+				mode = 'reliability';
+				selF = revealF = h;
+				const u = new URL(location.href);
+				if (u.searchParams.get('view') !== 'reliability') {
+					u.searchParams.set('view', 'reliability');
+					history.replaceState(history.state, '', u);
+				}
+				return;
+			}
+			mode = 'components';
 			selId = h;
 			pendingHash = h;
 			tryHash();
@@ -263,6 +283,24 @@
 	];
 	const valueTip = (m: Metric) => [m.includes && 'includes ' + m.includes, m.excludes && 'excludes ' + m.excludes, m.method && 'method ' + m.method, m.statistic && m.statistic + (m.n_samples ? ' n=' + m.n_samples : ''), m.notes].filter(Boolean).join('\n') || undefined;
 	const famCount = (subs: [string, number][]) => subs.reduce((t, s) => t + s[1], 0);
+	const rel = $derived(mode === 'reliability');
+	const fCounts = $derived(familyCounts(talks.view?.findings ?? []));
+	const famNum = (k: string, subs: [string, number][]) => (rel ? (fCounts.get(k) ?? 0) : famCount(subs));
+	function setMode(m: 'components' | 'reliability') {
+		mode = m;
+		const u = new URL(location.href);
+		if (m === 'reliability') u.searchParams.set('view', 'reliability');
+		else u.searchParams.delete('view');
+		u.hash = m === 'reliability' ? (selF ? '#' + encodeURIComponent(selF) : '') : selId ? '#' + encodeURIComponent(selId) : '';
+		history.replaceState(history.state, '', u);
+	}
+	function selectFinding(id: string) {
+		selF = id;
+		const u = new URL(location.href);
+		u.searchParams.set('view', 'reliability');
+		u.hash = id ? '#' + encodeURIComponent(id) : '';
+		history.replaceState(history.state, '', u);
+	}
 	const loaded = $derived(view ? view.components.length : head.rows.length);
 	const full = $derived(!!comp.view);
 </script>
@@ -272,23 +310,32 @@
 {#if comp.error}
 	<div class="err">{comp.error}</div>
 {:else}
-	<div class="page" class:open={!!sel && !!view}>
+	<div class="page" class:open={!rel && !!sel && !!view}>
 		<aside class="tree">
-			<button class="node" class:on={!cls} onclick={() => setCls('')}><span class="cl">All classes</span> <span class="num">{head.total}</span></button>
+			<div class="mode" role="group" aria-label="Table">
+				<button class:on={!rel} aria-pressed={!rel} onclick={() => setMode('components')} data-tip="Component rows with their measured values">Components</button>
+				<button class:on={rel} aria-pressed={rel} onclick={() => setMode('reliability')} data-tip="Reliability findings from conference talks: failure mechanisms, stress tests, end-of-life criteria, qualification rules, field data">Reliability <span class="num">{talks.view?.findings.length ?? ''}</span></button>
+			</div>
+			<button class="node" class:on={!cls} onclick={() => setCls('')}><span class="cl">All classes</span> <span class="num">{rel ? (talks.view?.findings.length ?? '') : head.total}</span></button>
 			{#each head.tree as [k, label, subs] (k)}
 				<div class="fam">
-					<button class="tw" onclick={() => toggle(k)} aria-label="expand {label}">{open.has(k) ? '-' : '+'}</button>
-					<button class="node" class:on={cls === k} disabled={!famCount(subs)} onclick={() => pickFamily(k)} data-tip={reg ? [reg.classes[k]?.label, ...Object.values(reg.classes[k]?.subtypes ?? {})].filter(Boolean).join('\n') : label}>
-						<span class="cl">{label}</span> <span class="num">{famCount(subs) || ''}</span>
+					{#if rel}<span class="tw"></span>{:else}<button class="tw" onclick={() => toggle(k)} aria-label="expand {label}">{open.has(k) ? '-' : '+'}</button>{/if}
+					<button class="node" class:on={cls === k || (rel && cls.split('.')[0] === k)} disabled={!famNum(k, subs)} onclick={() => pickFamily(k)} data-tip={reg ? [reg.classes[k]?.label, ...Object.values(reg.classes[k]?.subtypes ?? {})].filter(Boolean).join('\n') : label}>
+						<span class="cl">{label}</span> <span class="num">{famNum(k, subs) || ''}</span>
 					</button>
 				</div>
-				{#if open.has(k)}
+				{#if open.has(k) && !rel}
 					{#each subs.filter((s) => s[1]) as [s, n] (s)}
 						<button class="node sub" class:on={cls === k + '.' + s} onclick={() => setCls(k + '.' + s)} data-tip={reg?.classes[k]?.subtypes[s]}><span class="cl">{s.replace(/_/g, ' ')}</span> <span class="num">{n}</span></button>
 					{/each}
 				{/if}
 			{/each}
 		</aside>
+		{#if rel}
+			<div class="main">
+				{#if talks.view}<Findings view={talks.view} {cls} selected={selF} onselect={selectFinding} reveal={revealF} onrevealed={() => (revealF = '')} />{:else if talks.error}<div class="err">{talks.error}</div>{/if}
+			</div>
+		{:else}
 		<div class="main">
 			<div class="bar">
 				<input type="search" placeholder="Search component, publication, platform" value={qLive} oninput={(e) => onInput(e.currentTarget.value)} onkeydown={(e) => e.key === 'Enter' && (q = qLive)} />
@@ -333,6 +380,7 @@
 				<Chips sets={[{ columns: valueCols, filters: vFilters }]} onremove={(_, k) => { const n = { ...vFilters }; delete n[k]; vFilters = n; }} onclear={() => (vFilters = {})} />
 				<div class="vt"><DataTable columns={valueCols} rows={sel.metrics} rowKey={(m) => m.metric_id} rowTip={valueTip} bind:filters={vFilters} bind:sort={vSort} ownScroll={false} bg="var(--surface)" /></div>
 		</aside>{/if}
+		{/if}
 	</div>
 {/if}
 
@@ -340,6 +388,9 @@
 	.page { height: 100%; display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
 	.page.open { grid-template-columns: 200px minmax(0, 1fr) 400px; }
 	.tree { min-height: 0; overflow: auto; border-right: 1px solid var(--border); background: var(--surface); padding: 4px; display: flex; flex-direction: column; gap: 1px; }
+	.mode { display: flex; flex: none; margin-bottom: 4px; }
+	.mode button { flex: 1; height: 22px; padding: 0 4px; display: flex; justify-content: center; gap: 4px; }
+	.mode button.on { background: var(--sel); color: var(--ink); border-color: var(--border); }
 	.fam { display: flex; align-items: center; min-width: 0; flex: none; }
 	.tw { width: 14px; height: 22px; padding: 0; border: none; background: transparent; color: var(--ink-3); flex: none; }
 	.node { flex: 1; text-align: left; display: flex; justify-content: space-between; border: none; background: transparent; height: 22px; gap: 6px; min-width: 0; }

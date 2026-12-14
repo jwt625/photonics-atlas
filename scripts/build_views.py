@@ -5,6 +5,7 @@
 - components.json: components with their values, the parameter / class registry, layout templates, showcase rows.
 - supply.json: category tree, usage, processes, standards, reliability tests, products, specs.
 - people.json: public persons and public observations only (DevLog-004; DevLog-010 D192); data/_local/ is never read.
+- talks.json: conference talks, their findings and cited works (DevLog-034).
 
 Viewer-facing rules (DevLog-010 D199g-D199z): every cited source is served as a publication record (title, venue,
 year, publication type in plain words, link); no corpus / access / licence / redistribution fields, no pipeline or
@@ -36,6 +37,7 @@ OUT = STATIC / "registry.json"
 OUT_COMPONENTS = STATIC / "components.json"
 OUT_SUPPLY = STATIC / "supply.json"
 OUT_PEOPLE = STATIC / "people.json"
+OUT_TALKS = STATIC / "talks.json"
 
 PUBLIC = "public"
 EO_SITE = "https://outside5sigma.com/eo-modulator-atlas"
@@ -81,7 +83,7 @@ PUB_TYPE = {
 # Keys whose values are always free text (a one-word note such as "D402." is still scrubbed).
 TEXT_KEYS = frozenset({"notes"})
 JOIN_KEYS = frozenset({"source_id", "obs_id", "sources", "lin_sources", "datasheet_source_id"})
-CORPUS_ID = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds):[A-Za-z0-9][A-Za-z0-9_.\-/#]*")
+CORPUS_ID = re.compile(r"\b(?:eo|pk|ofc2026|lit|lin|blog|web|ds|talk):[A-Za-z0-9][A-Za-z0-9_.\-/#]*")
 # Internal references stripped from served text: decision ids, extraction-guide rule numbers, contract versions.
 # A D-token that is a paper label (equation D33, wafer D8812, "D101 photonic wafer", "D206 devices") or an ASTM
 # designation (ASTM D5470) is kept; a string without a space (a model or part code such as D3186) is not scrubbed.
@@ -585,6 +587,132 @@ def build_components(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, A
     return scrubbed
 
 
+# ---------- talks (DevLog-034) ----------
+
+FINDING_KIND = {
+    "failure_mechanism": "Failure mechanism",
+    "stress_test": "Stress test",
+    "end_of_life_criterion": "End-of-life criterion",
+    "qualification_rule": "Qualification rule",
+    "screening": "Screening",
+    "test_method": "Test method",
+    "design_for_test": "Design for test",
+    "design_rule": "Design rule",
+    "field_data": "Field data",
+    "performance_value": "Performance value",
+    "roadmap": "Roadmap",
+    "market_figure": "Market figure",
+    "lesson": "Lesson",
+}
+FINDING_BASIS = {
+    "speaker_data": "Speaker's own data",
+    "speaker_statement": "Speaker's statement",
+    "standard": "Restates a standard",
+    "relayed": "Relayed from a cited source",
+}
+SLIDE_LOC = re.compile(r"^p\.([0-9]+) slide ([0-9]+)$")
+
+
+def build_talks(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, Any]:
+    """talks.json: conference talks (data/talks/talks.csv), their findings and the works they cite. Plain words only:
+    kinds and basis as labels, org ids as names, standards as designations; slide locators become a slide number and
+    a link to the PDF page. Talks routed to the packaging atlas are listed but carry no findings."""
+    from photonics_atlas.schema import load_parameters
+
+    pubs = pubs or Pubs(root)
+    tdir = root / "data" / "talks"
+    def rows(name: str) -> list[dict[str, str]]:
+        p = tdir / name
+        return read_csv(p) if p.exists() else []
+
+    talks = rows("talks.csv")
+    finds = rows("findings.csv")
+    cites = {c["citation_id"]: c for c in rows("citations.csv")}
+    stds = {s["standard_id"]: s["designation"] for s in read_csv(root / "data" / "supply" / "standards.csv")}
+    by_source = {t["source_id"]: t for t in talks}
+    classes = load_parameters()["classes"]
+
+    def slide(loc: str, url: str) -> dict[str, Any]:
+        m = SLIDE_LOC.match(loc)
+        if not m:
+            return {"slide": loc}
+        return {
+            "slide": int(m.group(2)),
+            "page": int(m.group(1)),
+            "page_url": f"{url}#page={m.group(1)}" if url else "",
+        }
+
+    out_talks = [
+        _nonempty(
+            {
+                "id": t["talk_id"],
+                "source_id": t["source_id"],
+                "event": t["event"],
+                "date": t["given_on"],
+                "session": t["session"],
+                "session_title": t["session_title"],
+                "title": t["title"],
+                "summary": t["summary"],
+                "url": t["file_url"],
+                "abstract_url": t["page_url"],
+                "route": t["route"],
+                "notes": t["notes"],
+            }
+        )
+        | {
+            "speakers": split_list(t["speakers"]),
+            "affiliations": split_list(t["affiliations"]),
+            "orgs": [pubs.org_name.get(o, o) for o in split_list(t["org_ids"])],
+            "slides": int(t["slides"]) if t["slides"] else 0,
+        }
+        for t in talks
+    ]
+    out_finds: list[dict[str, Any]] = []
+    for f in finds:
+        t = by_source[f["source_id"]]
+        c = cites.get(f["citation_id"]) if f["citation_id"] else None
+        row: dict[str, Any] = _nonempty(
+            {
+                "id": f["finding_id"],
+                "talk": t["talk_id"],
+                "kind": f["kind"],
+                "level": f["level"],
+                "subject": f["subject"],
+                "statement": f["statement"],
+                "parameter": f["parameter"],
+                "value": f["value"],
+                "value_max": f["value_max"],
+                "unit": f["unit"],
+                "qualifier": f["qualifier"],
+                "condition": f["condition"],
+                "standard": f["standard_printed"],
+                "basis": f["basis"],
+                "cited": f["cited"],
+                "notes": f["notes"],
+            }
+        )
+        row["families"] = split_list(f["families"])
+        row["standards"] = [stds.get(s, s) for s in split_list(f["standard_ids"])]
+        row |= slide(f["locator"], t["file_url"])
+        if c:
+            link = c["url"] or (f"https://doi.org/{c['doi']}" if c["doi"] else "")
+            if c["registry_source_id"]:
+                link = link or pubs.meta(c["registry_source_id"]).get("url", "")
+            row["citation"] = _nonempty({"printed": c["printed"], "title": c["title"], "year": c["year"], "url": link})
+        out_finds.append(row)
+    view: dict[str, Any] = {
+        "generated_on": dt.date.today().isoformat(),
+        "kinds": FINDING_KIND,
+        "basis": FINDING_BASIS,
+        "families": {k: v["label"] for k, v in classes.items()},
+        "talks": out_talks,
+        "findings": out_finds,
+        "sources": pubs.records({t["source_id"] for t in talks}),
+    }
+    scrubbed: dict[str, Any] = pubs.scrub_tree(view)
+    return scrubbed
+
+
 # ---------- registry ----------
 
 ALIAS_TYPE = {
@@ -690,6 +818,7 @@ def main() -> int:
             OUT_COMPONENTS: build_components(pubs=pubs),
             OUT_SUPPLY: build_supply(pubs=pubs),
             OUT_PEOPLE: build_people_view(pubs=pubs),
+            OUT_TALKS: build_talks(pubs=pubs),
         }
         log.info(f"counts {views[OUT]['counts']}; overview {views[OUT]['overview']['components']}")
         if not args.dry_run:

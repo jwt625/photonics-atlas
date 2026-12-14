@@ -1,0 +1,101 @@
+# Schema for conference talk tables (data/talks/*.csv). Loaded with the other schema files by scripts/validate_db.py.
+# v1 2026-12-13 (DevLog-034, decisions D1540-D1546).
+#
+# Rules (binding, in addition to registry rules (a)-(h)):
+#   (t1) A talk is a registry source `talk:<talk_id>` (source_type slides). Facts, numbers and plain-word statements are
+#        published; slide images and verbatim slide text beyond a few words are not (D1540).
+#   (t2) Locators are `p.N slide M`: N = PDF page, M = slide index in PDF order (D1541).
+#   (t3) Every finding has a basis. `relayed` = the slide attributes it to another source (printed in `cited`); such
+#        numbers never become component metrics (D1544). `speaker_data` = the speaker's own measurement, field or test
+#        data; `speaker_statement` = the speaker's own method, rule, criterion or claim without data; `standard` = the
+#        slide restates a named standard (designation in `standard_printed`).
+#   (t4) `standard_ids` only for rows that exist in data/supply/standards.csv; `standard_printed` carries the
+#        designation and clause as printed (D1545).
+#   (t5) Statements are plain words for atlas users: no internal ids, decision ids or batch names.
+version: 1
+
+patterns:
+  talk_id: "^[a-z0-9]+(_[a-z0-9]+)*$"
+  finding_id: "^fd_[a-z0-9]+(_[a-z0-9]+)*-f[0-9]{2,}$"
+  citation_id: "^ref_[a-z0-9]+(_[a-z0-9]+)*-r[0-9]{2,}$"
+  talk_locator: "^p\\.[0-9]+ slide [0-9]+$"
+  talk_locators: "^p\\.[0-9]+ slide [0-9]+(;p\\.[0-9]+ slide [0-9]+)*$"
+
+enums:
+  talk_route: [photonics, packaging, mixed]
+  finding_kind: [failure_mechanism, stress_test, end_of_life_criterion, qualification_rule, screening, test_method, design_for_test, design_rule, field_data, performance_value, roadmap, market_figure, lesson]
+  finding_level: [device, chip, module, link, package, system, industry]
+  finding_basis: [speaker_data, speaker_statement, standard, relayed]
+  component_family: [fiber_chip_coupler, chip_chip_coupler, micro_optics, fiber_interface, free_space_emitter, splitter, crossing, resonator, wdm, polarization, phase_shifter, switch_fabric, photodetector, laser, amplifier, nonreciprocal, waveguide_platform, reflector, frequency_converter, mode_converter, modulator]
+  citation_type: [journal, conference, standard, report, talk, press, website, book, other]
+  citation_route: [lit_queue, packaging_atlas, standard, none]
+  citation_status: [unresolved, resolved, in_registry, not_found]
+
+tables:
+  talks:
+    path: data/talks/talks.csv
+    built: true
+    key: [talk_id]
+    columns:
+      - {name: talk_id, type: str, pattern: talk_id, required: true, desc: "<event><year>_<file stem slug>"}
+      - {name: source_id, type: fk, ref: sources.source_id, required: true}
+      - {name: event, type: str, required: true, desc: "event name as printed, e.g. IEEE REPP 2026"}
+      - {name: given_on, type: pdate, required: true}
+      - {name: session, type: str, required: false, desc: "session number as printed"}
+      - {name: session_title, type: str, required: false}
+      - {name: slot, type: int, required: false, desc: "order in the session (file name prefix)"}
+      - {name: title, type: str, required: true, desc: "as on the abstracts page, else the title slide"}
+      - {name: speakers, type: list, required: false, desc: "as printed"}
+      - {name: affiliations, type: list, required: false, desc: "as printed, one per speaker or one for all"}
+      - {name: org_ids, type: list, fk: organizations.org_id, required: false, desc: "registry orgs of the printed affiliations"}
+      - {name: route, type: enum, enum: talk_route, required: true, desc: "photonics: this atlas; packaging: advanced-packaging-atlas; mixed: both (D1542)"}
+      - {name: slides, type: int, required: false}
+      - {name: summary, type: str, required: false, desc: "one line in plain words, written by the extractor"}
+      - {name: file_url, type: str, pattern: url, required: false}
+      - {name: page_url, type: str, pattern: url, required: false}
+      - {name: notes, type: str, required: false}
+
+  talk_findings:
+    path: data/talks/findings.csv
+    built: true
+    key: [finding_id]
+    columns:
+      - {name: finding_id, type: str, pattern: finding_id, required: true, desc: "fd_<talk_id>-fNN"}
+      - {name: source_id, type: fk, ref: sources.source_id, required: true}
+      - {name: locator, type: str, pattern: talk_locator, required: true}
+      - {name: kind, type: enum, enum: finding_kind, required: true}
+      - {name: level, type: enum, enum: finding_level, required: true}
+      - {name: families, type: list, enum: component_family, required: false, desc: "component families the finding is about (component atlas classes)"}
+      - {name: subject, type: str, required: true, desc: "what it is about, a few plain words"}
+      - {name: statement, type: str, required: true, desc: "plain-word paraphrase, at most about 240 characters"}
+      - {name: parameter, type: str, required: false, desc: "quantity, plain words"}
+      - {name: value, type: float, required: false}
+      - {name: value_max, type: float, required: false}
+      - {name: unit, type: str, required: false}
+      - {name: qualifier, type: enum, enum: qualifier, required: false}
+      - {name: condition, type: str, required: false, desc: "stress or operating condition"}
+      - {name: standard_ids, type: list, fk: standards.standard_id, required: false}
+      - {name: standard_printed, type: str, required: false, desc: "designation and clause as printed, e.g. JESD264 5.2 Table 3"}
+      - {name: basis, type: enum, enum: finding_basis, required: true}
+      - {name: cited, type: str, required: false, desc: "citation as printed on the slide; required when basis is relayed"}
+      - {name: citation_id, type: fk, ref: talk_citations.citation_id, required: false}
+      - {name: notes, type: str, required: false}
+
+  talk_citations:
+    path: data/talks/citations.csv
+    built: true
+    key: [citation_id]
+    columns:
+      - {name: citation_id, type: str, pattern: citation_id, required: true, desc: "ref_<talk_id>-rNN"}
+      - {name: source_id, type: fk, ref: sources.source_id, required: true}
+      - {name: locators, type: list, pattern: talk_locators, required: true, desc: "every slide that cites it"}
+      - {name: printed, type: str, required: true, desc: "citation as printed (short)"}
+      - {name: citation_type, type: enum, enum: citation_type, required: true}
+      - {name: title, type: str, required: false, desc: "only from a confirmed record"}
+      - {name: year, type: int, required: false}
+      - {name: doi, type: str, required: false, desc: "only when confirmed against a record"}
+      - {name: url, type: str, pattern: url, required: false}
+      - {name: registry_source_id, type: fk, ref: sources.source_id, required: false, desc: "the work's own row when it is already in the registry"}
+      - {name: route, type: enum, enum: citation_route, required: true}
+      - {name: status, type: enum, enum: citation_status, required: true}
+      - {name: notes, type: str, required: false}

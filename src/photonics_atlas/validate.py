@@ -53,7 +53,7 @@ NAME_BASIS_ORIGIN: dict[str, set[str]] = {
     "cited_source": {"web"},
     "printed": {"ofc2026", "eo", "pk", "lit"},
 }
-RESTRICTED_CORPORA = {"ofc2026", "pk"}  # D4, D23: facts and locators only
+RESTRICTED_CORPORA = {"ofc2026", "pk", "talk"}  # D4, D23, D1540: facts and locators only
 LOCATOR_MAX = 300  # quote <= 200 chars (D7) plus position text
 
 
@@ -251,7 +251,7 @@ def check_rules(schema: dict[str, Any], checks: Mapping[str, TableCheck], root: 
     # rules(ok_tables, all_tables, report). Each tranche owns its module; this file stays shared.
     import importlib
 
-    for name in ("supply", "people"):
+    for name in ("supply", "people", "talks"):
         try:
             mod = importlib.import_module(f"photonics_atlas.rules_{name}")
         except ModuleNotFoundError as e:
