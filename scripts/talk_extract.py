@@ -41,6 +41,7 @@ LOW_TEXT = 40  # characters: a slide below this is flagged (picture-only slide)
 def talk_id(event: str, stem: str, strip: str = "") -> str:
     if strip and stem.lower().startswith(strip.lower()):
         stem = stem[len(strip) :]
+        stem = re.sub(r"^(\d+)(?=[A-Za-z])", r"\1_", stem)  # REPP18Bhattacharya -> 18_bhattacharya
     return f"{event}_" + re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")
 
 
@@ -54,25 +55,30 @@ def sha256(path: Path) -> str:
 
 def frames(page: Any) -> list[Any]:
     """Slide frame rectangles of a page, top to bottom. 1-up pages (landscape): the page. 2-up portrait handouts: the
-    largest drawn rectangle in each half; a half without one is None (treated as empty by the caller, which warns
-    when that half still holds text, e.g. a deck whose frames are raster images)."""
+    largest drawn rectangle in each half; when none qualifies (slide filled by a picture, or a narrower handout frame),
+    the largest drawn or clip rectangle wider than half the page. A half without either is None (treated as empty by
+    the caller, which warns when that half still holds text)."""
     r = page.rect
     if r.width > r.height:
         return [r]
-    out = []
-    for y0, y1 in ((0, r.height / 2), (r.height / 2, r.height)):
-        half = fitz.Rect(0, y0, r.width, y1)
+
+    def pick(rects: list[Any], y0: float, min_width: float) -> Any:
+        half = fitz.Rect(0, y0, r.width, y0 + r.height / 2)
         cands = [
-            d["rect"]
-            for d in page.get_drawings()
-            if d["rect"].width > 0.6 * r.width
-            and 0.2 * r.height < d["rect"].height < 0.5 * r.height
-            and half.contains(fitz.Point((d["rect"].x0 + d["rect"].x1) / 2, (d["rect"].y0 + d["rect"].y1) / 2))
+            q
+            for q in rects
+            if q.width > min_width * r.width
+            and 0.2 * r.height < q.height < 0.5 * r.height
+            and half.contains(fitz.Point((q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2))
         ]
-        if cands:
-            out.append(max(cands, key=lambda q: q.width * q.height))
-        else:
-            out.append(None)
+        return max(cands, key=lambda q: q.width * q.height, default=None)
+
+    tops = (0, r.height / 2)
+    drawn = [d["rect"] for d in page.get_drawings()]
+    out = [pick(drawn, y0, 0.6) for y0 in tops]
+    if None in out:
+        clips = [d["scissor"] for d in page.get_drawings(extended=True) if d["type"] == "clip"]
+        out = [pick(drawn + clips, y0, 0.5) if f is None else f for f, y0 in zip(out, tops, strict=True)]
     return out
 
 

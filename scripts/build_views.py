@@ -621,6 +621,7 @@ def build_talks(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, Any]:
 
     pubs = pubs or Pubs(root)
     tdir = root / "data" / "talks"
+
     def rows(name: str) -> list[dict[str, str]]:
         p = tdir / name
         return read_csv(p) if p.exists() else []
@@ -636,11 +637,9 @@ def build_talks(root: Path = ROOT, pubs: Pubs | None = None) -> dict[str, Any]:
         m = SLIDE_LOC.match(loc)
         if not m:
             return {"slide": loc}
-        return {
-            "slide": int(m.group(2)),
-            "page": int(m.group(1)),
-            "page_url": f"{url}#page={m.group(1)}" if url else "",
-        }
+        # the anchor works on a PDF only; a deck known by its web page links that page
+        anchor = f"#page={m.group(1)}" if url.lower().endswith(".pdf") else ""
+        return {"slide": int(m.group(2)), "page": int(m.group(1)), "page_url": url + anchor}
 
     out_talks = [
         _nonempty(

@@ -64,7 +64,9 @@
 		design_rule: 'warn',
 		lesson: 'muted'
 	};
-	const talkTip = (t: Talk) => [t.title, speakerLine(t), [t.event, t.date].join(', '), t.session_title && `Session ${t.session}: ${t.session_title}`, t.summary].filter(Boolean).join('\n');
+	// a talk dated only by the event year does not repeat it
+	const eventLine = (t: Talk) => (t.date && !t.event.endsWith(t.date) ? `${t.event}, ${t.date}` : t.event);
+	const talkTip = (t: Talk) => [t.title, speakerLine(t), eventLine(t), t.session_title && (t.session ? `Session ${t.session}: ${t.session_title}` : t.session_title), t.summary].filter(Boolean).join('\n');
 
 	const columns: Col<Finding>[] = [
 		{ key: 'kind', label: 'Kind', kind: 'enum', w: 130, tip: 'What the finding is: mechanism, test, criterion, rule, data, ...', get: (f) => f.kind, enumLabel: (v) => view.kinds[v] ?? v, cell: kindCell },
@@ -168,9 +170,9 @@
 			<p class="tt">{#if selTalk.url}<a href={selTalk.url} target="_blank" rel="noopener" data-tip="Slides (PDF) on the event site">{selTalk.title}</a>{:else}{selTalk.title}{/if}</p>
 			<dl>
 				<dt>speaker</dt><dd>{speakerLine(selTalk)}</dd>
-				<dt>event</dt><dd>{selTalk.event}, {selTalk.date}{#if selTalk.abstract_url}, <a href={selTalk.abstract_url} target="_blank" rel="noopener" data-tip="Abstracts page of the event">abstract</a>{/if}</dd>
-				{#if selTalk.session_title}<dt>session</dt><dd>{selTalk.session}. {selTalk.session_title}</dd>{/if}
-				<dt>slide</dt><dd>{#if sel.page_url}<a href={sel.page_url} target="_blank" rel="noopener" data-tip={sel.page !== sel.slide ? 'Opens the PDF at this page (two slides per page)' : 'Opens the PDF at this page'}>slide {sel.slide}, PDF page {sel.page}</a>{:else}{sel.slide}{/if}</dd>
+				<dt>event</dt><dd>{eventLine(selTalk)}{#if selTalk.abstract_url}, <a href={selTalk.abstract_url} target="_blank" rel="noopener" data-tip="Abstracts page of the event">abstract</a>{/if}</dd>
+				{#if selTalk.session_title}<dt>session</dt><dd>{selTalk.session ? `${selTalk.session}. ` : ''}{selTalk.session_title}</dd>{/if}
+				<dt>slide</dt><dd>{#if sel.page_url}<a href={sel.page_url} target="_blank" rel="noopener" data-tip={!sel.page_url.includes('#page=') ? 'Opens the web page of the talk (no direct PDF address)' : sel.page !== sel.slide ? 'Opens the PDF at this page (two slides per page)' : 'Opens the PDF at this page'}>slide {sel.slide}, PDF page {sel.page}</a>{:else}{sel.slide}{/if}</dd>
 			</dl>
 			{#if selTalk.summary}<p class="muted">{selTalk.summary}</p>{/if}
 			{#if talkCount > 1}<button class="more" onclick={() => onlyTalk(selTalk)} data-tip="Filter the table to this talk">All {talkCount} findings of this talk</button>{/if}

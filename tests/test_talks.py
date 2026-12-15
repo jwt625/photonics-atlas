@@ -7,20 +7,45 @@ import importlib.util
 import json
 import re
 from types import ModuleType
+from typing import Any
+
+import pymupdf
 
 from photonics_atlas.csvio import read_csv
 from photonics_atlas.paths import ROOT
 from photonics_atlas.rules_talks import _families_in_sync
 
+fitz: Any = pymupdf
 TALKS = ROOT / "data" / "talks"
 
 
-def _views() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("build_views", ROOT / "scripts" / "build_views.py")
+def _script(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _views() -> ModuleType:
+    return _script("build_views")
+
+
+def test_handout_frames() -> None:
+    # page 1: a wide drawn frame, then a half with only a page number; page 2: a narrow drawn frame (59 % of the page
+    # width), then a slide without a drawn frame that only its clip rectangle bounds
+    doc = fitz.open()
+    doc.new_page(width=612, height=792)
+    doc.new_page(width=612, height=792)
+    one, two = doc[0], doc[1]
+    one.draw_rect((72, 90, 540, 353))
+    one.insert_text((560, 760), "1")
+    two.draw_rect((126, 89, 486, 359))
+    two.insert_text((200, 600), "x")
+    doc.update_stream(two.get_contents()[-1], b"q 72 100 468 263 re W n 0 0 1 rg 200 200 90 90 re f Q")
+    frames = _script("talk_extract").frames
+    assert [f and tuple(round(v) for v in f) for f in frames(one)] == [(72, 90, 540, 353), None]
+    assert [tuple(round(v) for v in f) for f in frames(two)] == [(126, 89, 486, 359), (72, 429, 540, 692)]
 
 
 def test_families_match_component_classes() -> None:
@@ -50,7 +75,10 @@ def test_view_slide_links() -> None:
     slides = {t["id"]: t["slides"] for t in v["talks"]}
     for f in v["findings"]:
         assert isinstance(f["slide"], int) and 1 <= f["slide"] <= slides[f["talk"]], f["id"]
-        assert f["page_url"].endswith(f"#page={f['page']}"), f["id"]
+        # a PDF address carries the page anchor; a deck known only by its web page links that page as it is
+        url, _, anchor = f["page_url"].partition("#")
+        assert anchor == (f"page={f['page']}" if url.lower().endswith(".pdf") else ""), f["id"]
+        assert url, f["id"]
 
 
 class _Rep:

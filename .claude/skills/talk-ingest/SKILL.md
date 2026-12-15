@@ -237,3 +237,20 @@ slide with a number, criterion, test condition or mechanism table). Write `DevLo
   DR 4.14); the validator rejects `std_jedec_dr_4_14`.
 - Packaging atlas (since 2026-12-14): `validate_talks.py`, `talk_merge_staging.py`, `build_talks_view.py`; never run its
   `build_views.py` while its paper tables carry uncommitted work; commit only the talk files by name.
+
+## Pitfalls (REPP 2024, 2026-12-15, DevLog-038)
+
+- File names without a separator (`REPP18Bhattacharya.pdf`): `--strip-prefix REPP`; `talk_extract.py` splits the number from the name.
+- A deck known only by a web page (tutorials): the talks row and the finding links use the page address without a `#page=` anchor; never
+  invent a file address. A year-only `given_on` is valid when no date is printed.
+- Simulated thermal cycles are `test_method`; `stress_test` is for tests that were run or specified; measured results of such a test are
+  `performance_value` (D1606, D1607).
+- Product or software talks: download, contributor and integration counts, logo walls, speed claims against a competitor and feature
+  lists are not findings (D1605); a handful of rows is a fine result.
+- A slide its author marks as restricted gives no row, in the staging files too, even when the file is public; tell the owner.
+- `speaker_data` needs "measured", "fabricated" or an own test on that slide; a heading on another slide does not carry over (D1608).
+- A reference number inside a table copied from another paper ("[3]") belongs to that paper's list: no citation link (D1611). An author-year
+  label can be identified through the reference list of the speaker's own cited paper (one Crossref request).
+- Two printed conditions or two packages are two rows, never a `value` to `value_max` range.
+- A legend box can hide the end of a curve: check the embedded picture before reading "the curve stops".
+- A tutorial of hundreds of slides: one extractor with a fixed slide range found by text search; packaging parts as a slide-range list.
