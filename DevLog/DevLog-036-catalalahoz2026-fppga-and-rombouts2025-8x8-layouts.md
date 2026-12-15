@@ -117,6 +117,6 @@ catalalahoz2026 (15/24), rombouts2025 (14), doerr2015 (10), rizzo2023 transmitte
 - 2026-12-15 02:16: rombouts2025 scorecard audited and corrected (D1588), overall 3.9; `scorecard check` 13 valid, `publish verify` still OK. gdsjam PR 101
   merged, release web-v0.3.21 published. Atlas: 13 chips valid, harness tests 72 passed, app tests 728 passed, build ok, both chips load in the
   local build with 0 console errors; committed for deploy.
-- 2026-12-15 02:26: live. gdsjam.com v0.3.21: 132 files compared with the deploy artifact, all equal (index.html carried an added Cloudflare script in one
-  fetch, equal in the next); both examples load, 0 console errors. Atlas: 295 of 308 files equal, the 13 HTML pages +1481 bytes each
+- 2026-12-15 02:26: live. gdsjam.com v0.3.21: 132 files compared with the deploy artifact, all equal on the last fetch (index.html was 367 bytes
+  longer in the first one, 5 min after the deploy; added content not captured); both examples load, 0 console errors. Atlas: 295 of 308 files equal, the 13 HTML pages +1481 bytes each
   (Cloudflare script), none empty; both chips load in the Chips tab (924 / 1060 and 2051 / 2095), 0 console errors. Branch and worktree removed.
