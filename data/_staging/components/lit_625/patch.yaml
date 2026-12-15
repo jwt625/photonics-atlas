@@ -1,0 +1,58 @@
+# Audit patch lit_625 (fresh-context audit 2026-12-14, DevLog/audits/2026-12-14-lit_625-audit.md).
+# lee2022a: 2 metrics ok / 1 imprecise (note); 1 component ok; 1 miss added (glass thickness above the ring).
+# wang2010: 22 metrics ok / 1 imprecise (note) / 1 wrong (parameter); 3 components imprecise (platform).
+# Batch: 27 metrics: 24 ok / 2 imprecise / 1 wrong; 4 components: 1 ok / 3 imprecise / 0 wrong; 1 miss added.
+# After the patch: 4 components, 28 metrics.
+components:
+  cmp_lit_wang2010_tm_polarizer_lp10_box1p5:
+    platform: soi_strip
+    why: 'p.3 Fig. 1(b),(c): full-height rectangular Si core directly on the oxide, no slab'
+  cmp_lit_wang2010_tm_polarizer_lp12_box1p5:
+    platform: soi_strip
+    why: 'p.3 Fig. 1(b),(c): full-height rectangular Si core directly on the oxide, no slab'
+  cmp_lit_wang2010_tm_polarizer_lp20_box2:
+    platform: soi_strip
+    notes: Simulation only, not fabricated. Length of highest TE loss for a 2 um buried oxide in the approximate 2-D model (p.7);
+      not checked with the 3-D simulation, which for the 1.5 um oxide moved the peak to a shorter length. The paper gives neither
+      an extinction ratio nor a TM loss of the whole device for this oxide thickness, so only the TE suppression is listed.
+    why: 'platform: p.3 Fig. 1(b),(c), full-height rectangular Si core directly on the oxide, no slab; notes: p.7 and Fig.
+      7 give the TM loss of the device for the 1.5 um oxide only'
+metrics:
+  cmp_lit_wang2010_tm_polarizer_lp10_box1p5-m2:
+    notes: Printed '~7 x 10^-4 dB' (page image; the exponent is lost in the text layer). Read it as negligible loss, not as
+      an accurate value. The authors put their numerical error for the TM mode at ~0.2 dB (p.7), the Fig. 7 marker at 10 um
+      sits at about 0.4 dB (reading +/-0.2 dB), and the Fig. 4 leakage coefficient for a 1.5 um oxide (about 0.012 per 10 um)
+      alone corresponds to about 0.05 dB. Wavelength not printed with the value, the refractive indices of the model are given
+      at 1550 nm (p.4).
+    why: 'p.5 Fig. 4, p.7, p.8 Fig. 7 re-read: the printed value disagrees with two figures of the paper, not only with Fig.
+      7; printed value kept, conflict noted in full'
+  cmp_lit_wang2010_tm_polarizer_lp20_box2-m1:
+    parameter: extinction_db
+    polarization: te
+    condition: TE insertion loss of the polarizer (suppression of the blocked mode, not a TE / TM ratio); approximate 2-D effective-index
+      model, wide-angle beam propagation
+    notes: 'Read off the simulated TE curve (reading +/-0.5 dB). A narrow peak: about 31 dB at 19 um and 24 dB at 21 um. No
+      TM loss or extinction ratio is given for the 2 um oxide. Wavelength not printed with the value: the refractive indices
+      of the model are given at 1550 nm (p.4).'
+    why: 'p.7 Fig. 6 plots the TE insertion loss only; the negligible TM loss ''regardless of the length'' (p.7, Fig. 7) is
+      stated for the 1.5 um oxide, so an extinction ratio for the 2 um oxide is not supported by the paper'
+  cmp_lit_lee2022a_ring_heater_thermal-m1:
+    notes: Printed 'near 10 us' for the ring temperature. Fig. 8 does not support it as a 63 % time of the ring. The ring reaches
+      about 4.7 K of its final 11.3 K at 10 us and 63 % only at roughly 45 us (figure reading); the heater itself reaches
+      63 % at about 8 us. The ring response about 5 dB down at 10 kHz (p.6) also points to a slower response than 10 us. The
+      rise is spread over several decades in time, not a single exponential.
+    why: 'p.5 Fig. 8 re-read on the embedded image (170 px per decade): ring 63 % at about 45 us, heater 63 % at about 8 us;
+      p.6 Sec. IV.C gives about -5 dB at 10 kHz; printed value kept, conflict noted in full'
+add_metrics:
+- metric_id: cmp_lit_lee2022a_ring_heater_thermal-m4
+  component_id: cmp_lit_lee2022a_ring_heater_thermal
+  parameter: cladding_thickness_um
+  value: '10'
+  unit: um
+  qualifier: approx
+  condition: back-end glass between the ring and the active area of the electronic chip above it; the heater sits inside this
+    glass
+  basis: design_target
+  locator: p.5 Sec. IV.C
+  why: 'miss: p.5 Sec. IV.C states about 10 um of glass above the rings, a dimension of the simulated cross-section like the
+    heater gap and the buried oxide already listed'

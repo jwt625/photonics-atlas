@@ -1,0 +1,68 @@
+# Audit patch lit_619 (fresh-context audit, DevLog/audits/2026-12-14-lit_619-audit.md).
+# wong2010: no rows (agree).
+# liu2009a: 75 metrics: 73 ok / 2 imprecise (crosstalk bound on the wrong row, bend-loss conflict note); 11 components: 9 ok / 2 imprecise (notes).
+# sanchez2015: 18 metrics ok; 2 components: 1 ok / 1 imprecise (note wording).
+# Batch: 93 metrics: 91 ok / 2 imprecise / 0 wrong; 13 components: 10 ok / 3 imprecise / 0 wrong; 0 misses.
+# After the patch: 13 components, 93 metrics.
+components:
+  cmp_lit_liu2009a_mems_switch_2x2:
+    notes: 'A bistable silicon actuator (50 um device layer of an SOI wafer, 2 um oxide, DRIE) carries a bonded polymer
+      film with two sets of movable waveguides between fixed input and output waveguides; a 20 um translation selects the
+      cross or the bar state (p.2, p.6). The insertion loss of the assembled switch was not measured: the paper adds up
+      losses measured on separate waveguide samples. The crosstalk of the assembled switch was not measured either: the
+      bound of 37 dB holds for the movable waveguides tested alone and is given there (p.9). Further printed values: switching
+      voltage above 36 V measured, 25 V design (p.3, p.5); simulated latching force 45 uN and maximum actuation force 56
+      uN (p.3). The state is kept without voltage (p.5-6); no retention time is given. Fab: ''we fabricated the device by
+      patterning polymer for the waveguides and by micromachining a SOI wafer'' (p.9 Conclusion); both authors were at Nanyang
+      Technological University during the work, one had moved to FEMTO-ST by publication (p.1 footnote, p.10). No facility
+      acknowledged.'
+    why: 'p.9 Sec. IV-B: the crosstalk was measured on the movable waveguides alone, so the bound moves to that row and
+      the switch note says so; plain wording instead of "no matching parameter"'
+  cmp_lit_liu2009a_movable_waveguides:
+    notes: 'The four paths of the movable stage (p.8 Fig. 13) coupled to a single-mode fiber without the fixed waveguides;
+      same waveguides as in the 2x2 switch row. Average of several chips, count not printed. A 0.49 cm straight waveguide
+      in the same test has 1.96 dB (p.8). The crosstalk bound was measured in the same test, without the fixed waveguides
+      (p.9 Sec. IV-B). Fab: ''we fabricated the device by patterning polymer for the waveguides and by micromachining a
+      SOI wafer'' (p.9 Conclusion); both authors were at Nanyang Technological University during the work, one had moved
+      to FEMTO-ST by publication (p.1 footnote, p.10). No facility acknowledged.'
+    why: 'p.9 Sec. IV-B: the crosstalk bound now sits on this row'
+  cmp_lit_sanchez2015_amzi_to_switch:
+    notes: 'Single switch element: MMI splitter and combiner, Ti heaters with central feed (p.3, p.7). Choosing the operating
+      wavelength at lambda_max + gamma x FSR / 2 lowers the switching power by about 2 x gamma (p.4). Measured reductions
+      against gamma = 0, at equal bit error rate: about 50 % (gamma 0.24, 10 Gb/s), about 40 % (0.2, 20 Gb/s) and about
+      32 % (0.16, 30 Gb/s) (p.7, p.8 Fig. 7(b)-(d)). Error-free switching shown at 10-30 Gb/s NRZ. Further design values:
+      free spectral range 100 GHz and arm length difference 830 um (p.5). Insertion loss, crosstalk and switching time were
+      not measured. Fab empty: the paper says only ''the device was fabricated'' and names no org; all authors are at the
+      Nanophotonics Technology Center, Universitat Politecnica de Valencia. No facility acknowledged.'
+    why: 'plain wording for atlas readers: "no switch parameter" names the bookkeeping (p.5 Sec. 2 values unchanged)'
+metrics:
+  cmp_lit_liu2009a_bends-m1:
+    notes: 'printed ''about 0.25 dB/rad''; 0.25 x pi/2 = 0.39 dB per 90 deg. Higher than the figure: the exponential fit
+      in Fig. 12 is below about 0.1 dB/rad at these radii and the measured points at 1700 and 2000 um are negative. The
+      comparison of waveguide 1 with a straight waveguide (0.25 dB more loss over 1.61 rad of bends, p.8) gives about 0.16
+      dB/rad. The paper does not say how the 0.25 dB/rad was averaged.'
+    why: 'p.8 Sec. IV-B.6: a third value of the same quantity in the paper (0.25 dB over 1.61 rad = 0.16 dB/rad) belongs
+      in the conflict note; printed value kept'
+delete_components: []
+delete_metrics:
+- id: cmp_lit_liu2009a_mems_switch_2x2-m3
+  why: 'p.9 Sec. IV-B: measured on the movable waveguides alone, not on the assembled switch; re-added on the movable-waveguide
+    row, where the Table I losses of the same test are'
+add_metrics:
+- metric_id: cmp_lit_liu2009a_movable_waveguides-m9
+  component_id: cmp_lit_liu2009a_movable_waveguides
+  parameter: crosstalk_db
+  value: '37'
+  unit: dB
+  qualifier: gt
+  wavelength_nm: '1550'
+  condition: light coupled from the fiber into one of the four movable waveguides, outputs of the other waveguides read;
+    relative to the output of waveguide 3; 1550 nm fiber-pigtailed laser diode, single-mode input fiber, 20X lens and InGaAs
+    detector at the output
+  method: direct
+  basis: measured
+  locator: p.9 Sec. IV-B
+  notes: printed 'crosstalk < -37 dB'; limited by the 1 mV sensitivity of the detector, so a bound
+  verified_on: '2026-12-15'
+  why: 'moved from the switch row: p.9 Sec. IV-B measures it on the movable waveguides alone, in the test setting of Table
+    I (p.8 Fig. 13)'

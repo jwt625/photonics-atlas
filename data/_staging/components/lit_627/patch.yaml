@@ -1,0 +1,83 @@
+# Audit patch lit_627 (fresh-context audit, DevLog/audits/2026-12-14-lit_627-audit.md).
+# gatkine2019, li2013j: no rows (agree).
+# matsumoto2023: 21 metrics ok; 4 components ok; 6 misses added (SOI stack on the filter, splitter-rotator and edge-coupler rows).
+# xue2022a: 11 metrics ok; 1 component ok.
+# farrington2013: 4 metrics ok; 1 component imprecise (note wording; fab waits for the vendor's org id).
+# Batch: 36 metrics: 36 ok / 0 imprecise / 0 wrong; 6 components: 5 ok / 1 imprecise / 0 wrong; 6 misses added.
+# After the patch: 6 components, 42 metrics.
+components:
+  cmp_lit_farrington2013_wss_1x4:
+    notes: 'Commercial module, customized with an SPI-based trigger interface that Nistica provided (p.2-4); six are used
+      in a 23-host ring network (23 channels, 1531-1563 nm in Fig. 2). Vendor: Nistica (p.2, p.4). Platform not stated. Switching:
+      3 us dead time after the trigger, 2.25 us reconfiguration, then 6-7 us of ringing (p.3, Fig. 4). System times, not module
+      properties: about 9 us including the physical-layer chip (estimate) and 11.55 us mean, 2.36 us standard deviation, at
+      the network card (p.3-4, Fig. 6). Module loss, passband and isolation not stated.'
+    why: 'plain wording for atlas readers: the note described the repo''s own bookkeeping; vendor as printed (p.2 Sec. II;
+      p.4 Sec. V, Acknowledgment)'
+add_metrics:
+- metric_id: cmp_lit_matsumoto2023_amzi_filter-m3
+  component_id: cmp_lit_matsumoto2023_amzi_filter
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: top Si film of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the tunable filter row
+    did not'
+- metric_id: cmp_lit_matsumoto2023_amzi_filter-m4
+  component_id: cmp_lit_matsumoto2023_amzi_filter
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  condition: buried oxide of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the tunable filter row
+    did not'
+- metric_id: cmp_lit_matsumoto2023_psr-m2
+  component_id: cmp_lit_matsumoto2023_psr
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: top Si film of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the polarization splitter-rotators
+    row did not'
+- metric_id: cmp_lit_matsumoto2023_psr-m3
+  component_id: cmp_lit_matsumoto2023_psr
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  condition: buried oxide of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the polarization splitter-rotators
+    row did not'
+- metric_id: cmp_lit_matsumoto2023_edge_coupler-m2
+  component_id: cmp_lit_matsumoto2023_edge_coupler
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: top Si film of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the fiber coupler row
+    did not'
+- metric_id: cmp_lit_matsumoto2023_edge_coupler-m3
+  component_id: cmp_lit_matsumoto2023_edge_coupler
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  condition: buried oxide of the 300 mm SOI wafer
+  basis: design_target
+  locator: p.5 Sec. IV
+  notes: stated for the wafer of the whole chip
+  why: 'miss: p.5 Sec. IV states the SOI stack of the monolithic chip; the selector row carries it, the fiber coupler row
+    did not'

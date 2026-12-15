@@ -52,6 +52,9 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 - IEEE `--max` is capped at 30 per launch (session cap). More rows (a held backlog day): launch twice in one tmux
   session, `--paper-ids <first 30>` then, after `sleep 900`, `--paper-ids <rest>`; the saved cookies carry the
   sign-in to the second launch (day 218: 27 + 30, no sign-in).
+- The saved IEEE cookies may not survive the pause between two launches (day 231: 30 rows fine, session expired during
+  the 900 s pause, owner had to sign in again at 23:21). Tell the owner before the day starts that a second launch may
+  need a sign-in.
 - Reading the IEEE log for sign-ins: `restored N saved cookies` followed by a failed `access` probe and then
   `access after sign-in wait ... ok True` means the owner signed in during the wait; never report it as "cookies
   reused, no sign-in" (owner 2026-12-11, day 228: "i signed in ieee right after you loaded the page"). Only an `access`
@@ -65,6 +68,9 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
 ## 3. Ingestion (one wave, after caching)
 
 1. Extract and check:
+   First `df -h .`: the page renders take about 10-15 MB per paper and need several GB free (day 231: the disk ran full,
+   36 of 66 papers failed; rerun with `--paper-ids ... --force`). Older papers may have no `figures/*.png`
+   (offloaded, DevLog-037): rebuild one from its local PDF when needed.
    `uv run python scripts/lit_extract.py --pending > logs/lit_extract_dN_$TS.log 2>&1` (FLAGS lines name
    `garbled_text_layer`, `institutional_stamp`); `uv run python $SK/scripts/title_check.py N` (page-1 title coverage;
    below 0.9 or a correction / erratum: open page 1 and decide; a preprint of the listed work is kept with a note in

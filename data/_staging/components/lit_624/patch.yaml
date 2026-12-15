@@ -1,0 +1,67 @@
+# Audit patch lit_624 (fresh-context audit 2026-12-14, DevLog/audits/2026-12-14-lit_624-audit.md).
+# chang2019b: 20 metrics: 19 ok / 1 imprecise (doublet separation in the condition); 3 components: 2 ok / 1 imprecise (note wording).
+# nisar2016: 20 metrics: 19 ok / 1 imprecise (source conflict note); 2 components ok.
+# xu2021g: 48 metrics: 47 ok / 1 imprecise (what the 45 dB bound refers to); 4 components: 2 ok / 2 imprecise (note wording);
+#   20 attributes ok.
+# song2022a: 40 metrics: 38 ok / 2 imprecise (inferred band, qualifier); 3 components: 2 ok / 1 imprecise (note wording).
+# Batch: 128 metrics: 123 ok / 5 imprecise / 0 wrong; 12 components: 8 ok / 4 imprecise / 0 wrong; 0 misses added.
+# After the patch: 12 components, 128 metrics, 20 attributes.
+components:
+  cmp_lit_chang2019b_ring_low_roughness_design:
+    notes: 'Values from the arXiv version v2 (2021-04-23) of the Optica 2019 paper. Design for maximum cooperativity (projected
+      about 536) if the film and edge roughness are reduced to published values of other groups. Not entered: the TE alternative
+      with Q about 8e6 (geometry not stated), the design for present roughness (0.8 x 0.36 um, R about 10 um: only a cooperativity
+      of about 46), and the absolute mode volume of about 523 um3 (no matching atlas parameter).'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.2 Sec. II)'
+  cmp_lit_xu2021g_comb:
+    notes: 'Fab: first-person fabrication (p.2 ''We fabricated the present device''); all authors at Sun Yat-sen University.
+      LNOI wafer from NANOLN (supplier). Pumped by an external 13 dBm CW laser. The two modulators and the grating couplers
+      have their own rows. Flat spectral bandwidth printed as up to 403 GHz (13 lines x 31 GHz), in frequency only; the
+      outer flat-top lines are 12 spacings (372 GHz, about 3.0 nm) apart, so it is not entered as a span in nm. Phase-modulation
+      index 8.4 at about 1.8 W RF: no matching atlas parameter. The line-spacing range of 30 to more than 60 GHz is a capability
+      inferred from the modulator bandwidth; only 31 GHz was shown. Calculated scaling with more phase modulators (Fig.
+      6) not entered. About 3 dB fiber-to-fiber with edge couplers is a projection from a cited coupler.'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason; says why 403 GHz is not
+      converted to a span: it counts 13 spacings, the outer lines are 12 apart (p.2 Sec. I, p.4 Fig. 5(b))'
+  cmp_lit_xu2021g_mod_pm:
+    notes: 'Fab: first-person fabrication (p.2 ''We fabricated the present device''); all authors at Sun Yat-sen University.
+      LNOI wafer from NANOLN (supplier). Second stage of the comb generator, one waveguide in one electrode gap. The electro-optic
+      bandwidth was measured on the MZM only. Drive in the comb experiment: about 1.8 W RF at 31 GHz, phase-modulation index
+      8.4 (no matching atlas parameter).'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.4 Sec. III.B)'
+  cmp_lit_song2022a_mzs_2x2:
+    notes: 'Fab empty: the paper states a standard 180-nm silicon photonics foundry process but does not name the foundry.
+      TiN heaters on both arms; arms separated by more than 24 um; 10 um long tapers between the 1.1 um S-bends and the
+      2 um phase shifters. Random phase imbalance (no matching atlas parameter): 0.03 pi for the representative switch (bar-port
+      minimum at about 0.82 mW), below 0.06 pi for 61 of 74 switches on one wafer; calculated 0.011 pi per nm of arm width
+      difference against about 0.2 pi per nm for 450 nm wide arms. The MMI coupler and S-bend have their own rows.'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not the reason (p.5 Sec. III)'
+metrics:
+  cmp_lit_chang2019b_racetrack_membrane-m3:
+    condition: coherent backscattering rate beta/2pi between the clockwise and counter-clockwise modes, coupled-mode fit;
+      the two mixed modes lie at +beta and -beta, so the doublet is 1.31 GHz wide
+    notes: Stored as the printed coupling rate, not as the doublet separation (2 x 0.655 GHz, p.10). Wavelength converted
+      from the fitted resonance frequency 334.792 THz.
+    why: backscattering doublets store the printed rate with the doublet separation in the condition (merged aoki2006 row);
+      separation checked on the two peaks of Fig. 2(e), p.3, and the +/- beta shifts on p.10
+  cmp_lit_nisar2016_gc_ln_design-m4:
+    notes: 'Simulation wavelength not stated. Etch depth of the maximum: 240 nm in the text, about 290 nm in Fig. 3. 54
+      % is 2.7 dB, while the spectrum of the final design peaks at 4.58 dB (35 %) at 1530 nm (Fig. 4), although Fig. 3 still
+      reads about 52 % at its 279 nm etch depth; the paper does not explain the difference.'
+    why: 'second conflict in the source, not noted: Fig. 3 (p.4) against Fig. 4 (p.5) for the same design'
+  cmp_lit_xu2021g_comb-m6:
+    notes: Printed as a power contrast, not called OSNR; stated once for the spectra at 1540, 1550 and 1560 nm. In Fig.
+      5 the flat-top lines lie near -13 dBm and the background beside the comb near -59 dBm, the bottom of the plot, so
+      this is a lower bound; between neighbouring lines the trace falls only to about -50 dBm.
+    why: 'says what the bound refers to: background beside the comb, not the minima between lines (p.4 Fig. 5(b)-(d); p.5
+      Sec. III.B)'
+  cmp_lit_song2022a_mzs_2x2-m5:
+    band: c_band
+    wavelength_inferred: 'true'
+    notes: The other 13 switches do not reach this level. Wavelength not stated with the value; the switch is designed and
+      characterized for the C band.
+    why: a value with no stated wavelength carries the stated operating band, marked inferred (p.1 Abstract, p.5 Sec. III)
+  cmp_lit_song2022a_sbend_r30-m1:
+    qualifier: approx
+    why: one printed number for the whole band while the R 30 um curve runs over about 0.025-0.029 dB (p.3 Fig. 4(b)); "as
+      low as" is not a best value here, it sits at the top of that curve

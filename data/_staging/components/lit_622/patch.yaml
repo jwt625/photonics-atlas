@@ -1,0 +1,41 @@
+# Audit patch lit_622 (fresh-context audit 2026-12-14, DevLog/audits/2026-12-14-lit_622-audit.md).
+# hu2020a: 6 metrics ok; 2 components ok.
+# dong2013: 39 metrics ok; 4 components ok.
+# gonzalezandrade2019b: 36 metrics ok / 3 imprecise (fabricated-chip layers on a simulated design row); 6 components: 5 ok / 1 imprecise; 1 miss added.
+# Batch: 84 metrics: 81 ok / 3 imprecise / 0 wrong; 12 components: 11 ok / 1 imprecise / 0 wrong; 1 miss added, 2 metrics deleted.
+# After the patch: 12 components, 83 metrics.
+components:
+  cmp_lit_gonzalezandrade2019b_swg_ps_p84_design:
+    cladding: SiO2
+    why: 'p.3 Sec. 3: the simulated design has a SiO2 upper cladding, no thickness; 2.2 um CVD oxide belongs to the fabricated
+      chip (p.4 Sec. 4)'
+metrics:
+  cmp_lit_gonzalezandrade2019b_swg_ps_p84_design-m5:
+    locator: p.3 Sec. 3
+    why: the simulated platform (220 nm Si) is stated at p.3 Sec. 3; p.4 is the fabricated chip
+delete_metrics:
+- id: cmp_lit_gonzalezandrade2019b_swg_ps_p84_design-m6
+  why: p.4 Sec. 4 gives this layer for the fabricated chip; the simulated 84-period design (p.3 Sec. 3) only states a SiO2
+    upper cladding and buried oxide, no thickness. The asymmetric design row already omits it
+- id: cmp_lit_gonzalezandrade2019b_swg_ps_p84_design-m7
+  why: p.4 Sec. 4 gives this layer for the fabricated chip; the simulated 84-period design (p.3 Sec. 3) only states a SiO2
+    upper cladding and buried oxide, no thickness. The asymmetric design row already omits it
+add_metrics:
+- metric_id: cmp_lit_gonzalezandrade2019b_swg_ps_p86-m8
+  component_id: cmp_lit_gonzalezandrade2019b_swg_ps_p86
+  parameter: phase_shift_pi
+  value: '0.5'
+  value_max: '0.518'
+  unit: pi
+  statistic: range
+  wavelength_nm: '1350'
+  wavelength_max_nm: '1750'
+  polarization: te
+  condition: passive differential phase between the two arms, nominal 90 deg, 86 periods, over the simulated band
+  basis: simulated
+  locator: p.3 Fig. 3(b)
+  notes: 'Read off the 86-period curve: phase error 0 deg near 1.45-1.5 um, 1.6 deg at 1.35 um and 3.2 deg at 1.75 um (about
+    +/- 0.2 deg); (90 + error) / 180. The dotted simulation curve in Fig. 6(c) (about -2.7 to -1.2 deg over the measured band)
+    does not match this curve; the paper does not say which length it is for.'
+  why: 'miss: the fabricated 86-period row had no value for its function; p.3 Fig. 3(b) plots the simulated phase error of
+    exactly this length'

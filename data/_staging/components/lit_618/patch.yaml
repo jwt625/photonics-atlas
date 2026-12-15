@@ -1,0 +1,84 @@
+# Audit patch lit_618 (fresh-context audit, DevLog/audits/2026-12-14-lit_618-audit.md).
+# srinivasan2015: 39 metrics: 36 ok / 3 imprecise; 4 components: 1 ok / 3 imprecise (note wording); 1 miss added.
+# lu2020b: 36 metrics: 35 ok / 1 imprecise (note); 4 components: 3 ok / 1 imprecise (note).
+# buscaino2020, mi2009: no rows (agree).
+# Batch: 75 metrics: 71 ok / 4 imprecise / 0 wrong; 8 components: 4 ok / 4 imprecise / 0 wrong; 1 miss added.
+# After the patch: 8 components, 76 metrics.
+components:
+  cmp_lit_srinivasan2015_crr_mirror_laser:
+    notes: 'Cavity: one coupled ring pair on each side of the SOA, no drop-port bus, two output ports; three thermal tuners
+      (one per mirror, one for the longitudinal modes). The two mirrors and the gain section have their own rows. Wavelength
+      did not follow the heater powers predictably (p.5-6; non-uniform heating and too few tuners, p.8-9). Mode hops every
+      25-30 mA; static current tuning -330 MHz/mA from heating (p.7) is given here only. Effective cavity length about three
+      times longer at resonance is a simulation (Fig. 8, p.7). Fab empty: fabrication is described in the passive voice
+      and no fabricating organization is named (all authors at UC Santa Barbara; the closest wording is ''we rely on the
+      DUV lithography system'', p.4).'
+    why: 'plain wording for atlas readers: ''has no parameter'' is bookkeeping (static tuning -330 MHz/mA, p.7 Sec. 4)'
+  cmp_lit_srinivasan2015_crr_mirror_471um:
+    notes: 'Intracavity mirror of the tunable laser of this paper; the other mirror uses 513 um rings. Reflects without
+      a drop port: light couples through coupler 1 into the first ring, coupler 2 between the rings and coupler 3 back to
+      the bus. Simulated suppression of the interstitial peaks > 12 dB for the chosen couplers (p.4) is given here only.
+      SEM of a coupler of these mirrors (which mirror not stated) labels 402 nm waveguides and a 384 nm gap (Fig. 2(a),
+      p.4). The 5 dB/cm waveguide loss is a simulation input (p.4). Heater resistance 1 kohm/mm (p.3). Fab empty: fabrication
+      is described in the passive voice and no fabricating organization is named (all authors at UC Santa Barbara; the closest
+      wording is ''we rely on the DUV lithography system'', p.4).'
+    why: 'plain wording for atlas readers: ''has no parameter'' is bookkeeping (simulated > 12 dB, p.4 Sec. 2)'
+  cmp_lit_srinivasan2015_crr_mirror_513um:
+    notes: 'Intracavity mirror of the tunable laser of this paper; the other mirror uses 471 um rings. Reflects without
+      a drop port: light couples through coupler 1 into the first ring, coupler 2 between the rings and coupler 3 back to
+      the bus. Simulated suppression of the interstitial peaks > 12 dB for the chosen couplers (p.4) is given here only.
+      SEM of a coupler of these mirrors (which mirror not stated) labels 402 nm waveguides and a 384 nm gap (Fig. 2(a),
+      p.4). The 5 dB/cm waveguide loss is a simulation input (p.4). Heater resistance 1 kohm/mm (p.3). Fab empty: fabrication
+      is described in the passive voice and no fabricating organization is named (all authors at UC Santa Barbara; the closest
+      wording is ''we rely on the DUV lithography system'', p.4).'
+    why: 'plain wording for atlas readers: ''has no parameter'' is bookkeeping (simulated > 12 dB, p.4 Sec. 2)'
+  cmp_lit_lu2020b_opo_rw826:
+    notes: 'Degenerate four-wave mixing in fundamental TE (TE1) modes with normal dispersion at the pump; Q and free spectral
+      range are on the resonator row of the same ring, other ring widths on the family row. About 42 mW in the waveguide,
+      of which about 22 mW is dropped, drives the 256.1 THz span (p.4). Signal and idler spans are 273.7 / 256.1 / 138.4
+      / 39.6 THz at the four operating points. The text does not say whether the ring had already had the dilute HF dip
+      (< 1 nm of Si3N4 removed); Fig. 4(a) (p.5) plots the points of the 138.4 THz span and of the pump power series with
+      the after-dip symbol. Output powers, conversion efficiency and fiber-chip losses are not reported. Dropped power =
+      power in the waveguide x (1 - cavity transmission). Fab empty: ''the devices are fabricated'' without a named place
+      (p.3); the acknowledgment names funding programs only. Values from the arXiv version (v1) of the Optica paper; journal
+      version unread.'
+    why: 'sample state: p.5 Fig. 4(a) legend (dotted circle before, open circle after the dip) against the open circles
+      at 138.4 THz and 256-274 THz span'
+metrics:
+  cmp_lit_srinivasan2015_crr_mirror_471um-m1:
+    basis: derived
+    notes: The paper calculates the power for one FSR from the measured shift of the transmission spectrum with heater power
+      (photocurrent of the reverse-biased SOA while sweeping the input wavelength). Whether a full FSR of tuning was reached
+      is not stated.
+    why: 'p.6 Sec. 3: ''we calculate the required tuning power for one FSR shift'' from the recorded wavelength change:
+      arithmetic on the source''s own measurement is derived'
+  cmp_lit_srinivasan2015_crr_mirror_513um-m1:
+    basis: derived
+    notes: The paper calculates the power for one FSR from the measured shift of the transmission spectrum with heater power
+      (photocurrent of the reverse-biased SOA while sweeping the input wavelength). Whether a full FSR of tuning was reached
+      is not stated.
+    why: 'p.6 Sec. 3: ''we calculate the required tuning power for one FSR shift'' from the recorded wavelength change:
+      arithmetic on the source''s own measurement is derived'
+  cmp_lit_srinivasan2015_crr_mirror_laser-m7:
+    notes: Printed 160 kHz (kHz -> Hz). The paper does not say how the value follows from the beat note, but the Lorentzian
+      fit in Fig. 7 is about 0.31 MHz wide at half maximum (read off the plot, +/- 0.02 MHz), so 160 kHz is half of the
+      beat width, i.e. the laser linewidth. Setup floor about 10 kHz.
+    why: 'p.6 Fig. 7 re-read: fit FWHM about 0.31 MHz = 2 x 160 kHz, which settles the open point of the old note'
+  cmp_lit_lu2020b_opo_rw826-m9:
+    notes: 'Printed ''< 30 mW threshold power'' for octave-spanning oscillation. Agrees with the dropped power in Fig. 5
+      (p.6): the point at about 29 mW dropped has signal and idler near 523.5 and 258.6 THz (more than an octave), while
+      the 256.1 THz span at about 22 mW dropped (about 42 mW in the waveguide) is just below an octave. The widest span,
+      273.7 THz, was taken at about 37 mW dropped. How the on-chip power was calibrated is not described.'
+    why: 'p.6 Fig. 5 re-read: octave span already present at about 29 mW dropped power; the old note gave only the 22 and
+      37 mW points and left the bound looking contradictory'
+add_metrics:
+- metric_id: cmp_lit_srinivasan2015_soa_gain-m2
+  component_id: cmp_lit_srinivasan2015_soa_gain
+  parameter: core_thickness_nm
+  value: 500
+  unit: nm
+  condition: top Si of the SOI
+  basis: design_target
+  locator: p.3 Sec. 2; p.4 Sec. 2
+  notes: Stated for the laser chip; the Fabry-Perot test lasers are on the same die.
+  why: SOI layer thickness was on the laser and mirror rows only (p.3); the test lasers share the die (p.4)

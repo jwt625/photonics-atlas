@@ -1,8 +1,8 @@
 # Manual downloads (DevLog-006 S7)
 
-Generated 2026-12-13 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
+Generated 2026-12-14 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
 
-Total: 1199
+Total: 1202
 
 | # | day | class | save_as | year | venue | title | doi | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -1205,3 +1205,6 @@ Total: 1199
 | 1197 | 230 | polarization | zhou2018.pdf | 2018 | Nanophotonics | All‐in‐one silicon photonic polarization processor | 10.1515/nanoph-2019-0310 | De Gruyter blocks the browser (D147) |
 | 1198 | 230 | resonator | kippenberg2008.pdf | 2008 | Science | Cavity Optomechanics: Back-Action at the Mesoscale | 10.1126/science.1156032 | oa_publisher: blocked on 2026-12-14 |
 | 1199 | 230 | splitter | zhao2024.pdf | 2024 | Nanophotonics | Low sidelobe silicon optical phased array with Chebyshev amplitude distribution | 10.1515/nanoph-2023-0507 | De Gruyter blocks the browser (D147) |
+| 1200 | 231 | modulator | ayata2017.pdf | 2017 | Science | High-speed plasmonic modulator in a single metal layer | 10.1126/science.aan5953 | oa_publisher: not_pdf on 2026-12-15 |
+| 1201 | 231 | switch_fabric | mellette2024.pdf | 2024 | Proc. ACM SIGCOMM | Realizing RotorNet: Toward Practical Microsecond Scale Optical Networking | 10.1145/3651890.3672273 | paywalled, no institutional route |
+| 1202 | 231 | switch_fabric | zeng2026b.pdf | 2026 | European Conference on Optical Communication (ECOC) | Real-Time 100G Burst-Mode Coherent Receiver with Convergence-Free DSP | 10.1364/eceoc.2026.we2_i1 | paywalled, no institutional route |

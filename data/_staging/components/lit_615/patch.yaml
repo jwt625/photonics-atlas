@@ -1,0 +1,72 @@
+# Audit patch lit_615 (fresh-context audit 2026-12-14, DevLog/audits/2026-12-14-lit_615-audit.md).
+# lu2019d: 51 metrics ok / 2 imprecise (notes); 7 components: 5 ok / 2 imprecise (note wording); 2 misses added.
+# shimizu2023a: 7 metrics ok / 1 imprecise (note); 1 component ok.
+# chen2022j: 18 metrics ok; 2 components: 1 ok / 1 imprecise (note wording).
+# stolen1982: no rows (agree).
+# Batch: 79 metrics: 76 ok / 3 imprecise / 0 wrong; 10 components: 7 ok / 3 imprecise / 0 wrong; 2 misses added.
+# After the patch: 10 components, 81 metrics. No value changes.
+components:
+  cmp_lit_lu2019d_ring_design1_rw1160:
+    notes: 'Resonator of the design I OPO row. Simulated zero dispersion near 321.7 THz (932.5 nm), anomalous below and
+      normal above (p.2 Fig. 1(c)). Coupler dimensions are the ''typical values'' of Fig. S2(b). Fab empty: ''We fabricate
+      devices'' (p.3) with authors at NIST Gaithersburg and Boulder, University of Maryland, Carnegie Mellon University
+      and University of Colorado, place of fabrication not stated; the layout software is the only item credited to the
+      NIST Center for Nanoscale Science and Technology (p.13). Cached copy: arXiv v1 with supplement; journal version not
+      read.'
+    why: 'plain wording for atlas readers: "no parameter" names the bookkeeping, not a fact of the device (p.2 Fig. 1(c))'
+  cmp_lit_lu2019d_ring_pulley_gap_series:
+    notes: 'Three adjacent rings of one chip, identical except for the pulley gap (p.13-14). 230 nm: only close-band OPO;
+      220 nm: close-band and widely separated OPO; 210 nm: only the widely separated pair (Fig. S4(b)). Calculated suppression
+      ratio 1.31 / 1.38 / 1.45 for 230 / 220 / 210 nm rests on simulated coupling Q values and an assumed intrinsic Q of
+      2.5 x 10^6 (p.13), so it is quoted here only. Fab empty: ''We fabricate devices'' (p.3) with authors at NIST Gaithersburg
+      and Boulder, University of Maryland, Carnegie Mellon University and University of Colorado, place of fabrication not
+      stated; the layout software is the only item credited to the NIST Center for Nanoscale Science and Technology (p.13).
+      Cached copy: arXiv v1 with supplement; journal version not read.'
+    why: plain wording for atlas readers; the ratio uses simulated coupling Q as well as the assumed intrinsic Q (p.13)
+  cmp_lit_chen2022j_ppln_squeezer_shg_5mm:
+    notes: 'Main use is single-pass generation of squeezed vacuum at 1554.2 nm by parametric down-conversion: measured squeezing
+      0.56 +/- 0.09 dB and anti-squeezing 0.83 +/- 0.09 dB at 82 mW pump and 22 MHz (p.2 Fig. 3), about 3 dB on-chip squeezing
+      inferred for unit detection efficiency, total detection efficiency 19.4 % from the fit and 28 % from the loss budget
+      (p.3), half width at half maximum of the down-conversion spectrum above 7 THz (56 nm) (p.3 Fig. 4(b)). Phase matching
+      moved from about 1574 nm at room temperature to 1554.2 nm at 70 C; room temperature not printed, so no drift rate.
+      Fab empty: the process is described in the passive voice with no organization named; all authors are at the University
+      of Arizona. Cached copy: arXiv v2; journal version not read.'
+    why: 'plain wording for atlas readers: "no parameter for squeezing, so kept here" is bookkeeping (p.2-3)'
+metrics:
+  cmp_lit_lu2019d_ring_design1_rw1160-m5:
+    notes: 'Printed about 1 THz, origin not stated. The paper is not consistent: the Fig. S3 caption (p.12) prints about
+      0.9 THz for the simulated design I geometry, and the simulated pairs with their printed mode numbers (200 at 221 THz,
+      420 at 423 THz, p.4) give a mean spacing of 0.92 THz.'
+    why: 'conflict made explicit: (423 - 221) THz / (420 - 200) = 0.918 THz from the numbers printed on p.4'
+  cmp_lit_lu2019d_ring_design1_rw1160-m6:
+    notes: 'Printed 25,000 nm; nm -> um. Printed conflict: the table of design I (Fig. S2(b), p.11) gives 25,000 nm, the
+      Fig. 1 caption and p.3 give 23 um for the same 1160 x 510 nm cross-section. The table value is entered because the
+      other printed numbers need it: mode number 310 near 322 THz (p.4) would mean an effective index of about 2.0 at a
+      23 um outer radius, as high as the index of the nitride itself, and about 1.84 at 25 um; the mean mode spacing of
+      0.92 THz (p.4) and the about 0.9 THz of the Fig. S3 caption (p.12) also fit 25 um.'
+    why: 'reason for the 25 um choice made checkable: n_eff = 310 x 0.931 um / (2 pi R) = 1.997 at R = 23 um and 1.837 at
+      R = 25 um (p.4 mode numbers)'
+  cmp_lit_shimizu2023a_poldiv_ppln_opa-m8:
+    notes: Printed 'the input power for a 1-dB SNR penalty was 8 dBm with a gain reduction of 0.9 dB'. The single-channel
+      curves of Fig. 6(c) (p.4) reach 1 dB gain reduction at about 8.3 dBm (1548.12 nm) to 9 dBm (1529.16 and 1566.93 nm)
+      input, +/- 0.3 dB.
+    why: distance of the printed point from the 1-dB compression point added (p.4 Fig. 6(c))
+add_metrics:
+- metric_id: cmp_lit_lu2019d_opo_rw1150-m5
+  component_id: cmp_lit_lu2019d_opo_rw1150
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  basis: design_target
+  locator: p.13 Supp. Sec. IV
+  why: 'miss: the fabrication section gives one thermal SiO2 thickness for all devices; both other oscillator rows of the
+    paper carry it, the two ring-width siblings did not'
+- metric_id: cmp_lit_lu2019d_opo_rw1140-m5
+  component_id: cmp_lit_lu2019d_opo_rw1140
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  basis: design_target
+  locator: p.13 Supp. Sec. IV
+  why: 'miss: the fabrication section gives one thermal SiO2 thickness for all devices; both other oscillator rows of the
+    paper carry it, the two ring-width siblings did not'

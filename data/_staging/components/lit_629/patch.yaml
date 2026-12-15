@@ -1,0 +1,40 @@
+# Audit patch lit_629 (fresh-context audit, DevLog/audits/2026-12-14-lit_629-audit.md).
+# shi2019b: 12 metrics: 9 ok / 3 imprecise (conditions, notes); 3 components ok.
+# yang2024d: 4 metrics: 2 ok / 2 imprecise (notes); 1 component ok.
+# jouppi2023, chen2011d, yang2025c: no rows (agree).
+# Batch: 16 metrics: 11 ok / 5 imprecise / 0 wrong; 4 components ok; no misses.
+# After the patch: 4 components, 16 metrics.
+components:
+  cmp_lit_shi2019b_wavelength_selector_pic:
+    notes: "Selects one of several wavelengths from external lasers: an SOA array behind one AWG used as demultiplexer and multiplexer, light reversed at the HR-coated facet, input and output separated by an off-chip circulator (p.2, Fig. 2(a)). 23 SOAs of 300 to 450 um length on the chip, 19 connected to the AWG, 4 for test. Driven by two RF probes terminated with about 50 ohm; over- and undershoot attributed to the impedance mismatch and trace parasitics. Fab: the paper states the PIC was made using a generic foundry and names only Jeppix (p.1); the foundry that processed the wafer is not named. The 3.84 ns end-to-end figure is a system value (guard zone plus header) and is not entered. The same switching-time distributions and worst cases appear again in the authors' later Sirius paper (ACM SIGCOMM 2020); they are listed only here."
+    why: "coordinator, after the lit_628 audit: ballani2020 p.9 Fig. 8(a) repeats this measurement; its row was not entered"
+metrics:
+  cmp_lit_shi2019b_awg_pic-m1:
+    condition: side-mode power at the output of the PIC (AWG passed twice); one input laser fixed, the other swept; which
+      SOA gates were on is not stated
+    why: p.3 Sec. 3 says only that one input laser is fixed and the other swept; 'SOA gates on' is not stated
+  cmp_lit_shi2019b_awg_pic-m2:
+    condition: side-mode power at the output of the PIC (AWG passed twice); one input laser fixed, the other swept; which
+      SOA gates were on is not stated
+    notes: 'C band from the stated use and the plotted channels (about 1550-1560 nm). Printed as non-adjacent crosstalk
+      (NX) of 32 dB. Not a worst case: several non-adjacent side peaks in Fig. 3(c) lie above the 32 dB line, the highest
+      within the free spectral range near 23 dB.'
+    why: 'gate state not stated (p.3 Sec. 3); p.3 Fig. 3(c) top re-read: side peaks at about 8.8 nm (-23 dB) and 8.0 nm
+      (-26 dB) exceed the drawn -32 dB line'
+  cmp_lit_shi2019b_wavelength_selector_discrete-m1:
+    notes: Printed about 300 ps (ps to us). Covers the source switching off and the destination switching on together. Wavelengths
+      are the extremes of the channel pairs in the Fig. 2(g) legend; the paper finds no variation with the wavelength span.
+    why: p.2 Sec. 2 states 'there is no variation of the switching time at different wavelength spans'; the old wording
+      could be read as not reported
+  cmp_lit_yang2024d_soa_switch_2x2-m3:
+    notes: Printed less than 4 ns (ns to us); several plotted points lie on the 4 ns line. Wavelength not stated. The setup
+      section says the rise and fall times of the SOA drive circuit were measured; the results section and the figure caption
+      assign them to the optical switch, and the oscilloscope trace in Fig. 4(a) shows the gated data signal, not a bare
+      drive pulse.
+    why: 'p.3 Fig. 4(a) re-read: inset shows the data envelope switched on and off; rise-time points at 4 ns'
+  cmp_lit_yang2024d_soa_switch_2x2-m4:
+    notes: Printed 5.86 ns after "less than", taken as an upper bound (ns to us); the plotted points lie between about 5.3
+      and 5.8 ns. Wavelength not stated. The setup section says the rise and fall times of the SOA drive circuit were measured;
+      the results section and the figure caption assign them to the optical switch, and the oscilloscope trace in Fig. 4(a)
+      shows the gated data signal, not a bare drive pulse.
+    why: the attribution conflict (p.3 Sec. III-A against Sec. III-B and the Fig. 4 caption) applies to the fall time too
