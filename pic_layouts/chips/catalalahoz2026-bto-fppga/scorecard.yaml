@@ -1,0 +1,33 @@
+# pic_layouts/chips/catalalahoz2026-bto-fppga/scorecard.yaml
+rubric: 1
+date: 2026-12-15
+scores:
+  scale:        {score: 5, note: "No scale bar; stated 350 um shifter and 10 mm die width agree: 3.77 um/px (3.73-3.82, +-1.2 %)"}
+  placement:    {score: 4, note: "Leads within 0.8 px (3 um), cells within 0.83 px of an even grid; a 1-2 px offset in one column fixed"}
+  geometry:     {score: 3, note: "Shifter length and core width stated; electrodes, coupler length measured; coupler width estimated"}
+  optical:      {score: 4, note: "58 cells, 99 links, 34 ports match the paper; strict checks clean; the 34 port couplers withheld"}
+  electrical:   {score: 3, note: "All 116 leads drawn, 25 of them to a pad; the other 91 leave the picture, 90 pads withheld"}
+  completeness: {score: 3, note: "924 of 1060 netlist components drawn (87 %); 136 withheld, all outside the picture"}
+  review:       {score: 3, note: "Three audits passed, the last one after the fixes; not yet reviewed live"}
+basis:
+  - "params.md Scale, config/scale.yaml evidence: no scale bar; phase-shifter length 350 um [paper: p.5] 3.79 [3.72-3.87] (strong, also read directly on Fig. 1(e), 92.6 px); die width 10 mm [paper: p.4] 3.76 [3.72-3.80] (strong, saw margin 0-0.2 mm assumed); pad pitch 3.77 [3.74-3.80] (medium, 127 um fibre pitch assumed); cell length 950 um 3.79 (weak); result 3.77 [3.73-3.82]"
+  - "Scale scored 5: two independent stated lines (shifter length, die width) located at both ends on the picture agree within 1 %; interval +-1.2 % (half the range, rubric clarification of 2026-12-15, D1585), no stated value in conflict; as hu2025a and chen2012a"
+  - "audits/2026-12-14-catalalahoz2026-bto-fppga-fidelity-audit.md Passed checks: electrode, pad / fibre and die-width scale lines re-measured and confirmed; stitching offsets of the 58 cells -0.75 to +0.5 px in x, +-0.25 px in y; leads median offset +0.24 / -0.37 px"
+  - "Placement: fidelity audit F1 (16 column 5 leads 1.0-2.0 px = 4-7.5 um left), F2 (top left pad owner), F5 (3 false fill squares); all fixed, final audit First-round findings: column 5 -0.35 to +0.45 px, all 122 vertical lead runs median 0.0 px, largest 0.8 px = 3 um, below the 9 um lead width"
+  - "params.md Topology: cell lattice residual at most 0.83 px in x, 0.29 px in y; fidelity audit Mesh: a guide band along every drawn link"
+  - "Placement scored 4: anchor 4 (small offsets found and fixed, residuals below a feature width), as hu2025a; not 3 as fandino2016 / ikeda2020, whose runs inside unresolved bands are spread by estimate: here every lead and guide bundle was measured (params.md Routing, Metal). Not 5: offsets were found, bend shapes estimated"
+  - "params.md Unit cell: phase shifter 350 um, cell 950 um [paper: p.5], core 512.6 nm on the micrograph [paper: p.23]; coupler length 43 um, arm spacing, electrodes, contacts, tail, window, broad section length [measured]; coupler width 5.8 um [estimate: 4-8], slot, broad section width 2.7 um [estimate: 2-3.5]; access guides, tapers, contact openings [assumed]"
+  - "params.md Routing: bend radii 10.5-19 um [estimate]; Not drawn: widths of the silicon taper into the barium titanate section not resolved"
+  - "Geometry scored 3: most main-device dimensions (electrodes, coupler, window) come from the pictures, not the text, so anchor 4 'most stated' fails; fandino2016 level-3 situation (width and bends stated, the rest measured); ikeda2020 has 4 with its main device's table stated"
+  - "netlist.yaml source tag occurrences: [paper 1215, [measured 1844, [assumed 3 (schematic grouping only), [estimate 116, [atlas 0; 136 instances with withheld:"
+  - ".scratch/run_checks_20261214-232318.log: CHECKS PASS, all 9 classes 0; .scratch/run_negtests_20261214-232318.log: 20 of 20 caught"
+  - "fidelity audit Mesh, Port numbers: 58 cells in columns 8/5/8/4/8/5/8/4/8, 99 links, 34 free ends re-extracted from Fig. S3 and equal to the netlist; all 34 port numbers against Fig. 4(b); printed light paths exist"
+  - "Optical scored 4: 34 port grating couplers withheld (end parts, under the fibre array outside Fig. 1(e)), as fandino2016 and ikeda2020. Doubt: the taper at the window ends is not drawn (params.md Not drawn), but it is a width detail of a guide drawn continuous, not a withheld part of the chain, so not level 3 (rizzo2023 has whole rings withheld inside the chain); counted under geometry"
+  - "params.md Metal, build log run_build_20261214-232318.log: 116 leads led out, 25 to a pad, 69 to the top edge, 22 to the bottom edge; 26 pads drawn; fidelity audit Electrical regions: no withheld electrical item lies inside Fig. 1(e)"
+  - "netlist.yaml withheld electrical: 90 pads and the rest of their leads, the joint of the cell 0 lower-arm lead with its drawn pad, 4 ground-net joins and pads; metal level number and order [assumed]"
+  - "Electrical scored 3: 91 of 116 drive nets have no drawn pad connection, not 'a few short joints' (anchor 4); ikeda2020 level-3 situation (everything on the picture drawn, pads outside it withheld); fandino2016 has 4 with its pads drawn"
+  - "outputs/lvs/report.md, .scratch/run_lvs_20261214-232318.log: exact 924, alias 0, geometry 0, none 136 (all withheld: 90 pads, 34 port couplers, 7 test rests, 4 ground joins, 1 pad joint), total 1060 = 87.2 %; strict 0 findings; nets 122 = 122; stated counts 58 / 116 / 116 / 34 pass"
+  - "audits: fidelity (0 high, 3 medium, 6 low), structure (0 high, 2 medium, 5 low), fixed per DevLog-036 D1581; final audit after the fixes: accept, 0 high, 0 medium, 13 of 16 fixed, 2 partly, 1 unchanged (publication date), 4 new lows (D1584)"
+  - "Review scored 3: audits passed, no owner review yet, as chen2012a and ikeda2020; DevLog-036 Request is a queue request without chip-specific feedback"
+  - "Final audit N2 (build guard for the broad section) and N4 (manifest source note) fixed in the 23:36 build (.scratch logs 20261214-2336*: checks 9 classes 0, LVS exact 924 / none 136, nets 122, negtests 20 of 20, same GDS); checked by the coordinator, not re-audited; N3 (wires sharing a track in 17 of 101 schematic views) and checker gaps deferred"
+  - "scored by a fresh-context agent 2026-12-14 from the record only, calibrated against fandino2016, ikeda2020, hu2025a, chen2012a and rombouts2024; audits/2026-12-15-catalalahoz2026-bto-fppga-scorecard-audit.md (6 of 7 agree), rulings D1585"

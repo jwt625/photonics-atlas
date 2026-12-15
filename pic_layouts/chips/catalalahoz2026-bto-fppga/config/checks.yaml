@@ -1,0 +1,81 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-14
+containers: '^(catalalahoz2026_bto_fppga|puc|links|ports|metal|tests)$'   # top, unit cell and block cells
+bends:
+  min_radius_um: 12.0              # [estimate: 10-16 um] cells.yaml r_tight; all routes but four link cells keep it
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^lk_(sw_se|ne_nw|se_sw|nw_ne)_d$'
+      min_radius_um: 10.5
+      reason: >-
+        [measured: Fig. 1(e), the link turns that loop over a cell end are about 20 um from tangent to tangent]
+        [estimate: 10-20 um] cells.yaml r_outer, only in these four link cells
+  smooth:                          # centre line of every routed guide
+    cells: '^(lk_|pg_|tw_|arm_sbend)'
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over the smoothing window
+metal:
+  min_spacing_um: 5.0              # [measured: the electrode slots, 5.4 um, are the closest metals on the pictures]
+  heater_contact_cluster_um: 10.0  # [assumed] no heaters on this chip
+  device_joins: []
+  device_same_net: []
+etch:
+  sliver_um: 0.01                  # [assumed]
+  overlap_allow: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^ports/pg_\d\d\.o2$'
+      reason: >-
+        [measured: Fig. 1(e), the 34 port guides leave the picture at its bottom edge; Fig. 1(c), they run to the grating
+        couplers under the fibre array at the far die edge] the couplers are not on the picture (withheld gc_01 - gc_34)
+    - pattern: '^tests/tw_.*\.o2$'
+      reason: "[measured: Fig. 1(e), the test guides leave the picture at its top edge] the rest of each test structure is withheld"
+  # Used by the FLOATING class (an island that holds one phase shifter and no pad); the use counter counts OPEN-class uses
+  # only, so it can read 0 here.
+  electrical_open_allow:
+    - pattern: '^(u(00|0[7-9]|[1-4]\d|57)/ps_[ns]|u50/ps_n|metal/ld_(u(00|0[7-9]|[1-4]\d|57)_[ns]|u50_n))\.e[12]$'
+      reason: >-
+        [measured: Fig. 1(e)] 91 of the 116 leads leave the picture at its top or bottom edge on the way to their bond pad
+        (Fig. 1(c)); the rest of each lead is withheld with the same net, and so is its pad, except for cell 0, lower arm,
+        whose pad shows at the top left corner. The 25 leads that end on a drawn pad do not match
+    - pattern: '^(u(1[3-9]|2\d|3[0-2])/(com\.e[12]|ps_[ns]\.e2)|metal/strip_([345]|bar)\.e[23])$'
+      reason: >-
+        [measured: Fig. 1(c), 1(e)] the ground strips of columns 3 to 5, joined by the gold cross bar, run on past the
+        picture edges to their pad (withheld gl_b, same net)
+  port_groups:
+    - cell: '^mmi_2x2'
+      groups: [[o1, o2, o3, o4]]
+      separate: false
+      reason: "[paper: p.3, 50:50 multimode interference couplers] all four access guides join one multimode section"
+conn:
+  kinds:
+    - category: mmi
+      groups: [[o1, o2, o3, o4]]
+      free_pieces: 0
+      reason: "[paper: p.3, 2 x 2 multimode couplers] one core piece"
+    - category: ps
+      groups: [[o1, o2]]
+      free_pieces: 0
+      reason: "[paper: p.3, one phase shifter on each arm] one straight guide between its electrodes"
+    - category: link
+      groups: [[o1, o2]]
+      free_pieces: 0
+      reason: "[measured: Fig. 1(e)] one guide from cell end to cell end"
+active:                            # electrodes of the phase shifters beside their guide
+  devices:
+    - cells: '^ps$'
+      layers: [M1]
+      max_gap_um: 2.5
+      core: cell
+      reason: >-
+        [paper: p.3, p.5 electro-optic barium titanate phase shifters, 350 um long] [measured: Fig. 1(d), each guide lies
+        in the middle of the 5.4 um slot between a side electrode and the centre electrode] the field crosses the guide
+        sideways, so the electrode lies 2.45 um beside the 0.5 um core, over its whole length
+    - cells: '^com$'
+      layers: [M1]
+      max_gap_um: 2.5
+      core: chip
+      reason: "[measured: Fig. 1(d)] the shared centre electrode lies 2.45 um from both arm guides, which belong to the phase-shifter cells"

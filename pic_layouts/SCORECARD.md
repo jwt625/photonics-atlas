@@ -16,9 +16,11 @@ seven, one decimal. A stated scale line counts only when what it measures is loc
 whose extent on the picture is assumed is a check, not a line). A stated length located at one end only (the other
 end cut off by the photograph) gives a one-sided bound: it counts as a line only together with a second located line
 that sets the other bound. A scale bar on a companion picture counts as one line on this picture when two or more
-lengths measured on both pictures carry it over and agree within the interval. "Feature width" in Placement is the
+lengths measured on both pictures carry it over and agree within the interval. "Interval" in Scale is half
+the range over the value (+-): 3.73-3.82 around 3.77 is 1.2 %. "Feature width" in Placement is the
 width on the picture (the larger of the drawn width and the picture's line width); regions outside the paper's
-circuit (test or decorative structures) count when drawn. "Audits passed" means fidelity and structure audits
+circuit (test or decorative structures) count when drawn. A width detail the picture does not resolve (a taper) on a
+guide drawn continuous counts under geometry, not as a withheld part of the optical path. "Audits passed" means fidelity and structure audits
 whose high findings were fixed and the fixes checked (by a re-audit or the coordinator); level 5 also needs a final
 audit after the fixes. "Reviewed" means the layout author looked at the published chip and his reports were fixed.
 
@@ -28,7 +30,7 @@ audit after the fixes. "Reviewed" means the layout author looked at the publishe
 | Placement | every drawn feature sits on its measured anchor; overlays and audits found no offset above about one feature width | small offsets found and fixed; residual offsets below one feature width | some regions placed approximately (by symmetry or pitch) | regions placed where the picture does not resolve them | placement not checked against the picture |
 | Device geometry | the main devices' dimensions are stated by the source | most stated, the rest measured on the picture; a few minor parts (tapers, gaps, terminations) assumed | mostly measured on the picture | many dimensions assumed (tool defaults, typical values) | mostly assumed |
 | Optical connectivity | every optical chain connects end to end and matches the stated topology; strict connectivity check clean; nothing on the optical path withheld | topology complete in the netlist and drawn chains continuous; a few links assumed with a stated reason, or end parts (facet couplers and their leads) withheld | some links assumed by symmetry or convention, or parts inside the chains withheld | topology partly unknown, or chains broken in the netlist | topology not established |
-| Electrical | every electrical I/O traced from device to pad and drawn; nothing on the metal withheld (a feature drawn by interpretation counts when an audit accepted it; a back-side or substrate contact is not an electrical I/O) | drawn, with a few short joints, small metal features or devices withheld, or a few widths assumed | partly drawn; the rest withheld with specific reasons | mostly withheld, or represented in the netlist only | not represented |
+| Electrical | every electrical I/O traced from device to pad and drawn; nothing on the metal withheld (a feature drawn by interpretation counts when an audit accepted it; a back-side or substrate contact, or a contact neither stated nor visible, is not an electrical I/O) | drawn, with a few short joints, small metal features or devices withheld, or a few widths assumed | partly drawn; the rest withheld with specific reasons | mostly withheld, or represented in the netlist only | not represented |
 | Completeness | 98 % or more of the netlist components drawn (LVS match exact, alias or geometry; withheld and unmatched count as not drawn) | 90-98 % | 75-90 % | 50-75 % | under 50 % |
 | Review | fidelity, structure and final audits passed; owner reviewed, no open issue | audits passed; owner feedback addressed; minor open items | audits passed; not yet reviewed by the owner, or known open defects | partly audited | not audited |
 

@@ -1,0 +1,281 @@
+# Placement anchors in image px of references/fig2.png (1149 x 1008 px, rotation 0). Reader: blocks/plan.py (px -> um
+# through chipcfg Frame); netlist_gen.py takes the picture boxes from the same plan. Values are [measured] on gamma /
+# percentile-stretched crops (4-10x) and on median profiles across the guides unless a line says [estimate]:
+# +-1 px for resolved rows and columns, +-2 px for rows under a metal lead, +-4 px for bends.
+# Signal direction on the die: inputs on the right (east) facet, outputs on the left (west) facet.
+#
+# links: from / to = device.port (MMI ports: o1 = the single port, u / l = the upper / lower port of the pair) or
+# 'facet' or 'open' (a guide that ends on the die); via = waypoints [x, y] or [x, y, radius um]. A slanted segment
+# between two parallel straights is one S-bend of two equal arcs that fills the segment, R = (dx^2 + dy^2) / (4 dy), with
+# the window measured on the picture (least-squares fit to the tracked guide centre; where 100 um fits as well as the
+# free fit, the window is the one of 100 um); every other corner is a circular arc of cells.yaml bend_radius
+# (reduced where the waypoints leave less room). A slanted segment whose two
+# waypoints both carry a radius stays straight (circular corners at its ends).
+date: 2026-12-15
+
+facet: {east: 1147, west: 0, shuffle_east: 600, step: [42, 14]}   # [measured: die edges, half-intensity of the outer dark band]; shuffle_east: splitter MMIs west of this x are grouped with the switch paths; step: x window of the small row step of the output guides [measured: +-4 px]
+
+combiners:                          # per output: tree centre row, facet row, MMI centre x of the three stages (last to first)
+  o1: {row: 112.7, facet: 109.3, mmi_x: [58.8, 114, 160]}
+  o2: {row: 249.9, facet: 246, mmi_x: [73.7, 130, 177.5]}
+  o3: {row: 395.6, facet: 394.2, mmi_x: [78.3, 130, 177.5]}
+  o4: {row: 503.6, facet: 501.7, mmi_x: [78.3, 130, 177.5]}
+  o5: {row: 600.7, facet: 598.9, mmi_x: [78.3, 130, 177.5]}
+  o6: {row: 708.6, facet: 707, mmi_x: [78.3, 130, 177.5]}
+  o7: {row: 801.2, facet: 796.8, mmi_x: [78.3, 130, 177.5]}
+  o8: {row: 891, facet: 890.8, mmi_x: [78.3, 130, 177.5]}
+  # [measured: facet rows at x 20-40 px; row = centre of the two arms at x 110-136 px; arms of the last MMI resolved at
+  # x 100-120 px (half separation at x 103-104 px, o2 99 px, o1 84 px); the stage 1 bodies sit under a lead: their x is
+  # read from the fork (four arms up to x 187 px, eight lines from x 200 px; o1 x 176 px)] [estimate: x +-3 px]
+combiner_pitch: {stage2: 15.15, stage3: 7.6, lines: 7.6}   # MMI rows [measured: 29.8-30.6 px between the two arms, 15.1-15.2 px between the four]; the eight lines to the east run at 7.6 px (o1, o2), 8.0 px (o3-o5), 7.8 px (o6), 8.2 px (o7) and 7.6 px (o8) [measured: joint fit of the lines over the windows without leads, +-0.2 px]
+
+splitters:                          # MMI centres [x, y]; the single port faces east, the pair faces west
+  split1:   # m4 feeds paths 5 and 6, m5 is a splitter whose two outputs end on the die
+    m1: [966.5, 150.6]
+    m2a: [926.7, 150.1]
+    m2b: [908, 167.2]
+    m3: [851.5, 179.1]
+    m4: [459, 172.8]
+    m5: [472, 142.4]
+  split2:   # m4 (paths 3 and 4) lies under the leads of both SOAs: centre from where the guide leaves them [estimate: x 490-520 px]
+    m1: [983.8, 294.2]
+    m2a: [917.2, 236]
+    m2b: [948, 296.7]
+    m3a: [871, 227.3]
+    m3b: [881, 274.2]
+    m3c: [896, 297.2]
+    m4: [506, 266.7]
+  split3:
+    m1: [1018.3, 370.6]
+    m2a: [954.3, 340.6]
+    m2b: [954.5, 402.9]
+    m3a: [897, 326.2]
+    m3b: [895, 357]
+    m3c: [898, 386.5]
+  split4:
+    m1: [963.5, 499.5]
+    m2a: [896.8, 461.5]
+    m2b: [927, 504.2]
+    m3a: [861.3, 462.6]
+    m3b: [873, 488.2]
+    m3c: [876, 518.6]
+  split5:   # m3a feeds the two paths without SOA to outputs 1 and 4
+    m1: [974.4, 597.6]
+    m2a: [903.5, 564.4]
+    m2b: [929.5, 605.6]
+    m3a: [674.5, 538.4]
+    m3b: [872.5, 590.2]
+    m3c: [873, 619.6]
+  split6:
+    m1: [960, 691.2]
+    m2a: [888, 666.1]
+    m2b: [909.6, 705.3]
+    m3: [854, 666.9]
+  split7:
+    m1: [958.3, 790.9]
+    m2: [917, 798.2]
+    m3: [859, 782.9]
+  split8:
+    m1: [964, 881.3]
+    m2: [912, 896.6]
+    m3a: [866.5, 886.6]
+    m3b: [859, 910.8]
+  # [measured: fork points of the guides; body ends not resolved: west face = start of the two-arc fit of the branches] [estimate: x +-4 px]
+
+boosters:                           # input SOAs: centre y, west and east end (x), length um, y at the facet
+  i1: {y: 150.5, x: [1008, 1083], um: 300, facet_y: 150, metal_w: 989}
+  i2: {y: 295.2, x: [1023, 1085], um: 248, facet_y: 290.3}
+  i3: {y: 444.5, x: [1010, 1085], um: 300, facet_y: 440}
+  i4: {y: 496.5, x: [1020, 1083], um: 252, facet_y: 493.5}
+  i5: {y: 597.7, x: [1018, 1085], um: 268, facet_y: 593.5}
+  i6: {y: 693.7, x: [1009, 1084], um: 300, facet_y: 690, metal_w: 1006}
+  i7: {y: 789.4, x: [1010, 1085], um: 300, facet_y: 785.7, metal_w: 1006}
+  i8: {y: 884.5, x: [1013, 1084], um: 284, facet_y: 880}
+  # [paper: p.2, 170-300 um long boosters] [measured: east bar ends 1083-1085 px] west ends merge with the leads:
+  # [estimate: brightness step along the bar, length within the stated 170-300 um]; metal_w: contact metal that goes on past the west end, over the passive guide [measured: bright metal from x 989 px (booster 1) and 1005 px (boosters 6, 7); no lead there]
+
+links:
+  # -- boosters to the first splitter MMI (input 3: the loop left of the booster, under the TU/e text)
+  b_i1: {from: split1_boost.o1, via: [], to: split1_m1.o1}
+  b_i2: {from: split2_boost.o1, via: [], to: split2_m1.o1}
+  b_i3: {from: split3_boost.o1, via: [[981.5, 444.5], [981.5, 393.4], [1033, 393.4], [1094.1, 426.8], [1122.3, 426.8, 112], [1122.3, 370.6, 112]], to: split3_m1.o1}   # [measured: circle fit of the east turn R 26.5 px, rms 0.14 px; corners of the west side 25 px; offset x 1034-1096 px R 148 um, rms 0.19 px]
+  b_i4: {from: split4_boost.o1, via: [], to: split4_m1.o1}
+  b_i5: {from: split5_boost.o1, via: [], to: split5_m1.o1}
+  b_i6: {from: split6_boost.o1, via: [], to: split6_m1.o1}
+  b_i7: {from: split7_boost.o1, via: [], to: split7_m1.o1}
+  b_i8: {from: split8_boost.o1, via: [], to: split8_m1.o1}
+  # -- splitter trees
+  s1_a: {from: split1_m1.u, via: [], to: split1_m2a.o1}
+  s1_b: {from: split1_m1.l, via: [[918.4, 167.2]], to: split1_m2b.o1}
+  s1_c: {from: split1_m2b.l, via: [[868, 179.1]], to: split1_m3.o1}
+  s1_d: {from: split1_m2b.u, via: [[874, 162.5], [503.7, 162.5], [472.1, 172.8]], to: split1_m4.o1}
+  s1_e: {from: split1_m2a.l, via: [[878, 147.9], [504.9, 147.9], [480.6, 142.4]], to: split1_m5.o1}
+  s1_f: {from: split1_m5.u, via: [], to: [454, 141.9]}
+  s1_g: {from: split1_m5.l, via: [], to: [454, 142.9]}
+  s2_a: {from: split2_m1.u, via: [[950.5, 293.7, 101.2], [950.5, 236, 66]], to: split2_m2a.o1}   # column seen at x 951 px; lower arc 100 um (fit 88 um, rms 0.5 px), upper arc [measured: circle fit 16.2 px = 65 um, rms 0.29 px]
+  s2_b: {from: split2_m1.l, via: [[961.71, 296.7]], to: split2_m2b.o1}
+  s2_c: {from: split2_m2a.u, via: [[881.58, 227.3]], to: split2_m3a.o1}
+  s2_d: {from: split2_m2a.l, via: [[876.48, 248.5], [733.6, 248.5], [678.4, 262.3], [560, 262.3], [525, 266.7]], to: split2_m4.o1}
+  s2_e: {from: split2_m2b.u, via: [[898.26, 274.2]], to: split2_m3b.o1}
+  s2_f: {from: split2_m2b.l, via: [], to: split2_m3c.o1}
+  s3_a: {from: split3_m1.u, via: [[964.31, 340.6]], to: split3_m2a.o1}
+  s3_b: {from: split3_m1.l, via: [[963.32, 402.9]], to: split3_m2b.o1}
+  s3_c: {from: split3_m2a.u, via: [[911.47, 326.2]], to: split3_m3a.o1}
+  s3_d: {from: split3_m2a.l, via: [[909.47, 357]], to: split3_m3b.o1}
+  s3_e: {from: split3_m2b.u, via: [[909.67, 386.5]], to: split3_m3c.o1}
+  s4_a: {from: split4_m1.u, via: [[906.63, 461.5]], to: split4_m2a.o1}
+  s4_b: {from: split4_m1.l, via: [[935.32, 504.2]], to: split4_m2b.o1}
+  s4_c: {from: split4_m2a.l, via: [[881.03, 462.6]], to: split4_m3a.o1}
+  s4_d: {from: split4_m2b.u, via: [[882.55, 488.2]], to: split4_m3b.o1}
+  s4_e: {from: split4_m2b.l, via: [], to: split4_m3c.o1}
+  s5_a: {from: split5_m1.u, via: [[919.07, 564.4]], to: split5_m2a.o1}
+  s5_b: {from: split5_m1.l, via: [[939.89, 605.6]], to: split5_m2b.o1}
+  s5_c: {from: split5_m2a.u, via: [[839.5, 538.4]], to: split5_m3a.o1}
+  s5_d: {from: split5_m2b.u, via: [[885.64, 590.2]], to: split5_m3b.o1}
+  s5_e: {from: split5_m2b.l, via: [[887.09, 619.6]], to: split5_m3c.o1}
+  s6_a: {from: split6_m1.u, via: [[908.59, 666.1]], to: split6_m2a.o1}
+  s6_b: {from: split6_m1.l, via: [], to: split6_m2b.o1}
+  s6_c: {from: split6_m2a.l, via: [[874.5, 666.9]], to: split6_m3.o1}
+  s7_a: {from: split7_m1.l, via: [], to: split7_m2.o1}
+  s7_b: {from: split7_m2.u, via: [[873.24, 782.9]], to: split7_m3.o1}
+  s8_a: {from: split8_m1.l, via: [], to: split8_m2.o1}
+  s8_b: {from: split8_m2.u, via: [], to: split8_m3a.o1}
+  s8_c: {from: split8_m2.l, via: [[869.38, 910.8]], to: split8_m3b.o1}
+  # -- switch paths: splitter leaf -> gate SOA -> shuffle -> combiner port. Row y at the combiner = row + (k - 3.5) * pitch (7.6-8.2 px, see combiner_pitch)
+  i1o1: {from: split1_m2a.u, via: [[885.63, 137.3], [867.8, 137.3], [841.2, 126.4], [699.6, 126.4], [650.26, 87], [196.5, 87], [187, 86.1], [186, 86.1]], to: comb1_m3a.u, soa: {cx: 770.5, y: 126.4, um: 500}}   # offset x 842-867 px: the tightest offset of the die, 76 um
+  i1o5: {from: split1_m4.u, via: [[410.63, 152.2], [220.8, 152.2], [220.8, 577.4]], to: comb5_m3a.u, soa: {cx: 334, y: 152.2, um: 550}}
+  i1o6: {from: split1_m4.l, via: [[430, 174], [228.3, 174], [228.3, 685.3]], to: comb6_m3a.u, soa: {cx: 314, y: 174, um: 390}}
+  i1o7: {from: split1_m3.u, via: [[813.85, 169], [542.2, 169], [498.79, 193.6], [237.4, 193.6], [237.4, 772.5], [208.34, 772.5]], to: comb7_m3a.u, soa: {cx: 406.5, y: 193.6, um: 700}}
+  i1o8: {from: split1_m3.l, via: [[820.4, 181.4], [602.2, 181.4], [548.9, 202], [244.5, 202], [244.5, 864.4], [203.57, 864.4]], to: comb8_m3a.u, soa: {cx: 757.5, y: 181.4, um: 500}}
+  i2o1: {from: split2_m3a.u, via: [[832.94, 216.9], [660.8, 216.9], [660.8, 89.6], [206.95, 89.6], [187, 93.7], [186, 93.7]], to: comb1_m3a.l, soa: {cx: 756.5, y: 216.9, um: 500}}
+  i2o2: {from: split2_m3a.l, via: [[836, 231.4], [658.5, 231.4, 101], [590.5, 210.5, 101], [337.4, 210.5], [278.4, 230.9], [203.57, 230.9]], to: comb2_m3a.l, soa: {cx: 756.5, y: 231.4, um: 500}}   # straight slanted run between x 655 and 594 px [measured: ridge at x 595-611 and 644 px, within 1.2 px]; it crosses other guides there
+  i2o3: {from: split2_m4.u, via: [[473, 263.3], [274, 263.3], [274, 375.6], [203.4, 375.6]], to: comb3_m3a.l, soa: {cx: 395, y: 263.3, um: 600}}
+  i2o4: {from: split2_m4.l, via: [[465.5, 276.3], [283.7, 276.3], [283.7, 483.6], [203.4, 483.6]], to: comb4_m3a.l, soa: {cx: 392.1, y: 276.3, um: 585}}   # contact bar 319 to 482 px [measured]; its east end follows the bend from x 465 px, only the straight part is drawn as SOA
+  i2o5: {from: split2_m3b.u, via: [[833.56, 254.8], [730.8, 254.8], [667, 288.8], [290.2, 288.8], [290.2, 580.7], [203.4, 580.7]], to: comb5_m3a.l, soa: {cx: 489, y: 288.8, um: 490}}
+  i2o6: {from: split2_m3b.l, via: [[855, 273.7], [712, 273.7], [667.08, 301], [298.5, 301], [298.5, 689.1], [203.4, 689.1]], to: comb6_m3a.l, soa: {cx: 787, y: 273.7, um: 500}}
+  i2o7: {from: split2_m3c.u, via: [[861.49, 289.2], [710, 289.2], [667, 308.6], [306.7, 308.6], [306.7, 780.7], [203.4, 780.7]], to: comb7_m3a.l, soa: {cx: 787, y: 289.2, um: 500}}
+  i2o8: {from: split2_m3c.l, via: [[862.66, 304.5], [706.3, 304.5], [653.5, 317.4], [315.7, 317.4], [315.7, 872], [203.57, 872]], to: comb8_m3a.l, soa: {cx: 792, y: 304.5, um: 500}}
+  i3o2: {from: split3_m2b.l, via: [[911.25, 417.7], [888.9, 417.7], [860, 423], [705.4, 423], [659.36, 393.4], [590.2, 393.4, 72], [590.2, 215.6], [345, 215.6], [279, 238.5], [203.57, 238.5]], to: comb2_m3b.u, soa: {cx: 792, y: 423, um: 500}}   # corner at x 590 px [measured: 18 px radius, read between the dark gaps on both sides]
+  i3o3: {from: split3_m3a.u, via: [[865.48, 319.9], [729.2, 319.9], [663.4, 324.2], [346.8, 324.2], [346.8, 383.6], [205.08, 383.6]], to: comb3_m3b.u, soa: {cx: 792, y: 319.9, um: 500}}   # gate SOA position fixed by the label i3o3 of Fig. 2
+  i3o4: {from: split3_m3a.l, via: [[861.69, 334.7], [351.9, 334.7], [351.9, 491.6], [205.08, 491.6]], to: comb4_m3b.u, soa: {cx: 792, y: 334.7, um: 500}}
+  i3o5: {from: split3_m3b.u, via: [[862.01, 349.9], [714, 349.9], [654, 341.9], [359.4, 341.9], [359.4, 588.7], [205.08, 588.7]], to: comb5_m3b.u, soa: {cx: 792, y: 349.9, um: 500}}
+  i3o6: {from: split3_m3b.l, via: [[863.1, 363.5], [696.5, 363.5], [661.67, 349.6], [365, 349.6], [365, 696.9], [204.34, 696.9]], to: comb6_m3b.u, soa: {cx: 792, y: 363.5, um: 500}}
+  i3o7: {from: split3_m3c.u, via: [[862.23, 377.7], [700, 377.7], [656, 356.6], [373.4, 356.6], [373.4, 788.9], [205.78, 788.9]], to: comb7_m3b.u, soa: {cx: 792, y: 377.7, um: 500}}
+  i3o8: {from: split3_m3c.l, via: [[867.06, 392.5], [705, 392.5], [659.29, 363.6], [379.1, 363.6], [379.1, 879.6], [203.57, 879.6]], to: comb8_m3b.u, soa: {cx: 792, y: 392.5, um: 500}}
+  i4o2: {from: split4_m2a.u, via: [[852.84, 446], [705.8, 446], [654.7, 408.7], [582, 408.7], [582, 221.6], [348.3, 221.6], [278.3, 246.1], [203.57, 246.1]], to: comb2_m3b.l}   # no SOA on this path
+  i4o3: {from: split4_m3a.u, via: [[825.23, 453.6], [696.4, 453.6], [653.48, 429.8], [418, 429.8], [391, 423.6], [206.9, 423.6]], to: comb3_m3d.l}   # no SOA on this path
+  i4o4: {from: split4_m3c.l, via: [[837, 524.8], [694.3, 524.8], [650.54, 499.6], [203.4, 499.6]], to: comb4_m3b.l, soa: {cx: 758, y: 524.8, um: 500}}
+  i4o5: {from: split4_m3a.l, via: [[832, 463.9], [692.2, 463.9], [648.5, 438.8], [424.7, 438.8], [424.7, 596.7], [203.4, 596.7]], to: comb5_m3b.l, soa: {cx: 767, y: 463.9, um: 500}}
+  i4o6: {from: split4_m3b.u, via: [[837.08, 479.3], [688.6, 479.3], [653.98, 465.6], [611.4, 465.6], [573.8, 448.7], [432.4, 448.7], [432.4, 704.7], [203.4, 704.7]], to: comb6_m3b.l, soa: {cx: 758, y: 479.3, um: 500}}
+  i4o7: {from: split4_m3b.l, via: [[840.55, 495], [695.2, 495], [649.4, 474], [611.4, 474], [573.8, 457.1], [437.8, 457.1], [437.8, 797.1], [203.4, 797.1]], to: comb7_m3b.l, soa: {cx: 758, y: 495, um: 500}}
+  i4o8: {from: split4_m3c.u, via: [[840.85, 510.2], [694.5, 510.2], [648.74, 481.2], [611.4, 481.2], [573.8, 464.3], [444.6, 464.3], [444.6, 887.2], [203.57, 887.2]], to: comb8_m3b.l, soa: {cx: 758, y: 510.2, um: 500}}
+  i5o1: {from: split5_m3a.u, via: [[637.4, 537.9, 116], [637.4, 97.4], [226.6, 97.4], [187, 116.5], [186, 116.5]], to: comb1_m3c.u}   # no SOA on this path
+  i5o3: {from: split5_m2a.l, via: [[850, 566.9], [682.4, 566.9], [643.87, 549.1], [491.4, 549.1], [491.4, 393.8], [428.2, 393.8], [386.2, 415.6], [203.4, 415.6]], to: comb3_m3d.u, soa: {cx: 766.5, y: 566.9, um: 500}}
+  i5o4: {from: split5_m3a.l, via: [[632, 535.4], [588, 535.4, 51], [588, 507.6, 51], [203.4, 507.6]], to: comb4_m3c.u}   # no SOA on this path; the two corners at x 588 px are the tightest turns of the die [measured: circle fit 51 um, rms 0.12 px]
+  i5o5: {from: split5_m3c.l, via: [[838.17, 627.8], [688.8, 627.8], [646.33, 604.7], [203.4, 604.7]], to: comb5_m3c.u, soa: {cx: 766.5, y: 627.8, um: 500}}
+  i5o6: {from: split5_m3b.u, via: [[837.35, 581.8], [689, 581.8], [645.59, 557.2], [491.4, 557.2], [491.4, 712.5], [203.4, 712.5]], to: comb6_m3c.u, soa: {cx: 766.5, y: 581.8, um: 500}}
+  i5o7: {from: split5_m3b.l, via: [[839.87, 597.1], [688.5, 597.1], [641.73, 565.8], [499.5, 565.8], [499.5, 805.3], [203.4, 805.3]], to: comb7_m3c.u, soa: {cx: 766.5, y: 597.1, um: 500}}
+  i5o8: {from: split5_m3c.u, via: [[839.49, 612.2], [692.5, 612.2], [634, 574], [503.6, 574], [503.6, 894.8], [203.57, 894.8]], to: comb8_m3c.u, soa: {cx: 766.5, y: 612.2, um: 500}}
+  i6o2: {from: split6_m2a.u, via: [[834.53, 637.2], [660, 637.2], [634, 642.2], [567.4, 642.2], [567.4, 229.8], [355, 229.8], [283, 261.3], [203.57, 261.3]], to: comb2_m3c.l}   # no SOA on this path
+  i6o3: {from: split6_m3.u, via: [[802.3, 648.5], [551.8, 648.5], [551.8, 371], [427.77, 371], [386.63, 391.6], [203.4, 391.6]], to: comb3_m3b.l}   # no SOA on this path
+  i6o6: {from: split6_m2b.l, via: [[865.64, 720.8], [848, 720.8], [823.91, 726.9], [677, 726.9], [621.5, 720.3], [204.34, 720.3]], to: comb6_m3c.l, soa: {cx: 752.5, y: 726.9, um: 500}}
+  i6o7: {from: split6_m3.l, via: [[822, 666.9], [670, 666.9], [639.14, 656.4], [546.6, 656.4], [546.6, 813.5], [205.78, 813.5]], to: comb7_m3c.l, soa: {cx: 752.5, y: 666.9, um: 500}}
+  i6o8: {from: split6_m2b.u, via: [[865.35, 689.5], [853.2, 689.5], [820.6, 681.5], [673, 681.5], [636.55, 666], [555, 666], [555, 902.4], [203.57, 902.4]], to: comb8_m3c.l, soa: {cx: 752.5, y: 681.5, um: 500}}
+  i7o1: {from: split7_m3.u, via: [[823.08, 774], [620, 774], [620, 102.6], [232.81, 102.6], [187, 131.7], [186, 131.7]], to: comb1_m3d.u, soa: {cx: 752.5, y: 774, um: 500}}
+  i7o6: {from: split7_m1.u, via: [[822, 758.8], [679.5, 758.8], [632.98, 728.1], [203.4, 728.1]], to: comb6_m3d.u, soa: {cx: 752.5, y: 758.8, um: 500}}
+  i7o7: {from: split7_m2.l, via: [[873.14, 813.6], [848, 813.6], [823.55, 819.9], [680, 819.9], [641, 821.7], [203.4, 821.7]], to: comb7_m3d.u, soa: {cx: 752.5, y: 819.9, um: 500}}
+  i7o8: {from: split7_m3.l, via: [[827.1, 789.4], [563, 789.4], [563, 910], [203.57, 910]], to: comb8_m3d.u, soa: {cx: 752.5, y: 789.4, um: 500}}
+  i8o1: {from: split8_m3a.u, via: [[823.88, 872.4], [612.8, 872.4], [612.8, 105.2], [234.83, 105.2], [187, 139.3], [186, 139.3]], to: comb1_m3d.l, soa: {cx: 758.5, y: 872.4, um: 500}}
+  i8o3: {from: split8_m3b.u, via: [[824.82, 903], [658.2, 903], [581.4, 871.6], [541.5, 871.6], [512.8, 842.9], [512.8, 670], [537.5, 620], [537.5, 387], [427.77, 387], [386.63, 407.6], [205.08, 407.6]], to: comb3_m3c.l, soa: {cx: 752, y: 903, um: 500}}   # turn at x 513-552 px [measured: ridge at (523.5, 850) and (525.5, 853) px between two leads; two 45 deg bends between the crossings at y 830 and x 555 px, 1.8-2.5 px from that ridge]
+  i8o6: {from: split8_m3a.l, via: [[838, 887.3], [605.5, 887.3, 124], [605.5, 735.9], [205.32, 735.9]], to: comb6_m3d.l, soa: {cx: 752, y: 887.3, um: 500}}
+  i8o7: {from: split8_m1.u, via: [[921.5, 880.8], [821.3, 856.5], [678, 856.5], [633.45, 829.9], [208.34, 829.9]], to: comb7_m3d.l, soa: {cx: 753.5, y: 856.5, um: 500}}
+  i8o8: {from: split8_m3b.l, via: [[815, 918], [548, 918], [500, 917.6], [203.57, 917.6]], to: comb8_m3d.l, soa: {cx: 638.5, y: 918, um: 670}}
+  # -- combiner inputs that are not connected to a splitter: guides that end on the die (drawn from the combiner port)
+  i3o1_stub: {from: comb1_m3b.u, via: [[186, 101.3], [187, 101.3], [215.95, 92.2], [651.7, 92.2]], to: [651.7, 368]}   # end [estimate: y 366-376 px, hidden between two leads]
+  i4o1_stub: {from: comb1_m3b.l, via: [[186, 108.9], [187, 108.9], [222.04, 94.8], [643.9, 94.8]], to: [643.9, 400]}   # end [estimate: y 385-415 px, under a lead]
+  i6o1_stub: {from: comb1_m3c.l, via: [[186, 124.1], [187, 124.1], [230.11, 100]], to: [614, 100]}   # the guide passes under the frame line printed in the figure at x 620-632 px; its end is not visible [estimate]
+  i1o2_stub: {from: comb2_m3a.u, via: [[203.57, 223.3]], to: [212, 223.3]}   # end [measured: the row goes dark at x 211-215 px]
+  i5o2_stub: {from: comb2_m3c.u, via: [[203.57, 253.7], [279.5, 253.7], [349.5, 226], [572.5, 226]], to: [572.5, 497]}   # end [measured: y 497 px]; row y 226 px [estimate: seen as a line of its own only at x 340-348 px]
+  i7o2_stub: {from: comb2_m3d.u, via: [[203.57, 268.9]], to: [212, 268.9]}   # end [measured: the row goes dark at x 211-215 px]
+  i8o2_stub: {from: comb2_m3d.l, via: [[203.57, 276.5]], to: [212, 276.5]}   # end [measured: the row goes dark at x 211-215 px]
+  i1o3_stub: {from: comb3_m3a.u, via: [[206.9, 367.6]], to: [217, 367.6]}   # end [measured: x 216-218 px]
+  i1o4_stub: {from: comb4_m3a.u, via: [[206.9, 475.6]], to: [217, 475.6]}
+  i6o4_stub: {from: comb4_m3c.l, via: [[205.08, 515.6]], to: [217, 515.6]}
+  i7o4_stub: {from: comb4_m3d.u, via: [[203.4, 523.6]], to: [217, 523.6]}
+  i8o4_stub: {from: comb4_m3d.l, via: [[206.9, 531.6]], to: [217, 531.6]}
+  i6o5_stub: {from: comb5_m3c.l, via: [[205.08, 612.7]], to: [217, 612.7]}
+  i7o5_stub: {from: comb5_m3d.u, via: [[203.4, 620.7]], to: [217, 620.7]}
+  i8o5_stub: {from: comb5_m3d.l, via: [[206.9, 628.7]], to: [217, 628.7]}
+  i7o3_stub: {from: comb3_m3c.u, via: [[203.4, 399.6], [386.74, 399.6], [427.66, 379.3], [547.2, 379.3], [547.2, 643], [517.2, 697]], to: [517.2, 806]}   # end [estimate: y 798-815 px, under the lead of the path 7 to 7 SOA]
+
+idle_gates:                         # gate SOAs with a pad and a lead but no guide to a splitter or a combiner
+  i3_idle: {cx: 792, y: 408, um: 500, stub: 866, west_stub: 719}       # [measured: guide stub east of the bar ends at x 865 px] west_stub, all four [estimate: 9-12 px; the lead is brighter up to there, as over a guide]
+  i6_idle1: {cx: 752, y: 696.9, um: 500, stub: 824.5, west_stub: 680}  # [measured]
+  i6_idle2: {cx: 752, y: 712.2, um: 500, stub: 824.5, west_stub: 680}  # [measured]
+  i7_idle: {cx: 752, y: 804.7, um: 500, stub: 823, west_stub: 680}     # [measured]
+
+pads:                               # bond pad centres; two staggered rows per side
+  top_high: {y: 28, x: [62, 127, 193, 262, 327, 393, 460, 527, 594, 664, 733, 801, 871, 941, 1010, 1080]}   # [measured: pad ring on 3x crops, +-1.5 px]
+  top_low: {y: 61, x: [95, 160, 226.5, 293, 360, 427, 493, 560, 628, 697, 768, 839, 907, 976, 1045]}        # [measured]
+  bottom_high: {y: 943, x: [95, 160, 227, 293, 360, 427, 493, 697, 767, 907, 976, 1047]}                    # [measured: none at x 560, 628 and 839 px]
+  bottom_low: {y: 977, x: [62, 127, 193, 260, 327, 393, 460, 527, 594, 664, 733, 801, 873, 943, 1010, 1080]} # [measured]
+
+pads_without_lead: [t360, t427, t460, t839, t907]   # [measured]; the build stops when any other pad or an SOA has none
+
+leads:                              # device: {pad, via (waypoints after the pad centre), end: w / e = the SOA end, n / s = lands on the bar}
+  # top side
+  i4o5: {pad: t62, via: [[62, 463.9]], end: w}
+  i3o2: {pad: t95, via: [[95, 423]], end: w}
+  i3_idle: {pad: t127, via: [[127, 408]], end: w}
+  i3o8: {pad: t160, via: [[160, 392.5]], end: w}
+  i3o7: {pad: t193, via: [[193, 377.7]], end: w}
+  i3o6: {pad: t226, via: [[226.5, 363.5]], end: w}
+  i3o5: {pad: t262, via: [[262, 90], [239, 90], [239, 349.9]], end: w}
+  i3o4: {pad: t293, via: [[293, 102.5], [251.5, 102.5], [251.5, 258], [303, 258], [303, 334.7]], end: w}
+  i1o5: {pad: t327, via: [[327, 117], [264.5, 117], [264.5, 152.2]], end: w}
+  i1o6: {pad: t393, via: [[393, 82.5], [411, 82.5], [411, 174]], end: e}
+  i1o7: {pad: t493, via: [[493, 105.5], [560.5, 105.5], [560.5, 193.6]], end: e}
+  i2o3: {pad: t527, via: [[527, 94], [572, 94], [572, 263.3]], end: e}
+  i2o4: {pad: t560, via: [[560, 82.5], [583.5, 82.5], [583.5, 276.3]], end: e}
+  i2o5: {pad: t594, via: [[595.5, 28], [595.5, 87], [614, 87], [614, 288.8]], end: e}
+  i3o3: {pad: t628, via: [[628, 87], [650.5, 87], [650.5, 319.9]], end: w}
+  i2o8: {pad: t664, via: [[664, 304.5]], end: w}
+  i1o8: {pad: t697, via: [[697, 98], [676, 98], [676, 181.4]], end: w}
+  i1o1: {pad: t733, via: [[733, 107], [713, 107]], end: n}
+  i2o1: {pad: t768, via: [[768, 112], [861, 112], [861, 216.9]], end: e}
+  i2o2: {pad: t801, via: [[801, 95.5], [886, 95.5], [886, 231.4]], end: e}
+  i2o6: {pad: t871, via: [[871, 83.5], [903, 83.5], [903, 273.7]], end: e}
+  i2o7: {pad: t941, via: [[941, 83.5], [917, 83.5], [917, 289.2]], end: e}
+  b4: {pad: t976, via: [[976, 97], [932, 97], [932, 467.5], [990, 467.5], [990, 496.5]], end: w}
+  b3: {pad: t1010, via: [[1010, 112], [951.5, 112], [951.5, 444.5]], end: w, beyond: 1108}   # the metal goes on past the bar to x 1108 px [measured]
+  b2: {pad: t1045, via: [[1045, 130], [965, 130], [965, 295.2]], end: w}
+  b1: {pad: t1080, via: [[1080, 105], [1124, 105], [1124, 150.5]], end: e}
+  # bottom side
+  i5o3: {pad: b62, via: [[62, 566.9]], end: w}
+  i5o6: {pad: b95, via: [[96, 943], [96, 581.8]], end: w}
+  i5o7: {pad: b127, via: [[129, 977], [129, 597.1]], end: w}
+  i5o8: {pad: b160, via: [[161, 943], [161, 642], [565, 642], [565, 612.2]], end: w}
+  i5o5: {pad: b193, via: [[194.5, 977], [194.5, 655], [580, 655], [580, 627.8]], end: w}
+  i6o7: {pad: b227, via: [[227, 666.9]], end: w}
+  i6o8: {pad: b260, via: [[260, 681.5]], end: w}
+  i6_idle1: {pad: b293, via: [[293, 696.9]], end: w}
+  i6_idle2: {pad: b327, via: [[327, 712.2]], end: w}
+  i6o6: {pad: b360, via: [[360, 726.9]], end: w}
+  i7o6: {pad: b393, via: [[393, 758.8]], end: w}
+  i7o1: {pad: b427, via: [[427, 774]], end: w}
+  i7o8: {pad: b460, via: [[460, 789.4]], end: w}
+  i7_idle: {pad: b493, via: [[493, 804.7]], end: w}
+  i7o7: {pad: b527, via: [[527, 957.5], [515, 957.5], [515, 819.9]], end: w}
+  i8o7: {pad: b594, via: [[594, 945], [534, 945], [534, 856.5]], end: w}
+  i8o1: {pad: b664, via: [[664, 932.5], [545.5, 932.5], [545.5, 872.4]], end: w}
+  i8o8: {pad: b697, via: [[697, 943]], end: s}
+  i8o3: {pad: b733, via: [[733, 977]], end: s}
+  i8o6: {pad: b767, via: [[767, 918.5], [840, 918.5], [840, 887.3]], end: e}
+  i4o4: {pad: b801, via: [[801, 946], [854.5, 946], [854.5, 524.8]], end: e}
+  i4o8: {pad: b873, via: [[872.3, 977], [872.3, 510.2]], end: e}
+  i4o7: {pad: b907, via: [[907, 495]], end: e}
+  i4o6: {pad: b943, via: [[943, 977], [943, 479.3]], end: e}
+  b5: {pad: b976, via: [[978, 943], [978, 597.7]], end: w}
+  b8: {pad: b1010, via: [[1013, 977], [1013, 884.5]], end: w}
+  b7: {pad: b1047, via: [[1047, 914], [1117, 914], [1117, 789.4]], end: e}
+  b6: {pad: b1080, via: [[1080, 949], [1130, 949], [1130, 693.7]], end: e}

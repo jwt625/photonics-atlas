@@ -1,0 +1,65 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-15
+containers: '^(rombouts2025_inp_8x8_bs_switch|split[1-8]|comb[1-8]|fabric|metal|marks)$'
+bends:
+  min_radius_um: 100.0             # [paper: companion paper on the same platform, doi 10.1109/jlt.2024.3521501, p.3, minimal bending radius 100 um for the deeply etched waveguides]
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:                      # one entry per route piece; the floor is the drawn radius. cells.yaml tight_bends names the same pieces and the build stops on any other bend under 100 um
+    - cell: '^tight_i5o4_w3$'
+      min_radius_um: 50.9
+      reason: >-
+        [measured] The two turns of the path 5 to 4 at x 588 px: circle fits of 51 and 52 um to the tracked guide
+        centre (rms 0.12-0.18 px). The tightest turns of the die.
+    - cell: '^tight_s2_a_w1$'
+      min_radius_um: 65.9
+      reason: >-
+        [measured] Input 2, first to second splitter MMI: the upper of the two quarter turns at x 951 px fits a circle
+        of 16.2 px (65 um, rms 0.29 px). The lower one fits 88 um (rms 0.50 px) and is drawn at 101 um.
+    - cell: '^tight_i3o2_w6$'
+      min_radius_um: 71.9
+      reason: >-
+        [measured] Turn of the path 3 to 2 at x 590 px: 18 px (72 um), read between the dark gaps on both sides of the
+        guide, under a lead.
+    - cell: '^tight_i1o1_w1$'
+      min_radius_um: 75.4
+      reason: >-
+        [measured] Path 1 to 1 between splitter and gate, offset of 10.9 px over x 841-868 px: two-arc fit of 76 um
+        (rms 0.11 px).
+  smooth:
+    cells: '^(wg|tight)_'
+    radius_tolerance: 0.02         # [estimate] grid rounding over a floor / 3 window of an arc at the floor is far below 2 %
+metal:
+  min_spacing_um: 5.0              # [assumed] smallest intended gap between leads; the closest lead centres on the picture are 11-11.5 px (45 um) apart, 6 um edge to edge with 40 um leads
+  heater_contact_cluster_um: 2.0   # not used: no heater on this chip
+  device_joins: []
+  device_same_net: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^split[1-8]/in_i[1-8]_w1\.o1$|^comb[1-8]/c[1-8]_out_w1\.o2$'
+      reason: >-
+        [paper: p.2 Sec. II and p.2 Sec. III, lensed fibres couple at the facets; angled input waveguides] Guide ends at the
+        east (input) and west (output) facets. No edge coupler is described or resolved, so the guides run to the die edge.
+    - pattern: '^(fabric|comb[1-8])/i[1-8]o[1-8]_stub_w\d+\.o2$'
+      reason: >-
+        [measured] Combiner inputs without a switch path: the guide ends on the die (paper p.6, sparse layout, not all
+        ports could be connected). The end shape is not resolved.
+    - pattern: '^fabric/s1_[fg]_w1\.o2$'
+      reason: >-
+        [measured] The two outputs of one input 1 splitter end on the die at x 454 px (no guide continues).
+    - pattern: '^fabric/(i3_idle|i6_idle[12]|i7_idle)_(stub|weststub)_w1\.o2$'
+      reason: >-
+        [measured] Four gate SOAs have a pad and a lead but no guide to a splitter or a combiner: a 7-11 px stub on the
+        east side, and on the west side a stub of 9-12 px under the lead [estimate: the lead is brighter there].
+  # the five top pads without a lead (x 360, 427, 460, 839, 907 px) [measured] end on their own bond opening: no entry needed
+active:                            # contact metal of the active devices over their waveguide core
+  devices:
+    - cells: '^soa_'
+      layers: [M3]
+      min_overlap_um: 2.0
+      reason: >-
+        Each SOA contact bar runs on the ridge of its waveguide over the whole SOA length [paper: p.2 Sec. II, gate and
+        booster SOAs] [measured: bright bars in line with the guides on both sides, params.md SOA rows]

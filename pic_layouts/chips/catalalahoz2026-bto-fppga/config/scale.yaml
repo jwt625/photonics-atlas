@@ -1,0 +1,47 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 1(e) of Catala-Lahoz et al. (2026), p.3: stitched microscope image of the mesh, cropped from the
+# embedded image img_p03_1.png (box 1982, 1169, 4724, 1836 px, the panel frame) and rotated 0.24 deg CCW so that the
+# cell rows and the two die-edge pad rows are level. GDS um: x_um = x_px * s, y_um = (667 - y_px) * s.
+# The figure carries no scale bar (no vector line over the image either).
+um_per_px: 3.77                    # [estimate: 3.73-3.82] central value of the evidence intervals
+um_per_px_range: [3.73, 3.82]      # [estimate] likely range
+method: >-
+  The stated phase-shifter length (350 um, p.5) is 289 px on the single-cell close-up (Fig. 1(d)), 1.211 um/px there;
+  the dummy-fill grid, seen on both panels (87.22 px on (d), 27.85 px on (e)), carries it over: 3.79 [3.72-3.87].
+  The die width between its two sawn edges is 2683.5 px; the stated 10 mm footprint (p.4) gives 3.73, and 3.80 with up
+  to 0.2 mm of saw margin. The fibre array on the packaged-chip photograph (Fig. 1(c)), taken as the 127 um standard
+  pitch, gives 200 um for the bond-pad pitch, 53.1 px here: 3.77 [3.74-3.80]. Cell rows are 53.0 px apart, 200 um at
+  3.77. The stated cell length (950 um, p.5, with its bends) is a loose check: the drawn bends end 2 x 491 um apart.
+date: 2026-12-14
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: phase_shifter_length_via_fill_grid
+    strength: strong
+    px: 92.3                       # [measured: 289 px on Fig. 1(d) (x 424-713, contact end to contact end of the electrodes) divided by the panel ratio 3.132 of the fill pitch; 92.6 px directly on Fig. 1(e), mean of 58 cells]
+    physical_um: 350               # [paper: p.5, phase shifters 350 um long]
+    implied_um_per_px: [3.72, 3.79, 3.87]
+  - id: die_width
+    strength: strong
+    px: 2683.5                     # [measured: saw-edge shadow lines at x 29 and 2712.5 px, each ragged by 2 px]
+    physical_um: 10000             # [paper: p.4, footprint 2 x 10 mm2] plus 0-0.2 mm saw margin [assumed]
+    implied_um_per_px: [3.72, 3.76, 3.80]
+  - id: pad_pitch_via_fibre_array
+    strength: medium
+    px: 53.1                       # [measured: 12 left and 12 right pads, centre to centre]
+    physical_um: 200.1             # [measured: Fig. 1(c), pad pitch 10.335 px against fibre pitch 6.56 px] [assumed: 127 um fibre array pitch, the standard value]
+    implied_um_per_px: [3.74, 3.77, 3.80]
+  - id: unit_cell_length
+    strength: weak
+    px: 250.8                      # [measured: Fig. 1(d), the cell with its end bends, 770-801 px divided by 3.132]
+    physical_um: 950               # [paper: p.5, total unit-cell length 950 um]
+    implied_um_per_px: [3.71, 3.79, 3.86]
+
+image_px:
+  width: 2742                      # [measured]
+  height: 667                      # [measured]
+die_px:                            # [measured] left and right: the sawn die edges; top and bottom: the panel frame
+  x: [29, 2712.5]                  # (the die runs on beyond both, Fig. 1(c))
+  y: [0, 667]
+rotation_deg: 0                    # [measured] the picture used is already rotated by 0.24 deg
+image:
+  path: references/fig1e_deskewed.png

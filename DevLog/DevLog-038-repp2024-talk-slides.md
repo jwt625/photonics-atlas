@@ -57,7 +57,7 @@ advanced-packaging-atlas but not ingested there in this run.
 - [x] Summaries (layer-1 decks)
 - [x] Extract + audit + merge: 13, 18, 21, 29, 31, Lau section
 - [x] Citations, standards rows
-- [ ] Checks, local look, commit (done 2026-12-15); deploy, live check
+- [x] Checks, local look, commit, deploy, live check
 - [x] Packaging items listed for the advanced-packaging-atlas (below; not ingested in this run)
 
 ## For the advanced-packaging-atlas (not ingested in this run)
@@ -96,3 +96,5 @@ advanced-packaging-atlas but not ingested there in this run.
 - 2026-12-15 00:51: views rebuilt (only talks, registry and supply changed); validator 0 errors, 370 warnings (10 more: relayed rows with a joint
   credit); ruff, mypy, talk and view tests pass; app check 0 errors. Detail panel: no page anchor for web-page decks, no leading dot
   for a session without a number, no repeated year. Local look: 0 console errors.
+- 2026-12-15 00:59: commit 1b84e63 pushed and deployed (run 49501618235); after the 5 min edge wait the live `talks.json` has the local size
+  (540108 bytes), the deep link to a new finding opens its panel, 0 console errors. The run is closed.

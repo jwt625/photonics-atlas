@@ -1,0 +1,40 @@
+# Unit-cell parameters (assumptions only, no logic). Readers: cells/*.py, blocks/plan.py. Units um unless stated.
+# Rows with their evidence: params.md.
+date: 2026-12-15
+
+xsection:
+  wg_width: 2.0                     # [assumed] not stated; the generic InP platform's 1.5-2 um guides are far under the picture's resolution (an isolated guide reads 8 px FWHM = guide plus its two etched trenches)
+  bend_radius: 100.0                # [paper: companion paper of the same group and platform (doi 10.1109/jlt.2024.3521501) p.3, minimal bending radius 100 um for the deeply etched waveguides] [measured: circle fit of the input 3 loop, R 26.5 px = 106 um, rms 0.14 px]
+  corner_p: 0.0                     # [measured: the input 3 loop is a circular arc (rms 0.14 px over 160 deg); the companion die of the same platform also has circular corners] 0 = circular arc, 0.5 = partial Euler
+  sbend_p: 0.0                      # [measured: least-squares fits of two equal opposite arcs to the tracked guide centres of the offsets, typical rms 0.05-0.2 px] 0 = two circular arcs, 0.5 = two partial Euler bends
+  min_fit_radius: 36.0              # [assumed] a corner that the measured waypoints squeeze below this raises an error
+  min_guide_gap: 5.5                # [assumed] guard value just under the smallest edge-to-edge gap drawn between two different guides, 5.7 um beside the crossings of the slanted run of path 2 to 2 (crossing cells and the first part of two MMI arms are left out); the gap itself is not resolved on the picture
+  step_deg: 0.4                     # [assumed] largest turn per centre-line vertex (under the tangent-break limit at 100 um, 1 nm grid)
+
+mmi1x2:                             # 1 x 2 MMI of the splitter and combiner trees [paper: p.2 Sec. II, three cascaded stages of 1x2 MMIs]
+  length: 64.0                      # [estimate: 52-72 um; the guide widens over 14-18 px before each fork]
+  width: 8.0                        # [estimate: 6-10 um; widening from 8 to about 10 px FWHM]
+  arm_zone: 60.0                    # [assumed] length west / east of the port pair in which the two arms may be closer than xsection.min_guide_gap (guard in build.py)
+  port_offset: 2.0                  # [assumed] output guides at +-W/4; not resolved
+
+soa:
+  electrode_width: 40.0             # [estimate: 36-48 um; bars in the 15 px stacks read 9-11 px FWHM, isolated boosters 13-14 px with blur]
+  active_width: 2.0                 # [assumed] active ridge as wide as the guide; not resolved under the contact metal
+
+crossing:
+  min_angle: 60.0                   # [assumed] smallest angle the plan accepts between two guides; the smallest drawn is stated in params.md
+  arm_length: 10.0                  # [assumed] shallow-etched crossing [paper: p.2 Sec. II], plan view not resolved; short enough for the closest neighbouring crossings, 16.4 um apart on path 5 to 5
+
+pad:
+  size: 112.0                       # [measured: pad outline 28 px, bright ring on 3-4x crops]
+  opening: 64.0                     # [measured: dark centre 16 px]
+
+lead:
+  width: 40.0                       # [estimate: 36-48 um; isolated leads read 12.9-14.2 px FWHM (52-57 um) with blur, the booster 6 and 7 leads and those at x 854 and 872 px 11.2-12.3 px (45-49 um), and three neighbours at x 560-584 px sit 11.5 px apart, so they are at most about 44 um wide]
+  corner_cut: 25.0                  # [measured: the outer corner of the turns is cut or rounded by 6-7 px (25-28 um)]
+
+tight_bends:                        # route pieces with a bend below xsection.bend_radius; the build stops on any other one
+  i5o4_w3: {radius: 51.0, source: "[measured: circle fit of the turn at x 588 px, 51-52 um, rms 0.12-0.18 px]"}
+  s2_a_w1: {radius: 66.0, source: "[measured: circle fit of the upper turn at x 951 px, 65 um, rms 0.29 px; the lower turn fits 88 um, rms 0.50 px, and is drawn at 101 um]"}
+  i3o2_w6: {radius: 72.0, source: "[measured: turn at x 590 px, 18 px radius read between the dark gaps on both sides]"}
+  i1o1_w1: {radius: 75.5, source: "[measured: two-arc fit of the offset at x 842-867 px, 76 um, rms 0.11 px]"}

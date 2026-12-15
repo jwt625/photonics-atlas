@@ -1,0 +1,17 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: SMART Photonics O-band InP PDK, MQW SOAs [paper: p.2 Sec. II]. The shuffle crosses shallow-etched guides
+# [paper: p.2 Sec. II]; the picture does not separate deep from shallow guides, so both are drawn on WG. One metal layer
+# is drawn (pads, leads, SOA contact bars, all the same gold on the picture); no lead crosses another lead.
+layers:
+  WG:        {layer: [1, 0], role: other, src: generic, desc: "passive waveguide core, deep or shallow etched (not separated) [paper: p.2]"}
+  SOA:       {layer: [82, 0], role: other, src: custom, desc: "SOA active section (butt-joint active region) [paper: p.2] [measured: bar ends on the picture]", over_core: "SOA active section: the active region sits in the waveguide path by construction [paper: p.2]"}
+  M3:        {layer: [49, 0], role: other, src: generic, desc: "top metal: bond pads, leads and SOA contact bars [measured: gold on the picture]", over_core: "top metal (SOA contact bars on the ridge, leads running over or along waveguides) lies above the core in the stack"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "bond opening of the pads [measured: dark centre of every pad]"}
+  DIE:       {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline (scale.yaml die_px)", over_core: "die outline box (scale.yaml die_px), a drawing aid that covers the die, not a process layer"}
+  ETCH_MARK: {layer: [91, 0], role: other, src: custom, desc: "etched text and marks (inner frame line, pad numbers, 'TU/e', 'Designed by AREF', 'SPANKE', 'By Aref'); not a waveguide [measured]", over_core: "frame line and marks traced from the picture; the facet guides cross the frame line by design"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor, no vias.
+connectivity:
+  conductors: [M3]
+  vias: []

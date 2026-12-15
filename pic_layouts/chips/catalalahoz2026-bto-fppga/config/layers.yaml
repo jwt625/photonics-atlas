@@ -1,0 +1,26 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process [paper: p.11]: 200 mm silicon-on-insulator wafers, 220 nm silicon, 3 um buried oxide, planarized top oxide
+# of 350 nm target thickness, a transferred barium titanate (BTO) film, cladding, metal through vias. The number and
+# order of the metal levels are not stated: three levels are drawn [assumed], because on the pictures the electrodes,
+# the dark leads and the gold strips cross each other without joining.
+layers:
+  WG:        {layer: [1, 0],  src: generic, role: other, desc: "silicon cores: 2 x 2 MMI couplers, cell arms, mesh links, port guides, test guides and grating couplers [paper: p.3-5, p.11] [measured: Fig. 1(d), 1(e)]"}
+  M1:        {layer: [41, 0], src: generic, role: other, desc: "phase-shifter electrodes beside the guides: one signal electrode per arm and the shared centre electrode [measured: Fig. 1(d)] [assumed: lowest metal level]"}
+  VIA1:      {layer: [44, 0], src: generic, role: other, desc: "contacts between the electrodes and the leads [paper: p.11 vias] [measured: Fig. 1(d) dark contact squares]"}
+  M2:        {layer: [45, 0], src: generic, role: other, over_core: "the leads cross the mesh guides on their way to the pads, as on Fig. 1(e); they run over the cladding", desc: "leads from each phase shifter, and the tail of each centre electrode onto its ground strip [measured: Fig. 1(e) dark lines] [assumed: middle metal level]"}
+  VIA2:      {layer: [43, 0], src: generic, role: other, desc: "contacts between the leads and the strips / pads [assumed: needed to join the two levels]"}
+  M3:        {layer: [49, 0], src: generic, role: other, over_core: "each ground strip crosses the unit cells of its column and some port guides, as on Fig. 1(e)", desc: "gold ground strips and bond pads [measured: Fig. 1(c), 1(e)] [assumed: top metal level]"}
+  PADOPEN:   {layer: [46, 0], src: generic, role: other, desc: "openings over the bond pads [assumed: the bond wires land on them, Fig. 1(c), 1(e)]"}
+  BTO:       {layer: [80, 0], src: custom,  role: other, over_core: "the transferred barium titanate film lies over both arms of each cell: the light runs in the combined silicon / BTO mode there (p.3, p.11)", desc: "barium titanate window of each unit cell [paper: p.11] [measured: pale box of Fig. 1(d) and 1(e)]"}
+  GUIDE_WIDE: {layer: [81, 0], src: custom, role: other, over_core: "drawn along both arms where the close-up shows each guide broad; the guide core itself stays 0.5 um wide on WG", desc: "broad section of both guides inside each window, 680 um long and about 2.7 um wide [measured: Fig. 1(d)] [assumed: which film is broad there, silicon or barium titanate, is not stated]"}
+  CLEAR:     {layer: [82, 0], src: custom,  role: other, over_core: "band around every guide, drawn as an outline", desc: "band kept free of the fine fill around every guide, 16.6 um to each side [measured: Fig. 1(d), 1(e)]"}
+  CLEAR_OUT: {layer: [83, 0], src: custom,  role: other, over_core: "band around every guide, drawn as an outline", desc: "second outline around every guide, 29 um to each side [measured: Fig. 1(e)] [assumed: process layer not stated]"}
+  FILL:      {layer: [84, 0], src: custom,  role: other, desc: "dummy fill, pale squares on a 105 x 125 um grid in the open fields [measured: Fig. 1(d), 1(e)] [assumed: process layer not stated]"}
+  FILL_IN:   {layer: [85, 0], src: custom,  role: other, desc: "dummy fill, bright patch inside each pale square, and alone in the narrow strips between guides [measured: Fig. 1(d), 1(e)] [assumed: process layer not stated]"}
+  EDGE:      {layer: [86, 0], src: custom,  role: other, desc: "three lines along each sawn die edge [measured: Fig. 1(e)] [assumed: process layer not stated]"}
+  DIE:       {layer: [64, 0], src: generic, role: other, generic_name: FLOORPLAN, over_core: "picture window box (scale.yaml die_px), a drawing aid that covers the circuit; drawn as an outline", desc: "extent of the Fig. 1(e) picture between the two sawn die edges"}
+  NET_LABEL: {layer: [90, 0], src: custom,  role: other, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+connectivity:
+  conductors: [M3, M2, M1]
+  vias: [[M1, VIA1, M2], [M2, VIA2, M3]]
