@@ -77,7 +77,7 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
    the distill brief; another paper or a correction notice is stopped, D397 / D409).
 2. Register: `uv run python scripts/lit_register_sources.py > logs/lit_register_dN_$TS.log 2>&1`,
    `uv run python scripts/validate_db.py` (0 errors), `uv run python scripts/lit_manual_list.py`.
-3. Plan: `uv run python $SK/scripts/plan_batches.py N <next lit_NN> $S/batches_dN.json --max=5`
+3. Plan: `uv run python $SK/scripts/plan_batches.py N <next NN, number only: 631, not lit_631> $S/batches_dN.json --max=5`
    (`ls data/_staging/components | grep '^lit_[0-9]' | sort -V | tail -1` for the next NN; other batch folders such as pk_oi sort last). Next decision ids: one sequence across
    DevLogs, so take a free gap, never a used id: list the gaps with
    `grep -ho '^| D[0-9]*' DevLog/*.md | sed 's/| D//' | sort -n | uniq | awk 'NR>1 && $1-p>1 {print p+1"-"$1-1} {p=$1}'`
@@ -90,7 +90,7 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
    reserved range.
    Combine audit rulings of several batches into one decision row when ids are short (day 218: 3-6 batches per row).
 4. Backup and side batches: `zip -qr $S/components_before_lit<NN>_$TS.zip data/components`;
-   `uv run python $SK/scripts/write_header_batches.py $S/batches_dN.json <next hNN>` (next hNN:
+   `uv run python $SK/scripts/write_header_batches.py $S/batches_dN.json <next NN, number only: 128, not h128>` (next hNN:
    `ls data/_staging/people/lit_headers | sort -V | tail -1`; run the writer once only: a second run stops on its own
    assertion and prints no `VENDOR_ONLY` line, and an empty `--only` makes the scan run over the whole corpus, day 229);
    vendor scan with the printed `VENDOR_ONLY` list:

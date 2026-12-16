@@ -1,0 +1,27 @@
+# Audit patch lit_635 (fresh-context audit, DevLog/audits/2026-12-15-lit_635-audit.md).
+# wang2011b: 0 rows, confirmed.
+# chen2011e: 21 metrics ok; 2 components imprecise (layer order in core_material).
+# wun2017: 22 metrics: 21 ok / 1 imprecise (note); 3 components ok.
+# Batch: 43 metrics: 42 ok / 1 imprecise / 0 wrong; 5 components: 3 ok / 2 imprecise / 0 wrong; no misses.
+# After the patch: 5 components, 43 metrics.
+components:
+  cmp_lit_chen2011e_device_a:
+    core_material: 'MBE epi on n-type InP (Fig. 1(a)), bottom to top: 500 nm n-InP / 50 nm undoped InP / 100 pairs of 7 nm
+      In0.34Ga0.66As / 5 nm GaAs0.25Sb0.75 type-II quantum wells / 25 nm undoped InGaAs / 25 nm undoped InP / 500 nm p-InP;
+      wet-etched circular mesa, 200 nm PECVD SiO2 passivation, Cr/Au contacts'
+    why: 'p.2 Fig. 1(a): the layer next to the n-InP is 50 nm undoped InP; the 25 nm InP and 25 nm InGaAs layers are on the
+      p side (the row had 25 nm InP next to the n-InP)'
+  cmp_lit_chen2011e_device_b:
+    core_material: 'MBE epi on n-type InP (Fig. 1(b)), bottom to top: 500 nm n-InP / 50 nm undoped InGaAs / 100 pairs of 7
+      nm In0.53Ga0.47As / 5 nm GaAs0.5Sb0.5 type-II quantum wells / 25 nm undoped InGaAs / 25 nm undoped InP / 500 nm p-InP;
+      wet-etched circular mesa, 200 nm PECVD SiO2 passivation, Cr/Au contacts'
+    why: 'p.2 Fig. 1(b): the layer next to the n-InP is 50 nm undoped InGaAs; the 25 nm InP and 25 nm InGaAs layers are on
+      the p side (the row had 25 nm InP next to the n-InP)'
+metrics:
+  cmp_lit_wun2017_device_a-m2:
+    notes: 'Printed 0.33 THz: in Fig. 4(b) the 5 mA, -0.5 V response is at -3.0 dB at 330 GHz and -4.7 dB at 335 GHz. It is
+      already below -3 dB at single points at 115 GHz (about -3.7 dB), 125 GHz (about -3.3 dB) and 160 GHz (about -3.4 dB);
+      the paper quotes about -3.7 dB for the dips at 115 and 160 GHz and disregards them. The probe is said to operate up
+      to around 325 GHz (p.2).'
+    why: 'p.3 Fig. 4(b) vector markers: 115 GHz -3.68, 125 GHz -3.28, 160 GHz -3.39, 330 GHz -3.02, 335 GHz -4.65 dB; the
+      note gave -3.7 dB for both dips without saying that this is the printed wording. Value and basis unchanged'

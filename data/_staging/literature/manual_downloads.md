@@ -1,8 +1,8 @@
 # Manual downloads (DevLog-006 S7)
 
-Generated 2026-12-14 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
+Generated 2026-12-15 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
 
-Total: 1202
+Total: 1204
 
 | # | day | class | save_as | year | venue | title | doi | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -1208,3 +1208,5 @@ Total: 1202
 | 1200 | 231 | modulator | ayata2017.pdf | 2017 | Science | High-speed plasmonic modulator in a single metal layer | 10.1126/science.aan5953 | oa_publisher: not_pdf on 2026-12-15 |
 | 1201 | 231 | switch_fabric | mellette2024.pdf | 2024 | Proc. ACM SIGCOMM | Realizing RotorNet: Toward Practical Microsecond Scale Optical Networking | 10.1145/3651890.3672273 | paywalled, no institutional route |
 | 1202 | 231 | switch_fabric | zeng2026b.pdf | 2026 | European Conference on Optical Communication (ECOC) | Real-Time 100G Burst-Mode Coherent Receiver with Convergence-Free DSP | 10.1364/eceoc.2026.we2_i1 | paywalled, no institutional route |
+| 1203 | 232 | crossing | rao2017a.pdf | 2017 | IEEE Journal of Selected Topics in Quantum Electronics | Compact Lithium Niobate Electrooptic Modulators | 10.1109/jstqe.2017.2779869 | ieee_browser: no_access on 2026-12-16 |
+| 1204 | 232 | fiber_chip_coupler | halir2012b.pdf | 2012 | Optical and Quantum Electronics | Single etch grating couplers for mass fabrication with DUV lithography | 10.1007/s11082-012-9563-2 | oa_publisher: not_pdf on 2026-12-16 |

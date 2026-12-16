@@ -1,0 +1,109 @@
+# Audit patch lit_634 (fresh-context audit, DevLog/audits/2026-12-15-lit_634-audit.md).
+# kuo2006a: 0 rows confirmed.
+# yagi2017: 33 metrics: 31 ok / 2 imprecise (notes); 8 components: 7 ok / 1 imprecise (wording); 15 attributes ok; 2 misses added.
+# keeler2003: 5 metrics: 3 ok / 1 imprecise / 1 duplicate deleted; 2 components imprecise (notes); 7 attributes: 5 ok / 2 imprecise.
+# fu2022: 46 metrics: 45 ok / 1 imprecise (basis); 2 components: 1 ok / 1 imprecise (wording).
+# sakai2005: 13 metrics ok; 2 components ok.
+# Batch: 97 metrics: 92 ok / 4 imprecise / 0 wrong / 1 duplicate; 14 components: 10 ok / 4 imprecise / 0 wrong.
+# After the patch: 14 components, 98 metrics, 22 attributes.
+components:
+  cmp_lit_keeler2003_mod_mqw:
+    notes: 'Same diode is entered as modulator and as photodetector. A companion paper of the group in the same journal issue
+      (Nelson et al.) describes what appears to be the same diode design (200-diode array on 0.5 um CMOS). The contrast ratio
+      printed here, about 2:1 at 850 nm for 3.3 V operation, is the value that paper gives with its measured spectra, so it
+      is entered on that paper''s row only. Fab empty: the acknowledgment names persons for the GaAs growth but no organization;
+      National Semiconductor is named for the CMOS chips only. Not entered: the about 5 nm usable optical bandwidth (no matching
+      atlas parameter) and the mode-locked lasers of the setup.'
+    why: contrast ratio moved to the note because the companion paper carries it with its measured spectra; plain wording
+      (p.2 Sec. II)
+  cmp_lit_keeler2003_pd_mqw:
+    notes: 'Same diode is entered as modulator and as photodetector. A companion paper of the group in the same journal issue
+      (Nelson et al.) describes what appears to be the same diode design (200-diode array on 0.5 um CMOS), with its dimensions
+      and other data rates. Fab empty: the acknowledgment names persons for the GaAs growth but no organization; National
+      Semiconductor is named for the CMOS chips only.'
+    why: the modulator contrast ratio does not belong on the photodiode row; cross-note made consistent with the companion
+      paper (p.2 Sec. II)
+  cmp_lit_yagi2017_pd_hybrid_100g:
+    notes: 'Not entered: values the paper credits to the authors'' 2017 IEICE paper (0.155 A/W average and above 0.130 A/W
+      over the C band, receiver constellations at 128 and 224 Gb/s); 0.680 A/W of the discrete photodiode, identical to the
+      value in the authors'' 2014 paper; capacitor values, credited to earlier papers. Common-mode rejection below -30 dB
+      over the C band (Fig. 19) has no matching atlas parameter. Fab empty: the process text is passive and names no organization
+      (authors at Sumitomo Electric Industries and Sumitomo Electric Device Innovations).'
+    why: plain wording for atlas readers; no value change (p.8 Fig. 19)
+  cmp_lit_fu2022_cryo_vcsel_6p4um:
+    notes: 'Platform empty: the paper does not state the epitaxial material system. Fab empty: the process text is passive
+      and names no organization (authors at the University of Illinois Urbana-Champaign). Wire-bonded on a circuit board in
+      a cryostat with optical window. Not entered: TDECQ 3.35 dB (1.78 dB with a 4-tap receiver equalizer) and outer OMA 434.6
+      mV at 51.56 Gb/s PAM-4 (no matching atlas parameter for lasers); optical modal aperture about 6.1 um (calculated from
+      mode spacing, no matching atlas parameter); the bandwidths of Fig. 1 and the 88 GHz intrinsic bandwidth, reported earlier
+      by the authors; the over 100 GHz expectation at 4 K.'
+    why: plain wording for atlas readers; no value change (p.3 Sec. III; p.5 Sec. IV)
+metrics:
+  cmp_lit_yagi2017_pd_hybrid_64gbd-m2:
+    notes: 'Printed more than 40 GHz. Fig. 22 reads slightly lower: the two X-polarization traces cross -3 dB at about 40
+      GHz, the Y-in-phase and Y-quadrature traces at about 38.6 and 39.5 GHz, after a short dip to about -3.6 and -3.3 dB
+      near 37 GHz (+/-0.3 GHz).'
+    why: 'Fig. 22 read from the vector figure at high zoom: the Y traces go below -3 dB near 37 GHz, not only touch it (p.9
+      Fig. 22)'
+  cmp_lit_yagi2017_mod_dp_iq-m1:
+    notes: Printed 1.0 V; the Fig. 8 label reads about 1.0 V. The Fig. 8 arrow spans two neighbouring transmission maxima
+      on the differential-voltage axis (-0.5 to +0.5 V), and a maximum and the next minimum are 0.5 V apart on that axis;
+      how the axis relates to the voltage per arm is not stated.
+    why: the reader needs the maximum-to-minimum distance to compare this Vpi with other conventions (p.4 Fig. 8)
+  cmp_lit_keeler2003_pd_mqw-m2:
+    wavelength_nm: '850'
+    wavelength_inferred: 'true'
+    notes: Printed 400 Mb/s. Short-pulse signalling improves the receiver sensitivity by 3.3 dB over NRZ. Source wavelength
+      adjusted to the modulators, 850 nm band.
+    why: same test as the modulator row, which carries the inferred 850 nm (p.3 Sec. II, Sec. III-A; p.2 Sec. II)
+  cmp_lit_fu2022_cryo_vcsel_6p4um-m23:
+    basis: author_estimate
+    notes: Printed as a '6.4-um-aperture' device; how the diameter was determined is not stated.
+    why: no measurement of the aperture is described; other VCSEL papers without a stated method carry the same basis (p.2
+      Sec. II)
+delete_metrics:
+- id: cmp_lit_keeler2003_mod_mqw-m1
+  why: same value (about 2:1, 850 nm, 3.3 V) as the companion paper Nelson et al., which shows the measured spectra; one device
+    would be counted twice (p.2 Sec. II). Value kept in the component note
+add_metrics:
+- metric_id: cmp_lit_yagi2017_pd_hybrid_100g-m3
+  component_id: cmp_lit_yagi2017_pd_hybrid_100g
+  parameter: n_channels
+  value: '4'
+  unit: count
+  condition: two in-phase and two quadrature photodiodes
+  basis: design_target
+  locator: p.5 Sec. IV-A; p.5 Fig. 12(b)
+  why: channel count of the photodiode array missed; entered for the 2014 chip of the same group (p.5 Sec. IV-A)
+- metric_id: cmp_lit_yagi2017_pd_hybrid_64gbd-m6
+  component_id: cmp_lit_yagi2017_pd_hybrid_64gbd
+  parameter: n_channels
+  value: '4'
+  unit: count
+  condition: four photodiodes behind one 90-degree hybrid
+  basis: design_target
+  locator: p.9 Sec. IV-E
+  why: channel count of the photodiode array missed; entered for the 2014 chip of the same group (p.9 Sec. IV-E)
+delete_attributes:
+- component_id: cmp_lit_keeler2003_mod_mqw
+  attribute: integration
+  value: other
+  why: the companion paper with the same bonding carries bonded_heterogeneous
+- component_id: cmp_lit_keeler2003_mod_mqw
+  attribute: drive
+  value: unspecified
+  why: the pair of modulators per channel is driven differentially
+add_attributes:
+- component_id: cmp_lit_keeler2003_mod_mqw
+  attribute: integration
+  value: bonded_heterogeneous
+  locator: p.2 Sec. II
+  notes: GaAs diode array flip-chip bonded to silicon CMOS
+  why: same flip-chip integration as in the companion paper; one value for both (p.2 Sec. II)
+- component_id: cmp_lit_keeler2003_mod_mqw
+  attribute: drive
+  value: differential
+  locator: p.2 Sec. II; p.3 Sec. II
+  notes: two modulators per channel driven as an optically differential pair by on-chip inverter drivers
+  why: two beams per channel, each pair of modulators encodes one bit; same value as in the companion paper (p.2 Sec. II;
+    p.3 Sec. II)

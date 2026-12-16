@@ -1,0 +1,61 @@
+# Audit patch lit_639 (fresh-context audit, DevLog/audits/2026-12-15-lit_639-audit.md).
+# 88 metrics: 82 ok / 3 imprecise / 3 wrong (deleted: 1 wrong parameter, 2 capacitances of the deleted monitor row);
+# 12 components: 10 ok (2 notes extended for the deletions) / 1 imprecise (note) / 1 wrong (deleted, 7 metric rows). No misses.
+# After the patch: 11 components, 80 metrics.
+components:
+  cmp_lit_heideman2012_ring_r50_l200:
+    notes: 'Fab LioniX BV: all authors are at LioniX, the paper says ''at LioniX ... we realized'' the chips (p.4 Sec. III)
+      and thanks LioniX colleagues ''for the production of the RR chip'' (p.12). XiO Photonics helped with simulation and
+      design only (p.12). TriPleX is LioniX''s waveguide technology (p.2). Racetrack with two identical symmetric couplers
+      based on adiabatically changing curvature (p.4). Whether the sensing window was open and which medium covered the ring
+      during the Fig. 10 spectrum is not stated. The printed extinction of about 15 dB does not match the through-port dips
+      of Fig. 10 (0.050 to 0.015 uW, about 5 dB); it is close to the drop-port peak-to-floor contrast of Fig. 10, about 13.5
+      dB. Not entered: quality factor, finesse and on-chip loss (not printed; ''small on-chip loss'' only), calculated surface
+      sensitivity 229 pm per nm of protein layer (no matching atlas parameter).'
+    why: Fig. 10 drop trace reads 0.031 to 0.033 uW at the peaks and about 0.0014 uW between them, 13.5 dB (p.8 Fig. 10)
+  cmp_lit_morichetti2014_si_channel_waveguide:
+    notes: 'Fab University of Glasgow, facility James Watt Nanofabrication Centre: the acknowledgement thanks the centre''s
+      staff at Glasgow University ''for the fabrication of the devices'' (p.8). Commercial SOI wafer, vendor not named. The
+      Au electrodes of the monitor lie 1 um above the core; the authors detect no added propagation loss from them. The contactless
+      monitor itself (two Ti / Au electrodes, 20 um x 200 um each, 100 um apart) has no own entry because its main results
+      have no matching atlas parameter: it resolves guided power down to -30 dBm over a 40 dB range, with a response time
+      down to 50 us at 1 V and 1 MHz drive, about 5 nS conductance change at -10 dBm and about 80 pS rms readout noise (p.3).
+      Stray capacitance between the electrodes 0.16 to 0.8 pF depending on electrode geometry and wiring (p.6); access capacitance
+      from one electrode to the core about 5 fF, a parallel-plate estimate (p.7).'
+    why: keeps the monitor data readable after the monitor row is removed (p.3 Sec. II-B, III-A, III-B; p.6-7 Sec. VI)
+  cmp_lit_morichetti2014_racetrack_clipp:
+    notes: 'Fab University of Glasgow, facility James Watt Nanofabrication Centre: the acknowledgement thanks the centre''s
+      staff at Glasgow University ''for the fabrication of the devices'' (p.8). Commercial SOI wafer, vendor not named. Monitors
+      at the through port, at the drop port and inside the ring. No detectable change of the spectrum or of the intrinsic
+      Q with the monitors driven up to 10 V (p.4). The printed group index 4.22 is an input of the perturbation analysis;
+      the printed FSR and length correspond to about 4.37. Driving the in-ring monitor at 1 V and 2 MHz shifts the resonance
+      by 55 fm (6.8 MHz), less than 0.1 % of the linewidth and linear in voltage up to 10 V (p.5): an unwanted perturbation,
+      not a tuning function, so not entered as a tuning efficiency. It corresponds to an index change of 5e-7 and 0.4 mrad
+      of phase (the abstract prints 0.2 mrad). The relative intensity perturbation at the drive frequency, 1.65e-3 at most
+      at 1 V (p.5), has no matching atlas parameter. The electro-optic coefficient of 0.1 pm/V that the authors infer (p.5)
+      is a material estimate and is not entered.'
+    why: keeps the perturbation result after the tuning-efficiency row is removed (p.5 Sec. IV, Fig. 4(b); p.1 Abstract)
+metrics:
+  cmp_lit_heideman2012_ring_r50_l200-m3:
+    notes: Wavelength range from the Fig. 10 axis. Printed as about 15 dB from the measured data. The through dips of Fig.
+      10 read only about 5 dB, the drop peak-to-floor contrast about 13.5 dB, so the printed value appears to describe the
+      drop port.
+    why: re-read of the drop trace (p.8 Fig. 10); the reader should see which port the value fits
+  cmp_lit_heideman2012_vcsel_ss85-m5:
+    basis: specification
+    notes: Printed about 185 uW (uW -> mW) in the list of characteristics given with the part number; whether it is vendor
+      data or an own measurement is not stated.
+    why: listed as a characteristic of the purchased part, not shown as a measurement of the authors, so not arithmetic on
+      their own data (p.8 Sec. VI-B)
+  cmp_lit_morichetti2014_racetrack_clipp-m7:
+    notes: Origin not stated. The printed free spectral range (860 pm) and round-trip length (644 um) give about 4.37.
+    why: 1555.889 nm squared / (0.86 nm x 644 um) = 4.37, against the printed 4.22 (p.5 Sec. IV; p.4 Sec. III-C)
+delete_metrics:
+- id: cmp_lit_morichetti2014_racetrack_clipp-m6
+  why: 'the in-ring monitor is not an actuator: 55 fm at 1 V is the residual perturbation the paper shows to be negligible,
+    while the parameter is the wavelength shift per volt of a tuning element (p.5 Sec. IV)'
+delete_components:
+- id: cmp_lit_morichetti2014_clipp_monitor_w480
+  why: 'no detector performance value left to carry the row: the stray capacitance is a range over electrode geometries and
+    wiring, not a value of this device, and the 5 fF access capacitance is a parallel-plate estimate (p.6-7 Sec. VI); sensitivity,
+    dynamic range and response time have no parameter (p.3)'
