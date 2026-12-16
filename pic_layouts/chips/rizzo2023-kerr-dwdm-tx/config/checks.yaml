@@ -1,0 +1,52 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-15
+containers: '^(rizzo2023-kerr-dwdm-tx|edge|rmzi_(L1|L2U|L2L|U1|U2U|U2L)|deint|intl|loops|bank[A-D]|dc|fill|fill_m|fill_s|logos)$'   # top + block cells
+bends:
+  min_radius_um: 3.4               # [measured] project minimum: the hooks of the (de)interleaver cell have runs 9.95-10.3 um apart (5 um half-turns on the picture); an Euler half-turn (p 0.5) of that size has a 3.5 um minimum radius
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 1.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:                          # centre line of every routed waveguide: tangent breaks and local radius
+    cells: '^((L1|L2U|L2L|U1|U2U|U2L)_(top_[ab]|bot_[ab]|ring_[ab])|(de|in)_(arm\w+|in|out|tap_out)|lp_\w+|bus[A-D]\d|mod_bus)$'
+    max_turn_deg: 1.2              # [measured] largest real vertex turn of the routes is below 0.9 deg (Euler sampling); 1.2 deg catches a 2 deg kink
+    window_um: 1.0                 # [assumed] inside the minimum-radius part of a 90 deg Euler bend (p 0.5, 3.8 um: 3.0 um long)
+    radius_tolerance: 0.05         # [estimate] 1 nm grid rounding over a 1 um window at 3.8 um
+metal:
+  min_spacing_um: 0.4              # [measured: modulator close-up] closest drawn metals are the heater lines in the gaps of the ring contact, 5-6 close-up px (0.5-0.6 um); fill is not in this check (the fine fill comes within 0.1 um of metal, as on the close-up)
+  heater_contact_cluster_um: 0.5   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow:
+    - {bbox_px: [983.0, 381.5, 1005.7, 404.2], reason: "[measured] bottom pad 27: no metal leaves it on the picture"}
+ports:
+  port_groups:
+    - {cell: '^modulator', groups: [[o1, o2]], separate: true, reason: "[measured: modulator close-up] one bus line passing the microdisk; the disk is a separate piece"}
+    - {cell: '^crossing$', groups: [[o1, o2, o3, o4]], reason: "[measured: crossing close-up] one body"}
+    - {cell: '^ring_coupler$', groups: [[o2, o3], [o1, o4]], separate: true, reason: "[measured: interleaver close-up] MZI arm and ring side, two parallel lines"}
+    - {cell: '^tap_coupler$', groups: [[o2, o3], [o1, o4]], separate: true, reason: "[assumed] MZI arm and tap line of the 10 % tap"}
+    - {cell: '^split4$', groups: [[o1, o2, o3, o4]], reason: "[measured: four-port close-up] one multimode body"}
+    - {cell: '^split3$', groups: [[o1, o2, o3]], reason: "[measured: three-port close-up] one multimode body"}
+    - {cell: '^phase_shifter$', groups: [[o1, o2]], reason: "[measured: phase-shifter close-up] one guide through the wide section"}
+  optical_open_allow: []
+  electrical_open_allow:
+    - {pattern: '^fill/', reason: "[measured] large fill squares: single pieces on the level above the traces, joined to nothing on the picture"}
+active:                            # contact / heater metal of the active devices over their waveguide core
+  devices:
+    - cells: '^modulator'
+      layers: [HEATER]
+      min_overlap_um: 0.25
+      reason: >-
+        Microdisk modulator: the embedded heater sits on the disk [paper: p.11-12 vertical p-n junction microdisk with
+        integrated heater]. Listed apart from the contacts, so that a missing heater is seen
+    - cells: '^modulator'
+      layers: [VIA1]
+      min_overlap_um: 0.25
+      reason: "Microdisk modulator: every silicon contact sits on the disk [measured: modulator close-up]"
+    - cells: '^phase_shifter$'
+      layers: [HEATER]
+      min_overlap_um: 0.3
+      reason: >-
+        Thermo-optic phase shifters in the ring and one arm of every (de)interleaver stage [paper: p.12]. The rule
+        checks that the 4.6 um wide heater covers the guide, not that it is centred: an offset up to 2.2 um passes

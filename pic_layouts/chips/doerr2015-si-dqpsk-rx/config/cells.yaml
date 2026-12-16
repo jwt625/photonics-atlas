@@ -1,0 +1,79 @@
+# Unit-cell dimensions in um. Reader: cells/*.py through cells/common.py params(). Every value tagged (CONVENTIONS.md).
+# "ECOC 2010" = C. R. Doerr and L. Chen, Monolithic PDM-DQPSK receiver in silicon, ECOC 2010 (the paper of this die); its
+# Fig. 2 (p.2) is the waveguide and heater-metal layout plot, 6.25 um per plot px.
+date: 2026-12-15
+
+xsection:
+  wg_width: 0.5                    # [assumed] gdsfactory strip default for 220 nm silicon; the width is not stated and the guide is below one picture px (line width 3.7 px = blur)
+  euler_p: 0.5                     # [assumed] gdsfactory default, used for the S-bends
+  step_deg: 0.6                    # [assumed] largest turn per centre-line vertex
+
+grating:
+  size: 12.5                       # [measured: ECOC 2010 Fig. 2 plot, taper outline spacing at the grating 2 plot px] side of the square, sides normal to the four arms
+  period: 0.58                     # [assumed] gdsfactory grating_coupler_dual_pol default; not stated for this chip (an earlier receiver of the same group: 590 nm, J. Lightw. Technol. 28, 520 (2010) p.1, different die)
+  hole_radius: 0.15                # [assumed] hole size not stated
+  hole_sides: 8                    # [assumed] octagon for a round hole
+  span: 11.0                       # [assumed] gdsfactory grating_coupler_dual_pol default x_span / y_span
+
+arm_taper:
+  length: 579.0                    # [measured: ECOC 2010 Fig. 2 plot, 92.6 plot px from the grating to where the two outlines merge]
+  width: 12.5                      # [measured: same plot]
+
+crossing:
+  length: 10.0                     # [assumed] plain crossing of two straights; a crossing design is not visible
+
+combiner:                          # 2 x 1 multimode coupler of the two opposite grating arms; same cell as the 1 x 2 splitter of the delay interferometers
+  length: 57.8                     # [measured: 33 px body on the picture, x-y 466.5-475 px ends and y 489-522 px]
+  width: 8.0                       # [estimate: 7-9] wall-to-wall width on the picture and in ECOC 2010 Fig. 2
+  port_offset: 2.0                 # [measured: the two guides run 4 um apart, +-1.1 px]
+
+mmi2x2:
+  length: 212.0                    # [measured: 121 px, four bodies within 1 px]
+  width: 14.0                      # [estimate: 13-16] bright width plus the two dark side walls
+  port_offset: 2.35                # [estimate: 2.0-2.7] a sixth of the body width (restricted interference), agrees with the unresolved pair on the picture
+
+mmi2x4:
+  length: 1069.0                   # [measured: 611 px, x 1770-2381 px]
+  width: 24.5                      # [estimate: 23-26]
+  taper_length: 72.0               # [measured: ECOC 2010 Fig. 2 plot, 11.5-12 plot px at both ends]
+  taper_width: 5.0                 # [estimate: 4.5-5.5] four tapers fill the body width with narrow gaps in the plot
+
+cleanup:                           # polarization clean-up filter: directional coupler, through guide plus a dropped stub
+  gap: 0.2                         # [assumed] not resolved
+  stub_at: 37.25                   # [measured: stub line at x - y 504 px, 21.3 px after the combiner end]
+  lead_in: 4.0                     # [assumed] start of the parallel guide; not resolved from the through guide
+  length: 41.0                     # [assumed] through guide up to just after the stub
+  bend_radius: 6.0                 # [estimate: 5-12] minimum radius of the Euler bend of the stub; it leaves at a right angle within 2 plot px (12 um)
+  stub: 28.5                       # [measured: stub tip at (697.3, 193) px, 16 px from the through guide; ECOC 2010 Fig. 2 plot shows the same stub]
+
+heater:
+  width: 10.0                      # [estimate: 8-12.8] 1.5 plot px in ECOC 2010 Fig. 2, line width 7.3 px with blur on the picture
+  tab: 13.0                        # [estimate: 12-14] contact tab side (Fig. 2 plot)
+  tab_offset: 14.0                 # [measured: 8.0-8.5 px from the guide to the tab centre]
+  via_inset: 2.0                   # [assumed]
+  length_short: 250.0              # [measured: tab centres 142.0-144.4 px apart on 12 heaters (248-253 um)]
+  length_delay: 1500.0             # [measured: tab centres x 1567 and 2424 px (857 px)]
+
+photodiode:
+  body: [40.0, 22.0]               # [measured: ECOC 2010 Fig. 2 plot box 40 x 22 um; dark block of 30 x 13 px on the picture includes the contact]
+  ge: [35.0, 8.0]                  # [paper: ECOC 2010 p.2 Ge 8 um x 35 um x 800 nm]
+  taper_length: 70.0               # [estimate: 62-106] guide thickened east of the box in the plot
+  taper_width: 6.0                 # [estimate: 3-6]
+  finger_width: 6.0                # [assumed] contact on the germanium; contact plan not resolved. Diodes 1 and 3 have the bias on the germanium, 2 and 4
+                                   # the signal, so each pair is in series with one polarity along the path [paper: ECOC 2010 p.2]
+  finger_far: 28.9                 # [measured: dark contact block ends 16.5 px from the diode centre on the west side]
+  end_width: 7.0                   # [estimate: 6-10] lower metal beyond the silicon body at the far end, full body height (dark block on the picture)
+  finger_far_via: 38.0             # [assumed] bias tab of diodes 2 and 4, reaches under the second-metal lead for its via
+  side_offset: 9.0                 # [assumed] contact strips on the silicon beside the germanium
+  side_width: 3.0                  # [assumed]
+  side_length: 28.0                # [assumed] inside the 33 um wide signal strip
+  tab_reach: 19.5                  # [measured: the signal strip ends 8.6-9 px (15-16 um) before the diode axis; the tab reaches 4 um under it]
+  tab_width: 20.0                  # [assumed]
+  edge_bar: [19.5, 24.5]           # [assumed] lower metal of diodes 2 and 4 joining the bias tab to the strip on the silicon, inside the dark block (x -29 to 22 um)
+
+pad:
+  width: 104.5                     # [measured: 59.4-61.9 px between half-level edges, 104-108 um]
+  height: 97.5                     # [measured: 55.5 px]
+  open_inset: 5.0                  # [assumed] bond opening inset; no opening edge resolved
+  m1_grow: 7.0                     # [measured: dark outline 4-5 px outside pads 1 and 8 of the photodiode rows and all 16 thermo-optic pads; none at pads 3 and 6]
+  via_inset: 12.0                  # [assumed]

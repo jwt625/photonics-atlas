@@ -1,0 +1,180 @@
+# Unit-cell dimensions in um unless a key says px (assumptions and measured sizes, no logic). Reader: cells/*.py, blocks.
+# Close-up scales (um per close-up px), calibrated on the die, not on the printed bars: the printed bars disagree with
+# the die by 0.63-1.14x (params.md). Frames: the close-up px of a feature minus the anchor px, times the scale, y up.
+date: 2026-12-15
+
+scales:
+  interleaver: 0.4637               # [measured: normalized correlation of the close-up against the die 0.945 at the lower-left stage-2 cell]
+  crossing: 0.375                   # [measured: fine-fill pitch 7.8 px = 2.93 um; correlation 0.964 at the upper crossing]
+  phaseshifter: 0.243               # [measured: fine-fill pitch; comb length 52.1 um equals the comb on the interleaver close-up]
+  fourport: 0.314                   # [measured: fine-fill pitch 9.33 px]
+  threeport: 0.189                  # [measured: fine-fill pitch]
+  modulator: 0.1007                 # [measured: fine-fill pitch 29.0-29.3 px]
+
+waveguide:
+  width_um: 0.48                    # [paper: p.11 single-mode strip waveguide of nominal width 480 nm]
+  min_radius_um: 3.4                # [measured: the hooks of the interleaver cell, runs 9.95-10.3 um apart: an Euler half-turn of that size has a 3.5 um minimum radius]; not stated
+  route_radius_um: 20.0             # [measured: corners of the coupler-4 and loop lines on the die take 9-10 px (24-27 um) per side: an Euler bend of 20 um minimum radius]
+  cell_radius_um: 10.0              # [assumed] largest radius tried inside the interleaver cells (hooks are limited by their run spacing)
+
+edge_coupler:                       # Si3N4 inverse-tapered edge coupler and escalator to Si [paper: p.11]; dimensions not stated
+  sin_tip_um: 0.2                   # [assumed] Si3N4 tip width at the facet
+  sin_width_um: 1.0                 # [assumed] Si3N4 width after the taper
+  sin_taper_um: 150.0               # [assumed]
+  escalator_um: 90.0                # [estimate: 80-100] the fill window widens over x 1407-1440 px (90 um), read as the overlap of the Si and Si3N4 tapers
+  si_tip_um: 0.15                   # [assumed]
+
+termination:
+  taper_um: 10.0                    # [assumed] linear taper of an unused port
+  tip_um: 0.1                       # [assumed]
+
+split4:                             # "Four-port 3 dB splitter" [paper: p.5 Fig. 3d]; origin = body centre, inputs at the west end
+  length_um: 94.4                   # [measured: four-port close-up 62-362 px (94.2 um); interleaver close-up 51-255 px (94.6 um)]
+  width_um: 5.0                     # [measured: 16-16.5 close-up px (5.1 um); interleaver close-up 4.9 um]
+  taper_um: 14.0                    # [measured: two tapers with a slit at each end, 42-46 close-up px]
+  slit_um: 0.4                      # [measured: slit 1-1.5 close-up px wide at the body]
+  port_dy_um: 1.2                   # [measured: the two guides are 5.2 interleaver-close-up px (2.4 um) apart at the taper ends], half of it
+
+split3:                             # "Three-port 3 dB splitter" [paper: p.5 Fig. 3d]; origin = body centre, two arms at the west end
+  length_um: 11.0                   # [measured: three-port close-up 11.1 um; interleaver close-up 10.5 um]
+  width_um: 3.5                     # [measured: 3.4-3.55 um]
+  taper_w_um: 1.0                   # [measured: tapers about 1 um wide at the body]
+  port_dy_um: 1.0                   # [measured: arms 1.9-2.04 um apart], half of it
+  taper_arm_um: 17.0                # [measured]
+  taper_in_um: 14.0                 # [measured]
+
+ring_coupler:                       # coupler between the lower MZI arm and the ring; origin = centre, MZI arm above (o2 -> o3)
+  length_um: 41.3                   # [measured: the two lines run straight and parallel over 496-585 close-up px]
+  pitch_um: 1.0                     # [estimate: 0.9-1.2] line spacing 2-2.5 close-up px, not fully resolved
+
+tap_coupler:                        # 10 % tap [paper: p.12]; origin = centre of the MZI arm line (o2 -> o3), tap line on the other side (o1, o4)
+  length_um: 8.0                    # [assumed] not resolved on the die
+  pitch_um: 0.68                    # [assumed] 0.2 um gap
+
+rmzi:                               # centre lines of one (de)interleaver cell in interleaver-close-up px; all six cells are the same
+  origin_px: [153.0, 117.5]         # [measured] centre of the four-port body; cell um = (px - origin) x 0.4637, y up
+  split3_x_px: 826.2                # [measured: body 815-837.5]
+  top:                              # delay arm: S-bend, two hooks, phase shifter, two hooks, S-bend
+    s1_end: [340.0, 105.8]          # [measured]
+    a: [[392.2, 105.8], [392.2, 83.6], [290.0, 83.6], [290.0, 62.15]]   # [measured: hook outer lines x 392.2 and 290.0, runs y 83.5 and 62.1]
+    heater_x: 539.0                 # [measured: comb 483-595]
+    b: [[759.1, 62.15], [759.1, 83.6], [697.6, 83.6], [697.6, 105.5]]   # [measured]
+    s2: [[738.0, 105.5], [767.0, null]]   # [measured: S-bend onto the splitter arm; null = splitter port]
+  bottom:                           # lower arm: S-bends to the ring coupler and back
+    s1_end: [335.0, 127.25]         # [measured]
+    c_in: 474.0                     # [measured: S-bend starts at 474-476]
+    coupler: [496.0, 585.0]         # [measured]
+    coupler_y: 139.0                # [measured: arm line at the coupler 139-139.5]
+    c_out: 607.0                    # [measured]
+    s2: [[735.0, 127.2], [768.0, null]]   # [measured]
+  ring:
+    s: 22.0                         # [measured: S-bend run from the coupler end to the straight at y 151.75]
+    right: [[702.4, 151.75], [702.4, 173.7], [649.8, 173.7], [649.8, 196.0]]   # [measured]
+    left: [[378.0, 151.75], [378.0, 173.7], [410.35, 173.7], [410.35, 196.0]]   # [measured; the far left hook is partly under the metal]
+    heater_x: 531.0                 # [measured: comb 475-587]
+
+phase_shifter:                      # comb on a wide section of the guide (phase-shifter close-up); origin = comb centre on the guide, leads toward -y
+  origin_px: [214.5, 62.5]          # [measured]
+  body_px: [107.0, 321.5]           # [measured: wide section under the comb]
+  slab_w_um: 5.7                    # [measured: 23.5 px]
+  taper_um: 20.0                    # [measured: linear tapers 25-107 and 321.5-405 px]
+  bar_top_px: [107.0, 55.0, 321.5, 62.0]          # [measured] continuous bar, net 2
+  bar_bot_px: [[107.0, 140.3], [150.7, 181.8], [192.2, 222.8], [233.2, 264.3], [274.7, 305.3], [315.7, 321.5]]   # [measured: segment ends +-1 px] net 1; gaps to the full fingers drawn 1.7 px (0.41 um)
+  bar_bot_y_px: [64.0, 70.0]
+  full_x_px: [145.5, 187.0, 228.0, 269.5, 310.5]  # [measured] fingers of net 2, y 40-88
+  short_x_px: [124.5, 166.0, 207.0, 248.5, 289.5] # [measured] fingers of net 1
+  finger_w_px: 7.0                  # [measured]
+  finger_y_px: [40.0, 88.0]         # [measured]
+  lead_finger_y_px: 107.0           # [measured] the two lead fingers run on beside their leads down to here
+  lead_y_px: 96.5                   # [measured: 96 and 98] upper end of the two wider leads
+  lead_dx_px: -2.6                  # [measured: the leads sit 2.5 and 2.7 px west of their fingers, edge fits]
+  cap_full_px: [-11.0, 4.0]         # [measured] cap about the finger centre, y 40-47
+  cap_short_px: [-11.5, 5.0]        # [measured]
+  cap_y_px: [40.0, 47.0]
+  short_low_px: [71.0, 88.0]        # [measured] lower part of the short fingers
+  link_w_px: 5.5                    # [measured: the narrow pieces seen between cap and bar and between the bars, passing under the upper bar]
+  tie_y_px: [65.0, 69.0]            # [assumed] lower-metal strap joining the six segments of net 1 under the full fingers (not visible)
+  lead_w_um: 2.4                    # [measured: 9.7 px]
+  lead_end_um: -11.0                # [assumed] end of the lead stubs drawn with the cell (ports e1, e2); the traces continue
+  via_um: 0.3                       # [assumed]
+  heater_h_um: 4.6                  # [assumed] heater element: the wide section under the comb (its implants are not visible)
+
+crossing:                           # waveguide crossing close-up: four equal arms
+  half_um: 37.0                     # [measured: the arms narrow to the strip width at 96-100 px from the centre]
+  profile_um: [[0.0, 4.5], [11.25, 4.5], [15.0, 4.1], [18.75, 3.6], [22.5, 2.95], [26.25, 2.3], [30.0, 1.65], [33.75, 1.05], [36.5, 0.48]]   # [measured: half-level widths at 0-100 px from the centre, mean of two arms]
+
+modulator:                          # microdisk modulator close-up; origin = disk centre (close-up px 165.5, 147), bus below, leads from the west, RF leads from above
+  origin_px: [165.5, 147.0]         # [measured]
+  disk_c_px: [165.5, 149.0]         # [measured: upper edge of the green ring at y 109, lower edge at y 189-190; left and right edges x 128 and 206]
+  disk_r_um: 4.03                   # [measured: outer edge of the green ring, 39-41.5 px (3.9-4.2 um)]
+  bus_y_px: 180.0                   # [measured]
+  bus_y_disk_px: 194.3              # [measured: 194.0-194.3, lower dark edge of the line 197.5 px against 183.3 px on the straight parts] bus centre below the disk; with the disk edge at 188-190 px the gap is 0.2-0.5 um [estimate], drawn 0.29 um
+  bulge_half_um: 5.5                # [measured: the line leaves its straight course 5-6 um from the axis and is half way down at 2.7 um; residual of the drawn S-bends 0-2 px]
+  bus_half_um: 9.0                  # [assumed] half length of the bus drawn with the cell
+  # M3 (boxes x0, y0, x1, y1 in close-up px)
+  lead1_px: [[0, 99, 58, 120.5], [58, 96, 88, 126], [88, 103, 98, 126], [98, 114, 120, 126], [104, 82, 120, 126]]   # [measured] upper d.c. lead with its stub
+  lead2_px: [[0, 138.5, 58, 160.5], [58, 137, 90, 167], [90, 137, 127, 157.5]]                    # [measured] lower d.c. lead
+  rf1_px: [[144.5, 70, 153.5, 180]]                                                               # [measured] left RF finger
+  rf2_px: [[167.5, 70, 180, 103], [157.5, 90, 180, 103], [157.5, 90, 168, 160]]                       # [measured] right RF finger
+  # M2 (thin lines pass under the RF fingers on the close-up)
+  line1_px: [[108, 98.7, 212.5, 103.3], [207.5, 98.7, 212.5, 150.3], [186, 145.7, 212.5, 150.3]]  # [measured] line of lead 1 around the right side
+  line2_px: [[118, 145.7, 142.5, 150.3]]                                                          # [measured: line end at 138-142 px]
+  bar_px: [131, 169.5, 194, 181]    # [measured] bar below the disk contacts
+  riser_px: [170.5, 120, 176, 181]  # [measured] vertical piece from the ring contact to the bar
+  ringc_r_px: [19.0, 31.0]          # [measured] ring contact, broken at the left and right
+  ringc_gap_px: [140.0, 156.5]      # [measured] gaps of the ring contact (y range) where the heater lines enter
+  centre_px: [159.0, 151.5, 166.0, 159.0]   # [assumed] lower-metal patch under the via dot of finger 2
+  centre_via_px: [163.0, 157.0]     # [measured: via dot]
+  via_um: 0.3                       # [assumed]
+  heater_r_um: 2.25                 # [assumed] the heater's course in the silicon is not visible; drawn as a half ring joining the two heater-line ends, clear of the centre contact
+  heater_w_um: 0.5                  # [assumed]
+
+rf_pad:                             # RF probe pad with its triangular lead, in the modulator frame
+  size_um: 60.0                     # [measured: 22.2-22.5 die px]
+  open_inset_um: 3.0                # [assumed]
+  dx_um: 49.95                      # [measured: pad pairs 36.8 die px apart (100 um) centred on the modulator]
+  dy_um: 75.2                       # [measured: pad centres 27.67 die px from the disk centre, four rows 27.55-27.8]
+  # tip edges of the two triangles (close-up px), then straight to the pad corners
+  tip_left_px: [[131.0, 72.0], [153.5, 72.0]]    # [measured]
+  tip_right_px: [[167.5, 72.0], [184.0, 72.0]]   # [measured]
+
+dc_pad:
+  size_um: 60.0                     # [measured: 22.2-22.5 die px]
+  open_inset_um: 3.0                # [assumed]
+
+pad_dots:                           # dark dot array inside every pad opening (die picture; nature not identified)
+  a_um: [4.49, -4.49]               # [measured: spectrum of the 88 d.c. and 64 RF pads, peaks at (0.3025, +-0.3025) cycles/px: square lattice rotated 45 deg, pitch 6.35 um; the receiver die has the same lattice]
+  b_um: [4.49, 4.49]                # [measured]
+  anchor_dc_um: [4.29, 0.38]        # [measured: dark phase relative to the pad centre; coherence over the 88 pads 0.64-0.65]
+  anchor_rf_um: [4.49, 0.0]         # [measured: coherence over the 64 pads 0.81-0.84]
+  size_um: 3.2                      # [estimate: from the receiver die, same lattice]; square shape assumed
+
+trace:
+  width_um: 5.2                     # [measured: equivalent width over dark windows 5.0-5.3 um (bank A verticals), 5.6-5.9 um (lower interleaver leads), 5.6 um on the interleaver close-up]
+  lead_w_mod_um: 2.2                # [measured: modulator close-up, 21.5 px beside the modulators]
+  via2_um: 1.0                      # [assumed] vias where a lower-metal trace meets a pad or a device lead
+
+fill:
+  size_um: 7.9                      # [measured: crossing close-up, 21 px]
+  wg_margin_um: 1.0                 # [assumed] a measured square whose edge comes this close to a waveguide is dropped whole, never clipped
+
+fine_fill:                          # fine fill (below the die picture's resolution), regular grid
+  pitch_um: 2.93                    # [measured: crossing, modulator, interleaver and four-port close-ups]
+  size_um: 1.7                      # [measured: modulator close-up 16.5 px; crossing close-up 4.5 px]
+  anchor_um: [1.46, 2.90]           # [measured: modulator close-up, one square relative to the disk centre, y 11.69 - 3 x 2.93]; taken at modulator D4, whose large squares sit as on the close-up (B4 fits as well; the dashed arrow of the close-up starts beside D5); elsewhere the grid phase is an [estimate: not resolved on the die]
+  wg_window_um: 5.6                 # [measured: from the guide edge to the nearest fill, 5.4-5.8 um on the crossing and modulator close-ups]
+  metal_margin_um: 0.1              # [measured: modulator close-up, 1.5 px between a square and the upper lead; squares under the triangular leads are partly hidden: only clear ones are drawn]
+  pad_margin_um: 3.0                # [measured: dark rim around the pads on the die, 1.0-1.9 px, 2.5-5 um]
+  fill_hidden_um: 0.9               # [measured: crossing close-up, fine squares reach under the edges of the large ones] a fine square further than this under a large one is hidden and not drawn
+  comb_window_um: 6.3               # [measured: phase-shifter close-up, 6.2-6.3 um from the comb to the nearest fine row above and below]
+  comb_window_x_um: [25.0, 16.0]    # [measured: the same close-up] length of that window beyond the comb ends, on the cap side and on the lead side
+  comb_window_lead_um: [25.0, 9.8]  # [measured: the same close-up, first row on the lead side at y 103 px] second window on the lead side: length beyond the comb ends, depth from the guide
+  split3_window_um: [[-34.4, -12.9, 13.4, 0.0], [-34.4, 0.0, -1.5, 11.0]]   # [measured: three-port close-up; nearest fine squares at x 255 px below the body and x 178 px above it] boxes about the three-port splitter in the cell frame
+  split4_window_um: [-70.0, -8.0, 70.0, 8.0]   # [measured: four-port close-up and die, dark along the whole splitter and its tapers; on the close-up the first fine row is 12 um from the axis] box about the four-port splitter in the cell frame, for the four cells without a measured box in placement.yaml windows.stage1
+  die_margin_um: 1.0                # [assumed]
+
+tiny_fill:                          # smallest fill class, resolved on the modulator close-up only
+  pitch_um: 0.89                    # [measured: 8.84 px]
+  size_um: 0.5                      # [measured: about 5 px]
+  anchor_um: [-14.60, 7.25]         # [measured: one square relative to the disk centre]
+  field_px: [0.0, 0.0, 325.0, 197.0]   # [measured] close-up field above its scale bar, in close-up px; drawn at all 32 modulators [estimate: same surroundings]

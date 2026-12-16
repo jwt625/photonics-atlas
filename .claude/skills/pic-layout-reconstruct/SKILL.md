@@ -180,7 +180,8 @@ in gdsjam), "the tether and the waveguides should be on the same layer, and ther
 that should be removed" (assumed-width stoppers below the picture's resolution).
 
 ### g. Checks and negative tests
-`checks --chip <dir> <gds>` must pass: WG overlaps 0, optical ports mated (equal widths within `ports.width_tol_um`)
+`checks --chip <dir> <gds>` must pass: WG overlaps 0, core pieces
+facing each other across a gap up to 10 nm 0 (a cut guide, counted under `wg`), optical ports mated (equal widths within `ports.width_tol_um`)
 or allowlisted, `port_groups` intact, metal SHORT / split / OPEN / FLOATING / SPACING / HEATER contact 0, expected
 `nets` present and no extra, unlabelled floating islands allowlisted by box or declared `floating_metal: info` with a
 reason, electrical ports on metal, bends at or above the minimum or excepted. Port findings (unmated, width) count
@@ -196,7 +197,7 @@ and phase-shifter electrodes, heaters, photodiode contacts; `active.devices` in 
 over the guide or `max_gap_um` beside it, each with a `reason`) has its contact / heater metal on its waveguide;
 OFF-CORE / THIN / FAR findings give the gap in um; every chip with active devices configures it and carries one
 `shift_layer` negtest that moves a contact off its guide (away from every other guide; `core: chip` cells can pass
-a shift onto a neighbouring arm). `checks --selftest` (135 cases, about 3 s) must pass
+a shift onto a neighbouring arm). `checks --selftest` (143 cases, about 3 s) must pass
 after any harness
 change. A new failure class found by an audit gets a negative self-test case first, then the fix.
 Speed: about 1 s on a 70-instance chip, about 130 s on a 127-spiral chip (conn, nets and etch about 5 s of it; about
@@ -298,8 +299,12 @@ Before pushing: biome format, `pnpm check`, `pnpm test`, `pnpm build`, and a hea
 `tests/sidepanel/exampleCardText.test.ts`; owner 2026-12-11: the cards were "too much, and they are getting
 longer"); the full credit (citation, what is measured, assumed, withheld) goes in the example's `details` field, shown
 behind the card's "i" icon popover (owner 2026-12-11: "put additional text into a "i" icon with hovering tooltip"),
-and in EXAMPLES_README.md. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). The
-owner merges, or says to merge; the release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
+and in EXAMPLES_README.md. Old LVS links without an example id open `infinera-pic` (pinned in `lvsIntegration.ts`). A
+queue run goes end to end: after the coordinator's acceptance and green CI the coordinator merges the examples PR and
+publishes the release itself, no question (owner 2026-12-15: "follow last night and go end to end ... unless the rubric eval is below 3": the audited
+scorecard comes before any upload, and a chip with an overall score below 3.0 is not published anywhere, it is held and
+reported to the owner with its weak aspects); any other gdsjam PR
+(app code) still waits for the owner's word. The release is a GitHub release `web-vX.Y.Z` (patch bump, notes in the New /
 Changes / Fixes style of the previous release) which triggers the gdsjam.com deploy; check the live bundle names the
 new files. After merge delete the PR branch on GitHub and locally, and any worktree made for it (owner 2026-12-13:
 "they should always be cleaned up right after merge"; both repos have delete-on-merge on). After every gdsjam or atlas
@@ -311,14 +316,19 @@ Scorecards in gdsjam: regenerate `src/lib/examples/scorecards.ts` with `uv run p
 <gdsjam>/src/lib/examples/scorecards.ts` (keyed by `gdsjam_example_id`, biome-stable output) in the same PR; gdsjam finds
 the card by the loaded manifest's file name, so `?example=` and the Chips-tab `?url=&lvs=` loads both show it.
 
+## Candidate queue
+
+Empty since 2026-12-16 (DevLog-039): the candidates ranked in DevLog-024 are all built (15 chips). Before the next "next PICs" run, survey
+new candidates from the cached papers (die picture resolution, stated dimensions, license) and rank them as in DevLog-024.
+
 ## Agent waves
 
 Size the waves by what the picture resolves, not by chip complexity alone. Concurrency at most 10.
 
 | Picture | Typical | Waves |
 |---|---|---|
-| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits; gehl2017 (35-arm AWG, packaged die under red light, about 22 um/px) 1 session + 4 fix rounds + 3 audits (the metal was misread twice: guessed routes through the column, then assumed column-edge paths an inset contradicted; resolved by withholding them); chen2012a (3844 instances, 3.1 um/px) 1 session + 1 fix pass + 3 audits (assumed 2 um wires where the picture resolves 28 um leads); fandino2016 (InP MWP filter, 194 components, 7.8 um/px, dark-field) and ikeda2020 (Si 16-ch WSS, 291 components, 4.35 um/px) each 1 session + 2 fix passes + 3 audits, about 6 runs (both builds withheld leads the picture shows or drew them too thin; the final audit found more traceable leads and a 5 px misplaced line: budget the second fix pass); catalalahoz2026 (barium titanate mesh, 58 unit cells, 1060 components, 3.77 um/px, regular lattice) 1 session + 1 fix pass + 3 audits, about 5 runs; rombouts2025 (InP 8 x 8 switch, 2095 components, 519 crossings, 4.0 um/px, hand-routed shuffle) 1 session + 2 fix passes + 3 audits, about 6 runs (first build drew S-bends at half the radius the picture shows; the final audit found three open guides drawn across the die in a bundle where the picture shows five lines, not eight) |
-| Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry |
+| Paper figure, 0.3-3.4k px, about 1-10 um/px | most candidates | One build session (intake, netlist, scale, cells, placement, checks, LVS) + one fix pass + audits. Pilots: liu2023 (67 components) 1 session + 1 fix pass, about 3 runs incl. 2 audits; murakowski2024 (127-arm AWG) 1 session + 1 fix pass with owner feedback, about 4 runs incl. audits; rombouts2024 (310 components, InP) 1 session + 1 fix pass + 2 audits; poet-800g-2xfr4-rx (vendor picture, no paper) 1 session + 3 owner-driven fix passes (alignment marks, high-speed GSG lines, dark metal) + 2 audits; gehl2017 (35-arm AWG, packaged die under red light, about 22 um/px) 1 session + 4 fix rounds + 3 audits (the metal was misread twice: guessed routes through the column, then assumed column-edge paths an inset contradicted; resolved by withholding them); chen2012a (3844 instances, 3.1 um/px) 1 session + 1 fix pass + 3 audits (assumed 2 um wires where the picture resolves 28 um leads); fandino2016 (InP MWP filter, 194 components, 7.8 um/px, dark-field) and ikeda2020 (Si 16-ch WSS, 291 components, 4.35 um/px) each 1 session + 2 fix passes + 3 audits, about 6 runs (both builds withheld leads the picture shows or drew them too thin; the final audit found more traceable leads and a 5 px misplaced line: budget the second fix pass); catalalahoz2026 (barium titanate mesh, 58 unit cells, 1060 components, 3.77 um/px, regular lattice) 1 session + 1 fix pass + 3 audits, about 5 runs; rombouts2025 (InP 8 x 8 switch, 2095 components, 519 crossings, 4.0 um/px, hand-routed shuffle) 1 session + 2 fix passes + 3 audits, about 6 runs (first build drew S-bends at half the radius the picture shows; the final audit found three open guides drawn across the die in a bundle where the picture shows five lines, not eight); doerr2015 (Si DQPSK receiver, 142 components, 1.75 um/px) 1 session + 1 fix pass + 2 small rounds + 3 audits, about 7 runs (capacitor metal read upside down; wires drawn with the wrong kind found only in gdsjam) |
+| Paper figure with close-up insets or SEM | rings, gratings, switch cells | as above, plus one agent per inset family to fix cell geometry. rizzo2023 transmitter (422 components, 2.718 um/px, six close-ups, cell families of the receiver reused): 1 session + 1 fix pass + 1 small round + 3 audits, about 6 runs, no high finding |
 | Die micrograph above 10k px, under 1 um/px | Infinera class | 5 waves: scale + catalog; unit cells by family; blocks; chip + routing + metal by region + fill; two audit rounds with fix waves. About 45 runs |
 
 Revise the paper-figure sizing after each chip.
@@ -371,6 +381,21 @@ relevant `params.md` rows, the commands to verify, and the rule to stop at the p
   assuming them (chen2012a pad leads 28 um, drawn 2 um at first).
 - Placement coordinates off the 1 nm grid leave 1-2 nm core gaps at seams that every check class passes: snap at the
   source and merge the whole core layer to count pieces before calling routing done.
+- Guides ending at 45 degree ports off the 1 nm grid leave 1 nm cuts at the seam (doerr2015, 2026-12-15: eight cuts, every check clean;
+  the `wg` class finds them since then).
+- Stacked metal (capacitor, bias plates): decide per plate which metal is on top from which edges run through on an 8x crop, then check the
+  pad order against probe standards and any published pad label. Reading it upside down gave 12 pads the wrong net while nets and LVS
+  agreed with each other (doerr2015). Every metal layer is a conductor in the checks, so a hidden short shows.
+- Photodiodes in series need mirrored contact plans; copied cells put them back to back (doerr2015).
+- A stated count that disagrees with the picture (rizzo2023 transmitter: 96 wirebonds stated, 88 pads visible): draw what the picture shows,
+  record the conflict in params.md and in the published notes.
+- A separate netlist for drawing (`netlist_schematic.yaml`) needs a build guard that it equals the text regenerated from `netlist.yaml`,
+  with negative cases; otherwise a swapped lead reaches the manifest (doerr2015).
+- A schematic whose port boxes take more wires than fit needs `schematic: {fit_ports: true}`; the export warns about wire ends off their box
+  (must be 0 on new chips). `route: flow` on an electrical connection lays it out left to right and keeps it dashed.
+- Wires in the schematic show their true kind: dashed electrical, solid optical. Never mark an electrical link optical to get a better
+  route. Load the manifest in a local gdsjam (`?url=&lvs=&lyp=`) and look at the root and every block view before the upload, not after
+  (doerr2015, 2026-12-16: 30 heater and diode wires read as waveguides; the audit passed it and the first upload had to be superseded).
 - Page renders vs embedded images: measure on the embedded full-resolution image; page renders resample.
 - Annotation overlays on paper figures (white block boxes, labels, arrows) are not chip features.
 - Render pitfalls: a slab drawn above grating teeth hides them; an upscaled native render cannot show sub-pixel

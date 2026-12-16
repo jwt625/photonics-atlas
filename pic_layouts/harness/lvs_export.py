@@ -1023,7 +1023,7 @@ def check_views(s: dict[str, Any], hierarchy: list[dict[str, Any]], comps: list[
 def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = True) -> bool:
     """Validate the manifest and golden list against the GDS (C4 shape, paths, strict rules); write the report when
     `write` (the export), print only otherwise (`--check` writes no file). True when there are no errors."""
-    from .schematic import net_names, stated_count_table, svg_issues
+    from .schematic import net_names, stated_count_table, svg_issues, wire_ends_off
 
     errors: list[str] = []
     strict: list[str] = []  # strict-mode findings: errors by default, warnings with --lenient
@@ -1132,8 +1132,9 @@ def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = Tr
             if g["id"] not in hid:
                 errors.append(f"{where}.groups.{g['id']} not in hierarchy")
             b = g["bbox"]
-            if not (b[0] < b[2] and b[1] < b[3] and vb[0] <= b[0] and b[2] <= vb[0] + vb[2] and vb[1] <= b[1]
-                    and b[3] <= vb[1] + vb[3]):
+            tol = 1e-6  # float noise of the sums only: coordinates are rounded to 0.001
+            if not (b[0] < b[2] and b[1] < b[3] and vb[0] - tol <= b[0] and b[2] <= vb[0] + vb[2] + tol
+                    and vb[1] - tol <= b[1] and b[3] <= vb[1] + vb[3] + tol):
                 errors.append(f"{where}.groups.{g['id']}: bbox not [x0, y0, x1, y1] inside the viewBox")
         kinds = ("device", "wire", "label", "frame") + (("block", "port") if with_views else ())
         for i, it in enumerate(v["items"]):
@@ -1274,6 +1275,13 @@ def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = Tr
               f"{'match' if set(want_nets) == got_nets else 'MISMATCH'}")
     for e in errors[:50]:
         print("  ERROR", e)
+    if m["schematic"]:
+        off = {w: len(wire_ends_off(v["items"])) for w, v in
+               [("root", m["schematic"]), *((v["id"], v) for v in m["schematic"].get("views", []))]}
+        if n_off := sum(off.values()):
+            print(f"  WARNING schematic: {n_off} wire ends off their box in {sum(1 for k in off.values() if k)} views ("
+                  + ", ".join(f"{w} {k}" for w, k in list(off.items()) if k)[:200]
+                  + "); netlist `schematic: {fit_ports: true}` widens the boxes")
     if not st.strict:
         for x in strict[:50]:
             print("  WARNING (lenient)", x)

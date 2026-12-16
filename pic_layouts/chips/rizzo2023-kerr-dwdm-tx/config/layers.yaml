@@ -1,0 +1,29 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: AIM Photonics 300-mm MPW, 220 nm Si on 2 um BOX, Si3N4 layers for edge couplers and escalators [paper: p.11
+# Methods]. The metal stack is not stated: drawn as the generic stack, device contacts on M2 (VIA1 from the silicon),
+# routing and pads on M3 (VIA2 from M2), pad openings on PADOPEN [assumed].
+layers:
+  WG:        {layer: [1, 0], role: other,  src: generic, desc: "Si core, 220 nm: strip waveguides (480 nm nominal width [paper: p.11]), splitter bodies, crossings, microdisks"}
+  SLAB:      {layer: [87, 0], role: other, src: custom, desc: "wide beige lens around the guide of every phase shifter (read as a silicon slab) [measured: phase-shifter close-up]; level not stated", over_core: "the slab of the phase-shifter section includes its core"}
+  SIN:       {layer: [80, 0], role: other, src: custom,  desc: "Si3N4 waveguide of the inverse-tapered edge couplers and their escalators to Si [paper: p.11]; extent [measured], taper widths [assumed]", over_core: "Si3N4 escalators overlap the Si core at the Si3N4-to-Si transition by design [paper: p.11]"}
+  HEATER:    {layer: [47, 0], role: other, src: generic, desc: "thermo-optic heater elements (a resistor, not a conductor): slab section under each phase-shifter comb, arc inside each microdisk [paper: p.11-12]; extent [assumed]", over_core: "heater elements of the phase shifters and microdisks sit in or on the guide by design [paper: p.12]"}
+  VIA1:      {layer: [44, 0], role: other, src: generic, desc: "silicon to M2 contacts [assumed]", over_core: "silicon contacts of the microdisks and of the phase-shifter section by design"}
+  M2:        {layer: [45, 0], role: other, src: generic, desc: "lower metal: pieces that pass under the trace metal on the close-ups, and three d.c. traces; that these run on another level than the traces beside them is [measured: they overlap in parallel], that it is the lower one [estimate: they are the darker lines]", over_core: "contact metal of the microdisks and phase shifters and three d.c. traces, above the core in the stack"}
+  VIA2:      {layer: [43, 0], role: other, src: generic, desc: "M2 to M3 vias [assumed; one via dot seen on the modulator close-up]", over_core: "vias between the two metal levels of the microdisk contacts, above the core in the stack"}
+  M3:        {layer: [49, 0], role: other, src: generic, desc: "upper metal: d.c. traces, pads, RF leads, phase-shifter combs [measured: orange metal on the picture]", over_core: "routing metal, pads and device contacts lie above the core in the stack; traces cross waveguides as on the picture"}
+  VIA3:      {layer: [88, 0], role: other, src: custom, desc: "vias from the trace metal up to the level of the large fill squares; none drawn (declared so that the checks would see a square joined to a trace)"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "pad openings over the d.c. and RF pads [assumed]", over_core: "pad openings over the d.c. pads, above the waveguide that passes under the lower edge of the top row"}
+  FILL:      {layer: [82, 0], role: other, src: custom,  desc: "large dummy fill squares (7.9 um, cream on the picture) at their measured positions; a metal level above the traces [measured: whole bright squares lie over the orange traces, about 3500 of them], with no connection to them; name of the level not stated"}
+  FILL_M:    {layer: [84, 0], role: other, src: custom,  desc: "fine fill squares, 1.7 um at 2.93 um pitch, orange like the metal on the close-ups [measured]; not a conductor"}
+  FILL_S:    {layer: [85, 0], role: other, src: custom,  desc: "smallest fill squares, 0.5 um at 0.89 um pitch, green on the modulator close-up [measured]; drawn only over the close-up field of each modulator; layer not identified; not a conductor"}
+  PADDOT:    {layer: [86, 1], role: other, src: custom,  desc: "dark dot array imaged inside every d.c. and RF pad opening [measured: die picture]; nature not identified; not a conductor", over_core: "dot array inside the pad openings (see PADOPEN)"}
+  LOGO:      {layer: [83, 0], role: other, src: custom,  desc: "Columbia University text in a plain font (metal colour on the picture; not connected, not a conductor)"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom,  desc: "GDS texts naming electrical nets, placed on metal at both ends of every d.c. trace and RF lead; read by checks.py and the LVS nets list"}
+  FLOORPLAN: {layer: [64, 0], role: other, src: generic, desc: "picture extent up to the right die edge (the other die edges are not on the picture)", over_core: "picture extent box, a drawing aid, not a process layer"}
+
+# HEATER is a resistor (two nets per heater). VIA1 is not a conductor link (its lower layer is silicon). FILL is the
+# metal level above the traces: a conductor, each square an island of its own. FILL_M, FILL_S, PADDOT and LOGO are not
+# conductors (FILL_M is kept clear of all metal by its own margin).
+connectivity:
+  conductors: [M3, M2, FILL]         # M3 first: the checks read labels and bond openings on the first conductor
+  vias: [[M2, VIA2, M3], [M3, VIA3, FILL]]

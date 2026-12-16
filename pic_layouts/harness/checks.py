@@ -4,7 +4,9 @@
             polygons of each direct child instance (flattened) and of the container's own shapes are ANDed
             pairwise. Device cells are atomic, so intended junctions inside a device are never reported;
             abutting route segments (shared port faces) give zero-area overlaps and slivers thinner than
-            2 x tol are dropped.
+            2 x tol are dropped. Cut cores (core_cuts): pieces of the merged optical core (conn.layers, default WG)
+            that face each other across a gap of up to 10 nm without touching within 2 um of it fail, with the
+            position (px and um) and the gap; every chip, no configuration.
   (b) metal shorts / splits / opens: conductors (config/layers.yaml connectivity) are flattened and extracted with
             klayout LayoutToNetlist into islands (one island = one connected conductor).
             Explicit names: GDS texts on NET_LABEL (90/0) placed on metal (net_label()). Each name is qualified by
@@ -161,7 +163,7 @@ CLI (repository root):
 netlist `nets:`); --no-joins ignores declared net_joins. A full run on a large chip can take minutes (the 441-instance
 AWG chip takes about 130-150 s), so negative tests (a copy of the GDS or config broken on purpose)
 should run only the class they target: --only wg | optical | metal | ports | bends | conn | nets | etch | active.
-Exit code 1 if any issue: WG overlap, optical port without WG / broken route WG / broken or joined port group, metal
+Exit code 1 if any issue: WG overlap, cut core, optical port without WG / broken route WG / broken or joined port group, metal
 short (labelled, unlabelled, across device) / split / open / floating terminal / floating piece / spacing / heater
 contact / unplaced label / net missing or extra versus the netlist, unmated optical port not allowlisted, optical port
 width mismatch, electrical port without metal, bend below the project minimum without an exception, tangent break or
@@ -623,6 +625,42 @@ def wg_overlaps(top, containers: str | None = None, layers=("WG",), tol_um: floa
                 where = ", ".join(_px((t * c).x, (t * c).y) for t in placements[:3])
                 issues.append(f"WG overlap in {cont.name}: {groups[i][0]} x {groups[j][0]} "
                               f"area {poly.area() * ly.dbu ** 2:.3f} um2 at {where}")
+    return issues
+
+
+CORE_CUT_UM = 0.010        # core pieces this close that do not touch are a cut guide; design gaps are far wider
+CORE_CUT_WINDOW_UM = 2.0   # ... unless they are joined within this distance of the gap (a rounding notch at a seam)
+
+
+def core_cuts(top: Any, core: Sequence[str] = ("WG",)) -> list[str]:
+    """Cut guides: pieces of the merged optical core (all `core` layers, the whole checked top) that face each other
+    across a gap of at most CORE_CUT_UM. Pieces are judged within CORE_CUT_WINDOW_UM of the gap, so a cut arm of a loop
+    (one merged piece through the other arm) is found too, and a notch between two faces that touch is not. Merging
+    only those windows also keeps large chips fast: the drawn polygons are searched unmerged for candidates first."""
+    ly = top.kcl.layout
+    reg = kdb.Region()
+    for li in (ly.find_layer(*layer(n)) for n in core):
+        if li is not None:
+            reg += kdb.Region(top.kdb_cell.begin_shapes_rec(li))
+    reg.merged_semantics = False
+    lim = CORE_CUT_UM / ly.dbu
+    d = math.floor(lim + 1e-6) + 1  # KLayout reports distances below d
+    r = kdb.Region
+    cand = reg.isolated_check(d, False, kdb.Metrics.Euclidian, None, None, None, False, r.NoOppositeFilter,
+                              r.NoRectFilter, False, r.IgnoreProperties, r.NeverIncludeZeroDistance)
+    if cand.is_empty():
+        return []
+    near = (reg & cand.extents(round(CORE_CUT_WINDOW_UM / ly.dbu)).merged()).merged()
+    hits = [(g, e.bbox()) for e in near.isolated_check(d, False, kdb.Metrics.Euclidian, None, None, None, False).each()
+            if (g := _edge_gap(e.first, e.second)) <= lim + 1e-6]
+    issues = []
+    m = 10 * d  # edge pairs of one gap (curved or stepped faces) make one finding
+    for spot in kdb.Region([b.enlarged(m, m) for _, b in hits]).merged().each():
+        box = spot.bbox()
+        c = box.to_dtype(ly.dbu).center()
+        gap = min(g for g, b in hits if b.inside(box)) * ly.dbu
+        issues.append(f"WG core cut: two pieces face each other across a gap {gap * 1e3:.1f} nm at {_px(c.x, c.y)} "
+                      f"(um {c.x:.3f}, {c.y:.3f}); join them (gaps up to {CORE_CUT_UM * 1e3:g} nm are no design gap)")
     return issues
 
 
@@ -2359,6 +2397,7 @@ def run(top, only=FAIL_KEYS, containers=None, min_radius=None,
     try:
         if "wg" in only:
             res["wg"] = wg_overlaps(top, containers, tol_um=tol)
+            res["wg"] += core_cuts(top, (cfg.get("conn") or {}).get("layers") or ["WG"])
         if "optical" in only:
             res["optical"], res["optical_info"] = optical_continuity(top, containers, cfg=cfg)
         if "metal" in only:
@@ -2713,6 +2752,39 @@ def _selftest(root: Path) -> bool:
         r = run_gds(comp, tag, min_radius=5)
         got = bool(r["wg"])
         verdict(tag, got == expect, f"wg overlaps {len(r['wg'])} (expect {'>0' if expect else '0'})", r["wg"][:4])
+    # cut cores: two guides whose end faces lie `cut` um apart fail up to 10 nm; design gaps, butted cells and a
+    # rounding notch between two abutting faces pass; one cut arm of a loop fails too (its ends still hang together)
+    def core_cut(tag: str, mode: str, cut: float):
+        c = gf.Component(f"ss_selftest_core_{tag}")
+        a, b = (gf.Component(f"selftest_core_{tag}_{k}") for k in "ab")
+        h = 0.177  # half width of a 0.5 um guide at 45 deg, on grid
+        pa = [(0, -0.25), (10, -0.25), (10, 0.25), (0, 0.25)]
+        pb = [(10 + cut, -0.25), (20, -0.25), (20, 0.25), (10 + cut, 0.25)]
+        if mode == "deg45":  # faces along (-1, 1); the second guide starts 1 grid step east: gap cut / sqrt(2)
+            pa = [(h, -h), (10 + h, 10 - h), (10 - h, 10 + h), (-h, h)]
+            pb = [(x + 10 + cut, y + 10) for x, y in pa]
+        elif mode == "coupler":  # two parallel guides, gap `cut`
+            pb = [(x, y + 0.5 + cut) for x, y in pa]
+        elif mode == "notch":  # the faces touch at the lower corner side and open to `cut` at the upper one
+            pb = [(10, -0.25), (20, -0.25), (20, 0.25), (10 + cut, 0.25), (10, 0)]
+        a.add_polygon(pa, layer=layer("WG"))
+        b.add_polygon(pb, layer=layer("WG"))
+        if mode == "loop":  # a second arm joins both guides: one merged piece in spite of the cut
+            for x0, y0, x1, y1 in ((0, 0.25, 0.5, 10), (19.5, 0.25, 20, 10), (0, 10, 20, 10.5)):
+                b.add_polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], layer=layer("WG"))
+        c.add_ref(a, name="a")
+        c.add_ref(b, name="b")
+        return c
+
+    for tag, mode, cut, gap in (("cut_1nm", "straight", 0.001, "1.0 nm"), ("cut_45deg_1nm", "deg45", 0.001, "0.7 nm"),
+                                ("cut_9nm", "straight", 0.009, "9.0 nm"), ("cut_10nm", "straight", 0.01, "10.0 nm"),
+                                ("cut_loop_1nm", "loop", 0.001, "1.0 nm"), ("coupler_100nm", "coupler", 0.1, ""),
+                                ("butted", "straight", 0.0, ""), ("notch_2nm", "notch", 0.002, "")):
+        r = run_gds(core_cut(tag, mode, cut), f"core_{tag}", only=("wg",))
+        exp = int(bool(gap))
+        where = "px(10,1990)" if mode == "deg45" else "px(10,2000)"
+        good = len(r["wg"]) == exp and all(f"gap {gap}" in s and where in s for s in r["wg"])
+        verdict(f"wg_core_{tag}", good, f"core cuts {len(r['wg'])} (expect {exp}{', gap ' + gap if gap else ''})", r["wg"])
     for tag, comp, expect in (("metal_bad", metal(True), True), ("metal_good", metal(False), False)):
         r = run_gds(comp, tag)
         got = any("SHORT" in x for x in r["metal"])

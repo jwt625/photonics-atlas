@@ -99,7 +99,7 @@ class Variant:
             self.layout.prune_cell(ci, -1)
 
     def move(self, parent: str, name: str, dx: float, dy: float = 0.0) -> None:
-        self.inst(parent, name).transform(kdb.DTrans(dx, dy))
+        self.inst(parent, name).transform(kdb.DTrans(kdb.DVector(dx, dy)))  # DTrans(int, int) is a rotation + mirror
 
     def rename(self, parent: str, name: str, new: str) -> None:
         self.inst(parent, name).set_property(0, new)
@@ -213,7 +213,7 @@ class Variant:
         if not hits:
             raise ValueError(f"no {layer} shapes of its own in {cell}")
         for s in hits:
-            s.transform(kdb.DTrans(dx, dy))
+            s.transform(kdb.DTrans(kdb.DVector(dx, dy)))  # DTrans(int, int) is a rotation + mirror
         return len(hits)
 
     def write(self, path: Path) -> Path:

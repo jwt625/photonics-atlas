@@ -496,6 +496,139 @@ def test_schematic_views_toy() -> None:
             assert x <= b[0] <= b[2] <= x + w and y <= b[1] <= b[3] <= y + h, (it["kind"], b, vw["viewBox"])
 
 
+def _flow_nl(kind: str, route: str | None, views: bool, members: int = 1) -> dict[str, Any]:
+    """Driver pad -> `members` heaters -> common pad, plus an optical link driver -> heater 0; `kind` and `route` apply
+    to the pad-heater-pad links."""
+    src = "[assumed] test"
+    hint = {"route": route} if route else {}
+    blocks = ("left", "mid", "right")
+    nl: dict[str, Any] = {
+        "schema": "pic-netlist/2", "chip": {"id": "flow_chip", "name": "Flow"},
+        "categories": {"x": {"name": "Part", "color": "#40c4ff"}},
+        "blocks": [{"id": b, "name": b.title(), "source": src} for b in blocks],
+        "instances": [{"id": "drv", "name": "Driver", "category": "x", "block": "left", "source": src},
+                      {"id": "com", "name": "Common", "category": "x", "block": "right", "source": src}]
+        + [{"id": f"h{k}", "name": f"Heater {k}", "category": "x", "block": "mid", "source": src}
+           for k in range(members)],
+        "connections": [c for k in range(members) for c in (
+            {"from": "drv", "to": f"h{k}", "kind": kind, **hint, "source": src},
+            {"from": f"h{k}", "to": "com", "kind": kind, **hint, "source": src})],
+        "schematic": {"dx": 110, "dy": 56, "views": views},
+    }
+    return nl
+
+
+DASH = ' stroke-dasharray="4 3"'
+
+
+@pytest.mark.parametrize("views", [False, True])
+@pytest.mark.parametrize("members", [1, 4])  # 4: the heater view draws the links as buses (trunk, bus, taps)
+def test_schematic_flow_wire_is_placed_like_optical_and_dashed(views: bool, members: int) -> None:
+    sch = _mod("schematic")
+    opt = sch.build_schematic(_flow_nl("optical", None, views, members))
+    flow = sch.build_schematic(_flow_nl("electrical", "flow", views, members))
+    n = 0
+    for (vid, a), (_v, b) in zip(_all_views(opt), _all_views(flow), strict=True) if views else [((None, opt),
+                                                                                              (None, flow))]:
+        for x, y in zip(a["items"], b["items"], strict=True):
+            assert DASH not in x["draw"]
+            if x["kind"] == "wire":
+                n += 1
+                assert y["draw"].count(DASH) == 1 and sch.svg_issues(y["draw"]) == [], (vid, y["draw"])
+                y = {**y, "draw": y["draw"].replace(DASH, "")}
+            assert x == y, vid
+    assert n >= 2 * members
+    if not views:  # the default route enters the target from below and is dashed as before
+        plain = sch.build_schematic(_flow_nl("electrical", None, views, members))
+        wires = [it["draw"] for it in plain["items"] if it["kind"] == "wire"]
+        assert all(DASH in w for w in wires)
+        assert wires != [it["draw"] for it in flow["items"] if it["kind"] == "wire"]
+
+
+def test_schematic_flow_wire_never_merges_with_optical() -> None:
+    sch = _mod("schematic")
+    nl = _flow_nl("electrical", "flow", True, members=2)
+    nl["connections"] += [{"from": "drv", "to": f"h{k}", "source": "[assumed] test"} for k in range(2)]
+    assert sch.validate_netlist(nl) == ([], [])
+    root = sch.build_schematic(nl)
+    wires = [it["draw"] for it in root["items"] if it["kind"] == "wire"]
+    # left -> mid: one solid and one dashed wire, each for its own two links; mid -> right: one dashed wire
+    assert len(wires) == 3 and all(">x2<" in w for w in wires)
+    assert sum(DASH in w for w in wires) == 2
+
+
+def test_netlist_rejects_bad_route() -> None:
+    sch = _mod("schematic")
+    assert sch.validate_netlist(_flow_nl("electrical", "flow", True)) == ([], [])
+    for kind, route, needle in (("optical", "flow", "electrical connections only"),
+                                ("electrical", "bottom", "route must be flow"), ("electrical", True, "route must be")):
+        err, _warn = sch.validate_netlist(_flow_nl(kind, route, True))  # type: ignore[arg-type]
+        assert len(err) == 2 and all(needle in e for e in err), err
+
+
+def _many_wires_nl(symbol: str, fit: bool, n: int = 8) -> dict[str, Any]:
+    """n pads of one block wired to one device `sink` (bottom side) and to a block of n heaters, so the pad view has a
+    device, and a port box, with n electrical wires each."""
+    src = "[assumed] test"
+    return {
+        "schema": "pic-netlist/2", "chip": {"id": "many_chip", "name": "Many"},
+        "categories": {"x": {"name": "Part", "color": "#40c4ff"}},
+        "blocks": [{"id": "bank", "name": "Bank A", "source": src}, {"id": "dc", "name": "Pads", "source": src}],
+        "instances": [{"id": "sink", "name": "Sink", "category": "x", "block": "dc", "symbol": symbol, "source": src}]
+        + [{"id": f"h{k}", "name": f"Heater {k}", "category": "x", "block": "bank", "source": src} for k in range(n)]
+        + [{"id": f"p{k}", "name": f"Pad {k}", "category": "x", "block": "dc", "symbol": "pad", "source": src}
+           for k in range(n)],
+        "connections": [{"from": f"p{k}", "to": t, "kind": "electrical", "source": src}
+                        for k in range(n) for t in (f"h{k}", "sink")],
+        "schematic": {"views": True, **({"fit_ports": True} if fit else {})},
+    }
+
+
+@pytest.mark.parametrize("symbol", ["box", "pad", "phase", "coupler"])
+def test_schematic_fit_ports_puts_every_wire_end_on_its_box(symbol: str) -> None:
+    sch = _mod("schematic")
+    n = 8
+    off = sch.build_schematic(_many_wires_nl(symbol, False, n))
+    assert sum(len(sch.wire_ends_off(v["items"])) for _id, v in _all_views(off)) > 0
+    nl = _many_wires_nl(symbol, True, n)
+    assert sch.validate_netlist(nl) == ([], [])
+    views = dict(_all_views(sch.build_schematic(nl)))
+    for vid, v in views.items():
+        assert sch.wire_ends_off(v["items"]) == [], vid
+    items = views["dc"]["items"]
+    ends = [sch._polylines(it)[0][0][-1] for it in items if it["kind"] == "wire"]
+    assert len(ends) == 2 * n
+    port = next(it for it in items if it["kind"] == "port")
+    sink = next(it for it in items if it["comps"] == ["sink"])
+    for it, g in ((port, 0.0), (sink, 2.0)):  # its own n wires end on each box, at different places
+        x, y, w, h = (float(q) for q in sch._NODE_RECT_RE.search(it["hit"] or it["draw"]).groups())
+        own = {p for p in ends if x + g <= p[0] <= x + w - g and y + g - 0.1 <= p[1] <= y + h - g + 0.1}
+        assert len(own) == n, (symbol, it["kind"])
+    bad = _many_wires_nl(symbol, True)
+    bad["schematic"]["fit_ports"] = "yes"
+    assert any("fit_ports must be true or false" in e for e in sch.validate_netlist(bad)[0])
+
+
+def test_schematic_png_shows_dashes(tmp_path: Path) -> None:
+    """The PNG shows a dashed wire as the stroke-dasharray says: 4 on, 3 off along the line, also round a corner."""
+    pymupdf = pytest.importorskip("pymupdf")
+    sch = _mod("schematic")
+    line = ('<polyline points="5,10 45,10 45,50" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.75" '
+            'stroke-linejoin="round"{}/>')
+    view = {"viewBox": [0, 0, 60, 60], "items": [{"kind": "wire", "comps": [], "draw": line.format(DASH)}]}
+    pix = pymupdf.Pixmap(str(sch.write_png({}, view, tmp_path / "w.png", zoom=4.0)))
+    s = pix.width / 60
+
+    def lit(at: float) -> bool:  # distance along the line -> bright or background
+        x, y = (5 + at, 10.0) if at <= 40 else (45.0, 10 + at - 40)
+        return bool(pix.pixel(int(x * s), int(y * s))[0] > 100)
+
+    for k in range(11):
+        assert lit(7 * k + 2) and not lit(7 * k + 5.5), k
+    solid = line.format("")
+    assert sch._solid_dashes(solid) == solid
+
+
 def test_schematic_views_merge_and_wrap() -> None:
     """127-arm style: a splitter block, one block of N parallel lanes, a combiner block. The root merges the N
     connections per block pair into one wire labelled xN; the lane view wraps into sub-columns to stay within 3:1."""
@@ -699,6 +832,32 @@ def test_lvs_views_export_and_strict_checks(tmp_path: Path) -> None:
     assert "2 device items" in out.getvalue()
 
 
+def test_lvs_group_box_float_tolerance(tmp_path: Path) -> None:
+    """A group box on the view-box edge passes with float noise (1e-13) and fails when it is really outside."""
+    import contextlib
+    import io
+
+    lvs = _mod("lvs_export")
+    st, m = _views_manifest(tmp_path)
+
+    def check(side: int, off: float) -> tuple[bool, str]:
+        m2 = json.loads(json.dumps(m))
+        v = m2["schematic"]["views"][1]
+        x, y, w, h = v["viewBox"]
+        v["groups"][0]["bbox"][side] = (x, y, x + w, y + h)[side] + (off if side > 1 else -off)
+        st.manifest.write_text(json.dumps(m2))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ok = lvs.check(st, None, write=False)
+        return ok, out.getvalue()
+
+    for side in range(4):
+        ok, text = check(side, 1e-12)
+        assert ok, text
+        ok, text = check(side, 1e-3)
+        assert not ok and "inside the viewBox" in text
+
+
 def test_lvs_generated_at_revision_suffix() -> None:
     """generatedAt from published_gds_name: `_YYYYMMDD.gds` or `_YYYYMMDDr<N>.gds` with N >= 1, as publish stage."""
     lvs = _mod("lvs_export")
@@ -775,6 +934,28 @@ def test_negtest_helper(tmp_path: Path) -> None:
                                                                                               260, 210))]
     assert nt.run_cases(chip_dir, harmless, out=out) == 1
     assert (out / "neg_noop.gds").is_file()  # kept for inspection when a case is not caught
+
+
+@pytest.mark.parametrize("num", [int, float])
+def test_negtest_shifts_by_the_vector(tmp_path: Path, num: Any) -> None:
+    """move and shift_layer translate by (dx, dy) um for integers as for floats (two integers given to kdb.DTrans are
+    a rotation code and a mirror flag)."""
+    nt = _mod("negtest")
+    chip_dir = make_chip(tmp_path / "chip")
+    _mod("chipcfg").use(chip_dir)
+    v = nt.Variant(chip_dir / "outputs" / "layout.gds")
+    for dx, dy in ((0, 12), (1, 0), (3, -2)):
+        t0 = v.inst("top", "out").dcplx_trans
+        v.move("top", "out", num(dx), num(dy))
+        t1 = v.inst("top", "out").dcplx_trans
+        assert (t1.disp.x - t0.disp.x, t1.disp.y - t0.disp.y) == pytest.approx((dx, dy))
+        assert (t1.angle, t1.is_mirror(), t1.mag) == (t0.angle, t0.is_mirror(), t0.mag)
+        shapes = v.cell("heater_ps").shapes(v.layer("HEATER"))
+        b0 = next(iter(shapes.each())).dbox
+        assert v.shift_layer("heater_ps", "HEATER", num(dx), num(dy)) == 1
+        b1 = next(iter(shapes.each())).dbox
+        assert (b1.left, b1.bottom, b1.right, b1.top) == pytest.approx(
+            (b0.left + dx, b0.bottom + dy, b0.right + dx, b0.top + dy))
 
 
 def test_negtest_shift_layer_active(tmp_path: Path) -> None:

@@ -16,7 +16,16 @@ seven, one decimal. A stated scale line counts only when what it measures is loc
 whose extent on the picture is assumed is a check, not a line). A stated length located at one end only (the other
 end cut off by the photograph) gives a one-sided bound: it counts as a line only together with a second located line
 that sets the other bound. A scale bar on a companion picture counts as one line on this picture when two or more
-lengths measured on both pictures carry it over and agree within the interval. "Interval" in Scale is half
+lengths measured on both pictures carry it over and agree within the interval. An upper and a lower
+bound from the same statement (chip length and chip height) are together one line; bounds on one side only are none. A
+stated value conflicts when it is drawn or located on this picture (an arrow drawn around the photograph counts) and its
+interval, rounding and reading error included, does not reach the range used; an audit's reasoned rejection does not
+remove the conflict. Two cases are not conflicts but are named in the basis: a feature at the picture's resolution limit,
+and a scale bar on a separate close-up, which sets the scale of that close-up only, unless two or more lengths carry it
+over as above. A conflict gives 3 at most, with one exception: when anchor 5 holds and one of its lines runs along the
+direction of the conflicting value, the lines outweigh a single conflicting statement; the score is 5 and the note names
+the conflict. Assumed contact dimensions inside a device count as "a few widths assumed" under Electrical; contact
+dimensions estimated from the picture, via positions and pad openings do not. "Interval" in Scale is half
 the range over the value (+-): 3.73-3.82 around 3.77 is 1.2 %. "Feature width" in Placement is the
 width on the picture (the larger of the drawn width and the picture's line width); regions outside the paper's
 circuit (test or decorative structures) count when drawn. A width detail the picture does not resolve (a taper) on a

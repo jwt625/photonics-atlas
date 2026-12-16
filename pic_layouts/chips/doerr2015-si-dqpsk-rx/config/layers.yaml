@@ -1,0 +1,24 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: 220 nm silicon on 2 um oxide, germanium photodiodes, thermo-optic phase shifters 2.7 um above the guides [paper: ECOC
+# 2010 pp.1-2]. The metal stack of this chip is not stated. The picture separates two wiring levels: bright metal of the pads
+# and leads (M2) and a lower level seen as dark outlines that passes under it (M1). The large capacitor plate and the
+# heaters are drawn together on the heater-metal mask of the layout plot [paper: ECOC 2010 p.2 Fig. 2].
+layers:
+  WG:         {layer: [1, 0], role: other, src: generic, desc: "220 nm silicon: waveguides, couplers, tapers and the silicon body of the photodiodes [paper: ECOC 2010 p.1]"}
+  HOLE_ETCH:  {layer: [80, 0], role: etch, src: custom, desc: "etched holes of the two-dimensional grating coupler [paper: ECOC 2010 pp.1-2]; depth not stated, lattice and hole size assumed"}
+  GE:         {layer: [5, 0], role: other, src: generic, desc: "germanium of the photodiodes, 8 x 35 um, 800 nm thick [paper: ECOC 2010 p.2]", over_core: "germanium grown on the silicon body of the photodiode, by construction [paper: ECOC 2010 p.2]"}
+  HEATER:     {layer: [47, 0], role: other, src: generic, desc: "thermo-optic heater strips with their contact tabs [paper: ECOC 2010 p.2 and Fig. 2]", over_core: "heater strip 2.7 um above the waveguide it tunes, by construction [paper: ECOC 2010 p.2]"}
+  CAP_BOT:    {layer: [82, 0], role: other, src: custom, desc: "lowest capacitor plate, on the heater-metal mask in the layout plot [paper: ECOC 2010 p.2 Fig. 2]; contact not visible; own layer because it is a plate and not a heater"}
+  M1:         {layer: [41, 0], role: other, src: generic, desc: "lower wiring level seen as dark outlines: crossings under the leads, photodiode bias lines, pad frames, the two lower capacitor plates (bias) [measured]", over_core: "lower wiring above the core: photodiode contacts and the common heater line crossing waveguides"}
+  VIA1:       {layer: [44, 0], role: other, src: generic, desc: "vias between M2 and M1, and between M2 and the heater tabs [assumed position inside the overlaps seen on the picture]", over_core: "photodiode signal vias above the silicon body"}
+  M2:         {layer: [45, 0], role: other, src: generic, desc: "upper wiring level: pads, leads, upper capacitor plate (ground) [measured: bright metal]", over_core: "upper metal above the core: leads and the common bar crossing waveguides, signal strips over the photodiodes"}
+  PADOPEN:    {layer: [46, 0], role: other, src: generic, desc: "bond or probe opening over the pads [paper: ECOC 2010 p.2 coplanar probes]"}
+  MARK:       {layer: [92, 0], role: other, src: custom, desc: "text on the die, not connected [measured]"}
+  DIE:        {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "nominal chip outline (scale.yaml die_px); the cut edges are not on the picture", over_core: "chip outline box, a drawing aid that covers the die, not a process layer"}
+  NET_LABEL:  {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# Top metal first (bond openings are read on the first conductor). HEATER is a resistor: its two contacts are two nets.
+# CAP_BOT has no via to M1 or M2: each plate is checked as an island of its own.
+connectivity:
+  conductors: [M2, M1, CAP_BOT]
+  vias: [[M1, VIA1, M2]]

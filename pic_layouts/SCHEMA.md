@@ -50,6 +50,10 @@ thick trunk (`xN` of all members), one vertical bus per sub-column (its own `xN`
 Trunks and buses carry no components; each tap carries its member wire's components (e.g. a via waveguide) and
 highlights the path back to the trunk. Isolated nodes (e.g. logos) sit at the bottom left. Views draw no title
 (the gdsjam view-path bar shows each view's `title`); the flat schematic keeps its drawn title.
+`fit_ports: true` (views only, default false, recommended for new chips) widens port, block and label boxes to the
+number of electrical wires that enter their bottom side, so every wire ends on its box; without it the LVS export
+prints a warning with the number of wire ends beside their box. Electrical wires are dashed, optical ones solid;
+`route: flow` on an electrical connection lays it out left to right like an optical one and keeps it dashed.
 
 ## Images
 

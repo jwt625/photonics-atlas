@@ -1,0 +1,54 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: references/fig18_die.png (2526 x 1148 px), made by picture.py in one resample from the embedded image of
+# Fig. 18, p.9, of C. R. Doerr, Front. Phys. 3:37 (2015), doi:10.3389/fphy.2015.00037: crop to the die photograph, 1.015
+# stretch in height and 0.045 deg turn so the 45 deg waveguides of the layout plot (Fig. 2, p.2, of C. R. Doerr and L. Chen,
+# ECOC 2010, doi:10.1109/ECOC.2010.5621418) are at 45 deg. The same photograph is Fig. 4, p.2, of the ECOC paper.
+# No scale bar; the 4.2 mm and 2.0 mm arrows were added around the photograph in the review.
+um_per_px: 1.75                    # [estimate: 1.73-1.76] from the two stated lengths: layout extent inside the chip length, and the die repeat
+um_per_px_range: [1.73, 1.76]      # [estimate]
+method: >-
+  The two stated lengths alone give 1.73-1.755: the layout extent (2422 px from the die text to the east waveguides inside the
+  stated 4.2 mm, 4.25 mm with rounding) bounds the scale from above, the repeat of the neighbouring die (1128 px for at least
+  the stated 2.0 mm) from below. The two bounds meet only within the rounding of the stated size: at exactly 4.2 mm and
+  2.0 mm they are 1.734 (upper) and 1.773 (lower). Consistency check, not evidence: the pad pitch (85.65-86.04 px) then is 150 um, a usual probe
+  pitch that the paper does not state. The width arrow of the review (4.2 mm over 2526 px) would give 1.66 um/px and
+  make the die repeat 1.87 mm instead of 2.0 mm: the photograph shows more than one chip length. The stated 10.7 GHz free spectral range is not used: on the
+  drawn path difference it needs a group index of 3.78, an open disagreement with the assumed 0.5 um guide (params.md).
+date: 2026-12-15
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: layout_extent
+    strength: medium, one-sided (upper bound on um/px)
+    px: 2422                       # [measured: x 42 to 2464 px, left end of the die text to the east delay-line verticals]
+    physical_um: 4200              # [paper: ECOC 2010 p.2 Fig. 2 caption, chip size 4.2 mm x 2.0 mm] up to 4.25 mm by rounding
+    implied_um_per_px: [null, null, 1.755]
+  - id: die_repeat
+    strength: medium, one-sided (lower bound on um/px)
+    px: 1128                       # [measured: waveguide corner of the neighbouring die at the top picture edge against the same corner of this die]
+    physical_um: 2000              # [paper: ECOC 2010 p.2 Fig. 2 caption] repeat taken as the chip size, saw street not stated
+    implied_um_per_px: [1.729, 1.773, 1.817]
+  - id: pad_pitch
+    strength: consistency check (the 150 um are assumed)
+    px: 85.8                       # [measured: centres of 8 + 8 pads per row, 86.04 px (photodiode group), 85.65 px (thermo-optic group)]
+    physical_um: 150               # [assumed] usual probe pitch; the paper states coplanar 50 ohm probes (p.2), not the pitch
+    implied_um_per_px: [1.743, 1.748, 1.751]
+  - id: height_arrow
+    strength: weak
+    px: 1149.5                     # [measured: 2.0 mm arrow of the review figure, after the 1.015 stretch]
+    physical_um: 2000              # [paper: Front. Phys. 2015 p.9 Fig. 18]
+    implied_um_per_px: [1.695, 1.740, 1.782]
+  - id: width_arrow
+    strength: rejected (gives a die repeat of 1.87 mm against the stated 2.0 mm)
+    px: 2526.5                     # [measured: 4.2 mm arrow of the review figure]
+    physical_um: 4200              # [paper: Front. Phys. 2015 p.9 Fig. 18]
+    implied_um_per_px: [1.643, 1.662, 1.682]
+
+image_px:
+  width: 2526                      # [measured]
+  height: 1148                     # [measured]
+die_px:                            # the cut edges of the chip are not on the picture. Box: the layout extent plus 3 px in x (4.25 mm, stated 4.2 mm); in y symmetric about the layout axis down to the picture edge (1.97 mm, stated 2.0 mm)
+  x: [39.0, 2468.0]                # [estimate: +-15 px]
+  y: [22.2, 1148.0]                # [estimate: +-15 px]
+rotation_deg: 0                    # [measured: removed by picture.py]
+image:
+  path: references/fig18_die.png   # local working picture (not committed)

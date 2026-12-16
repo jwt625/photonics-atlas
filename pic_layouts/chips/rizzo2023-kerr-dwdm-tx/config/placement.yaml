@@ -1,0 +1,200 @@
+# Placement anchors in image px of Fig. 3d (references/fig3d_die.png, 1524 x 420 px, about 2.718 um/px).
+# Readers: blocks/plan.py and the blocks (layout, via the chip frame px -> um), netlist_gen.py (picture boxes).
+# Every value is [measured: method] on the full-resolution picture. Positions of isolated lines are intensity peaks with
+# a parabola fit, good to about 0.3 px; corners of waveguide lines are read on 8-14x enlarged crops, about +-1 px
+# (waveguides are sub-pixel: positions are centres of the dark fill-free windows). Positions are pixel indices: an
+# integer is the centre of a pixel (blocks/plan.py adds the half pixel to the picture corner). Never values read back from the build.
+date: 2026-12-15
+
+row_slope:                          # the picture is slightly sheared: pad rows that are straight on the die run at a slope on it (scale.yaml). Rows and pads are drawn straight; only fill_scan.py uses these values, to find the pads on the picture
+  x0: 760.0                         # image px where a row has its listed y
+  top: 0.36                         # px per 1000 px [measured: upper and lower pad edges, fit residual 0.09 px rms]
+  A: -0.17                          # [measured: 16 RF pads each, residual 0.02-0.10 px]
+  B: -1.00
+  C: -0.82
+  D: -1.04
+  bottom: -1.54                     # [measured: 39 pads, residual 0.09 px]
+
+edge:                               # eight edge couplers on the right die edge (127 um pitch, p.12)
+  x_facet: 1519.5                   # [measured: right die edge]
+  x_si: 1407.0                      # [measured: the fill window widens from here to the facet; read as the start of the escalator]
+  y: [43.4, 90.0, 136.7, 183.3, 230.0, 276.6, 323.3, 369.9]   # [measured: window centres, column profiles]
+
+rmzi:                               # six identical (de)interleaver cells; anchor = centre of the four-port splitter body; U cells mirrored top to bottom
+  L1:  {x: 1141.75, y: 323.25, mirror: false}   # [measured: bright body, edge fits]
+  L2U: {x: 917.9, y: 299.2, mirror: false}
+  L2L: {x: 917.7, y: 347.26, mirror: false}
+  U1:  {x: 1191.7, y: 136.27, mirror: true}
+  U2U: {x: 967.15, y: 112.61, mirror: true}
+  U2L: {x: 967.1, y: 160.39, mirror: true}
+
+arms:                               # lines between the stages and the 10 % taps
+  split_dy: 5.0                     # [measured: the window around the two arms is 15-16 px high about the splitter axis at x 1090-1106 and 1136-1160] arm offset from the axis after the S-bends
+  deint:
+    s_end_x: 1100.0                 # [measured: the window widens at x 1106-1107] end of the S-bends of the two arms
+    tap_x: 1094.0                   # [measured: window; the coupler itself is not resolved, +-4 px]
+    up_corners_x: [1079.5, 1061.5]  # [measured: diagonal window between stage 1 and stage 2, slope about 1.05]
+    lo_corners_x: [1077.5, 1059.5]  # [measured]
+    tap_line_x: 1078.0              # [measured: window centre, y 330-363]
+  intl:
+    s_end_x: 1150.0                 # [measured: mirror image of the lower group, window x 1136-1160]
+    tap_x: 1144.0                   # [measured: as above]
+    up_corners_x: [1129.5, 1111.5]  # [measured: diagonal window, partly under the d.c. traces]
+    lo_corners_x: [1127.5, 1109.5]  # [measured]
+    tap_line_x: 1163.5              # [measured: window centre, y 150-175]
+
+crossings:
+  x1: [908.48, 71.04]               # [measured: correlation of the crossing close-up, 0.964]
+  x2: [849.3, 162.0]                # [measured: window centres]
+
+loops:                              # bus-tap outputs around the left side to the interleavers and the couplers
+  # feeds from the stage-2 splitters to the bus right ends: S-bend end x, row y, vertical x
+  s_end_x: 880.0                    # [measured: the two windows merge at x 880-899]
+  feed: {A: {y: 297.5, x: 809.0}, B: {y: 301.0, x: 801.5}, C: {y: 345.0, x: 795.0}, D: {y: 349.0, x: 795.0}}   # [measured: window centres]
+  tap_split: {A: [164.5, 95.37], B: [164.4, 211.75], C: [164.6, 252.4], D: [164.6, 368.81]}   # [measured: bright splitter bodies, rows 211-212 in B and 252-253 in C]
+  tap_s_end_x: {A: 134.0, B: 126.0, C: 126.0, D: 126.0}   # [estimate: +-5 px] end of the S-bends where the two outputs have opened to the hook spacing
+  outer:                            # lower output of each bus tap
+    A: {y0: 97.4, x: 115.5, y1: 71.3}     # [measured: edges of the fill-free window beside the hooks, 5.6 um from the guides]
+    B: {y0: 214.0, x: 100.3, y1: 57.0}
+    C: {y0: 254.4, x: 85.7, y1: 42.5}
+    D: {y0: 370.8, x: 70.7, y1: 27.5}
+  inner:                            # upper output; C y0 [estimate: 250-251, its window edge lies under a trace]
+    A: {y0: 93.3, x: 123.0, y1: 78.0}
+    B: {y0: 210.2, x: 107.5, y1: 64.3}
+    C: {y0: 250.5, x: 93.0, y1: 49.5}
+    D: {y0: 367.5, x: 78.2, y1: 34.5}
+  right_x: {Ao: 822.5, Ai: 816.0, Bo: 865.0, Bi: 849.3, Co: 878.5, Ci: 871.5, Do: 1184.5, Di: 908.48}   # [measured: window centres]
+  rows_y: {Di: 110.8, Ci: 114.4, Bo: 158.5}   # [measured: window centres] last rows before the upper interleaver splitters
+  bus_s_px: 30.0                    # [measured: the window narrows to the bus window at x 205 px] S-bend from the bus-tap splitter ends this far before modulator 1
+  Co_x2: 1313.0                     # [measured: the line from the crossing turns down to coupler 2]
+
+banks:                              # four buses of eight microdisk modulators; banks A and C are the same cell rotated by 180 deg
+  mod_x0: 237.35                    # [measured: mean of the RF pad pair centres and the correlation of the modulator close-up]
+  mod_dx: 73.67                     # [measured: RF pad pairs, 8 columns]
+  disk_y: {A: 94.77, B: 208.62, C: 251.47, D: 365.42}   # [measured: RF pad row centres -+27.67 px; the close-up correlation gives 94.66, 208.6, 251.59, 365.45]
+  pad_rows: {A: 122.44, B: 180.95, C: 279.14, D: 337.75}   # [measured: edge fits]
+  rotated: [A, C]
+  no_leads: [C3]                    # [measured: modulator 3 of bank C shows a short stub and no trace on either side]
+
+dc:
+  top_y: 19.03                      # [measured: edge fits, 40 pads]
+  top_x: [36.29, 73.15, 109.87, 146.72, 183.58, 220.57, 257.56, 294.37, 331.44, 368.25, 405.04, 441.86, 478.65, 515.59, 552.4, 589.15, 626.11, 662.56, 699.54, 736.45, 773.27, 809.92, 846.54, 883.52, 920.36, 956.98, 993.74, 1030.54, 1067.41, 1103.98, 1140.72, 1177.44, 1214.02, 1250.68, 1287.6, 1324.29, 1360.92, 1397.63, 1434.39, 1470.9]
+  bot_y: 392.1                      # [measured: 39 pads, centre of the sloping row (393.2 at the left end, 391.0 at the right end)]
+  bot_x: [36.42, 73.27, 110.18, 147.02, 183.78, 220.8, 257.73, 294.6, 331.49, 368.39, 405.29, 441.98, 478.79, 515.62, 552.47, 589.39, 626.24, 662.93, 699.65, 736.53, 773.41, 810.23, 846.79, 883.7, 920.51, 957.32, 993.86, 1030.54, 1067.39, 1104.22, 1140.84, 1177.58, 1214.41, 1251.03, 1287.61, 1324.4, 1360.99, 1397.63, 1434.41]
+  left_x: 36.24                     # [measured: 9 pads]
+  left_y: [58.03, 95.17, 132.1, 169.28, 205.67, 242.73, 279.84, 317.0, 354.1]
+  strap_px: [1041.0, 13.5, 1056.5, 26.0]   # [measured: wide metal piece joining top pads 28 and 29]
+  strap_pads: [t28, t29]
+  no_lead: [t28, b27]               # [measured: no trace leaves these two pads]
+  m2_nets: [L2L_ring_1, L2L_ring_2, L2L_arm_1]   # drawn on the lower metal: two metal levels [measured: traces of different nets overlap side by side at x 1080-1140, y 369-377 px]; that these three are the lower one [estimate: they are the darker lines]
+  # device port: path from the pad, alternating horizontal rows (y) and vertical lines (x) in px; the last corner lands
+  # on the device port. side = pad edge the trace leaves (default: the inner edge). [measured: every row and line is an
+  # intensity peak on the die, pads to devices]
+  traces:
+    modA1.e2: {pad: t12, path: "y32.5 x410.5 y43 x315.5 y54.5 x247.5"}
+    modA1.e1: {pad: t13, path: "y35.5 x414.5 y46 x318.5 y58 x251.5"}
+    modA2.e2: {pad: t14, path: "y32.5 x487.5 y38.5 x418 y48.5 x324.5"}
+    modA2.e1: {pad: t15, path: "y36 x492.5 y41.5 x422 y51.5 x330.5"}
+    modA3.e2: {pad: t16, path: "y33 x557 y40 x496.5 y44.5 x425 y54.5 x394"}
+    modA3.e1: {pad: t17, path: "y36 x560.5 y43 x500 y47.5 x428 y58 x399"}
+    modA4.e2: {pad: t18, path: "y32.5 x632.5 y40 x565 y46.5 x503.5 y50.2 x469"}
+    modA4.e1: {pad: t19, path: "y32.5 x669.5 y35.5 x637 y43 x569 y50 x507 y53.5 x475"}
+    modA5.e2: {pad: t20, path: "y36 x674.5 y38.5 x640.5 y46.5 x573 y53.5 x539"}
+    modA5.e1: {pad: t21, path: "y33 x743 y39 x678.5 y41.7 x644.5 y49.7 x577.5 y57 x544.5"}
+    modA6.e2: {pad: t22, path: "y36.5 x748 y44.5 x648.5 y53.5 x613.5"}
+    modA6.e1: {pad: t23, path: "y33.5 x816 y40 x753.5 y47.5 x652.5 y57 x621"}
+    modA7.e2: {pad: t24, path: "y36.5 x824 y43 x758.5 y51 x689.5"}
+    modA7.e1: {pad: t25, path: "y40.5 x828 y46 x763 y55 x695.5"}
+    modA8.e2: {pad: t26, path: "y34 x929.5 y45 x834 y50 x802.5 y88.3 x772.2"}
+    modA8.e1: {pad: t27, path: "y38 x935 y48.2 x839.5 y55 x808.5 y98.7 x771.5"}
+    modB1.e1: {pad: t7, path: "y39 x165 y51.5 x88 y194 x103.5 y199.9 x207.7"}
+    modB1.e2: {pad: t6, path: "y36 x159.5 y48 x84.3 y199.5 x100.5 y206 x203.5"}
+    modB2.e1: {pad: t9, path: "y32.5 x302 y45.5 x174.5 y59 x96 y162.1 x276.8"}
+    modB2.e2: {pad: t8, path: "y42.5 x169.5 y55.5 x91.8 y166.4 x270.3"}
+    modB3.e1: {pad: t11, path: "y39.5 x312.5 y51.5 x183.5 y66.5 x104.7 y154 x288 y159.8 x351.2"}
+    modB3.e2: {pad: t10, path: "y36 x307.5 y48.5 x180 y62.5 x100.2 y157.5 x283 y163.8 x343.9"}
+    modB4.e1: {pad: t5, path: "y32 x154 y44.5 x80.2 y204 x97 y221.9 x440.6"}
+    modB4.e2: {pad: t4, path: "y40 x77.1 y207.5 x93.5 y224.8 x448.9"}
+    modB5.e1: {pad: t3, path: "y35.5 x73 y210.5 x90 y227.8 x518.6"}
+    modB5.e2: {pad: t2, path: "y31.5 x69.4 y214 x86.5 y230.5 x525.8"}
+    modB6.e1: {pad: t1, path: "y40.5 x66.3 y217.5 x83.5 y233.3 x592"}
+    modB6.e2: {pad: l1, path: "x62.9 y220.5 x80.5 y235.9 x597.3"}
+    modB7.e1: {pad: l2, path: "x60.2 y224.3 x77.5 y238.6 x666.1"}
+    modB7.e2: {pad: l3, path: "x57 y228.5 x74.5 y241.3 x672.2"}
+    modB8.e1: {pad: l4, path: "x53.8 y233 x71.5 y244.2 x740.4"}
+    modB8.e2: {pad: l5, path: "x50.7 y237 x68.5 y246.9 x745.6"}
+    modC1.e1: {pad: l6, path: "x64 y301 x271"}
+    modC1.e2: {pad: l7, path: "x60 y304.5 x278.5"}
+    modC2.e1: {pad: l8, path: "x139 y309 x344.5"}
+    modC2.e2: {pad: l9, path: "x78.5 y340.5 x147 y312 x352.5"}
+    modC4.e1: {pad: b1, path: "y375 x84.5 y346 x154 y315.5 x492.5"}
+    modC4.e2: {pad: b2, path: "y379 x92 y351 x162 y318.3 x500"}
+    modC5.e1: {pad: b3, path: "y355.5 x168.5 y321 x568"}
+    modC5.e2: {pad: b4, side: left, path: "x126.5 y360 x174.5 y324 x573.5"}
+    modC6.e1: {pad: b21, side: right, path: "x790 y368 x848.5 y304.5 x640.5"}
+    modC6.e2: {pad: b22, path: "y372 x854.8 y300 x646.5"}
+    modC7.e1: {pad: b23, path: "y376.5 x859.9 y296.5 x714"}
+    modC7.e2: {pad: b24, path: "y365 x865.5 y292 x720.5"}
+    modC8.e1: {pad: b25, path: "y360.5 x870.9 y263.1 x789.8"}
+    modC8.e2: {pad: b26, path: "y355.5 x876.6 y258.5 x793"}
+    modD1.e1: {pad: b5, side: right, path: "x205.5"}
+    modD1.e2: {pad: b6, path: ""}
+    modD2.e1: {pad: b7, path: ""}
+    modD2.e2: {pad: b8, path: ""}
+    modD3.e1: {pad: b9, path: ""}
+    modD3.e2: {pad: b10, path: ""}
+    modD4.e1: {pad: b11, path: ""}
+    modD4.e2: {pad: b12, path: ""}
+    modD5.e1: {pad: b13, path: ""}
+    modD5.e2: {pad: b14, path: ""}
+    modD6.e1: {pad: b15, path: ""}
+    modD6.e2: {pad: b16, path: ""}
+    modD7.e1: {pad: b17, path: ""}
+    modD7.e2: {pad: b18, path: ""}
+    modD8.e1: {pad: b19, path: ""}
+    modD8.e2: {pad: b20, path: ""}
+    U2U_ring.e1: {pad: t29, path: "y81.5"}
+    U2U_ring.e2: {pad: t30, path: "y85.8"}
+    U2U_arm.e2: {pad: t31, path: "y104.3 x1116.3 y128"}
+    U2U_arm.e1: {pad: t32, path: "y108 x1119.7 y130.8"}
+    U2L_ring.e1: {pad: t33, path: "y112.2 x1123.8 y134.1"}
+    U2L_ring.e2: {pad: t34, path: "y83.7 x1217.2 y115.9 x1127.5 y136.8"}
+    U2L_arm.e2: {pad: t35, path: "y37.1 x1352.6 y88.8 x1221 y119.4 x1130.8 y141 x1056.3 y177.1"}
+    U2L_arm.e1: {pad: t36, path: "y33.8 x1356.9 y92.9 x1225 y123 x1134.4 y144.2 x1059 y179.8"}
+    U1_arm.e2: {pad: t37, path: "y98.2 x1229 y152.6"}
+    U1_arm.e1: {pad: t38, path: "y32.4 x1365 y101.8 x1234.9 y149.8"}
+    U1_ring.e1: {pad: t39, path: "y35 x1368.9 y106.6"}
+    U1_ring.e2: {pad: t40, path: "y38.2 x1372.3 y110.4"}
+    L2L_arm.e2: {pad: b28, path: "y362.6 x1006.1 y330.6"}
+    L2U_ring.e1: {pad: b29, path: "y323.8"}
+    L2L_ring.e1: {pad: b30, path: "y374.6"}
+    L2L_ring.e2: {pad: b31, path: "y370.9"}
+    L2L_arm.e1: {pad: b32, path: "y363.4 x1060.3 y327.6"}
+    L2U_ring.e2: {pad: b33, path: "y376.1 x1080.5 y320.4"}
+    L2U_arm.e2: {pad: b34, path: "y372.7 x1084.1 y282.7"}
+    L2U_arm.e1: {pad: b35, path: "y369.8 x1087.5 y280"}
+    L1_arm.e2: {pad: b36, path: "y366 x1183.6 y302.8"}
+    L1_arm.e1: {pad: b37, path: "y362.9 x1187.1 y305.4"}
+    L1_ring.e1: {pad: b38, path: "y377.9 x1369.7 y358.2"}
+    L1_ring.e2: {pad: b39, path: "y374.6 x1373.1 y355"}
+
+windows:                            # fine-fill windows wider than the plain margin around the guides; all [measured: dark (window) against red (fine fill) pixels of the die picture, +-1 px]
+  stage1:                           # L1 and U1 only: boxes about the four-port splitter in die px, dy toward the ring side of the cell (down in L1, up in U1)
+    - [1.5, -10.7, 37.0, 0.0]
+    - [5.0, 0.0, 37.0, 10.7]
+    - [91.0, -10.7, 116.5, 0.0]
+    - [91.0, 0.0, 128.5, 10.7]
+    - [-53.0, -5.5, -48.0, 5.5]     # between the two arms west of the splitter, around a patch of fill about 5 x 4 px
+    - [-43.0, -5.5, -33.0, 5.5]
+    - [-33.0, -4.0, -7.0, 4.0]
+    - [-48.0, -5.5, -43.0, -2.0]
+    - [-48.0, 2.0, -43.0, 5.5]
+  bus_tap_dx: [-32.0, 41.0]         # the window of each bus-end splitter is even from the hook lines to past the unused port
+  bus_tap_dy: {A: [-4.0, 4.2], B: [-3.9, 4.0], C: [-3.6, 3.6], D: [-3.4, 3.7]}   # [measured: half-level edges over x 134-204; bank C: dark up to the trace above it]
+  bus: [[206.0, 209.8, 760.0, 213.2]]         # below bus B the fine fill starts one row lower than the plain margin gives
+  edge_half: [[1407.0, 2.6], [1440.0, 3.4]]   # half width of the window at the edge couplers from each x on (7 um, then 9 um)
+
+logo:
+  text1: {text: COLUMBIA UNIVERSITY, box: [1088.0, 239.5, 1158.0, 244.0]}        # [measured: pink text line]
+  text2: {text: IN THE CITY OF NEW YORK, box: [1087.0, 246.0, 1140.0, 249.0]}    # [measured]
+  crown: [1075.0, 238.5, 1083.5, 244.0]   # [measured: emblem box; artwork, not redrawn]

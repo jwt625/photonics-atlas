@@ -63,7 +63,11 @@ generic PDK). NET_LABEL 90/0 holds net-name texts for the checks and the LVS net
   parent port it stands for in `parent_port:` (else the nearest parent port to its bbox_px). A metal route the source
   does not show (pad to device lead, common ground) is a withheld line instance between the drawn ends, each
   connection with the same `net:`: the metal check then reads the drawn end islands as one node (no split) and their end terminals as continuing (not OPEN), the nets
-  check still checks each drawn end's label. Repeated structures come from a committed
+  check still checks each drawn end's label. `route: flow` on an electrical connection (default absent; an error on
+  optical ones) is a drawing hint: the schematic lays the wire out left to right like an optical link, but it stays
+  electrical (dashed, own wire). Never write `kind: optical` to get that layout. New chips with
+  views set `schematic: {views: true, fit_ports: true}`, so that every wire ends on its box (the export warns about wire
+  ends beside their box). Repeated structures come from a committed
   generator script in the chip folder, not hand-copied entries.
 - Build: `build.py` with `main()` (argparse defaults) and package-relative imports, run through
   `python -m pic_layouts.harness.run --chip <chip> build` (importlib, so hyphenated slugs work). New chips: no
@@ -75,7 +79,9 @@ generic PDK). NET_LABEL 90/0 holds net-name texts for the checks and the LVS net
   agents.
 
 ## Checks (`checks.py`)
-WG overlap between siblings; optical continuity (WG inside each port face, two-port passives on one WG piece); metal
+WG overlap between siblings and cut cores (both under `wg`; cut core: pieces of the optical core that face each other
+across a gap of up to 10 nm without touching within 2 um of it, reported with position and gap, on every chip without
+configuration); optical continuity (WG inside each port face, two-port passives on one WG piece); metal
 nets (SHORT, split, OPEN, FLOATING, SPACING, HEATER contact; HEATER is a resistor, so its two ends are two nets);
 unmated optical ports and mated ports of different width (under `ports`); port groups of multi-port cells;
 electrical ports without metal; floating metal islands (no label, no terminal); expected netlist `nets` against the
@@ -99,7 +105,7 @@ without core fails; findings name the instance path. No `active` section: not ch
 without `active.devices` raises; `devices: []` declares none. Every exception or allowlist entry carries a reason (startup error otherwise)
 and reports its use count; unused entries warn. No silent fallbacks: missing `containers`, `die_px`
 or a wrong picture size raise. Net names: `checks.net_label(component, "name", (x_um, y_um))`, qualified by the holding
-instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 135 known-bad /
+instance path; declared joins in a top-level `net_joins:` list of any config file. `--selftest` runs 143 known-bad /
 known-good cases in a temp folder. Negative tests: `harness/negtest.py` (GDS / config copies under
 `<chip>/.scratch/negtests/`, removed by the helper when every case is caught, kept otherwise), `--only <class>`;
 `swap_names`, `rewire` and `swap_labels` make the route-name swap, crossing-to-bar and consistent net swap cases;

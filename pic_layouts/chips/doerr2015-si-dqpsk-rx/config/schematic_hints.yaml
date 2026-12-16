@@ -1,0 +1,33 @@
+# Drawing hints for the schematic views (netlist_gen.py display() -> netlist_schematic.yaml). They change no component and no net,
+# only how a view is drawn: order of boxes and wires, and the sides a wire takes. The router takes a wire from the right side of
+# one box to the left side (left) or the bottom (bottom) of the next. Values from a search over orders and sides for views in
+# which every wire ends on its box and no wire runs through a box or along another wire.
+# to_left / to_bottom: from the wiring block (or the pad) to the device; from_left / from_bottom: from the device to the wiring block.
+blocks: [pd_l, marks, mzdi_u, frontend, thermo, mzdi_l, polctl, pd_u]
+heaters:                          # per block: [lead from the pad, common return]
+  frontend: [from_bottom, from_bottom]
+  mzdi_u: [to_left, to_left]
+  mzdi_l: [from_bottom, from_bottom]
+  polctl: [to_left, to_left]
+common_return: to_left            # wires between the pads and the common line
+photodiodes: {ground: to_bottom, signal: from_left, lead: from_bottom, neck: to_left}
+instances:                        # order inside a block
+  frontend: [gc, comb_l, comb_u, filter_l, filter_u, cross, heat_w_u, heat_e_u, heat_e_l, heat_w_l]
+  polctl: [heat1_u, heat1_l, heat2_u, heat2_l, heat3_u, heat3_l, heat4_u, heat4_l, mmi1, mmi2, mmi3, mmi4]
+  mzdi_u: [mzdi_u_split, mzdi_u_hybrid, mzdi_u_heat]
+  mzdi_l: [mzdi_l_split, mzdi_l_hybrid, mzdi_l_heat]
+  thermo: [tpad5_u, tpad8_l, tpad3_l, tpad4_l, tpad6_u, tpad1_u, tpad5_l, tpad7_l, tpad7_u, common, tpad8_u, tpad4_u,
+    tpad2_u, tpad2_l, tpad6_l, tpad3_u, tpad1_l]
+  pd_u: [pd_u_pd3, pd_u_pad7, pd_u_cap_plate, pd_u_pad3, pd_u_pd4, pd_u_pad5, pd_u_pd1, pd_u_cap_east, pd_u_pd2, pd_u_pad4,
+    pd_u_cap_top, pd_u_pad8, pd_u_cap_west, pd_u_pad1, pd_u_pad2, pd_u_pad6]
+  pd_l: [pd_l_pd3, pd_l_pad7, pd_l_cap_plate, pd_l_pad3, pd_l_pd4, pd_l_pad5, pd_l_pd1, pd_l_cap_east, pd_l_pd2, pd_l_pad4,
+    pd_l_cap_top, pd_l_pad8, pd_l_cap_west, pd_l_pad1, pd_l_pad2, pd_l_pad6]
+wires:                            # order of the heater wires, "from to" as in netlist.yaml
+  order: ["common.e11 heat1_l.e2", "tpad2_l.e1 heat_e_l.e2", "tpad1_l.e1 heat_w_l.e1", "common.e5 heat3_u.e1",
+    "common.e1 heat_w_u.e2", "tpad5_u.e1 heat2_u.e2", "tpad7_l.e1 heat4_l.e2", "tpad1_u.e1 heat_w_u.e1",
+    "tpad8_u.e1 common.e8", "tpad3_l.e1 heat1_l.e1", "common.e13 heat3_l.e1", "common.e4 heat2_u.e1",
+    "common.e12 heat2_l.e1", "common.e10 heat_e_l.e1", "common.e6 heat4_u.e1", "common.e7 mzdi_u_heat.e1",
+    "tpad5_l.e1 heat2_l.e2", "tpad2_u.e1 heat_e_u.e2", "tpad3_u.e1 heat1_u.e1", "common.e3 heat1_u.e2",
+    "tpad6_u.e1 heat3_u.e2", "common.e2 heat_e_u.e1", "tpad4_u.e1 mzdi_u_heat.e2", "common.e15 mzdi_l_heat.e1",
+    "tpad6_l.e1 heat3_l.e2", "common.e14 heat4_l.e1", "tpad8_l.e1 common.e16", "common.e9 heat_w_l.e2",
+    "tpad4_l.e1 mzdi_l_heat.e2", "tpad7_u.e1 heat4_u.e2"]

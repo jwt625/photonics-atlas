@@ -1,0 +1,80 @@
+# Check settings. Reader: pic_layouts/harness/checks.py. Every allowlist entry carries a reason.
+date: 2026-12-15
+containers: '^(doerr2015-si-dqpsk-rx|frontend|polctl|mzdi|pdbank|thermo|marks)$'
+bends:
+  min_radius_um: 40.0              # [measured: circle fits of the bus and grating-arm corners 37-47 um; the U-turns fit 50 um]; not stated in the paper
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:
+    - cell: '^wg_corner$'
+      min_radius_um: 10.0
+      reason: >-
+        [measured: 5-7 px corner fit] Sharp 90 deg corner right after the clean-up filter, also drawn sharp in ECOC 2010
+        Fig. 2 (p.2); a cell of its own, so the exception covers nothing else.
+    - cell: '^wg_ps_arm$'
+      min_radius_um: 26.5
+      reason: >-
+        [measured: S-bend fits on the picture] The guides of the polarization controller open from the coupler ports to +-20 um
+        over 50 um of length, which needs a 26.8 um minimum radius.
+    - cell: '^cleanup'
+      min_radius_um: 5.7
+      reason: >-
+        [estimate: 5-12 um] The dropped stub of the clean-up filter leaves the through guide at a right angle (ECOC 2010 Fig.
+        2, p.2); its bend is not resolved, an Euler bend of 6 um minimum radius is drawn.
+  smooth:
+    cells: '^(wg_|cleanup)'
+    radius_tolerance: 0.02         # [estimate] grid rounding over the measuring window
+metal:
+  min_spacing_um: 4.0              # [assumed] smallest intended gap between metal shapes of different nets; 4.0 um is drawn at photodiodes 2 and 4 (bias bar to signal finger)
+  heater_contact_cluster_um: 2.0   # [assumed]
+  floating_metal_allow:
+    - bbox_px: [589.0, 69.0, 1932.0, 261.0]
+      reason: >-
+        [paper: ECOC 2010 p.2 Fig. 2] Lowest capacitor plate of the upper half, on the heater-metal mask of the layout plot; its
+        contact is not visible, so it is drawn as an island of its own
+    - bbox_px: [589.0, 909.0, 1932.0, 1101.5]
+      reason: >-
+        [paper: ECOC 2010 p.2 Fig. 2] The same plate in the lower half
+  device_joins: []
+  device_same_net: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^mzdi/hybrid\.o[12]$'
+      reason: >-
+        [paper: ECOC 2010 p.2 Fig. 2] The 2 x 4 couplers of the delay interferometers have four input tapers of which two are
+        used; the other two end as short stubs in the layout plot
+    - pattern: '^frontend/filter_[ul]\.o3$'
+      reason: >-
+        [paper: ECOC 2010 p.2] Dropped port of the polarization clean-up filter: a short stub in Fig. 2 and on the picture; no
+        termination is visible
+  electrical_open_allow: []
+etch:
+  overlap_allow:
+    - cells: '^grating'
+      layers: [HOLE_ETCH]
+      reason: >-
+        Holes of the two-dimensional grating coupler are etched into its silicon square [paper: ECOC 2010 pp.1-2]
+active:
+  devices:
+    - cells: '^heater'
+      layers: [HEATER]
+      min_overlap_um: 0.4
+      core: chip
+      reason: >-
+        Thermo-optic phase shifters lie on their waveguide, 2.7 um above it [paper: ECOC 2010 p.2 and Fig. 2]: the strip covers
+        the full 0.5 um guide
+    - cells: '^photodiode'
+      layers: [GE]
+      min_overlap_um: 7.5
+      reason: >-
+        Germanium of the photodiodes on their silicon body [paper: ECOC 2010 p.2, 8 um x 35 um]. The body is 7 um wider on each side, so
+        this finds a missing or far displaced germanium, not one that is off centre by less than 7 um
+    - cells: '^photodiode'
+      layers: [M1]
+      min_overlap_um: 2.0
+      reason: >-
+        Bias and signal contacts of the photodiodes on the silicon body [measured: leads end on the diode block; contact plan
+        assumed]

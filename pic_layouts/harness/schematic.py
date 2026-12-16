@@ -45,6 +45,11 @@ needs a page locator `p.N`, `[assumed]` needs its reason):
     connections:                     # one optical port appears in at most one connection
       - {from: boost_soa1.o2, to: tree1.o1, via: wg_b1, kind: optical, note: "...", source: "[measured: ...]"}
       - [a.o2, b.o1]                 # short form
+      - {from: pad1.e1, to: heat1.e1, kind: electrical, route: flow, source: "..."}
+                                     # route: flow (electrical only, default absent): drawn left to right like an
+                                     # optical connection (right side of `from` to left side of `to`, counts for the
+                                     # columns and buses) instead of into the bottom of `to`; a drawing hint, the wire
+                                     # stays electrical: dashed, never merged with an optical wire of the same pair
     stated_counts:                   # counts the paper states, checked against the instances (sum of `count`)
       arms: {count: 127, category: delay, source: "[paper: p.3]"}       # selector: category and / or ids (regex)
     nets:                            # optional expected electrical net names (NET_LABEL, instance-path qualified)
@@ -56,6 +61,11 @@ needs a page locator `p.N`, `[assumed]` needs its reason):
                                      # flat view is beyond 1:3. Without it the flat output is unchanged. pane / min_px
                                      # (views only): fit target, text sizes chosen so main / secondary text reach
                                      # min_px css px with the view fitted into the pane
+                                     # fit_ports: true (views only, default false): a port, block or label box is as
+                                     # wide as the electrical wires entering its bottom side need (4 units each), and
+                                     # the wires into other symbols are spaced to fit, so every wire ends on its box;
+                                     # without it wires beyond the third into one port end beside it. Use it for new
+                                     # chips; `wire_ends_off` counts such ends and the LVS export warns about them
 
 Repeated structures (127 arms, 4 channels): write netlist.yaml from a committed generator script in the chip folder
 (`netlist_gen.py`, header "generated, do not edit"); there is no repeat construct in the schema.
@@ -117,7 +127,8 @@ def normalize_connections(nl: dict[str, Any]) -> list[dict[str, Any]]:
         fi, fp = _endpoint(c.get("from"))
         ti, tp = _endpoint(c.get("to"))
         out.append({"i": i, "from": fi, "from_port": fp, "to": ti, "to_port": tp, "via": c.get("via"),
-                    "kind": c.get("kind", "optical"), "note": c.get("note", ""), "source": c.get("source")})
+                    "kind": c.get("kind", "optical"), "note": c.get("note", ""), "source": c.get("source"),
+                    "route": c.get("route"), "flow": c.get("kind", "optical") != "electrical" or c.get("route") == "flow"})
     return out
 
 
@@ -195,7 +206,7 @@ def net_names(nl: dict[str, Any]) -> list[str] | None:
 
 def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
     """(errors, warnings). Errors: schema, missing / duplicate / case-colliding / dotted ids, unknown references, block or
-    instance parent cycles, an optical port in two connections, a connection kind that does not match its port type,
+    instance parent cycles, an optical port in two connections, a connection kind that does not match its port type, a bad `route`,
     `[paper]` without a page locator, `[assumed]` without a reason, bad `withheld` / `count`, stated counts that the
     instances do not meet, malformed or duplicate `nets`. Warnings: a `source` without any provenance tag."""
     err: list[str] = []
@@ -298,6 +309,10 @@ def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
             err.append(f"connections[{c['i']}]: via {c['via']!r} is not an instance")
         if c["kind"] not in ("optical", "electrical"):
             err.append(f"connections[{c['i']}]: kind must be optical or electrical")
+        if c["route"] is not None and c["route"] != "flow":
+            err.append(f"connections[{c['i']}]: route must be flow or absent, got {c['route']!r}")
+        elif c["route"] is not None and c["kind"] != "electrical":
+            err.append(f"connections[{c['i']}]: route: flow is for electrical connections only")
         check_source(f"connections[{c['i']}] {c['from']} -> {c['to']}", c.get("source"))
     for ep, n in sorted(used.items()):
         if n > 1:
@@ -341,6 +356,8 @@ def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
     scv = (nl.get("schematic") or {}).get("views") if isinstance(nl.get("schematic"), dict) else None
     if scv is not None and not isinstance(scv, bool):
         err.append("schematic.views must be true or false")
+    if isinstance(nl.get("schematic"), dict) and not isinstance(nl["schematic"].get("fit_ports", False), bool):
+        err.append("schematic.fit_ports must be true or false")
     if isinstance(nl.get("schematic"), dict):
         for key in ("pane", "min_px"):
             val = nl["schematic"].get(key)
@@ -527,7 +544,7 @@ def layout_nodes(nl: dict[str, Any]) -> tuple[dict[str, tuple[float, float, floa
     ids = [x["id"] for x in insts]
     by = {x["id"]: x for x in insts}
     conns = normalize_connections(nl)
-    edges = [(c["from"], c["to"]) for c in conns if c["kind"] == "optical" and c["from"] in by and c["to"] in by]
+    edges = [(c["from"], c["to"]) for c in conns if c["flow"] and c["from"] in by and c["to"] in by]
     # a `via` waveguide instance is drawn as the wire, not as a node
     vias = {c["via"] for c in conns if c["via"]}
     nodes = [i for i in ids if i not in vias]
@@ -621,7 +638,7 @@ def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
     for c in conns:
         if c["from"] in boxes and c["to"] in boxes:
             right[c["from"]].append(c["i"])
-            (bottom if c["kind"] == "electrical" else left)[c["to"]].append(c["i"])
+            (left if c["flow"] else bottom)[c["to"]].append(c["i"])
     # wires first (drawn below devices)
     for c in conns:
         a, b = c["from"], c["to"]
@@ -630,7 +647,7 @@ def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
         ba, bb = boxes[a], boxes[b]
         x1 = ba[0] + ba[2]
         y1 = _ports_y(ba, len(right[a]), right[a].index(c["i"]))
-        if c["kind"] == "electrical":
+        if not c["flow"]:
             k = bottom[b].index(c["i"])
             xe = bb[0] + 4 + 4 * k  # left part of the bottom edge: clear of the centred label
             ye = bb[1] + bb[3]
@@ -741,7 +758,9 @@ def build_schematic(nl: dict[str, Any]) -> dict[str, Any]:
 # cross the block boundary as `port` items on the left (into the block) and right (out of it) edges, labelled with the
 # outside node as seen from the nearest common parent view. A connection is cut into segments between the nodes of a
 # view; a `via` waveguide is drawn as the wire of the view of its own block (the wire's comps) and elsewhere only
-# counts. Segments without their own waveguide are merged per (from, to, kind) into one wire labelled "xN" (N > 1).
+# counts. Segments without their own waveguide are merged per (from, to, kind, route) into one wire labelled "xN"
+# (N > 1). "Optical" in the layout rules below includes electrical connections with `route: flow`, which are placed
+# and routed the same way but keep the dashed stroke; "electrical" means the default bottom route.
 # Labels: block `short` (else its name) on blocks and ports, the full name in an SVG <title> in the draw (not in the hit); device `short`. No drawn view title.
 # Layout: columns by longest optical path (as the flat schematic), left ports in the first and right ports in the last
 # column, rows by predecessor centres, sources re-centred on their successors; slots on each side sorted by the other
@@ -823,6 +842,7 @@ class _Hier:
         self.bpar: dict[str, Any] = {b["id"]: b.get("parent") for b in bl}
         self.insts = list(nl.get("instances") or [])
         self.by = {x["id"]: x for x in self.insts}
+        self.fit_ports = bool((nl.get("schematic") or {}).get("fit_ports", False))
         self.conns = normalize_connections(nl)
         self.vias = {c["via"] for c in self.conns if c["via"]}
         self.drawn = {x["id"] for x in self.insts if x.get("schematic", True) and x["id"] not in self.vias}
@@ -951,7 +971,7 @@ def _view_graph(hy: _Hier, view: Any) -> tuple[dict[str, dict[str, Any]], list[s
         if i in hy.drawn:
             nodes[i] = {"id": i, "kind": "device", "text": str(hy.by[i].get("short") or i)}
     wires: list[dict[str, Any]] = []
-    merged: dict[tuple[str, str, str], dict[str, Any]] = {}
+    merged: dict[tuple[str, str, str, bool], dict[str, Any]] = {}
 
     def node_id(a: tuple[str, Any], side: str) -> str:
         if a[0] == "node":
@@ -966,13 +986,13 @@ def _view_graph(hy: _Hier, view: Any) -> tuple[dict[str, dict[str, Any]], list[s
         for a, b, vw in hy.segments(view, c):
             s, t = node_id(a, "in"), node_id(b, "out")
             if vw:
-                wires.append({"src": s, "dst": t, "kind": c["kind"], "comps": list(vw), "n": 1})
+                wires.append({"src": s, "dst": t, "kind": c["kind"], "flow": c["flow"], "comps": list(vw), "n": 1})
                 continue
-            key = (s, t, c["kind"])
+            key = (s, t, c["kind"], c["flow"])
             if key in merged:
                 merged[key]["n"] += 1
             else:
-                merged[key] = {"src": s, "dst": t, "kind": c["kind"], "comps": [], "n": 1}
+                merged[key] = {"src": s, "dst": t, "kind": c["kind"], "flow": c["flow"], "comps": [], "n": 1}
                 wires.append(merged[key])
     rank = {b: k for k, b in enumerate(hy.blocks)}
     rank.update({x["id"]: len(hy.blocks) + k for k, x in enumerate(hy.insts)})
@@ -1045,7 +1065,7 @@ def _inner_column_sizes(nodes: dict[str, dict[str, Any]], order: list[str], wire
 def _view_columns(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]]) -> dict[str, int]:
     """Column per node: longest optical path; left ports first, right ports last, electrical-only sources one column
     before their first target, isolated nodes in the first inner column."""
-    opt = [(w["src"], w["dst"]) for w in wires if w["kind"] == "optical" and w["src"] != w["dst"]]
+    opt = [(w["src"], w["dst"]) for w in wires if w["flow"] and w["src"] != w["dst"]]
     col = _columns(order, opt)
     linked = {w["src"] for w in wires} | {w["dst"] for w in wires}
     lp = [n for n in order if nodes[n]["kind"] == "port" and nodes[n]["side"] == "in"]
@@ -1063,7 +1083,7 @@ def _view_columns(nodes: dict[str, dict[str, Any]], order: list[str], wires: lis
             col[n] = last
     opt_nodes = {a for e in opt for a in e}
     for n in inner:
-        tg = [col[w["dst"]] for w in wires if w["src"] == n and w["kind"] == "electrical"]
+        tg = [col[w["dst"]] for w in wires if w["src"] == n and not w["flow"]]
         if n not in opt_nodes and tg:
             col[n] = max(min(tg) - 1, 1 if lp else 0)
     for n in iso:
@@ -1097,7 +1117,8 @@ def _buses(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[
             for i in ks:
                 per[wires[i][end]] += 1
             if (len(ends) != 1 or next(iter(ends)) in ms or nb is None or col[next(iter(ends))] != nb
-                    or any(wires[i]["kind"] != "optical" for i in ks) or set(per) != ms
+                    or any(not wires[i]["flow"] for i in ks)
+                    or len({wires[i]["kind"] for i in ks}) != 1 or set(per) != ms
                     or any(v != 1 for v in per.values())):
                 ok = False
                 break
@@ -1130,7 +1151,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
             n_out[w["src"]] += 1
         if k not in bus_out:
             n_in[w["dst"]] += 1
-        if w["kind"] == "electrical" and k not in bus_in and k not in bus_out:
+        if not w["flow"] and k not in bus_in and k not in bus_out:
             e_in[w["dst"]] += 1
     for b in buses.values():
         if b["in"]:
@@ -1172,12 +1193,25 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
         else:
             bw, bh = PORT_W, max(F + 4, slots_h)
             n["cw"] = bw
+        if hy.fit_ports and e_in[n["id"]]:  # room for every wire into the bottom side
+            q = e_in[n["id"]]
+            if n["kind"] != "device" or n["inside"]:
+                bw = max(bw, 4.0 * q + 4)
+                n["cw"] = max(n["cw"], float(bw))
+            else:
+                n["pitch"] = min(4.0, (bw - 8) / max(q - 1, 1))
+                n["foot"] = 0.25 * bh if sym == "phase" else 0.0  # the drawn strip ends above its box
         n["w"], n["h"] = float(bw), float(bh)
         n["S"] = bh + n["below"] + VGAP
         if e_in[n["id"]] > 1:  # room below for the lane band of its electrical inputs (`_lane_base`: lanes from 6
             n["S"] += 3 * e_in[n["id"]]  # below the node, 3 apart, 3 clear of the next node; VGAP holds the 6)
+    if hy.fit_ports:  # the ports of one side keep one width
+        for side in ("in", "out"):
+            ps = [n for n in nodes.values() if n["kind"] == "port" and n["side"] == side]
+            for n in ps:
+                n["w"] = n["cw"] = max(q["w"] for q in ps)
     for w in wires:  # where the xN label goes: the end with fewer slots on its side; electrical: the source stub
-        w["label_at"] = "s" if w["kind"] == "electrical" or n_in[w["dst"]] > n_out[w["src"]] else "t"
+        w["label_at"] = "s" if not w["flow"] or n_in[w["dst"]] > n_out[w["src"]] else "t"
     pos = _place_view(nodes, order, wires, m, F, f, buses, kg)
     if pos is None:  # no column to wrap
         pos = _place_view(nodes, order, wires, 1, F, f, buses, kg)
@@ -1392,7 +1426,7 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
     if grid:  # a sub-gap also holds the staggered source risers of the electrical wires out of its sub-column
         sub_w = colw[wrap[0]]  # type: ignore[index]
         for j in range(m - 1):
-            ej = [w for w in wires if w["kind"] == "electrical" and grid.get(w["src"], (-1,))[0] == j]
+            ej = [w for w in wires if not w["flow"] and grid.get(w["src"], (-1,))[0] == j]
             if ej:
                 sub_gap = max(sub_gap, 12 + _riser_room(ej, f))
         colw[wrap[0]] = m * sub_w + (m - 1) * sub_gap  # type: ignore[index]
@@ -1407,7 +1441,7 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
         mm = max(js.values()) + 1  # sub-columns in use
         g: dict[str, Any] = {"mm": mm, "sub": js, "sub_w": colw[c], "kq": kq}
         if all(nodes[n]["kind"] == "port" for n in mem):  # port labels inside the cell, beside the port box
-            g["sub_w"] = max(PORT_W + 4 + _text_w(nodes[n]["text"], F) for n in mem)
+            g["sub_w"] = max(nodes[n]["w"] + 4 + _text_w(nodes[n]["text"], F) for n in mem)
         # an out tap repeats no count its member's in tap already shows
         g["outlab"] = not (b["in"] and b["out"] and all(
             wires[b["in"]["wires"][n]]["n"] == wires[b["out"]["wires"][n]]["n"] for n in mem))
@@ -1426,11 +1460,11 @@ def _place_view(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[
     gap: dict[int, float] = {}
     for k, c in enumerate(cols[:-1]):
         nxt_c = cols[k + 1]
-        into = [w for i, w in enumerate(wires) if col[w["dst"]] == nxt_c and w["kind"] == "optical" and i not in bus_k]
+        into = [w for i, w in enumerate(wires) if col[w["dst"]] == nxt_c and w["flow"] and i not in bus_k]
         zt = max([lab_w(w["n"]) for w in into if w["n"] > 1 and w["label_at"] == "t"] or [0])
         zs = max([lab_w(w["n"]) for i, w in enumerate(wires) if col[w["src"]] == c and w["n"] > 1
-                  and w["label_at"] == "s" and i not in bus_k and w["kind"] != "electrical"] or [0])
-        ele_w = [w for w in wires if w["kind"] == "electrical" and col[w["src"]] == c
+                  and w["label_at"] == "s" and i not in bus_k and w["flow"]] or [0])
+        ele_w = [w for w in wires if not w["flow"] and col[w["src"]] == c
                  and grid.get(w["src"], (m - 1,))[0] == m - 1]  # (inner sub-columns: in their sub-gap)
         ele = bool(ele_w)  # one riser per wire, with room for its label beside it (`_riser_room`)
         ze = _riser_room(ele_w, f)
@@ -1544,7 +1578,7 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
         if k in bus_k:
             continue
         right[w["src"]].append(k)
-        (bottom if w["kind"] == "electrical" else left)[w["dst"]].append(k)
+        (left if w["flow"] else bottom)[w["dst"]].append(k)
     for c, b in buses.items():  # one slot per trunk
         if b["in"]:
             right[b["in"]["node"]].append(("bus", c))
@@ -1597,7 +1631,7 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
     def xe_of(k: int) -> float:
         t = wires[k]["dst"]
         q, n = bottom[t].index(k), len(bottom[t])
-        return float(box[t][0] + 4 + 4 * (q if tdir[t] > 0 else n - 1 - q))
+        return float(box[t][0] + 4 + nodes[t].get("pitch", 4) * (q if tdir[t] > 0 else n - 1 - q))
 
     # source risers: per source column, staggered left to right: lanes running right deepest first, then lanes
     # running left shallowest first, so a riser crosses no lane of its own column; a labelled lane gets room for its
@@ -1654,7 +1688,7 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
     ends: dict[int, tuple[float, float, float, float]] = {}
     for k, w in enumerate(wires):
         s, t = w["src"], w["dst"]
-        if w["kind"] == "electrical" or col[t] <= col[s] or k in bus_k:
+        if not w["flow"] or col[t] <= col[s] or k in bus_k:
             continue
         x1 = pos["colr"][col[s]] if wrapped_out(s) else box[s][0] + box[s][2]
         y1 = track_out(s) if wrapped_out(s) else slot_y(s, right[s], k)
@@ -1683,11 +1717,11 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
             continue
         s, t = w["src"], w["dst"]
         bs, bt = box[s], box[t]
-        if w["kind"] == "electrical":
+        if not w["flow"]:
             x1 = bs[0] + bs[2]
             y1 = slot_y(s, right[s], k)
             xe = xe_of(k)
-            ye = bt[1] + bt[3]
+            ye = bt[1] + bt[3] - nodes[t].get("foot", 0.0)
             lane = lane_y(k)
             xs = riser[k]
             pts = [(x1, y1), (xs, y1), (xs, lane), (xe, lane), (xe, ye)]
@@ -1724,7 +1758,7 @@ def _route_view(nodes: dict[str, dict[str, Any]], wires: list[dict[str, Any]], p
         if w["n"] > 1:
             lab = f"x{w['n']}"
             tw = _text_w(lab, f)
-            if w["kind"] == "electrical":  # on the lane, beside its source riser (the staircase step)
+            if not w["flow"]:  # on the lane, beside its source riser (the staircase step)
                 xe_, xs_, ln = pts[3][0], pts[1][0], pts[2][1]
                 lx, ly, anc = (xs_ + 3, ln - 2.5, "start") if xe_ >= xs_ else (xs_ - 3, ln - 2.5, "end")
             elif w["label_at"] == "s" and k in ends and wrapped_out(s):  # beside the column, clear of the channel
@@ -1851,12 +1885,13 @@ def _clear_isolated(pos: dict[str, Any], nodes: dict[str, dict[str, Any]],
 
 def _wire_item(pts: list[tuple[float, float]], comps: list[str], f: float, label: str = "",
                lab: tuple[float, float, str] | None = None, width: float = 1.3,
-               hl_pts: list[tuple[float, float]] | None = None) -> dict[str, Any]:
-    """One wire item: polyline (stroke `width`), optional xN label at lab = (x, baseline y, anchor); a comps-bearing
+               hl_pts: list[tuple[float, float]] | None = None, dashed: bool = False) -> dict[str, Any]:
+    """One wire item: polyline (stroke `width`, dashed for electrical wires), optional xN label at lab = (x, baseline y, anchor); a comps-bearing
     wire highlights hl_pts (default its own points)."""
     p = _pts(pts)
+    dash = ' stroke-dasharray="4 3"' if dashed else ""
     draw = (f'<polyline points="{p}" fill="none" stroke="currentColor" stroke-width="{_f(width)}" opacity="0.75" '
-            f'stroke-linejoin="round"/>')
+            f'stroke-linejoin="round"{dash}/>')
     xs_, ys_ = [q[0] for q in pts], [q[1] for q in pts]
     bb = [min(xs_), min(ys_), max(xs_), max(ys_)]
     lab_meta = None
@@ -1903,6 +1938,7 @@ def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[st
     def x(n: int) -> str:
         return f"x{n}"
 
+    ele = {sd: bool(b[sd]) and any(wires[k]["kind"] == "electrical" for k in b[sd]["wires"].values()) for sd in ("in", "out")}
     kq = g["kq"]
     up, dx = 2.5 * kq, 3 * kq  # label baseline above its line, label offset from its line end
     if b["in"]:
@@ -1913,27 +1949,27 @@ def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[st
             trunk = [(sx, sy), (xb, sy)]
             heads = {0: trunk}
             ys = [ycen(n) for n in b["members"]] + [sy]
-            out.append(_wire_item(trunk, [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W))
-            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W))
+            out.append(_wire_item(trunk, [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W, dashed=ele["in"]))
+            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W, dashed=ele["in"]))
         else:
             xt = g["xin"][0] - TRUNK_IN * kq
             yt = g["ytop"]
             trunk = [(sx, sy), (xt, sy), (xt, yt), (g["xin"][-1], yt)]
-            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W))
+            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nin"]), (sx + dx, sy - up, "start"), BUS_W, dashed=ele["in"]))
             heads = {}
             for j in range(mm):
                 xb = g["xin"][j]
                 heads[j] = [(sx, sy), (xt, sy), (xt, yt), (xb, yt)]
                 yl = max(ycen(n) for n in by_j[j])
                 out.append(_wire_item([(xb, yt), (xb, yl)], [], f, x(g["Njin"][j]), (xb + dx, yt - up, "start"),
-                                      BUS_W))
+                                      BUS_W, dashed=ele["in"]))
         for n in b["members"]:
             w = wires[b["in"]["wires"][n]]
             j, yn, bl = g["sub"][n], ycen(n), box[n][0]
             xb = g["xin"][j]
             tap = [(xb, yn), (bl, yn)]
             out.append(_wire_item(tap, w["comps"], f, x(w["n"]) if w["n"] > 1 else "", (bl - dx, yn - up, "end"),
-                                  hl_pts=_dedupe(heads[j] + [(xb, yn), (bl, yn)])))
+                                  hl_pts=_dedupe(heads[j] + [(xb, yn), (bl, yn)]), dashed=ele["in"]))
     if b["out"]:
         t = b["out"]["node"]
         tx = box[t][0]
@@ -1942,20 +1978,20 @@ def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[st
             trunk = [(xb, ty), (tx, ty)]
             tails = {0: trunk}
             ys = [ycen(n) for n in b["members"]] + [ty]
-            out.append(_wire_item(trunk, [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W))
-            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W))
+            out.append(_wire_item(trunk, [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W, dashed=ele["out"]))
+            out.append(_wire_item([(xb, min(ys)), (xb, max(ys))], [], f, width=BUS_W, dashed=ele["out"]))
         else:
             xt = g["xout"][-1] + TRUNK_IN * kq
             yb = g["ybot"]
             trunk = [(g["xout"][0], yb), (xt, yb), (xt, ty), (tx, ty)]
-            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W))
+            out.append(_wire_item(_dedupe(trunk), [], f, x(g["Nout"]), (tx - dx, ty - up, "end"), BUS_W, dashed=ele["out"]))
             tails = {}
             for j in range(mm):
                 xb = g["xout"][j]
                 tails[j] = [(xb, yb), (xt, yb), (xt, ty), (tx, ty)]
                 yf = min(ycen(n) for n in by_j[j])
                 out.append(_wire_item([(xb, yf), (xb, yb)], [], f, x(g["Njout"][j]),
-                                      (xb - dx, yb + 0.72 * f + dx, "end"), BUS_W))
+                                      (xb - dx, yb + 0.72 * f + dx, "end"), BUS_W, dashed=ele["out"]))
         for n in b["members"]:
             w = wires[b["out"]["wires"][n]]
             j, yn, br = g["sub"][n], ycen(n), box[n][0] + box[n][2]
@@ -1963,7 +1999,7 @@ def _bus_items(c: int, b: dict[str, Any], g: dict[str, Any], wires: list[dict[st
             tap = [(br, yn), (xb, yn)]
             out.append(_wire_item(tap, w["comps"], f, x(w["n"]) if w["n"] > 1 and g["outlab"] else "",
                                   (br + dx, yn - up, "start"),
-                                  hl_pts=_dedupe([(br, yn), (xb, yn)] + tails[j])))
+                                  hl_pts=_dedupe([(br, yn), (xb, yn)] + tails[j]), dashed=ele["out"]))
     return out
 
 
@@ -2022,6 +2058,35 @@ def _polylines(it: dict[str, Any]) -> list[tuple[list[tuple[float, float]], floa
     for m in _POLY_RE.finditer(it["draw"]):
         v = [float(t) for t in m[1].replace(",", " ").split()]
         out.append((list(zip(v[::2], v[1::2], strict=False)), float(m[2])))
+    return out
+
+
+_NODE_RECT_RE = re.compile(r'<rect x="([-0-9.]+)" y="([-0-9.]+)" width="([0-9.]+)" height="([0-9.]+)"')
+
+
+def wire_ends_off(items: list[dict[str, Any]], tol: float = 0.3) -> list[tuple[int, tuple[float, float]]]:
+    """(wire item index, end point) of the wire ends of one view (or of the flat schematic) that lie on no device,
+    block or port box. The trunk, bus and taps of a bus column meet each other: a tap end on a bus line counts as on,
+    the thick lines themselves are not listed. Works on the generator's items and on the items of a manifest."""
+    boxes = []
+    for it in items:
+        if it["kind"] in ("device", "block", "port"):
+            m = _NODE_RECT_RE.search(it["hit"] or it["draw"])
+            if m:
+                x, y, w, h = (float(v) for v in m.groups())
+                g = 2.0 if it["hit"] else 0.0  # a hit box is 2 larger on every side
+                boxes.append((x + g - tol, y + g - tol, x + w - g + tol, y + h - g + tol))
+    lines = [(i, pts, sw) for i, it in enumerate(items) if it["kind"] == "wire" for pts, sw in _polylines(it)[:1]]
+    thin = min((sw for _i, _p, sw in lines), default=0.0)
+    thick = [pts for _i, pts, sw in lines if sw > 1.5 * thin]
+    out = []
+    for i, pts, sw in lines:
+        if sw > 1.5 * thin:
+            continue
+        for p in (pts[0], pts[-1]):
+            if not (any(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for b in boxes)
+                    or any(_pt_seg(p, a, b) <= tol for q in thick for a, b in zip(q, q[1:], strict=False))):
+                out.append((i, p))
     return out
 
 
@@ -2396,10 +2461,53 @@ def svg_issues(fragment: str) -> list[str]:
     return out
 
 
+def _solid_dashes(svg: str) -> str:
+    """The same picture with every dashed polyline or rect written as a path of its dashes, for MuPDF's SVG renderer,
+    which ignores stroke-dasharray and would show electrical wires solid. Dashes run on round the corners."""
+    def attr(tag: str, name: str) -> float:
+        m = re.search(rf' {name}="([-0-9.]+)"', tag)
+        return float(m.group(1)) if m else 0.0
+
+    def one(mo: re.Match[str]) -> str:
+        tag = mo.group(0)
+        pat = [float(v) for v in re.split(r"[ ,]+", re.search(r'stroke-dasharray="([^"]+)"', tag)[1].strip())]  # type: ignore[index]
+        pat = pat * (1 + len(pat) % 2)
+        if sum(pat) <= 0:
+            return tag
+        if tag.startswith("<rect"):
+            x, y, w, h = (attr(tag, k) for k in ("x", "y", "width", "height"))
+            pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)]
+        else:
+            nums = [float(v) for v in re.split(r"[ ,]+", re.search(r' points="([^"]+)"', tag)[1].strip())]  # type: ignore[index]
+            pts = list(zip(nums[::2], nums[1::2], strict=True))
+        d: list[str] = []
+        k, left, on = 0, pat[0], False
+        for a, b in zip(pts, pts[1:], strict=False):
+            length, s = math.dist(a, b), 0.0
+            while s < length - 1e-9:
+                step = min(left, length - s)
+                if k % 2 == 0:
+                    if not on:
+                        d.append(f"M{a[0] + (b[0] - a[0]) * s / length:.2f},{a[1] + (b[1] - a[1]) * s / length:.2f}")
+                    e = s + step
+                    d.append(f"L{a[0] + (b[0] - a[0]) * e / length:.2f},{a[1] + (b[1] - a[1]) * e / length:.2f}")
+                    on = True
+                s, left = s + step, left - step
+                if left <= 1e-9:
+                    k, on = (k + 1) % len(pat), False
+                    left = pat[k]
+        keep = "".join(f' {n}="{v}"' for n, v in re.findall(r' ([\w-]+)="([^"]*)"', tag)
+                       if n not in ("points", "x", "y", "width", "height", "fill", "stroke-dasharray"))
+        return f'<path d="{" ".join(d)}" fill="none"{keep}/>'
+
+    return re.sub(r'<(?:polyline|rect)\b[^>]*stroke-dasharray="[^"]*"[^>]*/>', one, svg)
+
+
 def write_png(nl: dict[str, Any], sch: dict[str, Any], out: str | Path, zoom: float = 2.0,
               pane: tuple[float, float] | None = None) -> Path:
     """Raster preview of the schematic. Method: the standalone SVG with literal colours, rasterized by PyMuPDF (MuPDF's
-    SVG renderer; no browser, no ImageMagick fonts, works the same on every OS). Fallback on macOS without PyMuPDF:
+    SVG renderer; no browser, no ImageMagick fonts, works the same on every OS), dashed lines as in the manifest
+    (`_solid_dashes`). Fallback on macOS without PyMuPDF:
     Quick Look (`qlmanage -t`). pane: render at exactly that pane size (zoom 1), the view fitted as in gdsjam."""
     svg = standalone_svg(nl, sch, literal_colors=True, pane=pane)
     if pane:
@@ -2411,7 +2519,7 @@ def write_png(nl: dict[str, Any], sch: dict[str, Any], out: str | Path, zoom: fl
     except ImportError:
         pymupdf = None
     if pymupdf is not None:
-        doc = pymupdf.open(stream=svg.encode("utf-8"), filetype="svg")
+        doc = pymupdf.open(stream=_solid_dashes(svg).encode("utf-8"), filetype="svg")
         doc[0].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).save(str(out))
         return out
     if sys.platform == "darwin":
