@@ -51,7 +51,7 @@ empty after this run.
 - [x] Coordinator inspection of both
 - [x] Audits (fidelity + structure) per chip; fix passes; final re-audit; acceptance
 - [x] Scorecards (step j2): written, calibrated, audited
-- [ ] Hugging Face publish + verify, atlas commit + deploy, gdsjam PR
+- [x] Hugging Face publish + verify, atlas commit + deploy, gdsjam PR merged + web-v0.3.22
 - [x] Learnings recorded, skill wave-sizing table updated
 
 ## Progress log
@@ -93,6 +93,10 @@ empty after this run.
   wire ends off their box 100 -> 0, negative tests 26 / 26, two builds equal); looked at in a local gdsjam (root and 5 views, 421 / 422);
   published as 20261216 (`jwt625/gdsii` commit 0da3205; GDS 3e8009e5..., LVS manifest 4eaea762..., layer file 01e2baf4...), `publish verify` OK.
   Scorecards 3.7 and 4.0. Atlas: 15 chips valid, harness self-test 143, 86 harness tests, app build ok, 728 app tests.
+- 2026-12-16 00:57: live. Atlas commit fd9484b, deploy run 49756667712: 313 files compared with the deploy artifact, 300 equal, the 13 HTML pages +1481
+  bytes each (Cloudflare script), none empty (this also covers the day-232 data); both chips load in the Chips tab (141 / 142, 421 / 422), 0
+  console errors. gdsjam PR 102 merged (f225665), release web-v0.3.22, deploy run 49757445623: 133 files equal (index.html on the second fetch), both
+  `?example=` pages load, 0 console errors. Branch and worktree removed.
 
 ## Deferred
 
@@ -103,3 +107,4 @@ empty after this run.
 - The list of DevLog-036 stays open.
 - The interleaver close-up of the rizzo2023 transmitter shows the ring that the published receiver withholds: the receiver can be completed from it.
 - New candidate survey: the queue is empty.
+- gdsjam: the gallery hover card prints the whole details text and runs off the bottom of a 1000 px high window for the longest texts (about 1800 characters).
