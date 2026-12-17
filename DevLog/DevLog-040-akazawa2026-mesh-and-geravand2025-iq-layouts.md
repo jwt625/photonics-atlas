@@ -94,9 +94,9 @@ audited scorecard (hold below 3.0), publish, gdsjam examples PR and release (own
   |---|---|---|---|---|
   | `akazawa2026-ingaasp-si-mesh` | `3a13f1438edee500fb7ee8dcd16fbfe8ebf64507` | 3ca9ee3b1775c1ff... | 5a0e9c626ed0ea64... | 1e3d5c7b695e6d38... |
   | `geravand2025-si-mrm-iq-tx` | `b752421164bc469d4f196c87fd6eb4a65cb134ef` | 944ae039652aa7ea... | cf47cba499fc0e15... | e874765517a3f388... |
-- 2026-12-17 01:25: live. Atlas commit `ed994f0`: 317 files checked against the deploy artifact, 304 equal, 13 HTML pages +1481 bytes each as on earlier
+- 2026-12-17 01:18: live. Atlas commit `ed994f0`: 317 files checked against the deploy artifact, 304 equal, 13 HTML pages +1481 bytes each as on earlier
   deploys; both chips open in the Chips tab without console errors. gdsjam PR 103 merged (`a5079d0`), release `web-v0.3.23`: 136 files, 135 equal, index.html
-  +367 bytes (script added by the edge); the bundle names all six new files and both `?example=` links load. Branch and worktree removed.
+  +367 bytes (Cloudflare analytics script); the bundle names all six new files and both `?example=` links load. Branch and worktree removed.
 
 ## Deferred
 
