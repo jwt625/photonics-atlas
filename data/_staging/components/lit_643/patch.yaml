@@ -1,0 +1,38 @@
+# Audit patch lit_643 (fresh-context audit, DevLog/audits/2026-12-16-lit_643-audit.md).
+# london2019: 20 metrics: 18 ok / 2 imprecise (notes); 3 components: 2 ok / 1 imprecise (note); 1 miss added.
+# liu2018e: 27 metrics ok; 9 components ok.
+components:
+  cmp_lit_london2019_innolume_comb:
+    notes: 'Off-the-shelf comb laser under test; Innolume is the maker as printed. Saturable-absorber bias and temperature of
+      the operating point are not stated. Platform empty: the material system is not stated. Fig. 2 legend gives an effective
+      wall-plug efficiency (optical power of the usable lines only, over laser plus cooler electrical power) of 2.21 % (10
+      lines) to 3.32 % (24 lines); not entered as a value because 3.32 % of 0.476 W is 15.8 mW, below the 24 mW that 24 lines
+      of at least 0 dBm would carry. The same mismatch appears at all eight line counts of the figure (10 lines: about 7.8 mW
+      instead of at least 10 mW).'
+    why: 'p.3 Fig. 2: efficiency x power per line x line count is below 1 mW per line for every circled point'
+metrics:
+  cmp_lit_london2019_innolume_comb-m2:
+    notes: 'The efficiency printed in Fig. 2 for this point (3.32 %) would give only about 0.66 mW (-1.8 dBm) per line on average,
+      in conflict with the stated 0 dBm floor.'
+    why: 'p.3 Fig. 2 legend against p.3 Sec. II-A: 0.0332 x 476 mW / 24 = 0.66 mW; the floor in the condition is not consistent with it'
+  cmp_lit_london2019_innolume_comb-m4:
+    notes: '1289.82 - 1283.38; p.6 prints approximately 6.44 nm for 24 channels at 0.28 nm. The efficiency printed in Fig. 2
+      for this point would put the average line below the stated 0 dBm floor.'
+    why: 'same level statement as the line count (p.3 Fig. 2 legend)'
+add_metrics:
+- metric_id: cmp_lit_london2019_st_injection_ring-m9
+  component_id: cmp_lit_london2019_st_injection_ring
+  parameter: absorption_loss_db_per_cm
+  value: 75
+  unit: dB/cm
+  qualifier: approx
+  wavelength_nm: 1305
+  condition: loss added to the ring waveguide by carrier injection at 1 mA forward current (blue shift about 1.39 nm), relative
+    to 0 mA
+  method: ring_extraction
+  basis: author_estimate
+  locator: p.5 Fig. 4(b); p.5 Sec. II-C Eqs. (5)-(6)
+  notes: 'Read as 17.3 per cm (+/- 0.4) off the plot; power coefficient, x 4.343. Calculated by the authors from the measured
+    linewidth with modelled coupling coefficients. The printed linear fit (13.298 per cm for each nm) gives about 81 dB/cm
+    at this shift.'
+  why: 'missed value: an absorption-loss parameter exists for resonators (p.5 Fig. 4(b))'

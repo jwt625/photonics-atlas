@@ -1,0 +1,51 @@
+# Audit patch lit_646 (fresh-context audit, DevLog/audits/2026-12-16-lit_646-audit.md).
+# xie2020b, fang2021a: no rows (agree). lee2005: 11 metrics ok, 1 component ok.
+# lee2013b: 29 metrics: 27 ok / 2 imprecise (cladding condition); 5 components ok; miss: bend radius of the gate-layer sites.
+# rasras2009a: 57 metrics: 53 ok / 4 imprecise (wavelength read from the plots, not printed); 8 components ok; miss: fiber MFD.
+# Batch: 97 metrics: 91 ok / 6 imprecise / 0 wrong; 14 components ok; 2 geometry / fiber misses added.
+metrics:
+  cmp_lit_lee2013b_si_wg_540-m5:
+    condition: oxide from the top of the active Si layer (gate-oxide level) to the first metal level
+    why: the 0.5 um arrow of Fig. 2(a) (p.2) starts at the gate oxide and spans the gate layer, not only the oxide above both Si layers
+  cmp_lit_lee2013b_si_wg_700-m5:
+    condition: oxide from the top of the active Si layer (gate-oxide level) to the first metal level
+    why: the 0.5 um arrow of Fig. 2(a) (p.2) starts at the gate oxide and spans the gate layer, not only the oxide above both Si layers
+  cmp_lit_rasras2009a_vernier_pole_zero_filter-m1:
+    wavelength_inferred: 'true'
+    notes: Wavelength from the passbands plotted in Figs. 3-5; not printed with the value.
+    why: no wavelength is stated with the bandwidth (p.2 Sec. III); 1550 nm is the plot position
+  cmp_lit_rasras2009a_vernier_pole_zero_filter-m2:
+    wavelength_inferred: 'true'
+    notes: Wavelength from the passband plotted in Fig. 5; not printed with the value.
+    why: no wavelength is stated with the bandwidth (p.2 Sec. III); 1550 nm is the plot position
+  cmp_lit_rasras2009a_vernier_pole_zero_filter-m4:
+    wavelength_inferred: 'true'
+    notes: 'Abstract: about 30 dB; Fig. 3 caption: neighbouring-channel stopband rejection > 29 dB. Positive suppression
+      magnitude. Wavelength of the passband plotted in Fig. 3; not printed with the value.'
+    why: no wavelength is stated with the rejection (p.2 Sec. III); 1550 nm is the passband position in Fig. 3
+  cmp_lit_rasras2009a_vernier_pole_zero_filter-m5:
+    wavelength_inferred: 'true'
+    notes: 'Text: extinction ratio limited to 21 dB at those wavelengths; the Fig. 3 caption prints 22 dB for non-neighbouring
+      channels. The text value agrees with the plotted peaks. Wavelength of the passband plotted in Fig. 3; not printed with
+      the value.'
+    why: no wavelength is stated with the extinction (p.2 Sec. III); 1550 nm is the passband position in Fig. 3
+add_metrics:
+- metric_id: cmp_lit_lee2013b_polysi_wg-m5
+  component_id: cmp_lit_lee2013b_polysi_wg
+  parameter: min_bend_radius_um
+  value: 50
+  unit: um
+  condition: two 90-degree bends in each loss test site
+  basis: design_target
+  locator: p.2 Sec. III
+  why: the bends are present in each test site (p.2 Sec. III); the value is already on both active-layer guides
+- metric_id: cmp_lit_rasras2009a_facet_coupler-m4
+  component_id: cmp_lit_rasras2009a_facet_coupler
+  parameter: mfd_fiber_um
+  value: 3.3
+  unit: um
+  condition: lensed fiber used to couple light into and out of the chip
+  basis: specification
+  locator: p.2 Sec. III
+  notes: Mode-field diameter of the test fiber; the paper does not say that the coupler was designed for it.
+  why: printed lensed-fiber mode field diameter (p.2 Sec. III); entered for other lensed-fiber facets in the atlas

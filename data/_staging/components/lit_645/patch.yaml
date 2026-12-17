@@ -1,0 +1,171 @@
+# Audit patch lit_645 (fresh-context audit, DevLog/audits/2026-12-16-lit_645-audit.md).
+# chrostowski2019: 81 metrics: 72 ok / 9 imprecise / 0 wrong; 10 components: 8 ok / 2 imprecise; 8 misses added.
+# ribeiro2020: 11 metrics ok; 2 components ok; 1 miss added (sweep swing at the second output).
+# campbell2021: 0 rows in the batch; 1 component with 3 metrics added (device printed without a reference).
+components:
+  cmp_lit_chrostowski2019_cdc_cwdm_demux4:
+    notes: 'Corrugation widths 24 nm (waveguide 1) and 48 nm (waveguide 2), Gaussian apodization index 2.7; whether the corrugation
+      width counts one or both sidewalls is not stated. Insertion loss is called negligible; the normalization of the plotted
+      response is not stated, so only ratios within the plot are listed. Strong sidelobes on the long-wavelength side of each
+      passband; the authors say weaker corrugation or a better apodization would suppress them (p.9). Fab empty: the paper uses
+      two electron-beam services and does not say which one made this chip.'
+    why: adjacent-channel level and sidelobes are now metric rows (p.8 Fig. 11); sidelobe remark p.9
+  cmp_lit_chrostowski2019_adiabatic_splitter_1x2:
+    notes: 'Design based on an earlier paper (ref. 62); the loss values are printed without a reference and called measured, but
+      an earlier publication is not excluded. Fab empty: the paper uses two electron-beam services and does not say which one
+      made the measured devices.'
+    why: the paper does not say whose work ref. 62 is (p.11 Sec. III-G); the note called it another group
+metrics:
+  cmp_lit_chrostowski2019_rib_wg_sls-m1:
+    notes: Read off the smoothed curve of the measured data, reading uncertainty about +/- 0.02 dB/cm; the raw trace scatters
+      by up to about +/- 0.3 dB/cm.
+    why: p.5 Fig. 6, the trace with smoothing scatters about twice as much as the one without
+  cmp_lit_chrostowski2019_rib_wg_sls-m2:
+    notes: Read off the smoothed curve of the measured data, reading uncertainty about +/- 0.02 dB/cm; the raw trace scatters
+      by up to about +/- 0.3 dB/cm.
+    why: p.5 Fig. 6, the trace with smoothing scatters about twice as much as the one without
+  cmp_lit_chrostowski2019_rib_wg_sls-m3:
+    notes: Read off the smoothed curve of the measured data, reading uncertainty about +/- 0.02 dB/cm; the raw trace scatters
+      by up to about +/- 0.3 dB/cm.
+    why: p.5 Fig. 6, the trace with smoothing scatters about twice as much as the one without
+  cmp_lit_chrostowski2019_cdc_cwdm_demux4-m5:
+    notes: Read off the measured (dotted) traces, reading uncertainty about +/- 0.5 nm; sidelobes next to the passband reach
+      within about 0.5 to 1.5 dB of the peak and are not included.
+    why: p.8 Fig. 11, first sidelobes at -1.5 / -1.5 / -1.2 / -0.5 dB
+  cmp_lit_chrostowski2019_mrr5_filter_r2p5-m1:
+    notes: Printed value, in the text and in the figure. The arrow with this label in Fig. 23(c) joins two as-fabricated resonances
+      at about 1517.7 and 1552.7 nm, which are 35.1 nm apart on the plotted axis; the paper does not explain the difference.
+      Band from the figure axis.
+    why: p.17 Sec. VI-A prints the same number as the figure label; arrow re-measured on p.18 Fig. 23(c)
+  cmp_lit_chrostowski2019_photoconductive_heater_pd-m1:
+    qualifier: approx
+    notes: Photocurrent minus dark current, divided by the optical power at the device input. Read off the log axis, reading
+      uncertainty about 3 %. Wavelength stated for the bias sweep of the same device. Dominated by noise, not a reliable responsivity.
+      The photocurrent (5.8 uA) is close to the plotted 3-sigma noise (5.1 uA), stays at 5 to 6.5 uA from -20 to -15 dBm, and
+      the paper claims values above the noise floor only for powers over -20 dBm.
+    why: p.18 Sec. VI-B (noise floor statement); p.19 Fig. 24(d) vector curves
+  cmp_lit_chrostowski2019_photoconductive_heater_pd-m4:
+    basis: derived
+    why: quotient of a figure reading and the stated optical power, not a plotted value (p.19 Fig. 24(c))
+  cmp_lit_chrostowski2019_irph_ring_r15-m1:
+    condition: 'spacing of the peaks of the rings tuned to the 1551 nm laser: 6.50 and 6.54 nm'
+    notes: Peaks read at 1544.5, 1551.0 and 1557.5 nm, reading uncertainty about +/- 0.1 nm. The stronger peaks at 1543.2, 1549.6
+      and 1556.2 nm, not at the laser wavelength, give 6.4 to 6.6 nm.
+    why: the peaks quoted were not those of the tuned rings (p.19 Sec. VI-C, rings tuned at 1551 nm; p.20 Fig. 27(a))
+  cmp_lit_chrostowski2019_ring_switch_2x2-m1:
+    value: 6.4
+    notes: Read off the measured spectrum, reading uncertainty about +/- 0.1 dB. Whether the grating couplers are normalized out
+      is not stated. Before tuning the same path shows about 17.2 dB at this wavelength.
+    why: p.20 Fig. 27(b) vector curve reads -6.37 dB at 1551.0 nm
+add_metrics:
+- metric_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4-m13
+  component_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4
+  parameter: crosstalk_adjacent_db
+  value: 39
+  value_max: 48
+  unit: dB
+  statistic: range
+  condition: level of each neighbouring channel at the passband center of a channel, relative to the passband peak, six pairs
+  basis: extracted_from_figure
+  locator: p.8 Fig. 11
+  notes: Read off the upper edge of the measured (dotted) traces within +/- 1.5 nm of each center, reading uncertainty about +/-
+    2 dB; single noise peaks reach about 35 dB. Holds at the centers only. Sidelobes of a channel extend toward the next passband.
+  why: ratio within the plot, independent of the unstated normalization (p.8 Fig. 11)
+- metric_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4-m14
+  component_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4
+  parameter: slsr_db
+  value: 0.5
+  value_max: 1.5
+  unit: dB
+  statistic: range
+  condition: first sidelobe on the long-wavelength side against the passband peak, four channels
+  basis: extracted_from_figure
+  locator: p.8 Fig. 11
+  notes: Read off the measured (dotted) traces, reading uncertainty about +/- 0.3 dB.
+  why: large sidelobes are the main defect of the measured device and are discussed on p.9 (p.8 Fig. 11)
+- metric_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4-m15
+  component_id: cmp_lit_chrostowski2019_cdc_cwdm_demux4
+  parameter: core_thickness_nm
+  value: 220
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. II-A
+  notes: Device layer of the passive process at both fabrication services.
+  why: p.3 Sec. II-A, missing geometry
+- metric_id: cmp_lit_chrostowski2019_adiabatic_splitter_1x2-m8
+  component_id: cmp_lit_chrostowski2019_adiabatic_splitter_1x2
+  parameter: core_thickness_nm
+  value: 220
+  unit: nm
+  basis: design_target
+  locator: p.3 Sec. II-A
+  notes: Device layer of the passive process at both fabrication services.
+  why: p.3 Sec. II-A, missing geometry
+- metric_id: cmp_lit_chrostowski2019_mrr5_filter_r2p5-m6
+  component_id: cmp_lit_chrostowski2019_mrr5_filter_r2p5
+  parameter: drop_loss_db
+  value: 2.1
+  unit: dB
+  wavelength_nm: 1535.7
+  wavelength_inferred: 'true'
+  condition: drop-port peak against the through-port level next to the resonance, after tuning
+  basis: extracted_from_figure
+  locator: p.18 Fig. 23(c)
+  notes: Peak about -7.2 dBm, through level about -5.1 dBm, reading uncertainty about +/- 0.4 dB because the through trace ripples.
+    Wavelength read off the same peak.
+  why: p.18 Fig. 23(c), performance read missing
+- metric_id: cmp_lit_chrostowski2019_mrr5_filter_r2p5-m7
+  component_id: cmp_lit_chrostowski2019_mrr5_filter_r2p5
+  parameter: extinction_db
+  value: 20
+  unit: dB
+  qualifier: approx
+  wavelength_nm: 1535.7
+  wavelength_inferred: 'true'
+  condition: through-port notch depth, after tuning
+  basis: extracted_from_figure
+  locator: p.18 Fig. 23(c)
+  notes: Notch minimum about -25 dBm, through level about -5.1 dBm, reading uncertainty about +/- 0.5 dB. Wavelength read off the
+    tuned peak.
+  why: p.18 Fig. 23(c), performance read missing
+- metric_id: cmp_lit_chrostowski2019_photoconductive_heater_pd-m14
+  component_id: cmp_lit_chrostowski2019_photoconductive_heater_pd
+  parameter: responsivity_a_per_w
+  value: 0.04
+  unit: A/W
+  wavelength_nm: 1550
+  wavelength_inferred: 'true'
+  bias_v: 2.8
+  ref_plane: on_chip
+  condition: input optical power -5.3 dBm, 200 um long device
+  basis: extracted_from_figure
+  locator: p.19 Fig. 24(d)
+  notes: Photocurrent minus dark current, divided by the optical power at the device input. Read off the log axis, reading uncertainty
+    about 3 %. Lower end of the power range the authors used for control (-5 to +5 dBm, p.18); photocurrent 11.8 uA against 5.1
+    uA of plotted 3-sigma noise. Wavelength stated for the bias sweep of the same device.
+  why: low-power point clear of the noise, p.19 Fig. 24(d)
+- metric_id: cmp_lit_chrostowski2019_ring_switch_2x2-m4
+  component_id: cmp_lit_chrostowski2019_ring_switch_2x2
+  parameter: bw_3db_ghz
+  value: 30
+  unit: GHz
+  wavelength_nm: 1551
+  condition: staircase path after tuning, width 3 dB below the peak at the laser wavelength
+  basis: derived
+  locator: p.20 Fig. 27(b)
+  notes: Width 0.24 nm read off the measured spectrum (+/- 0.02 nm), converted at 1551 nm.
+  why: p.20 Fig. 27(b), performance read missing
+- metric_id: cmp_lit_ribeiro2020_switch_tree_1x16-m5
+  component_id: cmp_lit_ribeiro2020_switch_tree_1x16
+  parameter: extinction_db
+  value: 4.7
+  value_max: 7.0
+  unit: dB
+  statistic: range
+  band: unspecified
+  condition: 'power swing at output 14 while the MZI of one tree level is swept: 5.2 / 5.5 / 7.0 / 4.7 dB for levels 1 to 4'
+  basis: extracted_from_figure
+  locator: p.7 Fig. 7 (lower panel)
+  notes: Maximum minus minimum of each sweep, reading uncertainty about +/- 0.3 dB. In three of the four sweeps the power is still
+    falling or just levelling at the end, so the full contrast is not reached. Wavelength not stated.
+  why: only the better of the two plotted outputs was entered (p.7 Fig. 7)

@@ -439,6 +439,7 @@ def http_get(url: str, accept: str, log: RunLog) -> Resp:
         host = host_of(url)
         if excluded_host(host):
             raise ExcludedHostError(f"{host} is a browser-route host")
+        url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")  # redirects may carry raw spaces
         hops.append(url)
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
         location = ""
