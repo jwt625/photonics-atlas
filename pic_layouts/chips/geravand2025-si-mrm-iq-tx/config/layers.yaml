@@ -1,0 +1,29 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: silicon photonics MPW of Advanced Micro Foundry, 220 nm silicon on insulator, lateral p-n junctions with six
+# implants, TiN heaters, Ge photodetectors, deep trenches [paper: p.12]. The close-ups show two routing metals: an orange
+# lower one and a yellow upper one; level names are the generic ones [assumed].
+layers:
+  WG:        {layer: [1, 0], role: other,  src: generic, desc: "Si core, 220 nm [paper: p.12]: guides, coupler bodies, rings, grating fans"}
+  SLAB90:    {layer: [3, 0], role: other,  src: generic, desc: "partly etched silicon: field round every ring and the tapers at the photodetectors [measured: teal and cyan areas of the close-ups]; thickness not stated", over_core: "the slab includes the core of the rib guides in it"}
+  DOPE:      {layer: [80, 0], role: other, src: custom,  desc: "implanted field of the ring modulators [measured: tan disc, microring close-up]; the polarity on each side of the ring is not stated", over_core: "the p-n junction lies in the ring [paper: p.12]"}
+  DOPE_C:    {layer: [81, 0], role: other, src: custom,  desc: "darker parts of the implanted field, read as the contact implants [estimate]"}
+  GE:        {layer: [5, 0], role: other,  src: generic, desc: "germanium of the photodetectors [paper: p.10] [measured: dark band, photodetector close-up]", over_core: "grown on the guide by design"}
+  HEATER:    {layer: [47, 0], role: other, src: generic, desc: "TiN heaters above the rings and the arms (a resistor, not a conductor) [paper: p.12]", over_core: "heaters sit above the guide by design [paper: p.12]"}
+  BARS:      {layer: [82, 0], role: other, src: custom,  desc: "four cream bars beside the contacts of every photodetector [measured: photodetector close-up]; nature not identified"}
+  M1:        {layer: [41, 0], role: other, src: generic, desc: "lower routing metal: contact plates of the photodetectors, ring contacts, links under the d.c. leads [measured: orange areas of the close-ups]", over_core: "metal above the core in the stack"}
+  VIA1:      {layer: [44, 0], role: other, src: generic, desc: "contacts between the two routing metals and from the upper metal to the heaters [measured: framed windows on the close-ups]"}
+  M2:        {layer: [45, 0], role: other, src: generic, desc: "upper metal: pads, RF tapers, d.c. leads [measured: yellow areas]", over_core: "routing metal above the core in the stack; leads cross guides as on the picture"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "pad openings [measured: lower edge of the RF openings; other edges assumed]", over_core: "openings in the cover above the RF pads; the upper arm passes under the pads of ring 4 as on the picture"}
+  TRENCH:    {layer: [83, 0], role: etch,  src: custom,  desc: "deep trenches [paper: p.12]: black openings on the picture [measured]"}
+  RIM:       {layer: [84, 0], role: other, src: custom,  desc: "grey sloped rim round every trench opening [measured: close-ups], read as the oxide wall; the polygon is the outer outline and covers the opening too", over_core: "oxide above the guides; the rims of neighbouring openings meet over the guides as on the picture"}
+  GRATING:   {layer: [85, 0], role: etch,  src: custom,  desc: "shallow teeth of the grating couplers; period and depth [assumed: not resolved]"}
+  FILL_A:    {layer: [86, 0], role: other, src: custom,  desc: "dummy fill, cream squares [measured: tunable-coupler close-up and die]"}
+  FILL_B:    {layer: [87, 0], role: other, src: custom,  desc: "dummy fill, dark-edged squares on the same lattice [measured]"}
+  EDGEBAND:  {layer: [88, 0], role: other, src: custom,  desc: "lighter band along the upper die edge [measured]; nature not identified"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom,  desc: "GDS texts naming electrical nets; read by checks.py and the LVS nets list"}
+  FLOORPLAN: {layer: [64, 0], role: other, src: generic, desc: "picture extent up to the right die edge", over_core: "picture extent box, a drawing aid, not a process layer"}
+
+# HEATER is a resistor (two nets per heater). FILL, BARS and EDGEBAND are not conductors.
+connectivity:
+  conductors: [M2, M1]             # M2 first: the checks read labels and bond openings on the first conductor
+  vias: [[M1, VIA1, M2]]

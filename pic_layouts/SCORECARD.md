@@ -22,13 +22,19 @@ stated value conflicts when it is drawn or located on this picture (an arrow dra
 interval, rounding and reading error included, does not reach the range used; an audit's reasoned rejection does not
 remove the conflict. Two cases are not conflicts but are named in the basis: a feature at the picture's resolution limit,
 and a scale bar on a separate close-up, which sets the scale of that close-up only, unless two or more lengths carry it
-over as above. A conflict gives 3 at most, with one exception: when anchor 5 holds and one of its lines runs along the
+over as above. Bars on several close-ups that disagree with each other once carried over are not conflicts; a length taken
+from a third picture does not carry a bar over. A conflict gives 3 at most, with one exception: when anchor 5 holds and one of its lines runs along the
 direction of the conflicting value, the lines outweigh a single conflicting statement; the score is 5 and the note names
 the conflict. Assumed contact dimensions inside a device count as "a few widths assumed" under Electrical; contact
 dimensions estimated from the picture, via positions and pad openings do not. "Interval" in Scale is half
 the range over the value (+-): 3.73-3.82 around 3.77 is 1.2 %. "Feature width" in Placement is the
 width on the picture (the larger of the drawn width and the picture's line width); regions outside the paper's
-circuit (test or decorative structures) count when drawn. A width detail the picture does not resolve (a taper) on a
+circuit (test or decorative structures) count when drawn. A mirrored region counts as placed by symmetry when a known
+offset is left as is or it was not compared with the picture; when it was measured and fits after the picture's own
+distortion is taken out, it counts as measured. An edge coupler drawn up to the picture edge is not withheld when only its
+facet lies outside; the note says so. A coupler left out as a whole is an end part withheld. Completeness counts netlist
+entries as they are, also when one entry stands for a layer or a part repeated in many devices; the note says what it
+covers. A width detail the picture does not resolve (a taper) on a
 guide drawn continuous counts under geometry, not as a withheld part of the optical path. "Audits passed" means fidelity and structure audits
 whose high findings were fixed and the fixes checked (by a re-audit or the coordinator); level 5 also needs a final
 audit after the fixes. "Reviewed" means the layout author looked at the published chip and his reports were fixed.

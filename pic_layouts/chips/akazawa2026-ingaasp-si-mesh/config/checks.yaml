@@ -1,0 +1,72 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-16
+containers: '^(akazawa2026-ingaasp-si-mesh|io|guides|metal|marks|mzi_(in|pair|side).*)$'   # top, block and module cells
+bends:
+  min_radius_um: 20.0              # [measured: 20 +-1 um, cells.yaml bends.radius]
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:                          # centre line of every guide with a bend, the coupler arms and both guides of the filter included
+    cells: '^wg_'
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over the smoothing window
+metal:
+  min_spacing_um: 5.0              # the electrode slot, 5.76 um, is the closest pair of metals [measured: Fig. 2(a)]
+  heater_contact_cluster_um: 10.0  # [assumed] no heaters on this chip
+  device_joins: []
+  device_same_net: []
+etch:
+  sliver_um: 0.01                  # [assumed]
+  overlap_allow: []
+ports:
+  width_tol_um: 0.001
+  optical_open_allow:
+    - pattern: '^io/ec_\d\d\.o1$'
+      reason: "[paper: p.5] the fibre array is attached here: fibre side of the 14 edge couplers"
+  electrical_open_allow: []
+  port_groups:
+    - cell: '^dc_'
+      groups: [[o1, o4], [o2, o3]]
+      separate: true
+      reason: "[measured: Fig. 3(a), 3(b), two guides that come together and part again] [paper: p.5, directional couplers] two guides side by side"
+conn:
+  kinds:
+    - category: dc
+      groups: [[o1, o4], [o2, o3]]
+      free_pieces: 0
+      reason: "[paper: p.5, directional couplers] two guides side by side, no joined core"
+    - category: filter
+      groups: [[o1, o2]]
+      free_pieces: 1
+      reason: "[measured: Fig. 3(a), the through guide and a second guide with two blind ends]"
+    - category: ps
+      groups: [[o1, o2]]
+      free_pieces: 2
+      reason: "[paper: p.2 Fig. 1(d)] one rib between two silicon contact strips"
+    - category: io
+      groups: [[o1, o2]]
+      free_pieces: 0
+      reason: "one tapered guide"
+active:                            # membrane, contacts and electrodes of the phase shifters on their silicon
+  devices:
+    - cells: '^ps_'
+      layers: [INGAASP]
+      min_overlap_um: 3.0
+      core: cell
+      reason: "[measured: Fig. 2(a)] the membrane covers the rib and 3.0 um of the silicon strip on the gate side; its place between the electrode ends and its length are checked by the build (guards.py)"
+    - cells: '^ps_'
+      layers: [CONTACT]
+      min_overlap_um: 1.6
+      core: cell
+      reason: "[measured: Fig. 2(a)] the gate opening (1.7 um) and 2.6 um of the common opening (3.6 um) lie above the two silicon strips beside the rib; that none is missing is checked by the build (guards.py)"
+    - cells: '^ps_'
+      layers: [M1]
+      min_overlap_um: 4.0
+      core: cell
+      reason: "[measured: Fig. 2(a)] the gate electrode covers the silicon strip from 1.9 um beside the rib on"
+    - cells: '^com_'
+      layers: [M1]
+      min_overlap_um: 2.0
+      core: chip
+      reason: "[measured: Fig. 2(a)] the common electrode covers the silicon strip of each of its arms from 3.8 um beside the rib on"

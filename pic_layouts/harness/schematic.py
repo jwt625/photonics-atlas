@@ -66,6 +66,11 @@ needs a page locator `p.N`, `[assumed]` needs its reason):
                                      # the wires into other symbols are spaced to fit, so every wire ends on its box;
                                      # without it wires beyond the third into one port end beside it. Use it for new
                                      # chips; `wire_ends_off` counts such ends and the LVS export warns about them
+                                     # clear_wires: true (views only, default false; replaces fit_ports): every view
+                                     # is placed and routed by `clear_wires.py`: no wire through or along a foreign
+                                     # box, symbol or name, no two wires on one line, every wire ends on the outline
+                                     # of its own symbol; the LVS export reports what is left as strict findings. Use
+                                     # it for new chips; about 40 wires per view at most (split larger blocks)
 
 Repeated structures (127 arms, 4 channels): write netlist.yaml from a committed generator script in the chip folder
 (`netlist_gen.py`, header "generated, do not edit"); there is no repeat construct in the schema.
@@ -78,7 +83,8 @@ text; no style, href, url, on*), devices and wires drawn with currentColor (the 
 CLI (repository root):
     uv run python -m pic_layouts.harness.schematic NETLIST [--svg OUT.svg] [--json OUT.json] [--png OUT.png]
     (validates first; --png rasterizes the preview SVG with PyMuPDF, see write_png; with views, the root view goes to
-    OUT and view <id> to OUT's stem + .<id>, e.g. out.row05.png)
+    OUT and view <id> to OUT's stem + .<id>, e.g. out.row05.png; --clashes lists the misleading wires per view, see
+    clear_wires.wire_clashes, for a netlist with or without `clear_wires`)
 """
 
 from __future__ import annotations
@@ -358,6 +364,11 @@ def validate_netlist(nl: dict[str, Any]) -> tuple[list[str], list[str]]:
         err.append("schematic.views must be true or false")
     if isinstance(nl.get("schematic"), dict) and not isinstance(nl["schematic"].get("fit_ports", False), bool):
         err.append("schematic.fit_ports must be true or false")
+    if isinstance(nl.get("schematic"), dict) and "clear_wires" in nl["schematic"]:
+        if not isinstance(nl["schematic"]["clear_wires"], bool):
+            err.append("schematic.clear_wires must be true or false")
+        elif nl["schematic"]["clear_wires"] and nl["schematic"].get("views") is not True:
+            err.append("schematic.clear_wires needs views: true")
     if isinstance(nl.get("schematic"), dict):
         for key in ("pane", "min_px"):
             val = nl["schematic"].get(key)
@@ -843,6 +854,7 @@ class _Hier:
         self.insts = list(nl.get("instances") or [])
         self.by = {x["id"]: x for x in self.insts}
         self.fit_ports = bool((nl.get("schematic") or {}).get("fit_ports", False))
+        self.clear = bool((nl.get("schematic") or {}).get("clear_wires", False))
         self.conns = normalize_connections(nl)
         self.vias = {c["via"] for c in self.conns if c["via"]}
         self.drawn = {x["id"] for x in self.insts if x.get("schematic", True) and x["id"] not in self.vias}
@@ -1011,7 +1023,12 @@ def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[st
     if not order:
         return {"viewBox": [0, 0, 100, 100], "items": [], "fit": {}}
     has_blocks = any(n["kind"] == "block" for n in nodes.values())
-    cols_n = _inner_column_sizes(nodes, order, wires)
+    if hy.clear:
+        from .clear_wires import column_sizes
+
+        cols_n = column_sizes(nodes, order, wires)
+    else:
+        cols_n = _inner_column_sizes(nodes, order, wires)
     big = max(cols_n.values()) if cols_n else 0
     variants = [(mode, m) for mode in (("wide", "narrow", "fit", "inline") if has_blocks else ("wide",))
                 for m in range(1, 5) if m == 1 or big >= 2 * m]
@@ -1022,6 +1039,7 @@ def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[st
                                                           or f["secondary_px"] >= min_px[1] - 1e-9))
 
     best: tuple[Any, ...] | None = None
+    cands: list[tuple[Any, ...]] = []
     for mode, m in variants:
         def render(F: float, mode: str = mode, m: int = m) -> dict[str, Any]:
             return _render_view(nodes, order, wires, hy, title, F, mode, m, pane, place=False)
@@ -1042,11 +1060,37 @@ def _build_view(nl: dict[str, Any], hy: _Hier, view: Any, title: str) -> dict[st
         asp = r["viewBox"][2] / r["viewBox"][3]
         key = (not ok(r), not (1.5 <= asp <= 2.5), abs(math.log(asp / 2.0)) if ok(r) else -r["fit"]["main_px"], m,
                mode)
+        cands.append(((key[0], m, *key[1:]), r, mode, m))  # clear wires: one column as long as the text stays readable
         if best is None or key < best[0]:
             best = (key, r, mode, m)
     assert best is not None
+    if hy.clear:
+        return _routed_view(cands, ok, lambda F, mode, m: _render_view(nodes, order, wires, hy, title, F, mode, m, pane))
     # the winner again, with its labels placed (placement moves labels only, near their wires)
     return _render_view(nodes, order, wires, hy, title, best[1]["fit"]["font"], best[2], best[3], pane)
+
+
+def _routed_view(cands: list[tuple[Any, ...]], ok: Any, render: Any) -> dict[str, Any]:
+    """clear_wires: layout variants routed in the order of their key, each at the smallest font (up to 4 above the
+    estimate made without wires) that reaches the text target. The first that is clean and readable wins, with the
+    other block label modes of the same wrap compared by crossings and bends."""
+    best: tuple[Any, ...] | None = None
+    cands = sorted(cands, key=lambda c: c[0])
+    for rank, (_key, r0, mode, m) in enumerate(cands[:6]):
+        if best is not None and best[0][:2] == (0, False) and (m != best[2] or rank > 2):
+            break
+        F = r0["fit"]["font"]
+        r = render(F, mode, m)
+        for k in range(1, 9):
+            if ok(r) or not ok(r0):
+                break
+            r = render(F + 0.5 * k, mode, m)
+        shared, cross, bends = r["fit"].pop("cost")
+        key = (shared, not ok(r), cross + 0.25 * bends + 2 * rank)
+        if best is None or key < best[0]:
+            best = (key, r, m)
+    assert best is not None
+    return dict(best[1])
 
 
 def _inner_column_sizes(nodes: dict[str, dict[str, Any]], order: list[str], wires: list[dict[str, Any]]) -> dict[int,
@@ -1142,7 +1186,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
     nodes = {k: dict(v) for k, v in nodes0.items()}
     n_in: dict[str, int] = defaultdict(int)
     n_out: dict[str, int] = defaultdict(int)
-    buses = _buses(nodes, order, wires, _view_columns(nodes, order, wires))
+    buses = {} if hy.clear else _buses(nodes, order, wires, _view_columns(nodes, order, wires))
     bus_in = {i for b in buses.values() if b["in"] for i in b["in"]["wires"].values()}
     bus_out = {i for b in buses.values() if b["out"] for i in b["out"]["wires"].values()}
     e_in: dict[str, int] = defaultdict(int)
@@ -1159,7 +1203,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
         if b["out"]:
             n_in[b["out"]["node"]] += 1
     for n in nodes.values():
-        k = max(n_in[n["id"]], n_out[n["id"]], 1)
+        k = 1 if hy.clear else max(n_in[n["id"]], n_out[n["id"]], 1)  # (clear wires: `clear_wires.layout_view`)
         slots_h = SLOT * k + 6
         n["below"] = 0.0
         if n["kind"] == "device":
@@ -1193,7 +1237,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
         else:
             bw, bh = PORT_W, max(F + 4, slots_h)
             n["cw"] = bw
-        if hy.fit_ports and e_in[n["id"]]:  # room for every wire into the bottom side
+        if hy.fit_ports and not hy.clear and e_in[n["id"]]:  # room for every wire into the bottom side
             q = e_in[n["id"]]
             if n["kind"] != "device" or n["inside"]:
                 bw = max(bw, 4.0 * q + 4)
@@ -1205,18 +1249,27 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
         n["S"] = bh + n["below"] + VGAP
         if e_in[n["id"]] > 1:  # room below for the lane band of its electrical inputs (`_lane_base`: lanes from 6
             n["S"] += 3 * e_in[n["id"]]  # below the node, 3 apart, 3 clear of the next node; VGAP holds the 6)
-    if hy.fit_ports:  # the ports of one side keep one width
+    if hy.fit_ports and not hy.clear:  # the ports of one side keep one width
         for side in ("in", "out"):
             ps = [n for n in nodes.values() if n["kind"] == "port" and n["side"] == side]
             for n in ps:
                 n["w"] = n["cw"] = max(q["w"] for q in ps)
     for w in wires:  # where the xN label goes: the end with fewer slots on its side; electrical: the source stub
         w["label_at"] = "s" if not w["flow"] or n_in[w["dst"]] > n_out[w["src"]] else "t"
-    pos = _place_view(nodes, order, wires, m, F, f, buses, kg)
-    if pos is None:  # no column to wrap
-        pos = _place_view(nodes, order, wires, 1, F, f, buses, kg)
-    assert pos is not None
-    items = _route_view(nodes, wires, pos, f)
+    draw_symbol = symbol_svg
+    if hy.clear:
+        from .clear_wires import clear_symbol, layout_view
+
+        syms = {i: str(hy.by[i].get("symbol", "box")) for i, n in nodes.items() if n["kind"] == "device"}
+        pos = layout_view(nodes, order, wires, syms, F, m, place)
+        items = pos["items"]
+        draw_symbol = clear_symbol
+    else:
+        pos = _place_view(nodes, order, wires, m, F, f, buses, kg)
+        if pos is None:  # no column to wrap
+            pos = _place_view(nodes, order, wires, 1, F, f, buses, kg)
+        assert pos is not None
+        items = _route_view(nodes, wires, pos, f)
     sec = any(w["n"] > 1 for w in wires) or any(n["kind"] == "block" for n in nodes.values()) or bool(buses)
     for nid in order:
         n = nodes[nid]
@@ -1233,7 +1286,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
                        f'text-anchor="middle">{lab}</text>')
                 tw = _text_w(n["text"], F)
                 bb = [min(x, x + w / 2 - tw / 2), y, max(x + w, x + w / 2 + tw / 2), y + h + F + 3]
-            draw = symbol_svg(inst.get("symbol", "box"), x, y, w, h) + txt
+            draw = draw_symbol(inst.get("symbol", "box"), x, y, w, h, *([True] if n.get("frame") else [])) + txt
             hit = (f'<rect x="{_f(x - 2)}" y="{_f(y - 2)}" width="{_f(w + 4)}" height="{_f(h + 4)}" '
                    f'fill="transparent" pointer-events="all"/>')
             hl = (f'<rect x="{_f(x - 3)}" y="{_f(y - 3)}" width="{_f(w + 6)}" height="{_f(h + 6)}" '
@@ -1292,6 +1345,8 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
                     f'text-anchor="{anchor}">{_esc(n["text"])}</text>')
             items.append({"kind": "port", "comps": list(n["comps"]), "anchor": [round(mx, 1), round(cy, 1)],
                           "bbox": bb, "draw": draw, "hit": "", "highlight": "", "label": n["label"]})
+        if hy.clear:  # for `clear_wires.wire_clashes`; lvs_export drops it
+            items[-1]["node"] = nid
     if place:
         _place_labels(items)
     for it in items:
@@ -1321,7 +1376,7 @@ def _render_view(nodes0: dict[str, dict[str, Any]], order: list[str], wires: lis
     s = min(pane[0] / w_, pane[1] / h_)
     fit = {"font": F, "secondary_font": round(f, 2), "scale": round(s, 4), "main_px": round(F * s, 2),
            "secondary_px": round(f * s, 2) if sec else None, "wrap": pos["wrap"][1] if pos["wrap"] else 1,
-           "labels": mode}
+           "labels": mode, **({"cost": pos["cost"]} if hy.clear else {})}
     return {"viewBox": [round(x0, 1), round(y0, 1), w_, h_], "items": items, "fit": fit}
 
 
@@ -2545,6 +2600,8 @@ def main() -> int:
     ap.add_argument("--json", help="write the schematic block (viewBox, items) as JSON")
     ap.add_argument("--pane", action="store_true",
                     help="with --png: also write <stem>[.<id>].pane.png at the netlist's pane size (views)")
+    ap.add_argument("--clashes", action="store_true",
+                    help="list wires through boxes, symbols or names, on one line, or off their box (any netlist)")
     a = ap.parse_args()
     nl = yaml.safe_load(Path(a.netlist).read_text(encoding="utf-8")) or {}
     err, warn = validate_netlist(nl)
@@ -2570,6 +2627,14 @@ def main() -> int:
               f"{ft['scale']}, main {ft['font']} -> {ft['main_px']} px, secondary "
               f"{ft['secondary_font'] if ft['secondary_px'] is not None else '-'} -> {ft['secondary_px'] or '-'} px, "
               f"wrap {ft['wrap']}, block labels {ft['labels']}")
+
+    if a.clashes:
+        from .clear_wires import clash_lines, view_clashes
+
+        n_cl = {w: len(x) for w, x in view_clashes(sch).items()}
+        print(f"clashes: {sum(n_cl.values())} in {sum(1 for x in n_cl.values() if x)} of {len(n_cl)} views")
+        for ln in clash_lines(sch):
+            print(" ", ln)
 
     def named(path: str, vid: str) -> Path:  # root view at the given path, view <id> at <stem>.<id><suffix>
         p = Path(path)

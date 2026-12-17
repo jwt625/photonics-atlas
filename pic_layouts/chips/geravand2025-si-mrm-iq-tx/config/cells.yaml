@@ -1,0 +1,289 @@
+# Unit-cell dimensions in um unless a key says px (assumptions and measured sizes, no logic). Reader: cells/*.py, blocks.
+# Close-ups (Fig. 4c, p.8): px of the crops references/fig4c_*.png (corner frame: an integer is a pixel edge); cell um =
+# (px - origin) x scale, y up.
+date: 2026-12-16
+
+scales:
+  mrm: 0.268                        # [estimate: 0.256-0.279] microring close-up: the two bus guides are 79.8 px apart and the heater ring has a mean radius of 37.2 px; the stated 10 um radius and 200 nm gap [paper: p.12] put them at 21.4 um and 10 um. The printed 20 um bar (78.4 px) gives 0.255, the die scale gives 0.279 (via-to-via distance)
+  pd: 0.622                         # [measured: lead spacing 115.2 px = 71.6 um on the strip of Fig. 4(b); two arms 165.8 px apart = 103.1 um on the die]. The printed 50 um bar (85.4 px) gives 0.585, 6 % less
+  tc: 0.960                         # [measured: dummy fill pitch 6.853 px here and 3.42 px on the die]; the printed 50 um bar (52.6 px) gives 0.951
+
+waveguide:
+  width_um: 0.5                     # [assumed] usual single-mode width in 220 nm silicon; not stated, below the resolution of every picture
+  min_radius_um: 4.0                # [estimate: 3.5-4.5] tightest routed corners: the loop behind the photodetectors, drawn at 4.05 um (two 90 degree corners in 11.5 um between its vertical runs)
+  route_radius_um: 20.0             # [assumed] largest radius tried where nothing else is given
+  io_radius_um: 5.0                 # [measured: corners of the coupler loops take 3-4 px (6-8 um) per side on the die]
+  loop_radius_um: 9.0               # [measured: upper corners of the nested lines at the left end take 6-8 px (12-15 um) per side; a fit gives 10.1 +-0.2 um]
+  return_radius_um: 20.0            # [measured: ridge of the guides fitted at the lower left corners of return guides 2, 3, 4: 20.0 / 20.1 / 20.1 um, +-0.4; the neighbouring outer guide 20.7 +-0.3] drawn as arcs
+  arm_radius_um: 82.5               # [measured: fit of the three arm steps on the strip of Fig. 4(b): two arcs of 80-84 um turning 67-69 deg, 0.4-0.5 um rms; an Euler bend pair fits less well, 0.5-0.6 um] drawn as arcs
+  tc_radius_um: 24.4                # [measured: tunable-coupler close-up] round bends beside the four-port couplers, two quarter circles in 51 um of height; drawn as arcs, 22 um where two couplers face each other
+
+reduced_radii:                      # corners drawn under 0.99 of the radius asked for; build.py radius guard: every other corner must keep it. min_um = floor
+  split1: {min_um: 22.2, reason: "two round bends of neighbouring tunable couplers face each other in 51 um of height (24.4 asked)"}
+  split2: {min_um: 22.2, reason: "as split1"}
+  cb5: {min_um: 8.5, reason: "two corners in 23 px (44 um) beside the final combiner, whose ports leave a short run (9 asked)"}
+  cb7: {min_um: 8.5, reason: "as cb5"}
+  ra2: {min_um: 8.6, reason: "the final combiner leaves a short run to the vertical line (9 asked)"}
+  nb_outer: {min_um: 18.0, reason: "the picture edge cuts the neighbouring guide 9.5 px (18.3 um) beside its vertical run (20 asked)"}
+  nb_inner: {min_um: 6.2, reason: "the picture edge cuts the neighbouring guide 4.6 px (8.8 um) beside its vertical run (9 asked)"}
+  refl_loop: {min_um: 4.0, reason: "loop behind the photodetector, 11.5 um between its vertical runs [measured: photodetector close-up] (5 asked)"}
+
+coupler4:                           # "Four-port 3-dB coupler" [paper: p.8 Fig. 4(c)]; origin = body centre; o1 SW, o2 NW, o3 NE, o4 SE
+  length_um: 8.3                    # [measured: bright body 8.6 px of the tunable-coupler close-up]
+  width_um: 1.6                     # [estimate: 1.2-2.0] bright body 2.2 px wide with the blur of one guide taken off
+  port_dx_um: 2.0                   # [assumed] straight guide stubs at each end of the body
+  port_dy_um: 0.55                  # [assumed] guide centres at the body, inside its width
+
+phase_shifter:                      # heater section of a tunable coupler and of every thermo-optic phase shifter; origin = heater centre on the guide; tunable-coupler close-up px
+  origin_px: [194.0, 203.8]         # [measured: middle of the two leads; heater line]
+  half_um: 50.0                     # [measured: the guide bends until it passes under the leads] straight core to each side
+  heater_w_um: 2.9                  # [measured: purple line 3 px]
+  head_px: [[125.4, 202.5, 144.0, 234.5], [244.3, 202.5, 262.6, 234.5]]   # [measured] metal pad of each lead down to the line across it
+  via_px: [[130.0, 209.0, 139.0, 229.0], [249.0, 209.0, 258.0, 229.0]]    # [measured] contact window in each pad
+  trench_px: [[136.0, 171.0, 252.5, 192.5], [147.0, 215.5, 241.0, 237.0]] # [measured] black openings above and below the heater
+
+tunable_coupler:                    # "Tunable coupler" [paper: p.8 Fig. 4(c)]: two four-port couplers joined by two guides, the lower one with the phase-shifter section; same origin
+  coupler_x_um: 106.6               # [measured: bright bodies at 83 and 305 px of the close-up, +-0.5 um]
+  axis_um: 51.0                     # [measured: 26.5 die px] couplers above the lower guide, the upper guide as far above them
+  vert_dx_um: 30.6                  # [measured: 32 px] vertical guide runs to each side of a coupler
+
+tc_trench:                          # the two L-shaped trenches under the couplers; same close-up and origin as the phase shifter
+  west_px: [[67.5, 171.0, 99.5, 237.0], [67.5, 215.5, 122.5, 237.0]]      # [measured]
+  east_px: [[289.0, 171.0, 321.0, 237.0], [266.0, 215.5, 321.0, 237.0]]   # [measured]
+
+trench:
+  rim_um: 12.8                      # [measured: grey sloped rim 13.5 px on the tunable-coupler close-up, 20 px on the photodetector close-up]
+  rim_corner_um: 12.0               # [measured: rounded corners of the rim]
+  width_um: 18.5                    # [measured: the rim is 38 strip px (43.9 um) wide; minus two rims = 18.3 um; the photodetector close-up shows 12 um of rim and at least 18.7 um of opening]
+  guide_gap_um: 10.3                # [measured: openings end 9.8 and 10.8 um from the guide on the photodetector close-up]
+  short_below_um: 10.0              # [assumed] a piece shorter than this (6 um below the lowest guide, columns 1 to 5; every other one is over 30 um) is drawn as the next line says
+  short_rim_um: 26.0                # [estimate: 24-28] overall width of those pieces on the picture: corner highlights 4.7 px from the axis against 9.1 px at the long pieces; two rims of 12.8 um fill it, so the opening closes and only the rim is drawn
+
+modulator:                          # add-drop racetrack microring modulator; origin = ring centre; microring close-up px
+  origin_px: [191.0, 144.2]         # [measured: middle of the two guides at y 183.8 and 103.7, centre of the fitted heater ring (190.5, 144.8); +-0.7 px]
+  radius_um: 10.0                   # [paper: p.12]
+  straight_um: 0.6                  # [paper: p.12 coupler length 600 nm] straight part of the racetrack along the bus
+  gap_um: 0.2                       # [paper: p.12]
+  bus_half_um: 26.0                 # [measured: the slab tapers end 25.5 um from the centre]
+  slab_px: [107.6, 62.0, 276.4, 228.2]   # [measured: teal field; its upper corners lie under the ground metal, taken square as the lower ones]
+  slab_taper_um: 3.0                # [measured: 10-11 px] slab tapers along the bus at the edge of the field
+  slab_taper_w_um: 1.5              # [estimate: 1-2] slab width at the edge of the field
+  dope_r_um: 17.7                   # [measured: tan field, 66 px]
+  dope_notch_um: [-1.9, -11.6, 1.9, -8.2]   # [measured: the tan field is missing between the heater legs at the bus coupler]
+  heater_r_um: [8.85, 11.1]         # [measured: purple ring, inner and outer edge]
+  heater_leg_x_um: [-2.95, 3.1]     # [measured]
+  heater_leg_w_um: 1.9              # [measured]
+  inner_m1_r_um: 7.1                # [measured: outer edge of the light inner ring, 270 of 10x px]; read as the lower metal of the centre contact
+  outer_m1_r_um: [12.2, 14.6]       # [measured: light outer arcs, 12.4-14.3 um]; read as the lower metal of the outer contact
+  outer_m1_low_um: -8.6             # [measured: both arcs end here]
+  strap_px: [156.0, 97.0, 227.0, 103.0]   # [measured: light band above the ring, the colour of the side arcs] read as the lower metal that joins both arcs to the signal contact
+  finger_w_um: 8.0                  # [estimate: 6-10] lower metal from that band to the signal via, hidden under the signal finger
+  dope_c_r_um: [11.5, 15.8]         # [measured: darker field beside the ring, 43-59 px, ends 8.6 um above and below the centre]
+  dope_c_y_um: [8.6, 12.9]          # [measured] side parts within the first height, circle segments beyond the second one
+  via_centre_px: [181.0, 136.5, 200.5, 156.0]   # [measured] contact window of the centre contact (ground metal)
+  via_signal_px: [181.5, 59.0, 200.0, 76.0]     # [measured] contact window of the signal finger
+  head_px: [[147.0, 214.5, 184.0, 251.2], [198.6, 214.5, 236.5, 251.2]]    # [measured] heater lead pads down to the line across them
+  head_via_px: [[155.0, 224.0, 176.0, 244.0], [207.0, 224.0, 228.0, 244.0]]   # [measured]
+  ground_px:                        # [measured] ground metal, left half, from the upper edge of the close-up round the centre contact (mirrored at the centre line)
+    - [8.0, 0.0]
+    - [108.0, 138.0]
+    - [113.0, 140.0]
+    - [168.0, 146.5]
+    - [175.0, 152.0]
+    - [183.0, 159.0]
+    - [191.5, 161.0]
+    - [191.5, 130.5]
+    - [181.0, 130.5]
+    - [171.0, 120.0]
+    - [165.0, 112.0]
+    - [155.0, 100.0]
+    - [150.0, 88.0]
+    - [142.0, 62.0]
+    - [120.0, 0.0]
+  signal_px: [[153.0, 0.0], [230.5, 0.0], [210.0, 92.0], [174.0, 92.0]]    # [measured] signal finger
+
+unit:                               # parts around every ring modulator; origin = ring centre
+  pd_um: [113.9, 42.5]              # [measured: the two detector leads at +40.5 and +78.0 die px from the ring; drop guide 22 px above the ring centre]
+  drop_x_um: 41.9                   # [measured: vertical run of the drop guide at 348 px of the microring close-up]
+  drop_radius_um: 5.0               # [measured: the bend takes 28 px, 7.5 um per side]
+  reflector_x_um: 176.7             # [measured: junction 101 px after the detector centre on the photodetector close-up]
+
+rf_pad:                             # ground / signal / ground pads of one modulator with their tapers to the close-up
+  width_um: 107.0                   # [estimate: 104-110] 57.6 px at half height on the die, less 2 px of glare (calibrated on the 18 um leads)
+  pitch_um: 126.7                   # [measured: 65.9 px]
+  bottom_px: 103.0                  # [measured: die px row where the pad opening ends and the tapers start]
+  top_px: 1.0                       # [measured: the pads reach the upper die edge at 0-2 px]
+  open_inset_um: 3.0                # [assumed]
+
+photodetector:                      # Ge photodetector with its slab tapers; origin = germanium centre on the guide; photodetector close-up px
+  origin_px: [181.0, 85.4]          # [measured]
+  half_um: 37.0                     # [measured: the slab tapers start 36 um from the centre]
+  core_w_um: 1.2                    # [estimate: 0.8-1.4] pink rib along the tapers, 2 px
+  slab_w_um: 5.5                    # [measured: 8.8 px]
+  slab_flat_um: 10.0                # [measured] half length of the full-width slab
+  ge_um: [16.0, 2.0]                # [measured: dark band 26 x 3.2 px]
+  plate_hi_px: [172.0, 48.0, 251.0, 74.0]    # [measured] orange lower-metal plate above the guide; it runs on under the contact head to about 251 px
+  plate_lo_px: [111.0, 97.0, 190.0, 122.5]   # [measured] plate below the guide
+  stem_hi_px: [172.6, 73.0, 189.6, 81.0]     # [measured] contact part from the plate to the slab
+  stem_lo_px: [172.6, 90.0, 189.6, 98.0]     # [measured]
+  bars_px: [[167.0, 73.6, 171.0, 81.6], [191.0, 73.6, 195.0, 81.6], [167.0, 89.6, 171.0, 97.6], [191.0, 89.6, 195.0, 97.6]]   # [measured] four cream bars beside the contacts
+  head_lo_px: [111.0, 97.0, 135.2, 121.0]    # [measured] upper-metal head of the lead that contacts the lower plate
+  head_hi_px: [228.0, 49.0, 251.4, 72.0]     # [measured]
+  via_lo_px: [114.0, 101.5, 132.0, 119.5]    # [measured]
+  via_hi_px: [230.5, 54.0, 248.0, 70.5]      # [measured]
+
+reflector:                          # Y branch closed on itself by a loop behind each photodetector; origin = Y junction; photodetector close-up
+  in_um: 2.0                        # [assumed] input stub
+  body_um: [1.5, 1.2]               # [estimate] bright spot at the junction, 2 px: length, width
+  arm_x_um: 9.3                     # [measured: arms run parallel from 15 px after the junction]
+  arm_dy_um: 2.9                    # [measured: 4.7 px]
+  loop_x_um: [18.3, 29.8]           # [measured: 29.4 and 48 px after the junction] the two vertical runs
+  loop_dy_um: 14.9                  # [measured: 24 px]
+  radius_um: 5.0                    # [measured: corners about 8 px]
+
+termination:                        # "Waveguide termination" [paper: p.8 Fig. 4(c)]: small spiral at the open end of every drop guide; microring close-up
+  in_um: 17.0                       # [measured: the first turn starts 31-34 px, 43 um from the ring centre] straight part; its first 3 um lie under the ground metal
+  r_um: [3.55, 2.7, 1.85]           # [measured: turns 26.5, 20 and 14 px high, round]
+  straight_um: [5.6, 4.3, 0.8]      # [measured: straight runs between the turns, +-0.5 um; the inner end is not resolved]
+
+grating_coupler:                    # vertical coupler; origin = neck; fan toward +x
+  length_um: 39.0                   # [measured: 20.5 px from the neck to the outer edge]
+  half_angle_deg: 25.5              # [measured: fan 8.3 px half height at 17.3 px]
+  teeth_from_um: 23.0               # [measured: dark field inside the fan starts 12 px from the neck]
+  teeth_to_um: 36.5                 # [measured]
+  period_um: 0.63                   # [assumed] usual period for 1550 nm in 220 nm silicon with a 70 nm etch; teeth are not resolved
+  fill: 0.5                         # [assumed]
+
+edge_coupler:                       # inverse taper at the right die edge [paper: p.13 "inverse taper edge couplers"]
+  taper_um: 100.0                   # [assumed] length not resolved
+  tip_um: 0.18                      # [assumed]
+
+wide_guide:                         # wide sections of the four guides back to the right edge
+  width_um: 2.5                     # [estimate: 2-4] yellow and brighter than the single-mode guides; width below the resolution
+  taper_um: 8.0                     # [estimate: 3-12] the change takes less than 6 px
+
+trace:                              # widths of the upper-metal leads
+  heater_um: 10.0                   # [measured: 37.5 px on the microring close-up]
+  phase_um: 18.0                    # [measured: 18.6 px on the tunable-coupler close-up]
+  pd_um: 20.0                       # [measured: 32 px on the photodetector close-up] leads of the first and third photodetector
+  jumper_um: 20.0                   # [measured: 10.3 px on the die] lower-metal links
+  corner: 0.85                      # [measured: microring close-up, inner radius 3.7 um, outer 13 um at a 10 um lead] centre-line radius of a corner over the lead width
+  pd_overlap_um: 10.8               # [measured: photodetector close-up] the wide leads start this far inside the contact heads
+  overlap_um: 2.0                   # [assumed] every other lead starts this far inside its device pad
+  pad_overlap_um: 3.0               # [assumed] and this far inside its wirebond pad
+  window_um: {short: 12.0, long: 22.0}   # [measured: 14 um at five ends and 22-26 um at three ends on the die at half height, less about 2 um of glare as at the lead edges] contact windows of the lower-metal links, along the lead
+  window_across_um: 13.0            # [measured: 13-17 um on the die, less about 2 um of glare] the same, across the lead
+  link_end_um: 4.0                  # [assumed: hidden, kept under the upper metal] lower metal past the window at each end of a link
+
+dc_pad:
+  size_um: 100.0                    # [estimate: 98-104] 54.6 px at half height on the die, less 2 px of glare
+  open_inset_um: 3.0                # [assumed]
+
+fill:                               # two squares per cell of one square lattice
+  pitch_um: 6.58                    # [measured: 3.42 px on the die, spectrum of the large fields]
+  size_a_um: 4.8                    # [measured: cream squares 5 px on the tunable-coupler close-up]
+  size_b_um: 4.8                    # [measured: dark-edged squares 5-5.5 px]
+  offset_b_um: [2.5, -2.5]          # [measured: 2.6 px right and down of the cream square]
+  margin_um: 25.0                   # [measured: 24-32 um from the pairs of squares to guides, leads and trench openings on the close-up and the die, one lattice step of spread; best agreement on the die at 25-27 um]
+  step_margin_um: 21.5              # [measured: strip of Fig. 4(b)] the narrow band of squares between two arm steps comes within 21-23 um of the guides
+  anchor_um: [-156.48, 175.01]      # [measured: centre of one cream square, upper-left corner at (28.5, 19) px of the tunable-coupler close-up, from the heater centre of tunable coupler 3]
+  # narrow columns and one patch whose lattice is shifted against the large fields, drawn where the picture shows them:
+  # x centre of the column of pairs, y from the first to the last row [measured: green channel, +-0.3 px], rows =
+  # (height - one pair) / pitch + 1
+  runs:
+    - {x: 524.5, y: [235.4, 257.4], rows: 6}
+    - {x: 524.9, y: [289.3, 311.4], rows: 6}
+    - {x: 801.9, y: [234.9, 259.5], rows: 7}
+    - {x: 802.2, y: [288.9, 313.4], rows: 7}
+    - {x: 802.5, y: [342.2, 377.3], rows: 10}
+    - {x: 839.5, y: [235.4, 258.7], rows: 7}
+    - {x: 839.8, y: [289.2, 312.6], rows: 7}
+    - {x: 1159.5, y: [236.2, 258.3], rows: 6}
+    - {x: 1438.1, y: [236.5, 377.8], rows: 41}
+    - {x: 1474.9, y: [235.5, 396.9], rows: 47}
+    - {x: 41.2, y: [240.6, 251.2], rows: 3}       # patch left of the final combiner
+    - {x: 44.6, y: [240.6, 244.4], rows: 1}
+  # blocks whose lattice is shifted against the large fields by a part of a pitch [measured: best fit of drawn pairs to the green channel of
+  # the die picture, +-0.6 px]: centre of the upper left pair, columns, rows
+  blocks:
+    - {at: [1982.0, 95.2], cols: 1, rows: 7}
+    - {at: [1941.9, 204.7], cols: 3, rows: 7}
+    - {at: [656.5, 237.0], cols: 19, rows: 7}
+    - {at: [1764.3, 236.4], cols: 7, rows: 47}
+    - {at: [1598.1, 256.4], cols: 7, rows: 41}
+    - {at: [1656.8, 253.5], cols: 5, rows: 42}
+    - {at: [71.5, 265.7], cols: 12, rows: 17}
+    - {at: [149.3, 264.4], cols: 8, rows: 3}
+    - {at: [1876.2, 271.2], cols: 3, rows: 7}
+    - {at: [1942.2, 270.9], cols: 3, rows: 7}
+    - {at: [657.1, 291.0], cols: 19, rows: 7}
+    - {at: [362.0, 344.4], cols: 13, rows: 7}
+    - {at: [1876.2, 354.8], cols: 3, rows: 2}
+    - {at: [865.5, 375.3], cols: 7, rows: 7}
+    - {at: [82.8, 386.0], cols: 7, rows: 7}
+    - {at: [1979.4, 458.2], cols: 2, rows: 6}
+    - {at: [83.3, 461.8], cols: 7, rows: 5}
+    - {at: [164.5, 461.9], cols: 7, rows: 5}
+    - {at: [226.9, 462.3], cols: 9, rows: 5}
+    - {at: [293.9, 461.0], cols: 5, rows: 6}
+    - {at: [348.2, 463.1], cols: 7, rows: 5}
+    - {at: [559.0, 463.1], cols: 1, rows: 5}
+    - {at: [598.7, 463.1], cols: 14, rows: 5}
+    - {at: [687.8, 463.1], cols: 3, rows: 5}
+    - {at: [746.5, 463.1], cols: 11, rows: 5}
+    - {at: [820.0, 463.1], cols: 3, rows: 5}
+    - {at: [865.9, 463.1], cols: 7, rows: 5}
+    - {at: [943.9, 463.1], cols: 11, rows: 5}
+    - {at: [1016.4, 463.1], cols: 9, rows: 5}
+    - {at: [1150.6, 463.1], cols: 9, rows: 5}
+    - {at: [1218.4, 463.0], cols: 5, rows: 5}
+    - {at: [1275.0, 462.6], cols: 7, rows: 5}
+    - {at: [1339.4, 475.6], cols: 7, rows: 1}
+  # blocks with stepped edges and few pairs: centre of pair (0, 0), first and last column of each row from the top [measured: best of
+  # several shapes against the die picture]; the blocks beside the three signal leads have the same shape at each ring
+  stepped:
+    - {at: [654.0, 138.0], rows: [[0, 0], [0, 1], [0, 2], [0, 2]]}
+    - {at: [971.6, 137.7], rows: [[0, 0], [0, 1], [0, 2], [0, 2]]}
+    - {at: [1290.3, 138.8], rows: [[0, 0], [0, 1], [0, 2], [0, 2]]}
+    - {at: [821.5, 124.4], rows: [[5, 5], [5, 5], [4, 5], [3, 5], [2, 5], [2, 5], [1, 5], [0, 5]]}
+    - {at: [1140.3, 130.2], rows: [[4, 5], [3, 5], [3, 5], [2, 5], [1, 5], [0, 5], [0, 5]]}
+    - {at: [1457.6, 130.9], rows: [[4, 5], [3, 5], [3, 5], [2, 5], [1, 5], [0, 5], [0, 5]]}
+    - {at: [654.8, 183.3], rows: [[0, 10], [0, 10], [0, 11], [0, 12], [0, 12], [0, 13], [0, 13]]}
+    - {at: [972.7, 183.0], rows: [[0, 10], [0, 10], [0, 11], [0, 12], [0, 12], [0, 13], [0, 13]]}
+    - {at: [1291.1, 183.9], rows: [[0, 10], [0, 10], [0, 11], [0, 12], [0, 12], [0, 13], [0, 13]]}
+    - {at: [361.5, 237.0], rows: [[0, 11], [0, 11], [0, 12], [0, 12], [0, 12], [0, 12], [0, 12]]}
+    - {at: [1774.4, 461.1], rows: [[-2, 3], [-2, 3], [-2, 3], [-2, 3], [-2, 3], [-3, 3], [-3, 3], [-3, 3], [-4, 3], [-5, 3], [-7, 3], [-84, 3], [-84, 3]]}   # block beside the last coupler lead
+    - {at: [19.05, 451.2], rows: [[0, 0], [-1, 1], [-3, 3], [-5, 7], [-5, 7], [-5, 7], [-5, 7], [-5, 7], [-1, 1], [0, 0]]}   # block left of pad 1
+    - {at: [1076.1, 255.6], rows: [[1, 1], [0, 1]]}
+    - {at: [154.4, 312.8], rows: [[0, 8], [0, 7], [0, 7], [0, 7], [0, 7]]}
+  # the same for blocks with stepped edges: centre of one pair inside, and the margin of that block [measured: fit of position and margin together]
+  shifted:
+    - {at: [513.5, 151.6], margin_um: 22.75}
+    - {at: [370.2, 192.8], margin_um: 24.25}
+    - {at: [1228.5, 293.6], margin_um: 26.50}
+    - {at: [1037.1, 305.7], margin_um: 25.75}
+    - {at: [916.3, 321.6], margin_um: 26.50}
+    - {at: [2017.4, 393.5], margin_um: 24.25}
+    - {at: [1839.5, 542.6], margin_um: 23.50}
+    - {at: [303.3, 562.4], margin_um: 23.50, y_min: 485.0}   # below the block left of pad 1
+    - {at: [1821.0, 65.1], margin_um: 23.5, y_max: 67.2}      # upper part of the block right of tunable coupler 1, above the close-up
+  # pairs at the tunable couplers read one by one on the close-up of unit 3: centre of pair (0, 0) in close-up px (origin as
+  # phase_shifter), rows [row, first column, last column], units that get them
+  tc_pairs:
+    - {units: [1, 2, 3], at: [147.4, 135.5], rows: [[0, 0, 14]]}             # strip above the heater, one row [measured: 143.7-247.0 x 131.8-139.2 px]; one row fits better than two on the die at all three units
+    - {units: [3], at: [174.8, 274.3], rows: [[0, 0, 6]]}                     # strip between the leads, one row [measured: 171.1-219.6 x 270.6-278.0 px]
+    - {units: [1], at: [174.8, 274.3], rows: [[0, 1, 6]]}                     # the same at unit 1, one pair shorter on the die [measured: 21.0 die px long there, 23.7 at unit 3]
+    - {units: [3], at: [65.7, 274.05], rows: [[0, 0, 4]]}                     # strip left of the leads, one row [measured: 61.9-96.9 x 270.1-278.0 px]
+    - {units: [3], at: [364.3, 151.95], rows: [[0, 0, 0]]}                    # single pair at the right edge [measured: 360.5-368.1 x 148.1-155.8 px]
+    - {units: [3], at: [20.5, 133.0], rows: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 1], [4, -1, 0]]}   # patch at the left edge: a column of five, one pair beside it in each of the last two rows
+    - {units: [3], at: [296.4, 270.9], rows: [[-5, 9, 11], [-4, 9, 11], [-3, 9, 11], [-2, 9, 11], [-1, 8, 11], [0, 0, 11], [1, 0, 11]]}   # block at the lower right; its right edge from the die
+    - units: [3]                                                             # large block above the coupler with its two points
+      at: [33.6, 23.0]
+      rows: [[-3, 24, 50], [-2, 23, 49], [-1, 22, 48], [0, 0, 47], [1, 0, 46], [2, 0, 46], [3, -1, 46], [4, -1, 46], [5, 0, 46], [6, 0, 46],
+             [7, 2, 13], [7, 35, 45], [8, 4, 11], [8, 36, 43], [9, 5, 10], [9, 37, 42], [10, 6, 9], [10, 38, 41], [11, 7, 8], [11, 39, 40],
+             [12, 7, 8], [12, 40, 40], [13, 40, 40]]
+  drop_px: [[1150.0, 284.0, 1168.0, 336.0], [1299.0, 149.0, 1307.0, 158.0], [520.0, 170.5, 527.0, 176.0]]       # [measured] no square on the picture where the lattice of the large fields would put one
+  field_px: [0.0, 9.0, 2060.0, 568.0]   # [measured] the field starts 9 px below the upper die edge and ends 3-4 px before the right one
+  gc_window_low_px: {8: 34.8}           # [measured: the field under coupler 8 starts at y 547] half height of the first window at this coupler; the others keep 36
+  gc_window_px: [[-18.0, 34.0, 36.0], [-35.0, 49.0, 21.5]]   # [measured: stepped windows round coupler 1] x from, x to, half height about the neck, die px
+  other_window_px: [[742.0, 546.0, 1481.0, 568.0], [1481.0, 558.6, 1764.0, 568.0]]   # [measured: no fill there, +-2 px] kept free by structures of another circuit below the picture

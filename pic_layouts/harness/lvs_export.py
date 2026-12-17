@@ -141,6 +141,7 @@ class LvsSettings:
         self.group_pad = float(d.get("group_pad", 6.0))
         self.strict = True
         self.date: str | None = None  # --date override of provenance.generated_at
+        self.sch: dict[str, Any] | None = None  # schematic built from the netlist (load_schematic)
 
     def generated_at(self) -> str:
         """--date, else provenance.generated_at, else the date in published_gds_name (`..._YYYYMMDD.gds`)."""
@@ -196,14 +197,34 @@ def load_schematic(st: LvsSettings) -> dict[str, Any] | None:
     if src == "netlist":
         from .schematic import build_schematic, load_netlist
 
-        path = st.chip.resolve(st.schematic.get("path") or st.registry["path"])
-        return build_schematic(load_netlist(path))
+        if st.sch is None:
+            st.sch = build_schematic(load_netlist(st.chip.resolve(st.schematic.get("path") or st.registry["path"])))
+        return st.sch
     if src == "blog_js":
         out = subprocess.run(["node", str(BLOG_SCHEMATIC_RUNNER), str(st.chip.resolve(st.schematic["data"])),
                               str(st.chip.resolve(st.schematic["generator"]))],
                              check=True, capture_output=True, text=True)
         return json.loads(out.stdout)
     raise ValueError(f"lvs.yaml schematic.source must be netlist, blog_js or none, got {src!r}")
+
+
+def clear_wires_findings(st: LvsSettings, sch: dict[str, Any] | None) -> list[str] | None:
+    """Netlist `schematic: {clear_wires: true}`: wires that mislead in any view (`clear_wires.wire_clashes`), and
+    views of the manifest that differ from what the netlist gives. None without the setting."""
+    if sch is None or st.schematic.get("source") != "netlist":
+        return None
+    from .clear_wires import clash_lines
+    from .schematic import load_netlist
+
+    nl = load_netlist(st.chip.resolve(st.schematic.get("path") or st.registry["path"]))
+    if not (nl.get("schematic") or {}).get("clear_wires"):
+        return None
+    raw = load_schematic(st)
+    assert raw is not None
+    got, want = ({v.get("id", "root"): [it["draw"] for it in v["items"]] for v in [s, *s.get("views", [])]}
+                 for s in (sch, raw))
+    return clash_lines(raw) + [f"schematic view {w}: drawn differently from the netlist (export again)"
+                               for w in sorted({*got, *want}) if got.get(w) != want.get(w)]
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -1239,6 +1260,8 @@ def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = Tr
         if inside < n_mp:
             strict.append(f"hierarchy {nid}: {inside} of {n_mp} mapped member paths inside its layout block "
                           f"{blk[nid]}")
+    clear = clear_wires_findings(st, m["schematic"])
+    strict += clear or []
     want_nets = net_names(nl) if nl is not None else None
     got_nets = {x["name"] for x in m["nets"]}
     if want_nets is not None:
@@ -1273,6 +1296,8 @@ def check(st: LvsSettings, extra: dict[str, Any] | None = None, write: bool = Tr
     if want_nets is not None:
         print(f"  nets: {len(want_nets)} expected, {len(got_nets)} labelled, "
               f"{'match' if set(want_nets) == got_nets else 'MISMATCH'}")
+    if clear is not None:
+        print(f"  schematic clear_wires: {len(clear)} findings in {1 + len(m['schematic'].get('views', []))} views")
     for e in errors[:50]:
         print("  ERROR", e)
     if m["schematic"]:

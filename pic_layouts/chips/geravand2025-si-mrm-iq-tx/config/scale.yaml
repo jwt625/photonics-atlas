@@ -1,0 +1,49 @@
+# Scale and picture geometry (assumptions only). Reader: pic_layouts/harness/chipcfg.py, geom.py.
+um_per_px: 1.922                   # chip picture of Fig. 4(b) [estimate: 1.917-1.930]
+um_per_px_range: [1.917, 1.930]
+scale_basis: >-
+  Printed scale bar: 52.0 px for 100 um (1.923, 1.910-1.937). Active area: the caption of Fig. 4 gives its width as
+  100 um; the red band that marks it is 52 px high between its dashed lines (1.92, 1.89-1.96). Fibre coupler pitch: the
+  eight grating couplers of the right column sit at 66.157 px, which is the usual 127 um of a fibre array at 1.920; the
+  paper uses a fibre array but does not state its pitch. All agree. The stated 10 um ring radius is only 5 px on this
+  picture; through the microring close-up it implies about 1.85 (4 % less), used as a consistency line. The picture is
+  bowed by about 3 px over its width. Not usable: the bars printed on the three close-ups (78.4 / 85.4 / 52.6 px, so
+  0.255 / 0.585 / 0.951 um/px against 0.268 / 0.622 / 0.960 used, 5 / 6 / 1 % less) disagree with each other by 8 %,
+  and the 100 um arrow beside the strip above Fig. 4(b), 104 px long, is 120 um at the scale of the strip (1.155 um/px).
+date: 2026-12-16
+
+evidence:
+  - id: printed_scale_bar
+    strength: strong
+    px: 52.0                       # [measured: ends of the white bar at x 64.25 and 116.26 px of the embedded figure image, +-0.35 px]
+    physical_um: 100               # [paper: p.8 Fig. 4(b), printed under the bar]
+    implied_um_per_px: [1.910, 1.923, 1.937]
+  - id: active_area_band
+    strength: strong
+    px: 52.0                       # [measured: height of the red band between its two dashed lines, y 177-229 px, +-1 px]
+    physical_um: 100               # [paper: p.8 Fig. 4 caption, width of the active area]
+    implied_um_per_px: [1.89, 1.92, 1.96]
+  - id: grating_coupler_pitch
+    strength: medium
+    px: 66.157                     # [measured: eight couplers, correlation of the fan shape, y 49.4-512.5 px]
+    physical_um: 127               # [assumed] standard fibre-array pitch; the paper states a fibre array, not its pitch
+    implied_um_per_px: [1.917, 1.920, 1.923]
+  - id: edge_coupler_pitch
+    strength: consistency
+    px: 10.38                      # [measured: eight guides at the right die edge]
+    physical_um: 20                # [assumed] round value
+    implied_um_per_px: [1.917, 1.927, 1.937]
+  - id: ring_radius
+    strength: consistency
+    px: 5.4                        # [measured: heater ring of the microring close-up, 37.3 px radius there, brought to the die by the spacing of shared features]
+    physical_um: 10                # [paper: p.12]
+    implied_um_per_px: [1.80, 1.85, 1.93]
+    note: the close-up and the die differ by the blur of the small features used to match them
+
+image_px:
+  width: 2075                      # [measured]
+  height: 568                      # [measured]
+die_px: {x: [0, 2064], y: [0, 568]}   # [measured: right die edge at 2063-2064 px, upper die edge at 0-2 px]; the left and lower picture edges cut the die
+image:
+  path: references/fig4b_die.png   # local crop of the embedded figure image, px (10, 1301) to (2085, 1869) (not committed)
+figure_bbox_px: [0, 0, 2075, 568]

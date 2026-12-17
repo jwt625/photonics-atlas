@@ -1,0 +1,19 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process [paper: p.8]: silicon rib waveguides on a 300 mm silicon-on-insulator wafer, oxide fill and polishing; bonded
+# n-InGaAsP / n-InP / n++-InGaAs membrane on an Al2O3 bonding layer; oxide cladding; Ni / Au contact metal by lift-off.
+# One metal level: pads, leads and electrodes are one film on the pictures, with no step or opening between them.
+layers:
+  WG:        {layer: [1, 0],  src: generic, role: other, desc: "full-height silicon: rib guides, couplers, filters, edge couplers, and the two contact strips beside the rib in each phase shifter [paper: p.2 Fig. 1(d)] [measured: Fig. 2(a) p.3, Fig. 3(a) p.4]"}
+  SLAB90:    {layer: [3, 0],  src: generic, role: other, desc: "thin silicon slab under each phase shifter, with its short tapers onto the guide; the same silicon film, partly etched [paper: p.2 Fig. 1(d)] [measured: blue areas of Fig. 2(a) p.3]; slab height about 0.07 um [measured: Fig. 2(b) p.3] (the 90 nm of the layer name does not apply)", over_core: "lower part of the same silicon film under the rib and the contact strips"}
+  INGAASP:   {layer: [80, 0], src: custom,  role: other, desc: "bonded n-InGaAsP membrane, 200 nm, with its tapers [paper: p.2 Fig. 1(d), p.3 Fig. 2(a)] [measured: Fig. 2(a)]", over_core: "the membrane lies on the silicon rib: the light of the phase shifter runs in both (p.2 Fig. 1(d), 1(e))"}
+  CONTACT:   {layer: [81, 0], src: custom,  role: other, desc: "openings in the cladding oxide where the metal touches the membrane (gate side) and the silicon contact strip (common side) [paper: p.2 Fig. 1(d)] [measured: fine lines in the electrodes of Fig. 2(a)]", over_core: "contacts above the full-height silicon contact strips of the phase shifter and, on the common side, up to 0.95 um beyond their outer edge; not above the rib"}
+  M1:        {layer: [41, 0], src: generic, role: other, desc: "Ni / Au contact metal: electrodes, leads and pads, one level [paper: p.2 Fig. 1(d), p.8] [measured: Fig. 3(a)]", over_core: "leads cross guides above the cladding oxide, and the electrodes cover the silicon contact strips, as on Fig. 3(a); the rib itself lies in the slot"}
+  PADOPEN:   {layer: [46, 0], src: generic, role: other, desc: "contact area of each pad for bonding [paper: p.4 Fig. 3(c), packaged circuit] [assumed: drawn 5 um inside the bare pad, no opening is visible]", over_core: "the alignment loop runs under the pad rows [measured: Fig. 3(a)]"}
+  CLEAR:     {layer: [82, 0], src: custom,  role: other, desc: "band kept free of fill along every guide, filter, phase shifter, mark and letter [measured: grey band on Fig. 3(a), grey field on Fig. 2(a)]", over_core: "band around the silicon, drawn as an outline"}
+  TEXT:      {layer: [66, 0], src: generic, role: other, desc: "name of the circuit and the two marks at the left edge, in full-height silicon by their colour [measured: Fig. 3(a)]"}
+  DIE:       {layer: [64, 0], src: generic, role: other, generic_name: FLOORPLAN, desc: "extent of the Fig. 3(a) picture; the chip is larger (Fig. 1(b) p.2)", over_core: "picture window box (scale.yaml die_px), a drawing aid that covers the circuit; drawn as an outline"}
+  NET_LABEL: {layer: [90, 0], src: custom,  role: other, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+connectivity:
+  conductors: [M1]
+  vias: []

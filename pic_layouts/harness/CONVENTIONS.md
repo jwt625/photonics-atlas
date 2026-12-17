@@ -65,10 +65,18 @@ generic PDK). NET_LABEL 90/0 holds net-name texts for the checks and the LVS net
   connection with the same `net:`: the metal check then reads the drawn end islands as one node (no split) and their end terminals as continuing (not OPEN), the nets
   check still checks each drawn end's label. `route: flow` on an electrical connection (default absent; an error on
   optical ones) is a drawing hint: the schematic lays the wire out left to right like an optical link, but it stays
-  electrical (dashed, own wire). Never write `kind: optical` to get that layout. New chips with
-  views set `schematic: {views: true, fit_ports: true}`, so that every wire ends on its box (the export warns about wire
-  ends beside their box). Repeated structures come from a committed
-  generator script in the chip folder, not hand-copied entries.
+  electrical (dashed, own wire). Never write `kind: optical` to get that layout. Repeated structures come from a
+  committed generator script in the chip folder, not hand-copied entries.
+- Schematic of new chips: `schematic: {views: true, clear_wires: true}`. With `clear_wires` (needs `views`, replaces
+  `fit_ports`; default false, and then the output is unchanged) every view is placed and routed so that no wire passes
+  through or along a box, symbol or name that is not its own, two connections never share a line and keep a visible
+  gap (right-angle crossings are fine), and every wire ends on the drawn outline of its own box or symbol, the
+  terminator circle included. A wire leaves on the right and enters on the left; electrical links between neighbours
+  of one column run straight between them. Order in a column: netlist order unless it adds crossings, so list parallel
+  lanes in die order. What the router could not solve is a strict finding of the LVS export, with the view and the two
+  names. `schematic <netlist> --clashes` lists the same for any netlist, with or without the setting. There are no
+  buses: above about 40 wires in a view, split the block or leave the setting off (`fit_ports: true` then keeps wire
+  ends on their box; the export warns about ends beside it).
 - Build: `build.py` with `main()` (argparse defaults) and package-relative imports, run through
   `python -m pic_layouts.harness.run --chip <chip> build` (importlib, so hyphenated slugs work). New chips: no
   `sys.path` edits (a chip-local `cells` module name would collide across chips in one process).

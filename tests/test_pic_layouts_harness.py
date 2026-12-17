@@ -750,6 +750,142 @@ def test_schematic_lanes_run_below_crossed_nodes() -> None:
     assert sch._riser_x(281.0, 53.0, 130.0, ext, set()) == 281.0
 
 
+# --- clear wires (netlist `schematic: {views: true, clear_wires: true}`) -------------------------------------------
+def _node_item(nid: str, symbol: str, x: float, y: float, w: float, h: float) -> dict[str, Any]:
+    draw = _mod("schematic").symbol_svg(symbol, x, y, w, h) + (
+        f'<text x="{x + w / 2}" y="{y + h + 9}" font-size="9" fill="currentColor" text-anchor="middle">{nid}</text>')
+    return {"kind": "device", "comps": [nid], "node": nid, "bbox": [x, y, x + w, y + h], "draw": draw, "hit": ""}
+
+
+def _wires_view(*wires: tuple[str, str, list[tuple[float, float]]]) -> list[dict[str, Any]]:
+    """Boxes a (0, 0), b (60, 0), c (120, 0), each 20 x 20, a terminator t (radius 4.2) centred at (70, 60)."""
+    out = [_node_item(n, "box", x, 0, 20, 20) for n, x in (("a", 0), ("b", 60), ("c", 120))]
+    out.append(_node_item("t", "terminator", 63, 53, 14, 14))
+    for s, t, pts in wires:
+        it = _mod("schematic")._wire_item([(float(x), float(y)) for x, y in pts], [], 7.0)
+        out.append({**it, "ends": [s, t]})
+    return out
+
+
+@pytest.mark.parametrize(("wires", "want"), [
+    # clean: side by side with a visible gap, and a crossing at a right angle
+    ([("a", "b", [(20, 5), (60, 5)]), ("a", "b", [(20, 10), (60, 10)])], []),
+    ([("a", "b", [(20, 10), (60, 10)]), ("t", "t", [(40, -20), (40, 60), (65.8, 60)])], [("end", "t -> t", "t")]),
+    # through a box, along its edge
+    ([("a", "c", [(20, 10), (120, 10)])], [("box", "a -> c", "b")]),
+    ([("a", "c", [(20, 10), (30, 10), (30, 20.5), (110, 20.5), (110, 10), (120, 10)])], [("box", "a -> c", "b")]),
+    # two wires on one line, nearly on one line, and end to end with a dash gap between
+    ([("a", "b", [(20, 10), (60, 10)]), ("a", "b", [(20, 10.5), (60, 10.5)])], [("line", "a -> b", "a -> b")]),
+    ([("a", "b", [(20, 10), (38, 10), (38, 5), (60, 5)]), ("b", "a", [(60, 10), (43, 10), (43, 15), (20, 15)])],
+     [("line", "a -> b", "b -> a")]),
+    # a corner of one on the other
+    ([("a", "b", [(20, 10), (60, 10)]), ("a", "t", [(20, 15), (40, 15), (40, 10), (50, 10.0), (50, 60), (65.8, 60)])],
+     [("line", "a -> b", "a -> t")]),
+    ([("a", "b", [(20, 10), (60, 10)]), ("t", "a", [(65.8, 60), (40, 60), (40, 10)])],
+     [("end", "t -> a", "a"), ("touch", "a -> b", "t -> a")]),
+    # ends: on the circle, 2.8 short of it, on the wrong box
+    ([("a", "t", [(20, 10), (40, 10), (40, 60), (65.8, 60)])], []),
+    ([("a", "t", [(20, 10), (40, 10), (40, 60), (63, 60)])], [("end", "a -> t", "t")]),
+    ([("a", "c", [(20, 10), (60, 10)])], [("end", "a -> c", "c"), ("box", "a -> c", "b")]),
+    # through a name
+    ([("a", "c", [(20, 10), (40, 10), (40, 26), (110, 26), (110, 10), (120, 10)])], [("name", "a -> c", "b")]),
+])
+def test_wire_clashes(wires: list[Any], want: list[tuple[str, str, str]]) -> None:
+    assert sorted(_mod("clear_wires").wire_clashes(_wires_view(*wires))) == sorted(want)
+
+
+def _tangle_nl(symbol: str, clear: bool) -> dict[str, Any]:
+    """One block with what used to mislead: a device with guides, r.f. pads (into the bottom side) and d.c. leads, a
+    blind end beside the input guide, two parts of one column wired to each other, a wire back, a part without wires."""
+    src = "[assumed] test"
+    parts = {"dev": symbol, "end": "terminator", "g1": "pad", "s": "pad", "g2": "pad", "pd": "pd", "mon": "box",
+             "spare": "edge", "low": "phase"}
+    inst = [{"id": i, "name": i, "category": "x", "block": "unit", "symbol": s, "source": src} for i, s in parts.items()]
+    inst += [{"id": i, "name": i, "category": "x", "block": i[:3], "source": src}
+             for i in ("inp0", "out0", "dcp0", "dcp1", "dcp2")]
+    opt = [("inp0", "dev"), ("inp0", "low"), ("end", "dev"), ("dev", "pd"), ("dev", "out0"), ("low", "out0"),
+           ("pd", "mon")]
+    ele = [("dev", "g1"), ("dev", "s"), ("dev", "g2"), ("dev", "dcp0"), ("dev", "dcp1"), ("pd", "dcp2"), ("low", "dcp0"),
+           ("dev", "low"), ("mon", "dev")]
+    return {
+        "schema": "pic-netlist/2", "chip": {"id": "tangle", "name": "Tangle"},
+        "categories": {"x": {"name": "Part", "color": "#40c4ff"}},
+        "blocks": [{"id": b, "name": n, "source": src} for b, n in (
+            ("inp", "Inputs"), ("unit", "Unit"), ("out", "Outputs"), ("dcp", "Pads"))],
+        "instances": inst,
+        "connections": [{"from": a, "to": b, "source": src} for a, b in opt]
+        + [{"from": a, "to": b, "kind": "electrical", "source": src} for a, b in ele],
+        "schematic": {"views": True, **({"clear_wires": True} if clear else {"fit_ports": True})},
+    }
+
+
+@pytest.mark.parametrize("symbol", ["box", "amp", "splitter", "ring", "phase", "pad", "gc", "edge", "terminator",
+                                    "crossing", "awg"])
+def test_schematic_clear_wires_leaves_no_clash(symbol: str) -> None:
+    sch, cw = _mod("schematic"), _mod("clear_wires")
+    old, nl = _tangle_nl(symbol, False), _tangle_nl(symbol, True)
+    assert sch.validate_netlist(nl) == ([], [])
+    kinds = {k for x in cw.view_clashes(sch.build_schematic(old)).values() for k, _a, _b in x}
+    assert {"box", "line"} <= kinds  # what the setting is for
+    s = sch.build_schematic(nl)
+    assert cw.clash_lines(s) == []
+    if symbol == "ring":
+        assert json.dumps(sch.build_schematic(nl)) == json.dumps(s)
+    assert [v["id"] for v in s["views"]] == ["inp", "unit", "out", "dcp"]
+    unit = next(v for v in s["views"] if v["id"] == "unit")
+    wires = {tuple(it["ends"]): it["draw"] for it in unit["items"] if it["kind"] == "wire"}
+    assert len(wires) == 15 and sum(DASH in d for d in wires.values()) == 8  # (two pad leads merged to x2)
+    assert DASH not in wires[("end", "dev")] and DASH in wires[("dev", "s")]
+    fits = [v["fit"] for v in [s, *s["views"]]]
+    assert all(f["main_px"] >= 9 and (f["secondary_px"] or 7) >= 7 for f in fits), fits
+    for v in [s, *s["views"]]:
+        assert sch.label_wire_nearest(v["items"]) == [], v.get("id")
+        x, y, w, h = v["viewBox"]
+        for it in v["items"]:
+            assert [i for k in ("draw", "hit", "highlight") for i in sch.svg_issues(it[k])] == []
+            b = it["bbox"]
+            assert x <= b[0] <= b[2] <= x + w and y <= b[1] <= b[3] <= y + h, it["kind"]
+
+
+def test_clear_wires_needs_views() -> None:
+    sch = _mod("schematic")
+    nl = _tangle_nl("box", True)
+    for sc, needle in (({"clear_wires": True}, "needs views: true"), ({"views": True, "clear_wires": 1}, "true or false")):
+        assert any(needle in e for e in sch.validate_netlist({**nl, "schematic": sc})[0]), sc
+
+
+def test_lvs_reports_clashes_of_clear_wires(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                            capsys: pytest.CaptureFixture[str]) -> None:
+    import yaml
+
+    chip_dir = make_chip(tmp_path / "chip")
+    p = chip_dir / "netlist.yaml"
+    nl = yaml.safe_load(p.read_text())
+    nl["schematic"] = {**nl["schematic"], "views": True, "clear_wires": True}
+    p.write_text(yaml.safe_dump(nl, sort_keys=False))
+    lvs, cw = _mod("lvs_export"), _mod("clear_wires")
+
+    def run() -> tuple[bool, str, Any]:
+        st = lvs.LvsSettings(_mod("chipcfg").use(chip_dir))
+        lvs.export(st)
+        capsys.readouterr()
+        return lvs.check(st, None), capsys.readouterr().out, st
+
+    ok, out, st = run()
+    assert ok and "schematic clear_wires: 0 findings in 4 views" in out
+    m = json.loads(st.manifest.read_text())
+    assert "ends" not in st.manifest.read_text() and "node" not in m["schematic"]["items"][-1]
+    m["schematic"]["views"][0]["items"].pop(0)  # a manifest that no longer shows what the netlist gives
+    st.manifest.write_text(json.dumps(m))
+    assert not lvs.check(st, None)
+    assert "schematic view src: drawn differently" in capsys.readouterr().out
+    # a wire that stops short of its symbol reaches the strict findings with the view and both names
+    item = cw._wire_item
+    monkeypatch.setattr(cw, "_wire_item", lambda pts, *a, **k: item([*pts[:-1], (pts[-1][0] - 4, pts[-1][1])], *a, **k))
+    ok, out, _st = run()
+    assert not ok and 'strict: schematic view mzm: "' in out and "does not end on" in out
+
+
 def _views_manifest(tmp: Path) -> tuple[Any, dict[str, Any]]:
     import yaml
 

@@ -1,0 +1,48 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 3(a) of Akazawa et al., arXiv:2609.24611 (2026), p.4: the embedded image without its drawn labels, 7310 x
+# 1767 px, lined up by picture.py for comparison (the lower half of the stitched figure sits 5 px to the left; tilt 0.017 deg; same size).
+# GDS um: x_um = x_px * s, y_um = (1767 - y_px) * s.
+um_per_px: 1.324                   # [estimate: 1.314-1.328]
+um_per_px_range: [1.314, 1.328]    # [estimate]
+method: >-
+  The stated phase-shifter length of 600 um (p.4) is 453.3 px on the electrodes: 1.324. The edge guides are 95.97 px apart, the
+  attached fibre array (p.5) taken at its 127 um standard pitch gives 1.323; with that value the pads come out on a 175 um
+  and the stair rows of the leads on a 50 um pitch, and 175 um is also what Fig. 1(b) gives for the pads against its own bar.
+  The printed 500 um bar is 380.4 px long: 1.314, and the 100 um bar of Fig. 3(b), a picture of the same pixel size, gives 1.312; drawn bars are the weaker evidence (their ends are set by hand). The
+  value used is 0.7 percent above the bar.
+date: 2026-12-16
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: phase_shifter_length
+    strength: strong
+    px: 453.3                      # [measured: electrode blocks of all nine columns on the original figure, half-level edges, 452.3-453.8 px]
+    physical_um: 600               # [paper: p.4, 600-um-long phase shifter used in the programmable photonic circuit] [assumed: the length is that of the electrodes]
+    implied_um_per_px: [1.322, 1.3236, 1.327]
+  - id: fibre_array_pitch
+    strength: medium
+    px: 95.97                      # [measured: 14 edge guides on a 16-row lattice, residual 0.1 px]
+    physical_um: 127               # [paper: p.5, an optical fiber array is attached] [assumed: 127 um standard array pitch]
+    implied_um_per_px: [1.322, 1.3233, 1.325]
+  - id: pad_pitch
+    strength: medium
+    px: 132.155                    # [measured: 68 pads, residual 0.3 px]
+    physical_um: 175               # [measured: Fig. 1(b) p.2, the pads of this circuit 26.09 px apart, the 1 mm bar 149.0 px long: 175.1 +-1.2 um]
+    implied_um_per_px: [1.316, 1.3242, 1.334]
+  - id: scale_bar
+    strength: medium
+    px: 380.39                     # [measured: length of the drawn bar in the PDF, in px of the embedded picture]
+    physical_um: 500               # [paper: p.4 Fig. 3(a), printed bar]
+    implied_um_per_px: [1.310, 1.3144, 1.319]
+  - id: scale_bar_fig3b
+    strength: weak
+    px: 76.24                      # [measured: the same on Fig. 3(b), a picture of another circuit of the chip with the same guide pitch in px]
+    physical_um: 100               # [paper: p.4 Fig. 3(b), printed bar]
+    implied_um_per_px: [1.295, 1.3116, 1.329]
+
+image_px:
+  width: 7310                      # [measured]
+  height: 1767                     # [measured]
+die_px: whole_image                # the picture shows one circuit of a larger chip (Fig. 1(b), p.2); no die edge is on it
+rotation_deg: 0                    # [measured] the comparison copy is already level
+image:
+  path: references/fig3a_rect.png
