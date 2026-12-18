@@ -1,0 +1,40 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-18
+containers: '^(jayatilleka2019-si-16x16-ring-switch|unit_cell|guides|ground|marks)$'   # top + block cells
+bends:
+  min_radius_um: 7.5               # [paper: p.4, 8 um ring radius] the only bends of the chip are the rings (inner core edge 7.75 um); every bus guide is straight
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 1.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:
+    cells: '^guide_L'              # every bus guide (straight)
+    max_turn_deg: 1.0              # [assumed] straight guides have no vertex turn; a 2 deg kink must fail
+    window_um: 1.0                 # [assumed]
+    radius_tolerance: 0.06         # [estimate] 1 nm grid rounding over a 1 um window
+metal:
+  min_spacing_um: 2.0              # [measured] closest metals of one level: the signal lead and the outer-contact landing, 7.8 um; strips and pads 14 um
+  heater_contact_cluster_um: 0.5   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow: []
+etch:
+  sliver_um: 0.01                  # [assumed]
+  overlap_allow: []
+ports:
+  width_tol_um: 0.001
+  port_groups:
+    - {cell: '^ring_adddrop', groups: [[o1, o2], [o3, o4]], separate: true, reason: "[paper: p.4-5 Fig. 5] add-drop ring between the column bus (o1-o2) and the row bus (o3-o4); the ring is a piece of its own"}
+    - {cell: '^crossing', groups: [[o1, o2, o3, o4]], reason: "[paper: p.4-5 Fig. 5, waveguide crossing] one core of two crossing arms"}
+    - {cell: '^guide_L', groups: [[o1, o2]], reason: "[measured: Fig. 5] one straight guide"}
+  optical_open_allow:
+    - {pattern: '^guides/wv_01_\d\d\.o1$', reason: "[paper: p.5 Fig. 5, inputs I1-I16 at the top] the column guides leave the picture at its top edge; the input couplers are not on the picture (withheld in01-in16)"}
+    - {pattern: '^guides/wb_\d\d\.o2$', reason: "[paper: p.5 Fig. 5, bar outputs B1-B16 at the bottom] the column guides leave the picture at its bottom edge (withheld bar01-bar16)"}
+    - {pattern: '^guides/wh_\d\d_16\.o2$', reason: "[paper: p.5 Fig. 5, cross outputs C1-C16 at the right] the row guides leave the picture at its right edge, under the ground bus (withheld cr01-cr16)"}
+    - {pattern: '^guides/wr_\d\d\.o1$', reason: "[measured: Fig. 5, the row guides run into the dark band of the left edge] the west ends of the rows are not used in the paper (no port named there)"}
+  electrical_open_allow: []
+active:                            # doped heater and its contacts on or beside the ring core
+  devices:
+    - {cells: '^pc_heater', layers: [DOPE_N], min_overlap_um: 0.4, core: chip, reason: "photoconductive heater: an n-doped quarter of the ring guide [paper: p.4 Sec. 2B, 12.55 um, p.2 Fig. 1]; the ring core is drawn by the ring cell"}
+    - {cells: '^pc_heater', layers: [NPP], max_gap_um: 4.0, core: chip, reason: "highly doped contact regions beside the doped guide, the disc inside the ring 3.4 um from its inner edge and the region outside 0.45 um from its outer edge [paper: p.2 Fig. 1; p.4 Fig. 4(a)] [measured: close-up]"}

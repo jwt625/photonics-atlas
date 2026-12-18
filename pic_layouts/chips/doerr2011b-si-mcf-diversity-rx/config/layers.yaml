@@ -1,0 +1,21 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: 220 nm silicon, gratings etched 170 nm (deeper than intended), germanium photodiodes 0.85 um thick, thermo-optic
+# phase shifters, GSG pads with on-chip bias tees [paper: pp.1-2]. The metal stack is not stated. The photograph separates
+# bright metal (pads, leads, the capacitor bar: M2) from a darker metal seen only where it leaves the bar (its end frames and
+# a tab above every photodiode bias line: M1, the lower capacitor plate); the heaters show as black lines on the lower arms.
+layers:
+  WG:         {layer: [1, 0], role: other, src: generic, desc: "220 nm silicon: grating stack, tapers, waveguides, couplers, photodiode bodies [paper: p.1]"}
+  GRATING:    {layer: [85, 0], role: etch, src: custom, desc: "grating grooves, 15 per grating at 770 nm pitch, 170 nm deep [paper: p.1]; groove width 0.40 um measured on the Fig. 3 close-up (duty 0.52)"}
+  GE:         {layer: [5, 0], role: other, src: generic, desc: "germanium of the photodiodes, 8 x 21 x 0.85 um [paper: p.2]", over_core: "germanium grown on the silicon body of the photodiode, by construction [paper: p.2]"}
+  HEATER:     {layer: [39, 0], role: other, src: custom, desc: "thermo-optic phase shifters on the lower arm of each interferometer [paper: p.2, Fig. 4 label]; numbered 39 (generic 47) so that it draws under M1 and M2 in gdsjam, as the photograph shows the heater ends under the leads and return bars", over_core: "heater above the arm it tunes, by construction [paper: p.2]"}
+  M1:         {layer: [41, 0], role: other, src: generic, desc: "lower metal: bias plate of the capacitor under the bar and photodiode contacts [measured: dark frames and tabs on the photograph]", over_core: "photodiode contacts on the silicon body"}
+  VIA1:       {layer: [44, 0], role: other, src: generic, desc: "vias between M1 and M2 and from M2 to the heater ends [assumed: inside the overlaps seen on the photograph]"}
+  M2:         {layer: [45, 0], role: other, src: generic, desc: "upper metal: pads, heater leads, heater return bars, bias lines, capacitor bar, photodiode signal tapers and bias lines [measured: bright metal]", over_core: "leads, bars and pad lines crossing waveguides, and the heater-end lands"}
+  PADOPEN:    {layer: [46, 0], role: other, src: generic, desc: "opening over the pads [assumed: not resolved; the GSG pads are probed, the d.c. pads contacted, p.2]"}
+  DIE:        {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline on the photograph (scale.yaml die_px)", over_core: "chip outline box, a drawing aid that covers the die, not a process layer"}
+  NET_LABEL:  {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# Top metal first. HEATER is a resistor: its two contacts are two nets.
+connectivity:
+  conductors: [M2, M1]
+  vias: [[M1, VIA1, M2]]

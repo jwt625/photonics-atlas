@@ -1,0 +1,84 @@
+# Unit-cell parameters (um unless stated). Reader: cells/*.py, blocks/*.py. Dimensions from the paper (with locator), from
+# the layout drawing Fig. 3 (p.2, 3.933 um per drawing px through the photodiode pitch) or the photograph Fig. 4 (p.2,
+# 4.028 um/px), else [assumed] with the reason. Positions on the photograph: config/placement.yaml.
+date: 2026-12-18
+
+waveguide:
+  width_um: 1.3                     # [paper: p.2 Sec. II, guides taper to 1.3 um for most of the circuit]
+  mmi_width_um: 0.6                 # [paper: p.2 Sec. II, guides taper to 0.6 um before and after the MMIs]
+  fan_radius_um: 30.0               # [estimate: 25-40] corners of the grating fan, about 8 drawing px on Fig. 3; the shortest fan leg (guide 7) fits 30 um
+  turn_radius_um: 40.0              # [estimate: 30-55] corners of the output U-turns and lanes, 8-10 drawing px on Fig. 3, 10-14 px blurred on the photograph
+  min_radius_um: 30.0               # [measured: build] floor for the corner fit: the fan corners, the smallest drawn bends (30 um); U-turns and arms have their own floors in checks.yaml
+
+grating:
+  wide_width_um: 11.0               # [paper: p.2 Sec. II, waveguides 11 um wide at the gratings]
+  gap_um: 1.4                       # [paper: p.2 Sec. II, 1.4 um gap] pitch 12.4 um
+  wide_length_um: 290.0             # [measured: dark plateau of the stack on Fig. 3, 74 drawing px]
+  taper_length_um: 230.0            # [measured: ramps of the stack on Fig. 3, 52-66 drawing px] 11 um to 1.3 um
+  period_um: 0.77                   # [paper: p.1 Sec. II, 770 nm grating pitch]
+  grooves: 15                       # [paper: p.1 Sec. II, 15 grooves]
+  groove_width_um: 0.40             # [measured: Fig. 3 grating close-up (drawing x 145-296 px), 15 white grooves 4.7-5.8 px wide (mean 5.41) at a 10.41 px period, duty 0.52 (0.45-0.56)] duty not stated in the text
+  offsets_um: [7.31, -29.4, 36.7, 0.0, -36.9, 29.2, -7.31]   # [measured: inset of Fig. 3, 0.3848 um per inset px] grating centre along each guide, positive toward the TM (east) side; the lattice of p.1 (38 um, rotation 10.9 deg, 1/cos 10 deg stretch) gives +7.30, -29.1, +36.5, 0, -36.5, +29.1, -7.30
+
+mzi_te:                             # TE demultiplexers (light from east to west); 2 x 2 coupler at the origin of the cell
+  comb_length_um: 125.0             # [measured: bright segment 31 px on the photograph, 31-34 px on Fig. 3]
+  split_length_um: 42.0             # [measured: Fig. 3, 10.7 drawing px]
+  split_distance_um: 442.0          # [measured: Fig. 3, 1 x 2 centre 112.4 drawing px from the 2 x 2 centre]
+  arm_start_um: 81.8                # [measured: Euler S-bend fits of five arms on Fig. 3, 20.8 drawing px from the 2 x 2 centre]
+  arm_end_um: 413.4                 # [measured: same fits, 105.1 drawing px]
+  upper_offset_um: 49.0             # [measured: same fits, 12.47 drawing px north of the axis]
+  upper_flat_um: 42.1               # [measured: same fits, 10.7 drawing px straight between the two S-bends]
+  lower_offset_um: 67.0             # [estimate: 66.4-67.2] path difference 14.96 um drawn for a 40 nm free spectral range (20 nm spacing, p.2) at 1.501 um and a group index of 3.78 (3.7-3.95) for a 1.3 x 0.22 um silicon guide: 1.501^2 / (0.040 x 3.78) = 14.9 um; the fits read 69.0 (17.54 drawing px; heater trough 17.1 px = 68.9 um on the photograph), 0.5 px away
+  heater_length_um: 175.0           # [measured: heater ends 43.4 px apart on the photograph (bar via to lead via), mean of 7]
+
+mzi_tm:                             # TM demultiplexers (light from west to east); drawn as the TE cell mirrored, own values
+  comb_length_um: 89.0              # [measured: bright segment 22 px on the photograph, 23 drawing px on Fig. 3]
+  split_length_um: 35.0             # [measured: Fig. 3, 9 drawing px]
+  split_distance_um: 417.0          # [measured: Fig. 3, 106.1 drawing px]
+  arm_start_um: 64.9                # [measured: Euler S-bend fits of six arms on Fig. 3, 16.5 drawing px]
+  arm_end_um: 392.5                 # [measured: same fits, 99.8 drawing px]
+  upper_offset_um: 48.7             # [measured: same fits, 12.39 drawing px]
+  upper_flat_um: 37.4               # [measured: same fits, 9.5 drawing px]
+  lower_offset_um: 65.1             # [estimate: 64.9-65.5] path difference 13.59 um drawn for a 40 nm free spectral range at 1.501 um and a group index of 4.15 (4.0-4.2) for a 1.3 x 0.22 um silicon guide: 1.501^2 / (0.040 x 4.15) = 13.6 um; the fits read 66.1 (16.81 drawing px), 0.25 px away
+  heater_length_um: 171.0           # [measured: heater ends 42.5 px apart on the photograph, mean of 7]
+
+mmi:
+  width_um: 6.0                     # [assumed] not resolved (1.5 px); at 6 um the self-imaging lengths (about 137 um for the 2 x 2, 34 um for the 1 x 2, TE) are near the measured 125 um and 42 um
+  port_offset_um: 1.5               # [assumed] a quarter of the width
+  in_taper_um: 15.0                 # [assumed] 1.3 to 0.6 um taper before the 1 x 2 input; not resolved
+  out_taper_um: 15.0                # [assumed] 0.6 to 1.3 um tapers after the 2 x 2 outputs; not resolved
+  out_pitch_um: 6.0                 # [assumed] the two outputs part from 3 um to 6 um over out_sbend_um right after the coupler; Fig. 3 draws them as one line
+  out_sbend_um: 40.0                # [assumed]
+
+heater:
+  width_um: 8.0                     # [estimate: 6-12] black line 3-4 px at half intensity on the photograph, blurred
+  tab_um: 8.0                       # [measured: the via dots in the lead tips and on the bars sit 1.5-2.5 px north of the arm at the heater ends] contact tab from the arm to the via
+  land_um: 12.0                     # [assumed] M2 land at each heater end, under the lead or bar
+  via_um: 6.0                       # [assumed]
+
+photodiode:
+  ge_um: [21.0, 8.0]                # [paper: p.2 Sec. II, Ge 8 um x 21 um x 0.85 um]; 21 um taken along the light (light enters from both ends)
+  body_um: [25.0, 16.0]             # [assumed] silicon under and beside the germanium for the contacts; not resolved
+  taper_length_um: 90.0             # [measured: tapers of Fig. 3, +-102 um from the photodiode centre]
+  taper_width_um: 8.0               # [assumed] the germanium width
+  contact_width_um: 12.0            # [assumed]
+  contact_reach_um: 18.5            # [assumed] M1 contact from the body to under the end of the M2 line
+  via_um: [8.0, 3.0]                # [assumed]
+  line_end_um: 14.0                 # [measured: bias line and signal taper end 3.5-4.5 px (14-18 um) from the lane; 14 um keeps the contact off the next lane, 20.8 um away]
+
+pad:                                # lower GSG pads, also used for the d.c. pads at the top with their own size
+  gsg_size_um: [103.0, 86.0]        # [measured: 25.6 px wide (pitch minus a 5.2-5.6 px gap), 21.3 px high, half-intensity edges]
+  dc_size_um: [101.0, 80.0]         # [measured: about 25 px wide, 19.9 px high]
+  open_inset_um: 5.0                # [assumed] opening in the cover over each pad; not resolved, the pads are probed (GSG) or contacted (d.c.) [paper: p.2]
+  ground_lead_um: 36.0              # [measured: 8.9 px]
+  signal_tip_um: 14.0               # [measured: 3.5-4 px at half intensity] width of the signal taper at the photodiode
+  bias_line_um: 54.0                # [measured: 13.4 px] width of the photodiode bias lines
+
+lead:
+  width_um: 35.0                    # [measured: 8.8 px] heater leads, round tip
+  bar_um: 36.0                      # [measured: about 9 px] diagonal heater-return bars, round end
+  bias_um: 37.0                     # [measured: 9.3 px left, 8.3 px right] vertical bias lines
+
+capacitor:
+  tab_overlap_um: 8.0               # [assumed] M1 tab under the top of each photodiode bias line, with a via
+  via_inset_um: 2.0                 # [assumed]

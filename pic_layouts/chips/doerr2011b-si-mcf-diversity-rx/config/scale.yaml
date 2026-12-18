@@ -1,0 +1,53 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: references/fig4_deskew.png (1025 x 464 px), made by picture.py from the embedded image of Fig. 4, p.2, of
+# C. R. Doerr and T. F. Taunay, IEEE Photon. Technol. Lett. 23(9), 597 (2011), doi:10.1109/LPT.2011.2118748: the photograph
+# turned 0.25 deg counter-clockwise about its centre so that the pad rows and the capacitor bar run level. Same size as the
+# embedded image (1025 x 464 px). No scale bar on the photograph.
+um_per_px: 4.028                   # [estimate: 4.01-4.05] from the stated 125 um pitch of the photodiode pads
+um_per_px_range: [4.01, 4.05]      # [estimate]
+method: >-
+  The 29 pads of the lower row (ground-signal-ground for 14 photodiodes) sit on a pitch of 31.03 px (centres 83.97 + 31.03 i,
+  rms 0.2 px); the paper states that the photodiodes are spread to a 125 um pitch ground-signal-ground configuration (p.2),
+  so 4.028 um/px, 4.026-4.030 from the fit alone. The 4.0 mm arrow of the layout drawing (Fig. 3) gives 4.044 (3.99-4.09)
+  through the photodiode pitch of the drawing, and the stated 1.5 mm chip height 3.79-4.05 on the die outline: both agree.
+  Open disagreement: the die outline on the photograph is 1016.3 px wide, which is 4.09 mm at 4.028 um/px against the
+  stated 4.0 mm (Fig. 4 caption); at 4.0 mm (3.95-4.05) the die would give 3.89-3.98 um/px and the pad pitch 121-124 um.
+  The stated pitch is kept; the die outline is 2.3-2.7 percent over the caption in both width and height (a uniform ratio,
+  not a dicing margin). Range widened to 4.01-4.05
+  for the 0.25 deg turn and the blur of the pad edges.
+date: 2026-12-18
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: pad_pitch
+    strength: strong
+    px: 31.03                      # [measured: centres of the 29 lower pads at 83.97 + 31.03 i px, i = 0..28, rms 0.2 px]
+    physical_um: 125               # [paper: p.2 Sec. II, PDs spread to a 125 um pitch GSG configuration]
+    implied_um_per_px: [4.026, 4.028, 4.030]
+  - id: drawing_arrow
+    strength: medium
+    px: 989                        # [measured: 4.0 mm arrow of Fig. 3 spans 1013 px of the drawing; photodiode pitch 63.6 px there against 62.06 px on the photograph, ratio 0.9764]
+    physical_um: 4000              # [paper: p.2 Fig. 3, arrow labelled 4.0 mm]
+    implied_um_per_px: [3.99, 4.044, 4.09]
+  - id: die_height
+    strength: consistency
+    px: 382.6                      # [measured: die outline y 38.0 to 420.6 px, half-intensity edges]
+    physical_um: 1500              # [paper: p.2 Fig. 4 caption, chip size 4.0 mm x 1.5 mm] 1.45-1.55 mm with rounding
+    implied_um_per_px: [3.79, 3.92, 4.05]
+    note: inside the range only through the rounding allowance; at 1.5 mm it implies 3.92 um/px like the width, so the outline is 2.3-2.7 percent over the caption in both directions (a uniform ratio, not a dicing margin); the pad pitch is kept
+  - id: die_width
+    strength: conflict (not used)
+    px: 1016.3                     # [measured: die outline x 4.15 to 1020.45 px]
+    physical_um: 4000              # [paper: p.2 Fig. 4 caption] 3.95-4.05 mm with rounding
+    implied_um_per_px: [3.886, 3.936, 3.984]
+    note: disagrees with the pad pitch by 2.3 percent; the stated pitch is the stronger line
+
+image_px:
+  width: 1025                      # [measured]
+  height: 464                      # [measured]
+die_px:                            # die outline on the photograph (grey area against the white background)
+  x: [4.15, 1020.45]               # [measured: half-intensity edges]
+  y: [38.0, 420.6]                 # [measured]
+rotation_deg: 0                    # [measured: the 0.25 deg turn is removed by picture.py; the capacitor bar edge changes by 0.85 px over 800 px after it (0.06 deg), pad tops and the left die edge level]
+image:
+  path: references/fig4_deskew.png # local working picture (not committed)
+figure_bbox_px: [0, 0, 1025, 464]

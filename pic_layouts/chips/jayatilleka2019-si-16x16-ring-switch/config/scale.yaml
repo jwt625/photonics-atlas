@@ -1,0 +1,42 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: Fig. 5 of Jayatilleka et al., Optica 6, 84 (2019), p.5 (arXiv:1812.09317): microscope picture of the
+# 16 x 16 switch. references/fig5_die.png is the left 1440 px of the embedded figure image img_p05_1.png (3250 x 1403
+# px; the right part is the one-cell close-up), same px, not resampled. GDS um: x_um = x' * s, y_um = (1403 - y') * s
+# after the small rotation below.
+um_per_px: 1.9342                  # [estimate: 1.928-1.940] central value of the intersected evidence intervals
+um_per_px_range: [1.928, 1.940]    # [estimate] likely range
+method: >-
+  Primary line: the printed 2.35 mm arrow beside the picture (Fig. 5, raster) runs from y 96 to 1310 px, the same
+  rows as the top and bottom edges of the photograph (half levels 95.5 and 1310.5 px), so 2.35 mm spans 1215 px:
+  1.9342 um/px, 1.928-1.940 with +-1 px and +-0.005 mm. The printed 2.6 mm width (no arrow; the photograph spans 1329
+  px, x 72.5-1401.5) gives 1.956, 1.919-1.994 with the stated precision of +-0.05 mm, and the stated 80 um contact pads
+  measure 41.3 px between half levels (1.89-1.98): both agree. The stated area 6.11 mm2 is 2.35 x 2.6 mm, not an
+  independent line. The 256 cells sit on a lattice of 76.669 px (columns) and 76.737 px (rows), 148.3 and 148.4 um.
+date: 2026-12-18
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: printed_height_2p35mm
+    strength: strong
+    px: 1215                       # [measured: half-level top and bottom edges of the photograph, y 95.5 and 1310.5 px, at six columns; the raster arrow tips at y 96 and 1310]
+    physical_um: 2350              # [paper: p.5 Fig. 5, printed 2.35 mm beside the arrow]
+    implied_um_per_px: [1.928, 1.9342, 1.940]
+  - id: printed_width_2p6mm
+    strength: medium
+    px: 1329                       # [measured: half-level left and right edges of the photograph, x 72.5 and 1401.5 px at three rows]
+    physical_um: 2600              # [paper: p.5 Fig. 5, printed 2.6 mm under the bar outputs; 2.35 x 2.6 mm = the stated 6.11 mm2, p.4]
+    implied_um_per_px: [1.919, 1.956, 1.994]
+  - id: contact_pad_80um
+    strength: consistency
+    px: 41.3                       # [measured: half-level width of the bright pad between the dark surround, six pads of row 9, 40.4-42.2 px]
+    physical_um: 80                # [paper: p.4 Sec. 3, contact pads 80 um x 80 um]
+    implied_um_per_px: [1.89, 1.937, 1.98]
+    note: the bright pad opening may be slightly smaller than the pad metal; a consistency line only
+
+image_px:
+  width: 1440                      # [measured]
+  height: 1403                     # [measured]
+die_px: {x: [72.5, 1401.5], y: [95.5, 1310.5]}   # [measured: half-level edges of the photograph, the extent of the printed 2.35 mm x 2.6 mm]
+rotation_deg: -0.09                # [measured: lattice fit of sharp cell features (placement.yaml), rows rise 0.117 px per column (0.087 deg) and columns lean 0.120 px per row (0.090 deg), both counter-clockwise on screen; the picture is turned back 0.09 deg; residual shear below 0.01 px per cell]
+image:
+  path: references/fig5_die.png    # local crop (0, 0, 1440, 1403) of the embedded figure image img_p05_1.png (not committed)
+figure_bbox_px: [0, 0, 1440, 1403]

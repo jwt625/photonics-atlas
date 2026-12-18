@@ -1,0 +1,26 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Process: silicon rib waveguides with a lightly n-doped core (5e17 cm-3) and highly doped sides for ohmic contacts
+# (p.2 Fig. 1); the chip needs no change to a silicon photonics foundry process (p.7, the Advanced Micro Foundry process
+# is cited). The paper states no layer stack or metal levels. Two metal levels are read on the close-up: a lower one
+# (leads and ground lines, seen under the cover) and the pad level, joined by the four dark vias under each pad
+# [measured]; level names are the generic ones [assumed].
+layers:
+  WG:        {layer: [1, 0],  role: other, src: generic, desc: "silicon rib cores: column and row bus guides, rings (8 um radius), crossings [paper: p.4-5]"}
+  SLAB90:    {layer: [3, 0],  role: other, src: generic, desc: "partly etched silicon slab: the narrow slab of every rib guide, the cross round each crossing and the field round each ring [measured: white areas of the close-up; p.4 Fig. 4(a)]", over_core: "the slab of a rib guide lies under and beside its core by design"}
+  DOPE_N:    {layer: [80, 0], role: other, src: custom,  desc: "lightly n-doped silicon of the photoconductive heater, a quarter of each ring, 12.55 um [paper: p.2 Fig. 1, 5e17 cm-3; p.4 Sec. 2B]; position on the ring estimated from the contacts", over_core: "the doped quarter is the ring guide itself [paper: p.4]"}
+  NPP:       {layer: [81, 0], role: other, src: custom,  desc: "highly n-doped contact regions inside and outside each ring [paper: p.2 Fig. 1] [measured: dark disc and dark box of the close-up]; the outer region continues to the doped arc [estimate: p.4 Fig. 4(a)]"}
+  CONT:      {layer: [82, 0], role: other, src: custom,  desc: "contacts from the doped silicon to the lower metal [measured: green centre of the disc, dark interior of the box on the close-up]"}
+  M1:        {layer: [41, 0], role: other, src: generic, desc: "lower metal: heater leads to the pads, ground taps and row ground strips [measured: close-up and die picture]", over_core: "the signal lead crosses its ring and the ground strips cross the column guides above the core, as on the pictures"}
+  VIA1:      {layer: [44, 0], role: other, src: generic, desc: "vias between the lower metal and the pad metal: four under each pad [measured: close-up] and the joint of each ground strip under the ground bus [measured: die]"}
+  M2:        {layer: [45, 0], role: other, src: generic, desc: "pad metal: 256 contact pads of 80 um x 80 um [paper: p.4] and the ground bus along the right edge [measured: die]", over_core: "only the ground bus, over the cross-output guides that run under it to the right edge of the picture; guards.py stops pad metal over the core anywhere else"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "pad openings [measured: bright areas of the pads and of the ground bus]", over_core: "only the opening of the ground bus, over the cross-output guides that run under it (inside the pad metal, which guards.py holds to the bus there)"}
+  MARK_BAR:  {layer: [83, 0], role: other, src: custom,  desc: "dark bar west of each pad [measured: close-up]; nature not identified"}
+  MARK_DOT:  {layer: [84, 0], role: other, src: custom,  desc: "eight light squares in the dark bar [measured: close-up]; nature not identified"}
+  MARK_RECT: {layer: [85, 0], role: other, src: custom,  desc: "dark rectangle east of the last pad of each row [measured: die]; nature not identified"}
+  FLOORPLAN: {layer: [64, 0], role: other, src: generic, desc: "extent of the photograph, 2.6 mm x 2.35 mm [paper: p.5 Fig. 5]", over_core: "picture extent box, a drawing aid, not a process layer"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom,  desc: "GDS texts naming electrical nets; read by checks.py and the LVS nets list"}
+
+# The doped silicon is a resistor between its two contacts (two nets per heater); MARK layers are not conductors.
+connectivity:
+  conductors: [M2, M1]             # M2 first: the checks read labels and pad openings on the first conductor
+  vias: [[M1, VIA1, M2]]

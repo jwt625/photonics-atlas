@@ -1,0 +1,81 @@
+# Unit-cell dimensions in um, each tagged. Reader: cells/devices.py and blocks/plan.py.
+# Cell frame: origin at the centre of the waveguide crossing, x east, y north (up on the picture).
+# Close-up scale: the one-cell inset of Fig. 5 (img_p05_1.png x 1790-3100, y 200-1230 px; local copy
+# references/fig5_cell.png) is 0.12048 um/px: the stated 80 um pad (p.4) spans 664 px between its dark outlines (x
+# 2300-2965, y 380-1043 px, square within 2 px). Inset positions below are converted with that scale from the crossing
+# centre at inset px (1949.5, 1082): column guide centre between the dark edge lines of its slab band below the crossing
+# (x 1938.5 / 1961, mean of rows 1170-1220), row guide centre between its edge lines west of the crossing (y 1071 /
+# 1096) and east of it (y 1068.5 / 1093), and the crossing star on an 8x crop at about (1949, 1083).
+# x_um = (x_px - 1949.5) * 0.12048, y_um = (1082 - y_px) * 0.12048.
+date: 2026-12-18
+close_up_um_per_px: 0.12048       # [measured: 80 um pad = 664 px on the close-up]; the ring line (66.1 px radius = 7.96 um against the stated 8 um) gives 0.1210, +0.5 %
+
+xsection:
+  wg_width: 0.5                    # [assumed] rib core width; not stated (Fig. 1 shows a rib with a slab), below the close-up's resolution (4 px)
+  slab_band: 2.8                   # [measured: close-up, the dark edge lines of the slab band of each bus guide 22.5 px (column guide, rows 1170-1220) and 24.5 px (row guide, columns 2400-2800) apart, 2.7-3.0 um; Fig. 4(a) rib on a narrow slab]
+
+ring:
+  radius: 8.0                      # [paper: p.4 Sec. 3, 8 um radius ring in the unit cell; p.3 Sec. 2B] [measured: close-up, circle fit of the pink ring line, 66.1 px = 7.96 um, rms 2.5 px over 96 rays; consistent]
+  gap: 0.2                         # [assumed] bus-ring gap; not stated, below the close-up's resolution
+  bus_port: 14.4                   # [assumed] the ring cell's bus sections end 14.4 um from the crossing centre (5.7 um past the coupling point)
+  # ring centre = (radius + wg_width + gap) from both bus centres = (8.7, 8.7) [measured: close-up, circle fit of the ring
+  # line centred at inset (2019.6, 1012.1) px = (8.45, 8.42) um, 8.42 um from both guide centres; within the resolution]
+
+crossing:
+  arm: 3.0                         # [assumed] half length of the crossing core; type and dimensions not stated (p.4)
+  centre_width: 1.2                # [assumed] core width at the centre of the two tapered arms (linear tapers)
+  slab_half: 2.65                  # [measured: close-up, the white cross is 44 px (5.3 um) wide around the left and lower arms]
+  slab_full: 3.07                  # [measured: close-up, the cross keeps its full width to 2.6 um (left arm) and 3.5 um (lower arm) from the crossing centre; mean]
+  slab_end: 8.12                   # [measured: close-up, the cross narrows to the guide slab at 8.0 um (left) and 8.2 um (lower); mean]
+
+platform:                          # slab around the ring, white on the close-up: boxes [x0, y0, x1, y1]
+  north_band: [-2.952, 0.0, 2.108, 20.602] # [measured: close-up, white band along the column guide, x 1925-1967 px, full width up to y 911 px]
+  north_taper_end: 23.253                  # [measured: close-up, the band narrows to the guide slab at y 889 px]
+  east_band: [0.0, -2.771, 24.759, 2.53]   # [measured: close-up, white band along the row guide, y 1061-1105 px, full width to x 2155 px]
+  east_taper_end: 30.18                    # [measured: close-up, narrows to the guide slab at x 2200 px]
+  ring_box: [0.0, 0.0, 24.156, 17.952]     # [measured: close-up, white field round the ring up to the outer contact (y 933 px); its east edge half-levels at x 2150-2151 px beside the lead (rows 940-1056), as the square's east edge (2150 px)]
+  square: [14.397, 12.47, 24.156, 24.518]  # [measured: close-up, white rounded square north-east of the ring, half levels x 2069-2150, y 878.5-978.5 px; a 3-5 px dark rim separates it from the contact box]
+  # the slab also runs under the outer contact box (heater.outer_npp) [measured: close-up, the dark box carries the pink
+  # silicon edge line on all four sides, like the guides: silicon under the whole box]
+
+heater:                            # photoconductive heater: n-doped quarter of the ring between two contacts; topology as in [paper: p.4 Fig. 4(a), drawn to scale, ring similar to the switch cell (p.4 Sec. 3)]: doped disc inside the ring, doped arc, highly doped region from the arc out to the contact block
+  arc_length: 12.55                # [paper: p.4 Sec. 2B, heater length 12.55 um, a quarter of the perimeter (p.3)]
+  arc_centre_deg: 90.0             # [estimate: the close-up shows the outer contact due north of the ring centre and the resistor symbol there (p.5 Fig. 5 caption: location of the heater shown as a resistor); p.4 Fig. 4(a) puts the contact block on the far side of the ring from the crossing]
+  dope_r: [4.34, 9.0]              # [estimate: from the inner contact disc to 0.75 um past the ring core] radial extent of the n-doped sector; the paper dopes the guide lightly and its sides highly (p.2 Fig. 1)
+  inner_npp_r: 4.34                # [measured: close-up, dark disc round the ring centre 72 px across]
+  inner_contact_r: 1.45            # [measured: close-up, green centre of the disc 24 px across]
+  outer_npp: [2.711, 17.952, 13.795, 24.939]  # [measured: close-up, dark box with a pink rim north of the ring, x 1972-2064 px (east rim 2063-2066), y 875-933 px]
+  outer_npp_reach_r: 8.7           # [estimate: p.4 Fig. 4(a) shows the highly doped region running from the contact block to the doped arc; not visible on the close-up] the outer region continues over the box width to 8.7 um from the ring centre (0.45 um outside the ring core), overlapping the doped sector by 0.3 um
+  outer_contact: [3.675, 18.915, 12.831, 23.735]  # [measured: close-up, its dark interior, x 1980-2045 px, y 885-925 px] [estimate: east edge x 2056 px, 8 px inside the rim as on the west side; the interior is under the annotation]
+  landing_margin: 0.5              # [assumed] metal landing beyond each contact
+
+lead:                              # signal lead from the inner contact to under the pad
+  narrow_y: 8.253                  # [measured: close-up, centre of the green lead y 994-1033 px]
+  narrow_w: 4.70                   # [measured: 39 px between its dark edges]
+  narrow_end_x: 24.156             # [measured: dark cross line at x 2150 px, the east edge of the slab square]
+  wide_y: 8.735                    # [measured: close-up, y 975-1044 px]
+  wide_w: 8.31                     # [measured: 69 px]
+  end_x: 87.047                    # [measured: light rectangle round the four vias under the pad ends at x 2672 px]
+
+pad:
+  size: 80.0                       # [paper: p.4 Sec. 3, contact pads 80 um x 80 um]
+  centre: [82.288, 44.638]         # [measured: close-up, outline centre (2632.5, 711.5) px]
+  open_inset: 0.85                 # [measured: close-up, the bright opening starts 7 px inside the dark outline]
+  via_x: [69.939, 74.758, 79.818, 84.818]  # [measured: close-up, four dark squares at x 2520-2540, 2560-2580, 2602-2622, 2642-2665 px]
+  via_y: 8.735                     # [measured: y 997-1022 px]
+  via_size: [2.4, 3.0]             # [measured: 20 x 25 px]
+
+ground_tap:                        # metal from the outer contact north to the row ground strip
+  x: [2.711, 13.554]               # [measured: close-up, centres of the two dark edge lines x 1972 and 2062 px]
+  y: [23.939, 99.794]              # [measured: from the outer contact (overlap 1 um) to 1 um past the strip's lower edge]
+
+strip:                             # row ground strip, in the frame of the cell row below it
+  y: [98.794, 127.294]             # [measured: lower edge on the close-up, the dark line at y 262 px (98.79 um); width 28.5 um from the die, lines at -43.25 and -28.5 px from the pad centre on the mean of 140 cells]
+
+dots:                              # row of eight light squares in a dark bar west of the pad; nature not identified
+  bar: [24.759, 36.144, 33.072, 89.396]  # [measured: close-up, dark bar x 2155-2224, y 340-782 px]
+  square: 4.0                      # [measured: light squares 33 px]
+  x0: 24.879                       # [measured: x 2156-2189 px]
+  y_first: 87.77                   # [measured: centre of the first square, y 353.5 px]
+  pitch: 6.483                     # [measured: eight squares, 53.8 px apart]
+  count: 8                         # [measured]

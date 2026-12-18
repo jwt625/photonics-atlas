@@ -1,0 +1,41 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-18
+containers: '^(doerr2011b-si-mcf-diversity-rx|gc|te_wg|tm_wg|mzi_te|mzi_tm|rx|heat)$'   # top + block cells + the demultiplexer cell
+bends:
+  min_radius_um: 30.0              # [measured: build] project floor: grating-fan corners drawn at 30 um (about 8 drawing px on Fig. 3), the smallest bends on the chip
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:                      # cell floors above the project floor (each raises it for its cells)
+    - {cell: '^t[em]\d_(n|s)$', min_radius_um: 40.0, reason: "output U-turns and lane corners drawn at 40 um [estimate: 30-55, 8-10 drawing px on Fig. 3]"}
+    - {cell: '^(arm_up|phase_shifter)_t[em]$', min_radius_um: 75.0, reason: "arm S-bends drawn at 80.2-82.9 um [measured: Euler S-bend fits on Fig. 3]; the check reads the lower arms up to 6.4 percent low"}
+  smooth:
+    cells: '^(t[em]\d_(in|n|s)|arm_up_t[em]|phase_shifter_t[em])$'
+    max_turn_deg: 1.5              # [assumed] a 2 deg kink is caught
+    window_um: 3.0                 # [assumed]
+    radius_tolerance: 0.06         # [estimate] 1 nm grid rounding over the window
+metal:
+  min_spacing_um: 5.0              # [assumed] smallest intended gap between metals of different nets; the closest drawn are the two photodiode contacts, 6 um apart
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow: []
+ports:
+  width_tol_um: 0.001
+  port_groups:
+    - {cell: '^grating_\d$', groups: [[o1, o2]], reason: "[paper: p.1] one guide of the stack, coupled out on both ends"}
+    - {cell: '^split_t[em]$', groups: [[o1, o2, o3]], reason: "[paper: p.2] MMI with its tapers, one piece"}
+    - {cell: '^comb_t[em]$', groups: [[o1, o2, o3, o4]], reason: "[paper: p.2] MMI with its tapers, one piece"}
+    - {cell: '^phase_shifter_t[em]$', groups: [[o1, o2]], reason: "[measured] one arm under the heater"}
+    - {cell: '^photodiode$', groups: [[o1, o2]], reason: "[paper: p.2] each photodiode is fed from both ends"}
+  optical_open_allow: []
+  electrical_open_allow: []
+etch:
+  overlap_allow:
+    - {cells: '^grating_\d$', layers: [GRATING], reason: "grating grooves are etched into the 11 um guides by design [paper: p.1]"}
+active:                            # heater and contact metal of the active devices on their waveguide core
+  devices:
+    - {cells: '^phase_shifter_t[em]$', layers: [HEATER], min_overlap_um: 1.0, reason: "thermo-optic phase shifters over the lower arm [paper: p.2; measured: black heater lines on the arm troughs]"}
+    - {cells: '^photodiode$', layers: [GE], min_overlap_um: 4.0, reason: "germanium on the silicon body [paper: p.2, 8 um x 21 um]"}
+    - {cells: '^photodiode$', layers: [M1], min_overlap_um: 2.0, reason: "both contacts of the photodiode on its silicon body [assumed contact plan; measured: bias line and signal taper end 14-18 um from the lane]"}
