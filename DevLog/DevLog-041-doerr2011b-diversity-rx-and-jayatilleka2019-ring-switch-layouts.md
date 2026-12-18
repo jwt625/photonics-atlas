@@ -44,12 +44,12 @@ re-audit, audited scorecard (hold below 3.0), publish to Hugging Face, gdsjam ex
 
 ## TODO
 
-- [ ] Stream X: doerr2011b steps a-i
-- [ ] Stream Y: jayatilleka2019 steps a-i
-- [ ] Coordinator inspection; audits (fidelity + structure) per chip; fix passes; final re-audit; acceptance
-- [ ] Scorecards written, calibrated, audited
-- [ ] Hugging Face publish + verify, atlas commit + deploy, gdsjam PR merged + web release
-- [ ] Learnings recorded, skill queue and wave-sizing table updated
+- [x] Stream X: doerr2011b steps a-i
+- [x] Stream Y: jayatilleka2019 steps a-i
+- [x] Coordinator inspection; audits (fidelity + structure) per chip; fix passes; final re-audit; acceptance
+- [x] Scorecards written, calibrated, audited
+- [x] Hugging Face publish + verify, atlas commit + deploy, gdsjam PR merged + web release
+- [x] Learnings recorded, skill queue and wave-sizing table updated
 
 ## Progress log
 
@@ -84,3 +84,6 @@ re-audit, audited scorecard (hold below 3.0), publish to Hugging Face, gdsjam ex
 - 2026-12-18 01:49: jayatilleka2019 schematic pass: clear_wires on, wire clashes 5665 -> 0 in all 295 views (ground view bundles separated); GDS unchanged (43b2792d...), manifest 0e08579d.... A grid placement of view boxes is not possible in the harness (boxes take their column from the longest optical path); queued for the harness round. Tile text fell to 5.95-9.06 px (22 of 32 below 9); ruling: keep 0 clashes, shorten cell labels to R1 C1.
 - 2026-12-18 01:59: jayatilleka2019 labels shortened (tile min 5.95 -> 6.61 px); coordinator re-screened root, b2, t1_1, t4_3, ground in local gdsjam: 0 crossings, 0 errors, LVS 2369 / 2417; accepted (D1709). Publish staging.
 - 2026-12-18 02:00: jayatilleka2019 published on Hugging Face jwt625/gdsii commit 1337084cad8e7c306fa58aa0612725cd724beda7; verify OK on all three resolve URLs (GDS 338742 B sha256 43b2792dbfce39f9ec01146edd110468edfc88a2f0703bc6f3668c99b4b86836; manifest 4891406 B 56703304024da3a6737e5b66a4d40fa9a306f6ce65c16236a6330c7921850761; lyp 5648 B 289b7ba925877171f72c4abb9abafbf2b4ff7216430c000428f3942b2f9f0048). Skill queue, wave sizing and four pitfalls updated.
+- 2026-12-18 02:05: local build checked (vite preview, own port): both chips in the Chips tab, 0 console errors, scores 4.1 / 3.9, LVS 226 / 227 and 2369 / 2417 from Hugging Face. pytest 531 passed, 1 known failure (test_supply rebuild); app tests 728 / 728; ruff clean; 19 chips valid. Atlas commit f58da34 pushed (deploy 50272305942). gdsjam PR #104 merged (b7639ed, CI green, branch deleted); release web-v0.3.24 published (deploy 50272519821).
+- 2026-12-18 02:09: gdsjam release deploy 50272519821 success; live size check gdsjam.com: 138 / 138 files equal to the artifact; the main bundle names both examples, both previews served.
+- 2026-12-18 02:09: atlas deploy 50272305942 success; live size check 309 / 322 equal, the 13 HTML pages +1114 bytes each (Cloudflare challenge script), as on day 234. Local gdsjam review servers stopped. Done: both chips published (Hugging Face, Chips tab, gdsjam web-v0.3.24). Next in the queue: ding2017, stabile2016. Open for the harness round (D1665): view-box placement hint for crossbar tiles, plus H1-H5.
