@@ -1,0 +1,57 @@
+# Audit patch lit_653 (fresh-context audit 2026-12-18, DevLog/audits/2026-12-18-lit_653-audit.md).
+# 45 metrics, 10 components in the batch; metrics 41 ok / 3 imprecise / 1 wrong; components 9 ok / 1 imprecise / 0 wrong;
+# 1 miss added. After the patch: 10 components, 45 metrics.
+# chang2010 (IEEE Commun. Mag. 2010, FEC for 100G): no photonic component, 0 rows confirmed.
+# immonen2005: 13 metrics ok, 1 note made precise (mirror angle convention and sample height).
+# buckley2018: 23 metrics ok, 1 miss added (measured port spread of the star coupler).
+# yuan2022a: 5 metrics ok, 2 imprecise (k note, BER reading), 1 wrong (20 GHz bandwidth computed from a cited
+# gain-bandwidth product); component note extended.
+components:
+  cmp_lit_yuan2022a_sige_wg_apd:
+    notes: "The authors' custom-designed APD; its details are referred to the authors' earlier paper (ref. [12], p.1), a
+      2016 Optica paper whose unity-gain point (-2 V) differs from the about -3.5 V printed here, so this row is not tied to
+      that paper's device rows. Values here are this paper's own measurements (Fig. 2(a), Fig. 3) and BER-model values
+      (Table I). Fab empty: no fabrication statement (authors at Hewlett Packard Labs). Platform empty: SOI is not stated.
+      Unity-gain point printed about -3.5 V (p.2). Not entered: the 20 GHz 'APD bandwidth at bias point' of Table I, which
+      equals the ~290 GHz gain-bandwidth product taken from ref. [14] divided by the gain of 14.5 (p.3); the ~25 GHz
+      low-gain bandwidth and ~290 GHz gain-bandwidth product themselves (assumed from ref. [14], p.3); the gain-normalized
+      dark current 4.8e-6 A of Table I; the 36 dB OSNR threshold and the simulated optimal gains of about 14.5 at 32 Gb/s
+      and 18 at 25 Gb/s (link-level results, Fig. 7)."
+    why: records why the Table I bandwidth is not entered and why the row is not tied to the 2016 device (p.3 Sec. IV,
+      p.3 Table I; ref. [12] prints a -2 V unity-gain point)
+metrics:
+  cmp_lit_immonen2005_tir_micromirror_45-m3:
+    notes: "angle of the mirror facet (not a waveguide sidewall), as printed: the Fig. 7 inset draws it between the substrate
+      and the facet under the overhang (negative taper), so the angle inside the core is 180 deg minus this value; the paper
+      names 45 deg as the target. The Fig. 7 profiles reach about 65 um height, not the 85 um of Table I"
+    why: the registry angle is taken to the film plane on the material side; the printed angle is on the overhang side
+      (p.5 Fig. 7 inset and height axis)
+  cmp_lit_yuan2022a_sige_wg_apd-m6:
+    notes: "listed among the fitted values of the BER model (Table I, p.3); how this value was obtained is not stated. The
+      authors' 2016 paper on this APD design (ref. [12]) quotes k of about 0.02 for bulk silicon, so the value may be a
+      material figure set in the model rather than a fit to this device"
+    why: k = 0.02 is the bulk-silicon figure printed in ref. [12] (Optica 3, 793, p.1); the paper gives no extraction
+      procedure (p.3 Table I)
+  cmp_lit_yuan2022a_sige_wg_apd-m8:
+    condition: 32 Gb/s NRZ PRBS9; BER about 2e-12 (-log BER about 11.7) at -11.8 dBm average power in the APD waveguide and
+      OSNR 47-50 dB (Fig. 3(b)); eyes in Fig. 5
+    why: re-read on the 600 dpi render, the OSNR 47 / 50 points at -11.8 dBm sit just above the 12 tick (about 11.7),
+      matching Fig. 3(a) (p.2 Fig. 3)
+delete_metrics:
+- id: cmp_lit_yuan2022a_sige_wg_apd-m7
+  why: the 20 GHz bandwidth at bias equals GBP / M = 290 GHz / 14.5, the gain-bandwidth product the text assumes from
+    ref. [14] (p.3 Sec. IV); a value computed from a cited value is not entered (p.3 Table I)
+delete_components: []
+add_metrics:
+- metric_id: cmp_lit_buckley2018_star_coupler_10x10-m5
+  component_id: cmp_lit_buckley2018_star_coupler_10x10
+  parameter: il_nonuniformity_db
+  value: '3.8'
+  unit: dB
+  condition: spread of the measured absolute loss over the laser-port to fiber-port pairs, outermost fiber-array ports
+    excluded (input coupling as in the 19.6-23.4 dB row)
+  basis: derived
+  locator: p.3 Sec. III
+  notes: 23.4 dB minus 19.6 dB, the printed limits of the measured absolute loss
+  verified_on: '2026-12-18'
+  why: miss; the printed measured loss range gives the port spread (max minus min) directly (p.3 Sec. III)

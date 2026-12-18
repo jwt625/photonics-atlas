@@ -1,0 +1,55 @@
+# Audit patch lit_658 (fresh-context audit, DevLog/audits/2026-12-18-lit_658-audit.md).
+# dwivedi2015a: 36 metrics ok, 1 note extended, 1 deleted (k = 0.5 lattice coupler entered as a ring coupling).
+# lu2015d: 31 metrics ok; 2 bases mW -> W derived, 2 wavelength spans corrected, 2 notes extended; crossing component note.
+# baxter2006: 6 ok. pascar2015: 6 ok, 1 deleted (design fiber-port count of an unbuilt layout).
+components:
+  cmp_lit_lu2015d_mmi_crossing:
+    notes: "Fab: 'The whole fabrication process was done in IME Singapore using CMOS-compatible processes' (p.2 Sec. II) and
+      the acknowledgment of IME Singapore for device fabrication (p.4): org_astar_ime. Process: 248-nm DUV lithography, plasma
+      dry etch, P / B implants (N- 8e16, N+ / P+ about 1e20 cm-3), 1030 C 5 s RTA, 1.5 um PECVD oxide, Al contacts (p.2). Two
+      crossings in the 4 x 4 Benes fabric; 90-degree-crossed 1x1 MMIs based on self-imaging (p.1-2). The same crossing
+      (1.15 x 4.77 um 1x1 MMIs) with the same 0.17 dB per crossing from 10, 20 and 30 series crossings is printed in the
+      authors' February 2015 paper on a 4 x 4 Mach-Zehnder switch (cited here only in the introduction and the comparison
+      table), so the loss value may be carried over from that test structure. Part of the 4 x 4 Benes switch row of this
+      paper."
+    why: uncited overlap with the authors' earlier 4 x 4 MZI switch paper (p.3 Sec. III against IEEE Photon. J. 7, 7800108,
+      p.5 Sec. 3; same design p.2 Sec. II against p.4 Sec. 2); kept with a note as for earlier uncited overlaps
+metrics:
+  cmp_lit_dwivedi2015a_mzi_width_thermal_tolerant-m1:
+    notes: "printed 'less than +/-65 pm/nm' over 1501-1540 nm (abstract and conclusion: over 40 nm); in Fig. 6(c) the
+      measured point near 1504 nm reads about 75 pm/nm (error bar about +/- 12), above the printed bound; points outside the
+      span reach about -70 and -160 pm/nm near 1544 and 1556 nm"
+    why: Fig. 6(c) (p.3) first measured point lies above the printed bound inside the stated span; the printed value stays
+  cmp_lit_lu2015d_benes_4x4-m6:
+    basis: derived
+    why: unit conversion mW -> W; the paper prints only 22.37 mW (p.1, p.3, p.4), so the stored W value is derived
+  cmp_lit_lu2015d_benes_4x4-m7:
+    basis: derived
+    why: unit conversion mW -> W; the paper prints only 1.38 mW (p.1, p.4), so the stored W value is derived
+  cmp_lit_lu2015d_dr_mzi_mrr-m2:
+    notes: "printed '~40.9 mW/FSR for each switch element'; how it was obtained is not stated and the FSR is not printed.
+      40.9 mW times the fitted 0.215 nm/mW is 8.8 nm, a plausible FSR for this ring, so the value may come from the fit rather
+      than from tuning over a full FSR"
+    why: the printed number equals the Fig. 3(c) fit times an unprinted FSR (p.3 Sec. III); basis kept, origin made visible
+  cmp_lit_lu2015d_dr_mzi_mrr-m5:
+    wavelength_nm: '1554'
+    wavelength_max_nm: '1556'
+    why: the EO-tuning Q values belong to the Fig. 3(b) spectra, whose axis is 1554-1556 nm (p.3 Fig. 3(b)); the row's own
+      note says so but the columns held the Fig. 3(a) span
+  cmp_lit_lu2015d_dr_mzi_mrr-m6:
+    wavelength_nm: '1554'
+    wavelength_max_nm: '1556'
+    why: the EO-tuning Q values belong to the Fig. 3(b) spectra, whose axis is 1554-1556 nm (p.3 Fig. 3(b))
+  cmp_lit_lu2015d_mmi_crossing-m1:
+    notes: "printed 'around 0.17 dB/junction'; no wavelength with the value, the chip operates in the C band (1555.62 nm
+      operating wavelength, grating couplers specified at 1550 nm). The same value from the same 10 / 20 / 30 crossing fit is
+      printed in the authors' February 2015 4 x 4 Mach-Zehnder switch paper"
+    why: uncited overlap with the authors' earlier paper (p.3 Sec. III against IEEE Photon. J. 7, 7800108, p.5 Sec. 3)
+delete_metrics:
+- id: cmp_lit_dwivedi2015a_demux_4ch_design-m9
+  why: 'the registry parameter is a bus-to-resonator coupling; k = 0.5 is the directional-coupler ratio of an MZI lattice
+    stage (p.4 Sec. IV, Fig. 8(a)) and has no wdm parameter; the value is already in the component notes'
+- id: cmp_lit_pascar2015_port_reconfig_wss_7x21-m7
+  why: '32 is the fiber-port count of the design (p.2 Sec. II); the measured device used 28 fibers (p.3 Sec. III), already
+    given by its 7 inputs and 21 outputs, and on a WSS the channel count reads as wavelength channels; 32 / 28 stay in the
+    component notes'

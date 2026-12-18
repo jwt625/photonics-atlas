@@ -1,0 +1,96 @@
+# Audit patch lit_655 (fresh-context audit, DevLog/audits/2026-12-18-lit_655-audit.md).
+# mair2001: 0 rows, agreed. hennessy2007: 2 notes cross-linked, 1 geometry miss added.
+# xie2020c: 3 metrics imprecise (statistic best on the peak-wavelength losses, tolerance wavelength), 1 grating-coupler miss added.
+# zhao2021a: 2 metrics imprecise (Fig. 6(b) conflict note, series-average sample count).
+metrics:
+  cmp_lit_hennessy2007_gaas_phc_nanocavity_single_qd-m2:
+    notes: 'printed 0.071 nm; the same cavity-mode linewidth is printed in frequency as 24.1 GHz = 100 ueV (p.5); cavity
+      emission at 942.5 nm after fabrication (Fig. 1d); the mode was then tuned toward an exciton about 4.1 nm longer; the
+      wavelength of this measurement is not printed (near-infrared below the O band inferred)'
+    why: 0.071 nm is the mode linewidth (p.4, "cavity-like with a linewidth ... = 0.071 nm"); p.5 gives the same mode FWHM
+      as 24.1 GHz with Q ~ 13,300 (942.5-946.6 nm / 0.071 nm = 13,300 +/- 30), so the two rows are one linewidth in two units
+  cmp_lit_hennessy2007_gaas_phc_nanocavity_single_qd-m3:
+    notes: 'printed 24.1 GHz = 100 ueV; the same cavity-mode linewidth is printed in wavelength as 0.071 nm (p.4); cavity
+      emission at 942.5 nm after fabrication (Fig. 1d); the mode was then tuned toward an exciton about 4.1 nm longer; the
+      wavelength of this measurement is not printed (near-infrared below the O band inferred)'
+    why: cross-note to the 0.071 nm row (p.4, p.5); both units are printed, so both rows stay (merged rings with linewidth_pm
+      and linewidth_mhz on one resonance do the same)
+  cmp_lit_xie2020c_pixelated_mux_4mode-m1:
+    statistic: best
+    notes: printed 'measured IL is <3 dB at peak wavelength'; the bound is for the peak of each input's trace, whose
+      wavelength is not stated; the measured span is 1510-1570 nm
+    why: '"at peak wavelength" is the best point of each trace, not a bound over the span (p.4 Sec. IV; Fig. 7(a)-(d): wanted
+      traces about 1.2-3.5 dB across the span)'
+  cmp_lit_xie2020c_pixelated_mux_4mode-m2:
+    statistic: best
+    notes: the paper halves its back-to-back '< 3 dB' at peak wavelength to '< 1.5 dB' for one MUX (identical MUX and DEMUX
+      assumed); the bound is for the peak of each input's trace, whose wavelength is not stated; measured span 1510-1570 nm
+    why: same peak-wavelength statement as the back-to-back row (p.4 Sec. IV)
+  cmp_lit_xie2020c_pixelated_mux_4mode-m10:
+    wavelength_nm: '1550'
+    wavelength_max_nm: ''
+    notes: +/- 10 nm window, simulated at -10, -5, 0, +5 and +10 nm; Fig. 4 plots single values against the diameter
+      change with no wavelength printed; 1550 nm, the wavelength of the other simulated values (Fig. 2, Fig. 3), inferred
+    why: Fig. 4 (p.3) has a Delta-W axis, not a wavelength axis, so the 1510-1570 nm span "from the Fig. 4 axis" is not
+      in the figure
+  cmp_lit_zhao2021a_swg_dc_ps_ltop1p65-m2:
+    notes: printed 'The ELs are less than 1 dB, besides PSR = 0.9' within the 85 nm span (one bound stated for these four
+      designs); in Fig. 6(b) the 50:50 trace exceeds 1 dB in parts of 1570-1605 nm, up to about 1.5 dB near 1605 nm (reading
+      of a small, noisy plot); printed value kept
+    why: Fig. 6(b) re-read on the page render (p.3); the excursion starts near 1570 nm, not only near 1600 nm
+  cmp_lit_zhao2021a_swg_dc_ps_ltop_series-m1:
+    n_samples: ''
+    notes: printed 'average EL ... around 0.65 dB' (green line in Fig. 7(b)); 8 devices are plotted, and whether the average
+      includes the circled low point is not stated (the other 7 read about 0.66 dB on average, all 8 about 0.59 dB); the
+      paper states the straight-waveguide normalization for the first chip only
+    why: p.4 Sec. III and Fig. 7(b) do not say which devices the average covers; the reading favours the 7 points without
+      the circled one, so n 8 is not supported
+add_components:
+- component_id: cmp_lit_xie2020c_gc_te
+  source_id: lit:xie2020c
+  class: fiber_chip_coupler.grating
+  label: TE grating couplers of the back-to-back multiplexer test circuit, 220 nm SOI
+  row_kind: fabricated
+  host_device_ids: ''
+  platform: soi
+  core_material: Si 220 nm on 2 um BOX (commercial SOI); EBL at 30 kV + RIE
+  cladding: ''
+  fab_org_ids: ''
+  facility_org_ids: ''
+  process_name: ''
+  test_structure: ''
+  tags: grating_coupler;te
+  verified_on: '2026-12-18'
+  notes: Fiber input and output couplers of the multiplexer test circuit (four inputs, four outputs); grating design not
+    given. Fab and facility empty, the device 'is fabricated' (passive, no org named); authors at Harbin Institute of
+    Technology (Shenzhen) and Shanghai Jiao Tong University. SOI wafer from SOITEC (wafer supplier).
+  why: 'miss: the paper prints a loss for the test-circuit grating couplers (p.3 Sec. IV), entered like merged measurement
+    I/O couplers with an unstated origin'
+add_metrics:
+- metric_id: cmp_lit_xie2020c_gc_te-m1
+  component_id: cmp_lit_xie2020c_gc_te
+  parameter: insertion_loss_db
+  value: '6'
+  unit: dB
+  qualifier: approx
+  wavelength_nm: '1550'
+  wavelength_inferred: 'true'
+  polarization: te
+  scope: per_coupler
+  condition: one grating coupler, fiber to chip
+  method: unspecified
+  basis: author_estimate
+  locator: p.3 Sec. IV
+  notes: printed 'around 6 dB per facet'; how it was determined is not stated. Wavelength not stated; the test circuit was
+    measured over 1510-1570 nm and the multiplexer is designed at 1550 nm
+  why: 'miss: p.3 Sec. IV "The grating couplers operated for TE mode have an insertion loss of around 6 dB per facet"'
+- metric_id: cmp_lit_hennessy2007_gaas_phc_nanocavity_single_qd-m5
+  component_id: cmp_lit_hennessy2007_gaas_phc_nanocavity_single_qd
+  parameter: core_thickness_nm
+  value: '126'
+  unit: nm
+  condition: GaAs membrane slab (MBE-grown layer) with the InAs quantum-dot layer at its center
+  basis: design_target
+  locator: p.8 Methods
+  notes: grown layer thickness as stated, not a measured value
+  why: 'miss: slab thickness printed in Methods (p.8 "a 126 nm GaAs slab"), only in core_material so far'

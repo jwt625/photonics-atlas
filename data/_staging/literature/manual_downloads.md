@@ -1,8 +1,8 @@
 # Manual downloads (DevLog-006 S7)
 
-Generated 2026-12-16 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
+Generated 2026-12-18 by `scripts/lit_manual_list.py` from `retrieval_queue.csv` and `logs/lit_fetch_status.jsonl`; papers already cached are left out. Save each PDF as `references/_inbox/<save_as>` (supplement: `<paper_id>_supplement.pdf`), then run `uv run python scripts/lit_ingest_inbox.py`.
 
-Total: 1207
+Total: 1209
 
 | # | day | class | save_as | year | venue | title | doi | reason |
 |---|---|---|---|---|---|---|---|---|
@@ -1213,3 +1213,5 @@ Total: 1207
 | 1205 | 233 | laser | tang2019.pdf | 2019 | Progress in Quantum Electronics | Integration of III-V lasers on Si for Si photonics | 10.1016/j.pquantelec.2019.05.002 | oa_publisher: blocked on 2026-12-17 |
 | 1206 | 233 | switch_fabric | ikeda2020a.pdf | 2020 | Optics Communications | Large-scale silicon photonics switch based on 45-nm CMOS technology | 10.1016/j.optcom.2020.125677 | oa_publisher: blocked on 2026-12-17 |
 | 1207 | 233 | waveguide_platform | ay2004.pdf | 2004 | Optical Materials | Comparative investigation of hydrogen bonding in silicon based PECVD grown dielectrics for optical waveguides | 10.1016/j.optmat.2003.12.004 | oa_publisher: blocked on 2026-12-17 |
+| 1208 | 234 | resonator | wang2009.pdf | 2009 | Nature | Observation of unidirectional backscattering-immune topological electromagnetic states | 10.1038/nature08293 | oa_publisher: blocked on 2026-12-18 |
+| 1209 | 234 | waveguide_platform | aslan2010.pdf | 2010 | Thin Solid Films | Low-loss optical waveguides for the near ultra-violet and visible spectral regions with Al2O3 thin films from atomic layer deposition | 10.1016/j.tsf.2010.03.011 | oa_publisher: not_pdf on 2026-12-18 |
