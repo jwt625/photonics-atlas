@@ -1,0 +1,83 @@
+# Lane L2 (conferences), catalog group A of DevLog-043 (D1760): ISSCC 2016-2026, VLSI Symposium 2025-2026, IEDM 2026.
+# Whole programs (photonics filtering is left to the prefilter / scoring). Probed 2026-12-19 (UTC) with Crossref rows=0
+# container-title filters and OpenAlex group_by=publication_year; coverage table:
+# data/_staging/literature/conferences/coverage_a.md.
+#
+# ISSCC
+#   OpenAlex source S4210210374 ("Digest of technical papers - IEEE ISSCC", ISSN 0193-6530 / 2376-8606), all types,
+#   per publication year 2016 -> 2026: 268, 273, 282, 274, 276, 280, 283, 281, 318, 328, 343 (conference-paper 3099,
+#   conference-abstract 95 = tutorials / short courses / evening sessions, paratext 12 in 2018-2019); abstracts on
+#   all but a few works.
+#   Crossref (IEEE deposits no abstracts; the ISSN filter returns 0): container title per year
+#     2016, 2017, 2024-2026 "<y> IEEE International Solid-State Circuits Conference (ISSCC)": 273, 279, 322, 339, 350
+#     2021-2023 "<y> IEEE International Solid- State Circuits Conference (ISSCC)" 219 / 253 / 257
+#               + "<y> IEEE International Solid-State Circuits Conference (ISSCC)" 67 / 38 / 31
+#     2019-2020 "<y> IEEE International Solid- State Circuits Conference - (ISSCC)": 255, 260
+#     2018 "2018 IEEE International Solid - State Circuits Conference - (ISSCC)": 231
+#   DOI stems: 10.1109/isscc.<y> (2016-2019), 10.1109/isscc<nnnnn>.<y> (2020-).
+#   Route: OpenAlex source-year (abstracts). DOI cross-check against the Crossref container lists (2026-12-19): every
+#   Crossref DOI is in the OpenAlex set except front matter (cover, title page, table of contents, author index, call
+#   for papers, timetable: 4-11 per year) and one paper (2024 "15.4 Self-Enabled Write-Assist Cells ...", key isscc_cr).
+#   OpenAlex holds 19-51 more works than the Crossref containers in 2018-2020 (session overviews, tutorials, papers
+#   deposited under other container-title variants).
+# VLSI Symposium on Technology and Circuits
+#   OpenAlex sources S4306421008|S7407086820|S4363605407 (the existing `vlsi` key) now hold 2025: 270 and 2026: 255.
+#   Crossref: "2025 Symposium on VLSI Technology and Circuits (VLSI Technology and Circuits)" 282 (DOI 10.23919/
+#   vlsitechnologyandcir65189.2025.*); "2026 IEEE/JSAP Symposium on VLSI Technology and Circuits (VLSI Technology and
+#   Circuits)" 255 (DOI 10.1109/vlsitechnologyandcir65830.2026.*). Cross-check: 2026 identical DOI sets; 2025 Crossref
+#   has 12 more = 10 program / front-matter items + 2 papers missing from the OpenAlex source (key vlsi_2025on_cr).
+# IEDM 2026 (2026-12-12..16, San Francisco): not indexed yet. OpenAlex S4210168112 has 0 works from 2026-01-01; Crossref
+#   "2026 IEEE International Electron Devices Meeting (IEDM)" 0 (2025 title form returns 298). Key kept for a rerun
+#   once IEEE Xplore publishes the digest; the harvester skips a year with 0 works without writing a file. Meanwhile
+#   the official technical program PDF (https://ieee-iedm.org/wp-content/uploads/2026/11/2026_IEDM_Program_v3.pdf,
+#   "as of November 24, 2026") was parsed into 279 program-only records (3 keynotes + 276 papers in 41 paper
+#   sessions; title, session, authors, affiliations, abstract; no DOI; uid program:iedm2026:<session>-<n>,
+#   program_only: true) in cache/literature/pool/conferences_iedm_2026_program_2026.jsonl (not written by a harvester).
+# Runs: lit_harvest_openalex.py --config <this> --only isscc,vlsi_2025on,iedm_2026 --stop-at-usd 0.05 (the OpenAlex
+# harvester does not skip api: crossref venues, so --only is required); lit_harvest_crossref.py --config <this>.
+lane: conferences
+types: conference-paper|conference-abstract|article
+venues:
+  - key: isscc
+    name: IEEE International Solid-State Circuits Conference (ISSCC)
+    issn: ""
+    openalex_source_id: S4210210374
+    years: [2016, 2026]
+    extra_filter: ""
+    priority: 1
+    notes: "whole program incl. tutorials / short courses typed conference-abstract; paratext excluded"
+  - key: vlsi_2025on
+    name: Symposium on VLSI Technology and Circuits
+    issn: ""
+    openalex_source_id: "S4306421008|S7407086820|S4363605407"
+    years: [2025, 2026]
+    extra_filter: ""
+    priority: 2
+    notes: "continues key vlsi (2016-2024) of venues_conferences.yaml"
+  - key: iedm_2026
+    name: IEEE International Electron Devices Meeting (IEDM)
+    issn: ""
+    openalex_source_id: S4210168112
+    years: [2026, 2026]
+    extra_filter: ""
+    priority: 3
+    notes: "not indexed as of 2026-12-19; rerun after the digest appears in IEEE Xplore"
+  # ---- DOIs that the OpenAlex sources miss (Crossref record + OpenAlex DOI enrichment)
+  - key: isscc_cr
+    name: IEEE International Solid-State Circuits Conference (ISSCC)
+    api: crossref
+    crossref_filter_by_year:
+      2024: "doi:10.1109/isscc49657.2024.10454360"
+    years: [2024, 2024]
+    enrich: openalex
+    priority: 1
+    notes: "paper in the Crossref 2024 container, absent from OpenAlex source S4210210374"
+  - key: vlsi_2025on_cr
+    name: Symposium on VLSI Technology and Circuits
+    api: crossref
+    crossref_filter_by_year:
+      2025: "doi:10.23919/vlsitechnologyandcir65189.2025.11074941,doi:10.23919/vlsitechnologyandcir65189.2025.11075144"
+    years: [2025, 2025]
+    enrich: openalex
+    priority: 2
+    notes: "papers in the Crossref 2025 container, absent from the OpenAlex VLSI sources"

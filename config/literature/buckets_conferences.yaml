@@ -1,0 +1,115 @@
+# Conference-paper prefilter (DevLog-043, conference scoping). Used by scripts/conf_prefilter.py.
+# All patterns are Python regexes, case-insensitive, searched (not anchored unless they start with ^). Single quotes.
+#
+# Steps per pool record (cache/literature/pool/conferences_<key>_<year>.jsonl; conference = first token of <key>):
+#   1. non_paper: front matter, session overviews, tutorials, short courses, forums, panels, evening events, keynotes
+#      without a paper. Fires on `non_paper.title`, on `non_paper.session` (session text of the record), or when the
+#      record has no author and no abstract.
+#   2. off_topic: only conferences with `filter: topic`. The record is kept when a `topic.terms` pattern matches the
+#      title or abstract after `topic.neutralize` phrases (process lasers, optical inspection, RF waveguides,
+#      glass-fiber laminates, ...) are blanked out, or when its session text matches `topic.session`.
+#   3. in_atlas: DOI or normalized title already in data/registry/sources.csv (see scripts/conf_prefilter.py); OFC
+#      2026 through data/_staging/literature/conferences/ofc2026_pool_map.csv and component rows.
+#   Everything else is a scoring candidate. `topic.terms` labels go into the batch record as hints (`topic_hits`).
+version: 1
+
+# filter: whole = photonics conference, every paper passes step 2; topic = step 2 applies.
+conferences:
+  ofc: {name: OFC, filter: whole}
+  ecoc: {name: ECOC, filter: whole}
+  cleo: {name: CLEO, filter: whole}
+  cleopr: {name: CLEO-PR, filter: whole}
+  acp: {name: ACP, filter: whole}
+  apc: {name: Advanced Photonics Congress, filter: whole}
+  ipc: {name: IPC, filter: whole}
+  gfp: {name: Group IV Photonics, filter: whole}
+  siphotonics: {name: Silicon Photonics Conference, filter: whole}
+  isscc: {name: ISSCC, filter: topic}
+  iedm: {name: IEDM, filter: topic}
+  vlsi: {name: VLSI Symposia, filter: topic}
+  ectc: {name: ECTC, filter: topic}
+
+# Pool-key first tokens that belong to another conference (VLSI Circuits / VLSI Technology before the joint 2022+
+# symposium are counted as VLSI Symposia).
+aliases: {vlsic: vlsi, vlsit: vlsi}
+
+# Duplicates (same uid, or same normalized title within a conference): kept record = Optica DOI (10.1364) first, then
+# any DOI, then the first matching `prefer_units` pattern (pool key), then the longest abstract; the kept record takes
+# missing abstract / session / paper code / institutions from the dropped copies. So the Optica records win over the
+# IEEE copies of CLEO 2019 and CLEO-PR 2022, DOI records over table-of-contents records, and table-of-contents units
+# over older partial DOI-less harvests (ECOC 2016).
+# supersede: after the title dedupe, records of `unit` (pool key) that matched nothing are dropped as duplicates when
+# the `by` unit is present for that year (`without_doi: true` limits this to DOI-less records).
+dedupe:
+  prefer_units: ['_toc\d{4}$', '_cr\d{4}$']
+  supersede:
+    - {unit: vlsi, year: 2021, by: vlsit_toc2021, without_doi: true}   # 53 DOI-less VLSI Technology 2021 records
+
+non_paper:
+  title:
+    # front matter and proceedings items
+    - '^(?:front cover|cover page|title page|half title page|copyright page|table of contents?|author index|front matter|back matter|foreword|welcome|preface|listing|reflections|conference space layout|commentary|breaker page|erratum|errata|corrigendum|retraction)\b'
+    - '\b(?:executive|program|organizing|steering|technical program|international technical program) committee$'
+    - '\bsubcommittee$'
+    - '^isscc \d{4} (?:timetable|.*committee)'
+    - '^(?:isscc )?awards?$'
+    - '^\d{4} symposium on vlsi technology and circuits'
+    - '^(?:plenary session|plenary speakers|technology technical sess\w*|siphotonics full program|committees?|welcome message|program|program-at-a-glance|session quick index|workshops|panel sessions\b.*|sponsors|exhibitors)$'
+    # session overviews, forums, evening events, panels
+    - '^session \d+ overview\b'
+    - '^forum \d+:'
+    - '^ee\d+:'
+    - '^evening (?:event|session)\b'
+    - '^(?:career )?panel\b'
+    # tutorials and short courses (owner request: dropped, not scored)
+    - '^tutorials?\b'
+    - '^short course\b'
+    - '[\[(]tutorial[\])]'
+  session:
+    - 'opening, awards (?:&|and) keynotes'
+  no_author_no_abstract: true
+  abstract_min: 100   # shorter abstracts count as missing
+
+topic:
+  # Blanked out of title + session + abstract before `terms` are searched (uses of light that are not optics results).
+  neutralize:
+    # lasers as process tools
+    - 'laser[- ](?:assisted|debond\w*|dicing|drill\w*|ablat\w*|mark\w*|anneal\w*|lift[- ]?off|direct\w*|groov\w*|release|cut\w*|weld\w*|sinter\w*|solder\w*|reflow\w*|bond\w*|via|vias|machin\w*|micromachin\w*|scrib\w*|pattern\w*|process\w*|induced|irradiat\w*|beam (?:anneal\w*|melt\w*|crystalliz\w*)|spike|thermal|heating|crystalliz\w*|activat\w*|doping|modification|structur\w*|trimm\w*|separation|stealth|mapping)'
+    - '(?:excimer|nanosecond|ns|uv|green|co2|picosecond|femtosecond|fs|ir) laser (?:anneal\w*|lift[- ]?off|debond\w*|dicing|drill\w*|ablat\w*|process\w*|irradiat\w*|treatment|crystalliz\w*|activat\w*)'
+    - '(?:excimer laser|laser spike anneal\w*|\bLSA\b|\bLAB\b|\bLLO\b)'
+    # optical measurement / inspection / lithography / vision terms
+    - 'optical (?:proximity|flow|character|inspection|microscop\w*|images?|imaging|profilomet\w*|metrology|emission spectroscopy|critical dimension|thickness|measurement|interferometr\w*|surface|lithograph\w*|properties of (?:the )?(?:gate|oxide|dielectric)|band ?gap|absorption of|phonon|camera|sensor array|fingerprint|heart[- ]rate|ppg)'
+    - '(?:automated optical inspection|\bAOI\b|\bOPC\b|\bOCR\b|\bOCD\b|optically clear|optical isolat\w*(?: gate driver)?)'
+    - 'photoplethysmo\w*'
+    # radio-frequency waveguides and modulators
+    - '(?:mm-?wave|millimeter[- ]wave|sub-?thz|thz|terahertz|substrate[- ]integrated|dielectric|rectangular|coplanar|metal\w*|hollow|air[- ]filled|wr-?\d+|rf|microwave|slot) waveguides?'
+    - '(?:delta[- ]sigma|sigma[- ]delta|ΔΣ|supply|envelope|polar|pulse[- ]width|pwm|digital|rf|iq|i/q|vector|switched[- ]capacitor) modulators?'
+    # fibers that are laminate or composite reinforcement
+    - '(?:glass|carbon|aramid|cellulose|kevlar|basalt) fib(?:er|re)s?(?: cloth| weave| fabric| reinforced| reinforcement| bundles?| composite\w*)?'
+    - 'fib(?:er|re)[- ](?:reinforced|weave|cloth|composite\w*)'
+    # light as a word that is not optics
+    - '(?:light[- ]load\w*|light[- ]weight|lightweight|light sleep|spotlight|highlight\w*|light traffic|light[- ]duty)'
+    # image sensors (kept only through ranging / LiDAR / SPAD terms below)
+    - '(?:pinned photodiode|\bPPD\b)'
+  terms:
+    photonic: 'photonic|photonics|silicon photonic|optoelectronic|opto-electronic|electro[- ]optic\w*|electronic[- ]photonic|\bPICs?\b|\bEPICs?\b'
+    optical_link: 'optical (?:interconnect\w*|i/o|io\b|link\w*|transceiver\w*|transmitter\w*|receiver\w*|engine\w*|module\w*|communication\w*|network\w*|chiplet\w*|interposer\w*|channel\w*|signal\w*|frontend|front[- ]end|clock\w*|data|output|input|coupl\w*|connect\w*|packag\w*|interface\w*|fan[- ]out|wiring|backplane|bus|computing|neural|domain)'
+    optical_other: 'optical (?:waveguide\w*|fib(?:er|re)\w*|power|loss\w*|gain|amplif\w*|switch\w*|cavit\w*|resonat\w*|filter\w*|frequency comb|phased array\w*|beam\w*|mode\w*|path\w*|alignment|axis|component\w*|device\w*|chip\w*|sensor\w*)'
+    optical_control: 'optically[- ](?:triggered|addressable|addressed|programmable|programmed|controlled|activated|pumped|isolated link)'
+    cpo_lpo: 'co[- ]packaged optic\w*|\bCPO\b|\bLPO\b|\bLRO\b|linear[- ](?:drive|pluggable|receive)[- ]optic\w*|optical i/o|\bOIO\b|pluggable optic\w*|optical engine'
+    wdm: 'wavelength[- ]division|\bD?WDM\b|\bCWDM\b|multi[- ]?wavelength|wavelength[- ](?:channel|selective|locking|tuning)'
+    # plain "laser" is not a term: in ECTC / IEDM / VLSI it is mostly a process tool (power, pulse, parameters)
+    laser: '\blaser (?:diodes?|sources?|arrays?|chips?|modules?|dies?|bars?|drivers?|transmitters?|cavit\w*|emission|output|linewidth|wavelength)|\b(?:dfb|dbr|semiconductor|quantum[- ]dot|qd|iii-v|inp|gaas|external(?:ly)?|integrated|tunable|hybrid|heterogeneous|cw|comb|ring|micro-?ring|vertical[- ]cavity|edge[- ]emitting|surface[- ]emitting|on[- ]chip|silicon|si|modulated|distributed[- ]feedback|single[- ]mode|multi[- ]wavelength|narrow[- ]linewidth|mode[- ]locked|fabry[- ]perot|vernier|membrane|pump|seed) lasers?\b|\blasers? (?:array|diode)|\blasing\b|\bVCSELs?|\bDFBs?\b|\bEMLs?\b|\bELSFP\b|semiconductor optical amplifier|laser[- ]sourced'
+    modulator: '(?:electro[- ]optic\w*|optical|ring|micro[- ]?ring|mach[- ]zehnder|electro[- ]absorption|silicon|lithium niobate|plasmonic|segmented|traveling[- ]wave) modulators?|\bMZMs?\b|\bMRMs?\b|\bEAMs?\b|\bTFLN\b|lithium niobate|LiNbO3'
+    detector: 'photo[- ]?detectors?|photodiodes?|\bAPDs?\b|avalanche photo\w*|\bSPADs?\b|single[- ]photon|\bSNSPDs?\b|photo[- ]?receivers?|photoconduct\w*|responsivity'
+    waveguide: '(?:optical|photonic|polymer|glass|silicon|si|sin|nitride|si3n4|ion[- ]exchanged?|laser[- ]written|lithium niobate|germanium) waveguides?|waveguide[- ](?:coupled|integrated) (?:photo\w*|laser\w*|detector\w*)'
+    fiber: 'fib(?:er|re)s?\b|fib(?:er|re)[- ](?:optic\w*|array\w*|attach\w*|coupl\w*|to[- ]chip|chip)|\bFAUs?\b|\bSMF\b|\bMMF\b|multicore fib'
+    lidar_ranging: 'lidar|optical phased array|time[- ]of[- ]flight|\b[di]?ToF\b'
+    microled_link: '(?:micro[- ]?LED|µLED|μLED|uLED)s?\b[^.]{0,80}(?:link|interconnect|communication|transceiver|fib(?:er|re)|data rate|Gb/s)|(?:link|interconnect|communication|transceiver|fib(?:er|re))[^.]{0,80}(?:micro[- ]?LED|µLED|μLED|uLED)s?\b'
+    nanophotonic_misc: 'optical metasurface|metasurface[- ](?:spad|lens|optic\w*|micro-?lens)|metalens|micro-?lens(?:es)? array|plasmonic|photonic crystal|microcomb|kerr comb|optical frequency comb|nonlinear optic\w*|integrated optic\w*|optomechanic\w*'
+  # Session text that passes a record whole (ISSCC session names are recovered from the overview records by paper
+  # number; IEDM and ECTC carry their own session names).
+  session: 'photonic\w*|optoelectronic\w*|optical (?:interconnect|transceiver|link|i/o|communication|engine|receiver|transmitter)\w*|co-packaged optic\w*|uses for light|\blasers?\b|lidar|committee: photonics'
+  # Mixed sessions (e.g. ECTC interactive sessions "Photonics, mmWave Applications, and Emerging Technologies") do not
+  # pass a record whole; their papers need a `terms` hit.
+  session_exclude: 'interactive presentation|electrical and optical|optical and electrical'

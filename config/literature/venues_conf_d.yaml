@@ -1,0 +1,114 @@
+# Lane conferences, catalog agent D (DevLog-043, D1760): ECOC gap venue-years 2016 / 2022 / 2024; GFP 2020 / 2022.
+# Probed 2026-12-18/19 (Crossref rows=0 counts and container-title facets, OpenAlex /sources search and title search,
+# official tables of contents via single-page fetches). Coverage report: data/_staging/literature/conferences/coverage_d.md.
+#
+# Probe results:
+#   ECOC 2016 (Duesseldorf, VDE): papers in IEEE Xplore without DOIs. Crossref: no ECOC container in 2016 (IEEE, IET,
+#     Optica prefixes). OpenAlex source S4306418339: 25-32 works, no DOIs (the 32 records already in the pool).
+#   ECOC 2022 (Basel, copyright Optica Publishing Group, IEEE Xplore print ISBN 978-1-6654-7557-0): no DOIs. Crossref
+#     Optica proceedings 2022-2023 container facet has no ECOC; IEEE prefix container query finds none; IET 2022 issues
+#     carry no ECOC cluster. OpenAlex: 0 works in 2022 for the ECOC source.
+#   ECOC 2024 (Frankfurt, VDE ITG-Fachbericht 317, ISBN 978-3-8007-6426-6): no DOIs; per-paper VDE pages now redirect
+#     to the TIB portal. Crossref / OpenAlex: none (OpenAlex title search for two known papers: no hit).
+#   ECOC 2019 (IET cp.2019): Crossref container "45th European Conference on Optical Communication (ECOC 2019)" = 415
+#     items, 0 with abstract; the abstract gap of the pool (37 %) cannot be filled from Crossref.
+#   GFP 2020: not held (16th GFP = 2019 Singapore, 17th GFP = 2021 virtual, per Crossref container titles and the
+#     Curran ToC of GFP 2021). GFP 2022: no Crossref container, no OpenAlex works; the IEEE Silicon Photonics
+#     Conference (successor) starts 2023. Nothing to harvest.
+#
+# Route `api: toc` (new here): no DOI exists, so the venue-year is built from the official Curran Associates table of
+# contents (webtoc PDF, metadata only: title, authors, page, paper code) by scripts/conf_toc_parse.py; the PDFs are
+# cached (git-ignored) at toc_pdf with their sha256; records have uid <toc_uid_prefix>:<year>:p<page>, doi "",
+# abstract "" (enrich later by title if a DOI route appears). The Crossref / OpenAlex harvesters do not run these units
+# (run them with --only, as for venues_conferences.yaml). Pool files:
+# cache/literature/pool/conferences_<key>_<year>.jsonl. ECOC 2016 ToC records overlap the 32 OpenAlex records of
+# conferences_ecoc_2016 (dedupe by title in S2; the 2016 ToC prints titles in capitals).
+lane: conferences
+types: conference-paper|article
+venues:
+  - key: ecoc_toc2024
+    name: European Conference on Optical Communication (ECOC 2024)
+    api: toc
+    toc_url: https://www.proceedings.com/content/078/078031webtoc.pdf
+    toc_pdf: cache/literature/conf_toc/ecoc_2024_curran_078031.pdf
+    toc_sha256: 4dff8c94c2fbe858799bb6a5811c15ebfbe5f14d046700efadd91bc92b2225dd
+    toc_date: "2024-09-22"
+    toc_uid_prefix: ecoc-toc
+    toc_venue: "European Conference on Optical Communication (ECOC {year})"
+    years: [2024, 2024]
+    priority: 3
+    notes: "516 entries (Curran ISBN 979-8-3313-1074-5, pp. 1-1988); 2 entries print no page; 13 titles lose symbol glyphs (lambda, Greek) in the ToC text"
+  - key: ecoc_toc2022
+    name: European Conference on Optical Communication (ECOC 2022)
+    api: toc
+    toc_url: https://proceedings.com/content/066/066795webtoc.pdf
+    toc_pdf: cache/literature/conf_toc/ecoc_2022_curran_066795.pdf
+    toc_sha256: e698998226bf529b3702adc50f6b52a85c01f7cbee3bfba358f3c5d3129a9def
+    toc_date: "2022-09-18"
+    toc_uid_prefix: ecoc-toc
+    toc_venue: "European Conference on Optical Communication (ECOC {year})"
+    years: [2022, 2022]
+    priority: 3
+    notes: "456 entries (IEEE CFP22425-POD, pp. 1-1818); no paper codes in this ToC"
+  - key: ecoc_toc2016
+    name: European Conference on Optical Communication (ECOC 2016)
+    api: toc
+    toc_url: https://www.proceedings.com/content/033/033392webtoc.pdf
+    toc_pdf: cache/literature/conf_toc/ecoc_2016_curran_033392.pdf
+    toc_sha256: 42362dd47371ae656c8b5d50a6aa0ae3c8ea43b34cfad611533c158d5ea7bce1
+    toc_date: "2016-09-18"
+    toc_uid_prefix: ecoc-toc
+    toc_venue: "European Conference on Optical Communication (ECOC {year})"
+    years: [2016, 2016]
+    priority: 3
+    notes: "427 entries (Curran ISBN 978-1-5108-3574-0, pp. 1-1265); titles in capitals as printed"
+  # ---- Re-harvest 2026-12-19 (coverage_d.md section 3): Crossref container units; IEEE deposits no abstracts -> enrich
+  - key: vlsic_cr
+    name: Symposium on VLSI Circuits (separate from VLSI Technology until 2021)
+    api: crossref
+    crossref_filter_by_year:
+      2021: "container-title:2021 Symposium on VLSI Circuits"
+      2020: "container-title:2020 IEEE Symposium on VLSI Circuits"
+      2019: "container-title:2019 Symposium on VLSI Circuits"
+      2018: "container-title:2018 IEEE Symposium on VLSI Circuits"
+      2017: "container-title:2017 Symposium on VLSI Circuits"
+      2016: "container-title:2016 IEEE Symposium on VLSI Circuits (VLSI-Circuits)"
+    years: [2016, 2021]
+    enrich: openalex
+    priority: 9
+    notes: "container titles from a Crossref container-title facet per year (2026-12-19): 108, 144, 113, 140, 125, 140 items 2016-2021; whole program, prefilter selects photonics"
+  - key: gfp_cr2019
+    name: IEEE International Conference on Group IV Photonics (GFP 2019)
+    api: crossref
+    crossref_filter_by_year:
+      2019: "container-title:2019 IEEE 16th International Conference on Group IV Photonics (GFP)"
+    years: [2019, 2019]
+    enrich: openalex
+    priority: 4
+    notes: "165 Crossref items vs 134 in conferences_gfp_2019 (OpenAlex source); overlap deduped by DOI in S2"
+  # ---- Re-harvest 2026-12-19: table-of-contents units (no DOIs)
+  - key: vlsit_toc2021
+    name: Symposium on VLSI Technology (VLSI 2021)
+    api: toc
+    toc_url: https://www.proceedings.com/content/060/060063webtoc.pdf
+    toc_pdf: cache/literature/conf_toc/vlsit_2021_curran_060063.pdf
+    toc_sha256: 34b513d5b83aa675f936f341f8ebb7b1cc713d3eefb87c4e847cf50fb43d8fa6
+    toc_date: "2021-06-13"
+    toc_uid_prefix: vlsit-toc
+    toc_venue: "Symposium on VLSI Technology (VLSI {year})"
+    years: [2021, 2021]
+    priority: 9
+    notes: "IEEE CFP21VTS-POD, ISBN 978-1-6654-3009-8, JSAP copyright; papers in IEEE Xplore without DOI; overlaps the 53 DOI-less OpenAlex records of conferences_vlsi_2021 (dedupe by title); titles in capitals as printed"
+  - key: acp_toc2019
+    name: Asia Communications and Photonics Conference (ACP 2019)
+    api: toc
+    toc_url: https://proceedings.com/content/052/052755webtoc.pdf
+    toc_pdf: cache/literature/conf_toc/acp_2019_curran_052755.pdf
+    toc_sha256: e16cc69640472554b6cf8121c6c0612ada503a1ada0433983cf402ea01c07c7e
+    toc_date: "2019-11-02"
+    toc_uid_prefix: acp-toc
+    toc_venue: "Asia Communications and Photonics Conference (ACP {year})"
+    toc_author_sep: ";"
+    years: [2019, 2019]
+    priority: 7
+    notes: "IEEE CFP1939B-POD, ISBN 978-1-7281-6768-8, OSA copyright, pp. 1-1675; not in Crossref (Optica 2019 container facet) or OpenAlex; titles in capitals as printed"
