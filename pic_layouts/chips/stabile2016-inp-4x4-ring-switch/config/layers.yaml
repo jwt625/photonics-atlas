@@ -1,0 +1,20 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: SMART Photonics generic InP multi-project wafer run [paper: p.2 Sec. II]: shallow-etched 2 um waveguides for
+# most of the circuit, deep etch for the 20 um whispering-gallery bends [paper: p.1 Sec. II; p.1 Fig. 1(a), deep-etched
+# areas shaded], a top p+ InGaAs contact layer kept along the directional couplers for the electro-optic phase
+# modulators [paper: p.2], 500 um SOAs at the ports [paper: p.2], photodiodes labelled PIN on the mask drawing
+# [measured: Fig. 2(a) labels]. One metal layer is drawn (pads, tracks, electrodes and SOA contacts are all red on the
+# drawing, and no two tracks cross).
+layers:
+  WG:        {layer: [1, 0], role: other, src: generic, desc: "waveguide core, shallow or deep etched (one core layer; the deep-etched regions are marked on DEEP) [paper: p.1]"}
+  DEEP:      {layer: [81, 0], role: etch, src: custom, desc: "deep-etch trenches beside the core at the 20 um whispering-gallery bends and their deep-shallow transitions [paper: p.1 Fig. 1(a), deep-etched areas shaded] [measured: window around each bend on Fig. 1(c)]; drawn as the window minus the core, so it never covers the guide"}
+  ACTIVE:    {layer: [82, 0], role: other, src: custom, desc: "active (gain) sections: the 500 um SOAs [paper: p.2] and the PIN photodiodes [measured: dark box at each arrow tip on Fig. 2(a)]", over_core: "SOA and photodiode active sections sit in the waveguide path by construction (butt-joint active-passive integration of the generic platform) [paper: p.2]"}
+  M3:        {layer: [49, 0], role: other, src: generic, desc: "metal: pads, tracks, coupler electrodes, SOA and photodiode contacts [paper: p.2 red lines and rectangles of Fig. 2(a)]", over_core: "electrodes on the directional couplers and contacts on the SOAs and photodiodes by design [paper: p.2]; tracks cross waveguides above the core, and run along them where the mask drawing does: the electrode strips over the east ring bends and the drop guide [paper: p.1 Fig. 1(c)], the lane tracks along the output-bus stubs and over the east end of the calibration circuits, and two tracks over ring arm ends and a calibration output guide [measured: Fig. 2(a), the guide line inside the pink track]; guards.py track_guard holds every other track to a crossing"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "bond opening over the pads [assumed: inset 10 um; the pads are wire-bonded, p.2]"}
+  DIE:       {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "generic cell outline (scale.yaml die_px, the green frame line of Fig. 2(a))", over_core: "cell outline box, a drawing aid that covers the die, not a process layer"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# One conductor, no vias.
+connectivity:
+  conductors: [M3]
+  vias: []

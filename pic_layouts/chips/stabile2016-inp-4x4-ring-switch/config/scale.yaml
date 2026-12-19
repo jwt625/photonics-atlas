@@ -1,0 +1,55 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: the embedded image of Fig. 2, p.2, of R. Stabile, P. DasMahapatra and K. A. Williams, IEEE Photon. Technol.
+# Lett. 28(24), 2874 (2016), doi:10.1109/LPT.2016.2625746 (1319 x 488 px): panel (a), the mask drawing of the 4 x 4 matrix
+# (optical wiring blue, metal wiring red), at x 120-675 px; panel (b), the photograph of the fabricated chip, at x 775-1319
+# px. Every placement is measured on panel (a); panel (b) is a consistency check only (params.md). No scale bar.
+um_per_px: 8.695                   # [estimate: 8.68-8.71] from the stated element pitches and the stated cell size
+um_per_px_range: [8.68, 8.71]      # [estimate]
+method: >-
+  Three stated lengths located on the mask drawing: the horizontal element pitch of 850 um (p.2) against 97.78 px (mean of
+  three column steps read on the left ring bends, the right ring bends and the vertical output buses, 0.15 px spread),
+  the vertical pitch of 250 um (p.2) against 28.84 px (four bus lines, 218.43 to 304.95 px), and the generic cell of
+  4 x 4.6 mm2 (p.2) against the green frame line of the drawing (midline 528.85 x 459.25 px). The intervals 8.68-8.71,
+  8.64-8.70 and 8.69-8.72 intersect at 8.68-8.71; 8.695 is the central value. The 500 um SOA boxes (57 px, 8.62-8.93) and
+  the 200 um pad pitch implied at this scale (23.02 px) are consistency checks only.
+date: 2026-12-18
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: column_pitch
+    strength: strong
+    px: 97.78                      # [measured: left ring bends 237.0, 335.0, 432.5, 530.5 px; right ring bends 308.5, 406.5, 504.5, 602.0 px; vertical buses 316.0, 413.5, 511.0, 609.0 px; three steps each]
+    physical_um: 850               # [paper: p.2 Sec. II, horizontal pitch of 850 um]
+    implied_um_per_px: [8.68, 8.693, 8.71]
+  - id: row_pitch
+    strength: strong
+    px: 28.84                      # [measured: input bus lines at 218.43, 247.3, 276.13, 304.95 px, line fit]
+    physical_um: 250               # [paper: p.2 Sec. II, vertical pitch of 250 um]
+    implied_um_per_px: [8.64, 8.669, 8.70]
+  - id: cell_frame
+    strength: strong
+    px: 528.85                     # [measured: green frame band outer x 126.0-667.95, inner 138.5-654.25 px; midline 132.25-661.1 px; y midline 18.15-477.4 px = 459.25 px]
+    physical_um: 4600              # [paper: p.2 Sec. II, single generic cell of 4 x 4.6 mm2; the long side is horizontal on the drawing]
+    implied_um_per_px: [8.69, 8.698, 8.72]
+    note: the 4.0 mm side gives 8.710 (459.25 px); the frame line is the cell boundary drawn by the authors, its band is 12.5 px wide and the midline is taken
+  - id: soa_length
+    strength: consistency
+    px: 57.0                       # [measured: SOA metal boxes x 143.5-200.5 px, eight boxes]
+    physical_um: 500               # [paper: p.2 Sec. II, 500 um long SOAs]
+    implied_um_per_px: [8.62, 8.77, 8.93]
+    note: the box edges are the metal outline, not the active section ends (1 px either way)
+  - id: pad_pitch
+    strength: consistency
+    px: 23.02                      # [measured: 22 upper pad centres, 160.5-644 px]
+    physical_um: 200               # [assumed] a 200 um wire-bond pad pitch, not stated; 8.69 um/px implied
+    implied_um_per_px: [8.6, 8.69, 8.8]
+
+image_px:
+  width: 1319                      # [measured]
+  height: 488                      # [measured]
+die_px:                            # the generic cell: the midline of the green frame band of panel (a)
+  x: [132.25, 661.1]               # [measured: band edges 126.0 / 138.5 and 654.25 / 667.95 px]
+  y: [18.15, 477.4]                # [measured: band edges 12.0 / 24.3 and 470.8 / 484.0 px]
+rotation_deg: 0                    # [measured: the four bus lines run level within 0.2 px over 400 px]
+image:
+  path: repo:references/stabile2016/figures/img_p02_1.png   # the embedded figure image (read-only input, not committed here)
+figure_bbox_px: [120, 5, 675, 488] # panel (a)

@@ -1,0 +1,69 @@
+# Picture frame and scale. Reader: pic_layouts/harness/chipcfg.py. The one px <-> um knob of the chip.
+# Picture: references/fig3b_work.png (1850 x 1232 px), made by picture.py from panel (b) of the embedded image of Fig. 3,
+# p.3, of M. Ding et al., IEEE J. Sel. Top. Quantum Electron. 24(1), 3600108 (2018), doi:10.1109/JSTQE.2017.2759278: the
+# panel crop (x 150-2000, y 1180-2314 of the 2000 x 2314 px image) stretched vertically by 1.0862, because the printed
+# panel is squeezed vertically (die outline 1739.9 x 1067.9 px against the 6 mm x 4 mm arrows on it). No scale bar.
+um_per_px: 3.448                   # [estimate: 3.44-3.49] the 6 mm arrow over the die width; the stated modulator lengths agree
+um_per_px_range: [3.44, 3.49]      # [estimate]
+method: >-
+  The photograph carries dimension arrows of 6 mm (across) and 4 mm (down) whose ticks sit on the dark rim of the die,
+  8-13 px inside the half-intensity die edges, and the text states a 4 mm x 6 mm sector (p.3). On the embedded image the
+  die outline is 1739.9 x 1067.9 px: 3.4485 um/px across and 3.7457 down, a 1.0862 ratio, so the panel was squeezed
+  vertically when the figure was made; picture.py stretches it back by that ratio, which makes the die 1739.9 x 1160.2 px
+  on the working picture. Across, the stated phase-modulator lengths agree: the pad columns at both ends of each modulator
+  are 287.5 px apart where the paper's 1000 um modulators sit and 259.7 px where its 900 um ones sit (the two lengths in a
+  1.107 ratio against the stated 1.111), 3.478 and 3.466 um/px if the pads mark the electrode ends. Central value from
+  the die edges; range from the arrow ticks (1723.5 px between the 6 mm ticks gives 3.481) and the modulator line. The
+  vertical stretch: the 4 mm arrow gives 1.086 (edges) to 1.099 (ticks); the eight 45 deg diagonals of the in-block
+  crossings support it (printed slopes 0.896-0.930, 45.0 +- 0.7 deg after the stretch, if the crossings are 90 deg);
+  the 64 round pads argue against it (round on the printed panel, x/y 1.02 median, 7 percent tall on the working copy).
+  The vertical scale is therefore known to about +-4 percent.
+date: 2026-12-18
+
+evidence:                          # one entry per independent line; implied = physical / px
+  - id: die_width_arrow
+    strength: strong
+    px: 1739.9                     # [measured: die edges x 200.0 to 1939.9 px of the embedded image, half-intensity, 5 rows, spread 0.3 px; arrow ticks at 208.0 and 1931.5 px, 1723.5 px apart]
+    physical_um: 6000              # [paper: p.3 Fig. 3(b) arrow labelled 6mm; p.3 Sec. III, 4 mm x 6 mm sector]
+    implied_um_per_px: [3.448, 3.448, 3.481]
+  - id: die_height_arrow
+    strength: strong (sets the vertical stretch, not the scale)
+    px: 1067.9                     # [measured: die edges y 1240.1 to 2308.0 px of the embedded image; arrow ticks at 1248.5 and 2294.5 px, 1046 px apart]
+    physical_um: 4000              # [paper: p.3 Fig. 3(b) arrow labelled 4mm]
+    implied_um_per_px: [3.746, 3.746, 3.824]
+    note: vertical scale of the embedded image; with the width line it gives the 1.0862 stretch of picture.py (1.086-1.099)
+  - id: modulator_1000
+    strength: medium
+    px: 287.5                      # [measured: pad-column centres 370.4 / 660.0 and 1165.6 / 1451.0 px (rows of input block 1 and the last modulator of output lane 4), mean of 10 pad pairs]
+    physical_um: 1000              # [paper: p.3 Sec. III, 1000 um long QCSE phase modulators]
+    implied_um_per_px: [3.40, 3.478, 3.55]
+    note: assumes the round pads sit at the electrode ends (+-10 um)
+  - id: modulator_900
+    strength: medium
+    px: 259.7                      # [measured: pad-column centres of input block 2 and both output blocks, mean of 22 pad pairs]
+    physical_um: 900               # [paper: p.3 Sec. III, 900 um where necessary to fit the sector]
+    implied_um_per_px: [3.39, 3.466, 3.54]
+    note: same assumption
+  - id: diagonals_45deg
+    strength: medium (vertical stretch only)
+    px: 0.917                      # [measured: mean printed slope of the 8 in-block diagonals, +0.929 / -0.896 (in12), +0.930 / -0.914 (in34), +0.923 / -0.912 (out12), +0.927 / -0.902 (out34); ridge of G - (R + B) / 2, 14-40 px from the crossing]
+    physical_um: 1.0               # slope 1 if the in-block crossings are 90 deg (45 deg diagonals)
+    implied_stretch: [1.075, 1.09, 1.116]
+    note: supports the 1.0862 stretch; a ratio, not a scale
+  - id: round_pads
+    strength: medium (vertical stretch only, contrary)
+    px: 1.019                      # [measured: x/y of ellipse fits to the 64 round pads on the printed panel, median 1.019, IQR 0.957-1.103; second moments 1.018]
+    physical_um: 1.0               # round if the pads are drawn as circles (not stated)
+    implied_stretch: [0.96, 1.02, 1.10]
+    note: contradicts the stretch; the pads may be drawn non-circular, or the die may be about 3.7 mm tall; with the arrow and the diagonals the vertical scale is right to about +-4 percent
+
+image_px:
+  width: 1850                      # [measured]
+  height: 1232                     # [measured]
+die_px:                            # die outline on the working picture (purple die and its dark rim against the white page)
+  x: [50.0, 1789.9]                # [measured: half-intensity edges]
+  y: [65.4, 1225.6]                # [measured: half-intensity edges on the stretched copy]
+rotation_deg: 0                    # [measured: die edges level, spread 0.3 px over 1000 px]
+image:
+  path: references/fig3b_work.png  # local working picture (not committed)
+figure_bbox_px: [40, 55, 1800, 1232]

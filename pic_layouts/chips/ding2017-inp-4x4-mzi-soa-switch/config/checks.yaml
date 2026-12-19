@@ -1,0 +1,45 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-18
+containers: '^(ding2017-inp-4x4-mzi-soa-switch|stage_(in12|in34|out12|out34)_[a-d]|(in12|in34|out12|out34)_wg|shuffle)$'   # top + stage cells + block route cells + shuffle
+bends:
+  min_radius_um: 100.0             # project floor = the circular corners from the in-block 45 deg diagonals into the coupler inputs (cells.yaml diag_out_radius_um, [assumed]: not measurable), the smallest bends drawn; no radius is stated
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions:                      # per-class floors above the project floor (each raises it for its cells), below the drawn radius by the read-out margin of the 10 um window
+    - {cell: '^wg_r_f(in|out)\d[ul]$', min_radius_um: 650.0, reason: "facet S-bends drawn at 727-770 um (one Euler S-bend from the facet row, inputs 9-12 px apart [measured], to the coupler port; the radius itself is not measured); the check reads them up to 8 percent low"}
+    - {cell: '^wg_(in|out)(12|34)_r[14]$', min_radius_um: 1300.0, reason: "lane S-bends between the stage columns drawn at 1518-2076 um (one Euler S-bend over the run between the SOA row and the coupler port, both placed from the picture; the radius itself is not measured); read up to 9 percent low"}
+    - {cell: '^fan_', min_radius_um: 125.0, reason: "stage fans drawn at 130.6 um and up (Euler S-bends over the assumed 100 um fan run and the run to the SOA rows placed from the picture; the radius itself is not measured)"}
+    - {cell: '^wg_sh_', min_radius_um: 106.0, reason: "shuffle corners drawn at 110 um [measured: about 32 px (29-38 px) on 3-4x crops]"}
+    - {cell: '^wg_(in|out)(12|34)_r[23]a$', min_radius_um: 140.0, reason: "corners from the SOA rows into the in-block diagonals drawn at 145 um [measured: circular fits of 8 corners, 124-215 um, median 146]"}
+  smooth:
+    cells: '^(fan_|wg_)'           # every routed guide: stage fans and the routes between stages, facets and crossings
+    window_um: 10.0                # [estimate] over a 3 um window the sagitta of a 100 um arc is 11 nm and 1 nm grid rounding of the 45 deg diagonals reads it 10 percent low; over 10 um it is 125 nm
+    radius_tolerance: 0.03         # [estimate] 1 nm grid rounding over the 10 um window
+metal:
+  min_spacing_um: 5.0              # [assumed] smallest intended gap between metals of different nets; the closest drawn are the two gold contacts of an SOA pair, 10-19 um apart
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow: []
+ports:
+  width_tol_um: 0.001
+  port_groups:
+    - {cell: '^mmi2x2_[ew]$', groups: [[o1, o2, o3, o4]], reason: "[paper: p.3 Fig. 1] 2 x 2 MMI coupler, one piece"}
+    - {cell: '^pm_\d+_[ew]$', groups: [[o1, o2]], reason: "[paper: p.3 Sec. III] one modulator arm"}
+    - {cell: '^soa_\d+_[ew]$', groups: [[o1, o2]], reason: "[paper: p.3 Sec. III] SOA with its two transitions, one guide"}
+    - {cell: '^crossing_(hv|diag)$', groups: [[o1, o2, o3, o4]], reason: "[measured: crossings on the photograph and the layout drawing] 90 deg crossing, one piece"}
+    - {cell: '^facet$', groups: [[o1, o2]], reason: "[paper: p.3 Sec. III, ports at the west edge] straight guide at the facet"}
+  optical_open_allow:
+    - pattern: '^(in12|in34|out12|out34)_wg/f(in|out)\d[ul]\.o1$'
+      reason: >-
+        [paper: p.3 Sec. III, four input and four output ports at the same edge; p.4 Sec. IV, lensed fibres] Guide ends at
+        the cleaved west facet, two per lane [measured: photograph]; spot-size converters are not stated and not drawn.
+  electrical_open_allow: []
+active:                            # contact metal of the active devices on their guide core
+  devices:
+    - {cells: '^pm_\d+_[ew]$', layers: [M1], min_overlap_um: 1.9, reason: "QCSE phase modulator electrode on each arm [paper: p.3 Fig. 1 both arms biased, Sec. III] [measured: one modulator band over both arms]"}
+    - {cells: '^soa_\d+_[ew]$', layers: [M1], min_overlap_um: 1.9, reason: "SOA contact strip on the SOA guide under the gold foot of the L pad [paper: p.3 Sec. III] [measured: gold contact on each SOA guide; strip assumed]"}
+    - {cells: '^soa_\d+_[ew]$', layers: [SOA], min_overlap_um: 1.9, reason: "SOA active section (MQW, shallow etched) on its guide [paper: p.3 Sec. III]"}
+    - {cells: '^soa_\d+_[ew]$', layers: [TRANS], min_overlap_um: 1.9, reason: "strong-to-weak transitions on the guide on both sides of the SOA [paper: p.3 Sec. III] [measured: dark red segments beside each contact]"}

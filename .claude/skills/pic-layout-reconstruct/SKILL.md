@@ -315,13 +315,22 @@ fixed first, without asking. Then set `gdsjam_example_id` in `chip.yaml` and rer
 Scorecards in gdsjam: regenerate `src/lib/examples/scorecards.ts` with `uv run python -m pic_layouts.harness.scorecard ts
 <gdsjam>/src/lib/examples/scorecards.ts` (keyed by `gdsjam_example_id`, biome-stable output) in the same PR; gdsjam finds
 the card by the loaded manifest's file name, so `?example=` and the Chips-tab `?url=&lvs=` loads both show it.
+Practicalities (2026-12-19, DevLog-042): the gdsjam repo is the sibling checkout `../PlayGround/20251117_GDSJam/gdsjam`
+(GitHub jwt625/gdsjam, base `main`); its main checkout may hold another session's uncommitted work, so build the PR in
+a `git worktree` beside it and never stash, commit or reset the main checkout. `sourceUrl` is the atlas chip page
+`https://outside5sigma.com/photonics-atlas/chips?id=<slug>`, as on the existing reconstruction cards (the DOI goes in
+`details` and EXAMPLES_README.md). `gh release create --target` takes a branch or a full commit hash, not a short
+one. Merge examples PRs with a merge commit, as before. `scripts/build_pic_layouts.py` reads every
+`pic_layouts/chips/*/chip.yaml` and has no hold flag: while a chip is held, build the Chips data with its folder left
+out (a scratch wrapper that filters the glob) and commit nothing of the held chip.
 
 ## Candidate queue
 
-Survey of 2026-12-16 (DevLog-040; pictures and licenses in its table). Built: 19 chips (doerr2011b and jayatilleka2019 on
-2026-12-18, DevLog-041). Next, in this order: ding2017 (4 x 4 InP switch, layout drawing), stabile2016 (4 x 4 InP ring
-switch, mask drawing), guo2017a / shen2019a (16 x 16 Benes, metal covers most guides), chen2011a (40-channel SiN AWG receiver), ma2015,
-doerr2009. "The next two" = the first two not built; confirm the picture resolution first. Survey again when the list is empty.
+Survey of 2026-12-16 (DevLog-040; pictures and licenses in its table). Built: 21 chips (ding2017 and stabile2016 on
+2026-12-19, DevLog-042). Held: guo2017a (16 x 16 silicon dilated Benes switch, audited overall 2.9; geometry 2, most
+link guides and all crossings withheld; DevLog-042), waiting for the owner. Next, in this order: the two
+POET / SPX transmit dies from weekly OFS #32 item 1, 400G FR4 Tx then 100G CWDM4 Tx (owner 2026-12-18: "put the POET Tx dies first
+in the queue"; vendor pictures, same route as poet-800g-2xfr4-rx), chen2011a (40-channel SiN AWG receiver), ma2015, doerr2009. "The next two" = the first two not built; confirm the picture resolution first. Survey again when the list is empty.
 
 ## Agent waves
 

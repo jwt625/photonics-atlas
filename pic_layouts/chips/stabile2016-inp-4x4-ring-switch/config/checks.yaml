@@ -1,0 +1,47 @@
+# Check settings (assumptions and allowlists only). Reader: pic_layouts/harness/checks.py. Every entry carries a reason.
+date: 2026-12-18
+containers: '^(stabile2016-inp-4x4-ring-switch|element_(top|mid|bot)|guides|io|metal)$'   # top + block cells
+bends:
+  min_radius_um: 20.0              # [paper: p.1 Sec. II, 20 um radius whispering-gallery bends] the smallest bends of the chip
+  geometry_tolerance: 0.07         # [estimate: 0.02-0.07] polygon curvature estimate reads low on arcs
+  geometry_window_um: 3.0          # [assumed]
+  geometry_corner_deg: 10.0        # [assumed]
+  info_tolerance: 0.005            # [assumed]
+  exceptions: []
+  smooth:
+    # the Euler routes (tap loops, photodiode S-bends) and the tap cell (its hook); the whispering-gallery routes and
+    # rings widen at their corners by design (outer wall at a fixed radius, inner wall receding, Fig. 1(b)), so no
+    # centre line is rebuilt from their outline: guards.py wgm_guard and ring_length_guard check them on the GDS
+    cells: '^(tp[1-4]|pr[1-4]|tap)$'
+    radius_tolerance: 0.02         # [estimate] grid rounding over a floor / 3 window
+metal:
+  min_spacing_um: 5.0              # [assumed] smallest intended gap between tracks of different nets; the closest drawn are column 4 lanes, 9 um apart
+  heater_contact_cluster_um: 2.0   # [assumed]
+  device_joins: []
+  device_same_net: []
+  floating_metal_allow: []
+ports:
+  width_tol_um: 0.001
+  port_groups:
+    - {cell: '^ring3(_top)?$', groups: [[o1, o2], [o3, o4]], separate: true, reason: "[paper: p.1 Fig. 1(a)] the input bus (o1-o2) and the drop guide (o3-o4) are separate guides; the three rings couple them"}
+    - {cell: '^cal_circuit$', groups: [[o1, o3], [o2, o4]], separate: true, reason: "[measured: Fig. 2(a) 12x crops] the folded input guide (o1 to the through port o3) and the drop guide (west output o2, hooked east end o4) are separate guides; the ring couples them"}
+    - {cell: '^tap$', groups: [[o1, o2], [o3, o4]], separate: true, reason: "[measured: Fig. 2(a)] output line through the tap (o1-o2) and the parallel tap guide (o3-o4)"}
+  optical_open_allow:
+    - pattern: '^stabile2016-inp-4x4-ring-switch/guides\.(f_in[1-4]_o1|f_out[1-4]_o2)$'
+      reason: >-
+        [paper: p.2, 500 um SOAs after each input-output port; p.3 light launched into the inputs] Guide ends at the west
+        cell edge (the facet); the facets are withheld (plan view not resolved), the guides are drawn to the edge.
+    - pattern: '^stabile2016-inp-4x4-ring-switch/cal[1-4]\.o4$'
+      reason: "[measured: Fig. 2(a) 12x crops] east end of the drop guide of each calibration circuit turns south and hooks back west, ending open (termination)"
+    - pattern: '^stabile2016-inp-4x4-ring-switch/io\.tap[1-4]_o4$'
+      reason: "[measured: Fig. 2(a) hook at x 231-236 px] east end of each tap guide curls north and ends (termination)"
+  electrical_open_allow: []
+etch:
+  overlap_allow: []
+active:                            # contact metal of the active devices on their waveguide core
+  devices:
+    - {cells: '^electrode_e[1-3]_', layers: [M3], min_overlap_um: 1.9, core: chip, reason: "coupler electrodes on the p+ InGaAs contact layer kept along the directional couplers [paper: p.2 Sec. II, Fig. 1(c)]; the guides are drawn by the ring cell"}
+    - {cells: '^soa$', layers: [M3], min_overlap_um: 1.9, reason: "SOA contact over the active section [paper: p.2 500 um SOAs] [measured: metal box over the guide]"}
+    - {cells: '^soa$', layers: [ACTIVE], min_overlap_um: 1.9, reason: "SOA active section in the guide [paper: p.2]"}
+    - {cells: '^photodiode$', layers: [M3], min_overlap_um: 1.9, reason: "photodiode contact on its active box at the guide end [measured: dark box at each arrow tip, labelled PIN] [assumed contact plan]"}
+    - {cells: '^photodiode$', layers: [ACTIVE], min_overlap_um: 1.9, reason: "photodiode active box at the guide end [measured: Fig. 2(a)]"}

@@ -1,0 +1,61 @@
+# Unit-cell parameters (um unless stated). Reader: cells/*.py, blocks/*.py. Dimensions from the paper (with locator), from
+# the element drawings of Fig. 1 (p.1; 0.32 um per px on Fig. 1(b); Fig. 1(c) 1.20 um per px horizontally from the racetrack
+# width, 1.25 um per px vertically from the line pitch, the drawing is not isotropic) or the mask drawing of
+# Fig. 2(a) (8.695 um/px), else [assumed] with the reason. Ring-element coordinates: x from the ring centre, y up from
+# the input bus centre line. Positions on the mask drawing: config/placement.yaml.
+date: 2026-12-18
+
+waveguide:
+  width_um: 2.0                     # [paper: p.1 Sec. II, 2 um wide waveguides in the couplers] used everywhere; the drawing does not resolve other widths
+  loop_radius_um: [65.0, 65.0, 58.0]   # taps 1-3: Euler p = 0.5 corners refitted to the loops [measured: Fig. 2(a), circle fits r 98, 100, 91 um; west apex
+                                    # 202.3 / 202.3 / 203.5 px, loop height 187-198 um]: the largest minimum radius whose corner (1.416 r from its vertex) fits
+                                    # the 93 / 93 / 83 um between the tap guide's west end and the apex
+  riser_radius_um: 20.0             # tap 4: the two corners of the slanted riser at the bend floor; the drawn turns are tighter (1-2 px) [measured: Fig. 2(a) 16x]
+  min_radius_um: 20.0               # [paper: p.1 Sec. II, 20 um radius whispering-gallery bends] floor for every drawn bend
+
+wgm:                                # whispering-gallery bends: deep etched, the guide hugs the outer wall
+  radius_um: 20.0                   # [paper: p.1 Sec. II, 20 um radius] centre line of the 2 um guide at the bend ends; the outer wall at 21 um
+  apex_width_um: 4.8                # [measured: Fig. 1(b), the bend widens to 15 px at its apex, inner edge receding] inner edge r = 19 - 2.8 sin^2(pi phi / Phi)
+  deep_r_in_um: 14.0                # [measured: Fig. 1(c), shaded window of each bend, inner radius about 11 px]
+  deep_r_out_um: 29.0               # [measured: Fig. 1(c), outer radius about 23 px]
+  deep_half_um: 6.0                 # [measured: Fig. 1(c), the window continues along each arm about 5 px either side]
+
+ring:                               # third-order racetrack element (three rings between the input bus and the drop guide)
+  circumference_um: 1305.0          # [paper: p.1 Sec. II, total circumference 1305 um, FSR 62.5 GHz]
+  coupler_um: 450.0                 # [paper: p.1 Sec. II, 450 um long directional couplers]
+  gap_outer_um: 1.1                 # [paper: p.1-2 Sec. II, bus couplers 1.1 um]
+  gap_inner_um: 1.56                # [paper: p.2 Sec. II, ring-to-ring couplers 1.56 um]
+  taper_um: 44.1                    # [measured: Fig. 1(c), deep-shallow transition about 37.5 px (45 um) shaded along each arm] of the 69.84 um per arm end that the circumference leaves: (1305 - 2 pi 20 - 900) / 4
+  sbend_um: 25.74                   # the rest of the 69.84 um per arm end (circumference, stated values)
+  end_pitch_um: 4.0                 # [measured: Fig. 1(b), centre lines of adjacent guides 12.5 px apart where they leave the bends] the S-bends pull each coupler pair together from this pitch
+  bus_west_um: -335.0               # [measured: Fig. 2(a), the element cell starts 38.5 px west of the ring centre]
+  drop_x_um: 376.0                  # [measured: Fig. 2(a), vertical output bus 43.2 px east of the ring centre, columns 1-4]
+  out_x_um: -317.0                  # [measured: Fig. 2(a), row 1 drop guide turns north 36.5 px west of the ring centre]
+  crossing_arm_um: 10.0             # [assumed] arm length of the crossing; the crossing itself is a plain 90 deg intersection of two 2 um guides [measured: Fig. 1(a), 1(c)]
+
+electrode:                          # three electrodes per element on the couplers [paper: p.2 Sec. II, Fig. 1(c)]
+  length_um: 450.0                  # [paper: p.2, the p+ InGaAs contact is kept throughout the length of the 450 um couplers] [measured: Fig. 1(c), 373 px at 1.20 um/px = 448 um, centred on the couplers]
+  e1: [117.5, 165.0]                # [measured: Fig. 1(c)] over the coupler of the third ring and the drop guide (outer arm)
+  e2: [31.0, 102.5]                 # [measured: Fig. 1(c)] over the two inner couplers
+  e3: [-35.0, 15.0]                 # [measured: Fig. 1(c)] over the coupler of the input bus and the first ring (outer arm)
+  strip: {e1: 140.0, e2: 63.0, e3: -16.0}   # [measured: Fig. 1(c) and Fig. 2(a), y of the track leaving each electrode east]
+  width_um: 30.0                    # [measured: Fig. 2(a), tracks and strips 3.4-3.6 px; Fig. 1(c) 24-25 px]
+
+soa:
+  length_um: 500.0                  # [paper: p.2 Sec. II, 500 um long SOAs]
+  box_um: 147.8                     # [measured: metal box 17 px high (16-17 px), eight boxes]
+  guide_above_bottom_um: 28.7       # [measured: the guide runs 3.3 px above the bottom edge of the box, 2.7-3.9 px over the eight boxes]
+  active_width_um: 2.0              # [assumed] the guide width; the active section width is not resolved
+
+tap:
+  gap_um: 1.1                       # [assumed] the stated bus-coupler gap of the elements; the tap gap is not stated or resolved
+  hook_radius_um: 20.0              # [estimate: 15-25] the curl at the east end of each tap guide, about 5 px across
+
+pin:                                # photodiodes labelled PIN on the mask drawing
+  active_um: [20.0, 12.0]           # [estimate: dark box 2-3 px long, 1.5 px wide at the arrow tips]
+  contact_um: [26.0, 18.0]          # [assumed] metal over the active box with 3 um margin; joins the track or the pad
+  stub_um: 2.0                      # [assumed] guide from the route end into the active box
+
+pad:
+  margin_um: 8.0                    # [assumed] tracks start this far inside their pad
+  open_inset_um: 10.0               # [assumed] bond opening inside each pad; not resolved, the pads are wire-bonded [paper: p.2]

@@ -1,0 +1,20 @@
+# Layer map (assumptions only). Reader: pic_layouts/harness/chipcfg.py, checks.py, lyp.py.
+# Platform: open-access generic InGaAsP/InP foundry (EU FP7 PARADIGM, multi-project wafer) [paper: p.3 Sec. III]:
+# deep-etched passive guides with a bulk core, shallow-etched SOAs with an MQW core, strong-to-weak transitions between
+# them, QCSE phase modulators [paper: p.3]. The metal stack is not stated. The photograph shows gold pads (round pads of the
+# modulators, L-shaped pads over the SOAs: M2) and brown leads from the round pads to the modulator electrodes (M1).
+layers:
+  WG:        {layer: [1, 0], role: other, src: generic, desc: "passive guide core (deep etched), MMIs, modulator arms and the SOA guides; deep and shallow etch not separated [paper: p.3]"}
+  SOA:       {layer: [82, 0], role: other, src: custom, desc: "SOA active section, MQW core, shallow etched [paper: p.3]; 230 or 250 um long [paper: p.3]", over_core: "SOA active section in the guide path, by construction [paper: p.3]"}
+  TRANS:     {layer: [83, 0], role: other, src: custom, desc: "strong-to-weak guide transitions between the SOAs and the deep-etched guides [paper: p.3]; dark red segments about 75 um long beside each SOA contact [measured: photograph]", over_core: "transition elements in the guide path, by construction [paper: p.3]"}
+  M1:        {layer: [41, 0], role: other, src: generic, desc: "lower metal: modulator electrodes on the arms, leads from the round pads (brown on the photograph), SOA contact strip [measured; contact strip assumed]", over_core: "modulator electrodes and SOA contact strips on their guides, by construction"}
+  VIA1:      {layer: [44, 0], role: other, src: generic, desc: "contact windows between M1 and the gold pads [assumed: not resolved]", over_core: "contact window of the SOA strip to the gold over the SOA [assumed]"}
+  M2:        {layer: [45, 0], role: other, src: generic, desc: "gold: round modulator pads and L-shaped SOA pads whose foot covers the SOA [measured: gold on the photograph]", over_core: "foot of each L pad over its SOA [measured: photograph]"}
+  PADOPEN:   {layer: [46, 0], role: other, src: generic, desc: "openings over the probe areas of the round pads and the L-pad bars [measured: bare gold on the photograph]; inset 5 um inside the gold edge [assumed: not resolved]"}
+  DIE:       {layer: [64, 0], role: other, src: generic, generic_name: FLOORPLAN, desc: "die outline on the photograph (scale.yaml die_px)", over_core: "chip outline box, a drawing aid that covers the die, not a process layer"}
+  NET_LABEL: {layer: [90, 0], role: other, src: custom, desc: "GDS texts naming electrical nets, placed on metal; read by checks.py and the LVS nets list; not rendered"}
+
+# Top metal first.
+connectivity:
+  conductors: [M2, M1]
+  vias: [[M1, VIA1, M2]]

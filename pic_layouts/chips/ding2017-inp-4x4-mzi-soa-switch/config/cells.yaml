@@ -1,0 +1,54 @@
+# Unit-cell parameters (um unless stated). Reader: cells/*.py, blocks/*.py. Values from the paper (with locator), from the
+# photograph Fig. 3(b) (p.3; working picture 3.448 um/px, config/scale.yaml), else [assumed] with the reason. Positions
+# on the photograph: config/placement.yaml.
+date: 2026-12-18
+
+waveguide:
+  width_um: 2.0                     # [assumed] not stated; a deep-etched generic InP guide is 1.5-2 um, under one picture px
+  sbend_floor_um: 100.0             # [assumed] smallest S-bend radius accepted (build stops below it); every drawn S-bend is above it
+  corner_radius_um: 110.0           # [measured: shuffle corners about 32 px (29-38 px) from the straight to the arc end on 3-4x crops] circular [paper: p.4 Fig. 5 loss items "circular bends" (C-B) on the shuffle part of the path]
+  # in-block crossings: circular bends into and out of the 45 deg diagonals [paper: p.4 Sec. IV-A, Fig. 5 names only S-bends and circular bends on the path]
+  diag_in_radius_um: 145.0          # [measured: circular-corner fits to the guide ridge (G - (R + B) / 2, sub-px peaks per column) of the 8 corners where the SOA rows turn into the diagonals, with the row and the diagonal fitted away from the corner: 124-215 um, median 146 um; fit rms 0.4-0.8 px against 1.2-2.8 px for a sharp corner]
+  diag_out_radius_um: 100.0         # [assumed] corners where the diagonals turn into the coupler inputs: not measurable, the corner ends next to the other input guide of the same coupler (ports 4 um = 1.2 px apart) and the two ridges merge (fits 28-108 um, rms no better than a sharp corner); the 54-90 um straights there allow at most 132 um
+
+mmi:                                # 2 x 2 MMI couplers at both ends of each interferometer [paper: p.3 Fig. 1, Sec. III]
+  length_um: 180.0                  # [assumed] not resolved: the lane is one blurred line for 370-410 um on each side of every modulator band, which holds the coupler and its fans
+  width_um: 8.0                     # [assumed] not resolved (2 px)
+  port_offset_um: 2.0               # [assumed] a quarter of the width
+  fan_um: 100.0                     # [assumed] S-bend run between the coupler and the modulator arms, both sides
+
+pm:                                 # QCSE phase modulators on both arms [paper: p.3 Fig. 1 "Biased" on both arms; Sec. III]
+  length_1000_um: 1000.0            # [paper: p.3 Sec. III, 1000 um long QCSE phase modulators]
+  length_900_um: 900.0              # [paper: p.3 Sec. III, or 900 um where necessary to fit the sector]
+  arm_pitch_um: 30.0                # [estimate: 25-35] the two arms are not resolved: one band of 19 px (65 um) at half depth over each modulator; a pitch of 30 um with 22 um electrodes and the 2.5-3 px blur reproduces it
+  electrode_width_um: 22.0          # [estimate: 18-26] same band
+  lead_width_um: 12.0               # [estimate: 10-17] brown diagonal leads 3-5 px wide at half contrast
+  lead_land_um: 45.0                # [measured: range 40-55; centroid of (R + G) / 2 - B in +-22 px windows around each of the 64 pad columns, rows 12-22 px from the lane: the brown lead runs straight, 0.8 px inward per px of height (about 51 deg), and extrapolated to the arm (4.35 px from the lane) it lands 13-16 px inside the pad column] the lead meets the electrode this far inside its end
+  pad_diameter_um: 66.0             # [measured: round gold pads 19.1 +- 1.0 px across at half height, 64 pads; round on the printed panel (x/y 1.02), 71 x 76 um on the stretched working copy]
+  pad_window_um: 6.0                # [assumed] square contact window under each round pad (inside the 12 um lead at any angle); not resolved under the gold
+
+soa:                                # [paper: p.3 Sec. III] 230 um SOAs after each MZI, 250 um where they feed the shuffle network
+  length_230_um: 230.0              # [paper: p.3 Sec. III]
+  length_250_um: 250.0              # [paper: p.3 Sec. III]
+  foot_230_um: 208.0                # [measured: half-height length of the gold foot over the 24 SOAs of 230 um, 58.9 px median (57.2-61.4) and 62 px in a second reading: 203-214 um] centred on the SOA
+  foot_250_um: 241.0                # [measured: same over the 8 SOAs of 250 um, 68.8 px median (64.3-71.5) and 71 px: 237-245 um] centred on the SOA
+  transition_um: 75.0               # [measured: dark red segments 21-24 px long on both sides of the gold contact of the SOAs of the input block 1, west column] read as the stated strong-to-weak transition elements [paper: p.3 Sec. III]
+  contact_width_um: 50.0            # [estimate: 45-62] gold contact over each SOA: 16-20 px at half height, blurred; capped so the two contacts of a pair (69 um apart) keep a gap
+  active_width_um: 4.0              # [assumed] marker of the MQW active section under the contact, wider than the 2 um guide
+  transition_width_um: 8.0          # [assumed] marker width of the transition elements; the dark red segments are 2-3 px wide, blurred
+  strip_width_um: 6.0               # [assumed] ridge contact strip (M1) under the gold foot, as long as the foot; not resolved
+  window_inset_um: 5.0              # [assumed] contact window (VIA1) of the strip, this far inside the strip ends
+  window_side_inset_um: 1.5         # [assumed] and this far inside its sides
+
+lpad:                               # L-shaped gold pads of the SOAs (the contact is the foot of the L, soa foot_*_um) [measured: 32 pads, half-height masks]
+  bar_width_um: 97.0                # [measured: 28 px (26-31 px)]
+  bar_height_um: 100.0              # [measured: the bar rises 29-30 px beyond the contact]
+
+pad:                                # openings over the probe areas of the round pads and the L-pad bars
+  open_inset_um: 5.0                # [assumed] inset of the opening inside the gold edge, not resolved; the opening itself [measured: bare gold on the photograph]
+
+crossing:
+  arm_um: 15.0                      # [assumed] half length of each arm of the 90 deg crossings (in-block 45 deg diagonals, shuffle horizontals and verticals); not resolved
+
+facet:
+  stub_um: 20.0                     # [assumed] straight guide at the cleaved west facet where the lensed fibres couple [paper: p.4 Sec. IV]; spot-size converters not stated, none drawn
