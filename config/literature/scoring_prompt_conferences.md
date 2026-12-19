@@ -102,6 +102,9 @@ Penalties:
   engine) that reports its own measured link hardware is `dedicated` and not a review. (4) Hardware is the authors'
   own when the authors' institution makes that device class (a laser maker's link with its own lasers); otherwise
   the system_level penalty stays. (5) A UTC photodiode used as a THz emitter is adjacent (THz application).
+  Micro-LED ruling (2026-12-19): a micro-LED or micro-LED array used as a transmitter for a chip-to-chip or
+  short-reach guided link (fiber, fiber bundle, imaging fiber, waveguide) is high tier with no penalty; free-space
+  visible-light communication (VLC / LiFi) links are adjacent; micro-LED displays are out (displays).
 - out_of_scope -10: no optical element in the result (pure electronics, RF / THz, power devices, memory, logic), or
   optics outside this atlas (biophotonics without a photonic chip, ultrafast / attosecond / strong-field science, free-space quantum optics
   without a chip, laser material processing, fiber sensors, displays, CMOS image sensors, SPAD /
