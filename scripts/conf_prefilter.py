@@ -756,7 +756,9 @@ def cmd_select(args: argparse.Namespace) -> int:
         title = " ".join(str(r["title"]).split()).replace("|", "/")
         lines.append(f"| {i} | {r['conf_name']} | {o['score']} | {TOPIC_NAMES.get(o['conf_topic'], o['conf_topic'])} "
                      f"| {title} | {o['uid']} |")  # fmt: skip
-    talks = sorted((o for o in outs if o.get("talk_route")), key=lambda o: (o["conf"], o["uid"]))
+    talks = sorted(
+        (o for o in outs if o.get("talk_route") and o["uid"] not in taken), key=lambda o: (o["conf"], o["uid"])
+    )
     if talks:
         lines += [
             "",
