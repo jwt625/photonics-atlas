@@ -1,0 +1,37 @@
+# Audit patch lit_664 (fresh-context audit, DevLog/audits/2026-12-19-lit_664-audit.md).
+# roberts2005: 3 metrics ok. rao2017a: 0 rows confirmed.
+# rakowski2018: 21 metrics ok, 3 imprecise (fiber reference plane, unsupported heater remark, sampling-limited dip depths),
+# 1 deleted (off-resonance level of the Fig. 7 trace entered as the modulator insertion loss); WDM component note extended.
+components:
+  cmp_lit_rakowski2018_si_rm_wdm4:
+    notes: "Fab empty: the SiPh chips are 'manufactured on 300mm SOI wafers in an R&D CMOS fab' with no org named (p.1
+      Sec. A); all authors at imec. Process name as printed for this work's silicon-photonics technology in Table I (p.2);
+      no foundry named. Transmitter area 0.1 mm2 (p.1 Abstract). Channels tuned by the heaters onto the 2 nm grid of a WDM
+      laser source (1332, 1334, 1336, 1338 nm; p.2, Fig. 7); very uniform power efficiency and OMA over the channels (p.2,
+      no values). Channel spacing has no modulator parameter in the atlas. The static TX trace of Fig. 7 lies about 11.1 to
+      12.7 dB below 0 dB away from the resonances; the paper does not say which couplers or routing that level includes,
+      so it is not entered as a loss of the modulators."
+    why: the off-resonance level of the Fig. 7 trace (p.2 Fig. 7 middle) is kept as a note after its metric row is deleted
+metrics:
+  cmp_lit_rakowski2018_si_rm_r7p5-m7:
+    notes: "Printed 154 fJ/bit (Table I 'Driver Power'; 'dynamic power consumption' in the abstract); fJ -> pJ. Driver
+      electronics included; whether heater tuning power is counted is not stated."
+    why: the paper calls the value the driver's dynamic power (p.1 Abstract, p.1 Results, p.2 Table I) but says nothing
+      about the heater; the note claimed heater power was excluded
+  cmp_lit_rakowski2018_si_rm_r7p5-m11:
+    ref_plane: fiber
+    why: the paper prints it as 'fiber-coupled OMA at the TX output' (p.1 Results) and 'TX OMA (f)' (p.2 Fig. 6 table)
+  cmp_lit_rakowski2018_si_rm_wdm4-m3:
+    condition: "static resonance-dip depths of the cascaded array without heater power, relative to the off-resonance
+      transmission; lower bounds set by the wavelength sampling of the sweep"
+    notes: "Read off Fig. 7 (thick black trace): dips reach about -27 to -31.5 dB against an off-resonance level of about
+      -12.7 to -11.1 dB; reading uncertainty about +/- 1 dB. The thin heater traces show the same resonances much deeper
+      (the unshifted dip near 1330.55 nm reaches about -38 dB in the H8 trace, the shifted ring-5 dip about -40 dB in the
+      H5 trace), so the depths are limited by the sweep sampling, not by the rings."
+    why: in Fig. 7 middle (p.2) the same unshifted resonance near 1330.55 nm reads about -27 dB in the black trace and
+      about -38 dB in the H8 trace; the range is a sampling-limited lower bound, which the row did not say
+delete_metrics:
+- id: cmp_lit_rakowski2018_si_rm_wdm4-m4
+  why: "the off-resonance level of the static Fig. 7 trace (p.2 Fig. 7 middle) is the transmission of the whole measured
+    path with an unstated reference plane, not a loss of the ring modulators (a ring modulator's insertion loss is the
+    operating-point loss, as in the 3.9 dB of the single ring); the reading moves to the component note"

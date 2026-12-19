@@ -51,14 +51,16 @@ tmux new-session -d -s lit_optica_dN "cd $PWD && uv run python $SK/scripts/optic
   table with the paper id; a `bad_doi` row also goes on the owner list (queue DOI to fix).
 - IEEE `--max` is capped at 30 per launch (session cap). More rows (a held backlog day): launch twice in one tmux
   session, `--paper-ids <first 30>` then, after `sleep 900`, `--paper-ids <rest>`; the saved cookies carry the
-  sign-in to the second launch (day 218: 27 + 30, no sign-in).
+  session to the second launch when it has not timed out (day 218: 27 + 30).
 - The saved IEEE cookies may not survive the pause between two launches (day 231: 30 rows fine, session expired during
   the 900 s pause, owner had to sign in again at 23:21). Tell the owner before the day starts that a second launch may
   need a sign-in.
-- Reading the IEEE log for sign-ins: `restored N saved cookies` followed by a failed `access` probe and then
-  `access after sign-in wait ... ok True` means the owner signed in during the wait; never report it as "cookies
-  reused, no sign-in" (owner 2026-12-11, day 228: "i signed in ieee right after you loaded the page"). Only an `access`
-  probe that is `ok True` on the first try, with no sign-in wait line, means the cookies carried the session.
+- IEEE sign-in is the owner's every day: the IEEE session times out after about 30 min, so every new day's launch
+  (and any relaunch after a gap) needs his sign-in, and he signs in each time. The log cannot show whether the session
+  came from his sign-in or from restored cookies (an `access ... ok True` seconds after `restored N saved cookies` can
+  be his sign-in in the same window). Never write "no sign-in needed", "cookies carried the session" or "cookies
+  reused" in replies, reports or DevLogs; report only the fetch results (owner 2026-12-18: "stop fucking saying no
+  sign in needed for ieee?? I signed in every fucking single time"; earlier 2026-12-11, day 228).
 - IEEE crash on the first home-page `goto` (`net::ERR_ABORTED; maybe frame was detached`, day 203) is transient:
   relaunch the same command once; it found institutional access 12 s later.
 - Progress: `grep -c "\] ok" logs/lit_bench_dN_ieee_*.log`; `cat logs/lit_optica_oa_dN_2*.log`. Wait with a

@@ -1,0 +1,57 @@
+# Audit patch lit_663 (fresh-context audit, DevLog/audits/2026-12-19-lit_663-audit.md).
+# guan2013: 15 metrics ok, 2 imprecise (worst-case crosstalk statistic; fan-out loss variation without the inferred
+#   wavelength its siblings carry), 1 note fixed on a simulated row; 1 miss added (15 OAM inputs on the hybrid row).
+# haq2020a: 26 ok; 1 miss added (490 um DFB grating length, the ridge-laser template's required length).
+# saha2013: 10 ok. campenhout2007: 13 ok, 1 imprecise (1 um disk thickness stored in nm is a unit rescale -> derived).
+components:
+  cmp_lit_campenhout2007_microdisk_laser_d7p5:
+    platform: other
+    why: 'coordinator (D1726): InP microdisk bonded on an SOI waveguide is a heterogeneous laser on SOI; platform other as the same group''s
+      liu2010c (D1723) and halioua2011; inp_membrane stays for InP membrane lasers on SiO2 (matsuo LEAP, kim2010)'
+metrics:
+  cmp_lit_guan2013_oam_mux_hybrid-m3:
+    statistic: ''
+    why: 'the value is the worst state pair over the crosstalk matrix (p.9 Sec. 3 "maximum measured crosstalk is
+      approximately -8 dB"; p.8 Fig. 7(c)), not a single-sample value; worst-case crosstalk rows carry no statistic,
+      the condition already says maximum'
+  cmp_lit_guan2013_3d_waveguide_fanout-m2:
+    wavelength_nm: '1550'
+    wavelength_inferred: 'true'
+    notes: 'Printed as < 0.6 dB; the Fig. 4(b) points span about 1.35-2.1 dB (about 0.75 dB), which does not match the
+      text. Measurement wavelength not printed with the value; the device is stated to operate at 1.55 um (p.3) and the
+      link used 1546 nm.'
+    why: 'same measurement as the fan-out insertion-loss row, which carries 1550 nm inferred from the stated 1.55 um
+      operation (p.3); the band rule applies to every value without a printed wavelength (p.5 Sec. 3)'
+  cmp_lit_guan2013_silica_plc_star_coupler-m2:
+    notes: 'Read off Fig. 4(a) (simulated curve), about +/- 0.1 dB. Simulation wavelength not printed; the device is
+      stated to operate at 1.55 um (p.3).'
+    why: 'the row is the simulated FPR loss of Fig. 4(a) (p.6), so the note should not speak of a measurement wavelength'
+  cmp_lit_campenhout2007_microdisk_laser_d7p5-m12:
+    basis: derived
+    why: 'pure unit rescale: the paper prints the disk thickness only as 1 um (p.1 Abstract; Table 1 layers sum to about
+      980 nm, p.3), stored as 1000 nm; a rescaled printed dimension is derived (the row note already says "Printed as
+      1 um"), as the batch does for the 2.0 um Si rib and the 0.6 um taper tip of haq2020a'
+add_metrics:
+  - metric_id: cmp_lit_guan2013_oam_mux_hybrid-m5
+    component_id: cmp_lit_guan2013_oam_mux_hybrid
+    parameter: n_inputs
+    value: '15'
+    unit: count
+    condition: one silica PLC input per OAM state, -7 to +7; the PLC has 17 inputs, 2 used only for characterization
+    basis: design_target
+    locator: p.4 Sec. 2; p.3 Sec. 1
+    notes: 'Printed as 15 inputs creating OAM states -7 to +7; the circuit supports up to 15 OAM states. Output is a
+      free-space beam sampled by 16 apertures.'
+    why: 'miss (layout geometry): the state count is the headline figure of the multiplexer (p.4 Sec. 2, p.3 Sec. 1);
+      the merged photonic-lantern OAM mux (eznaveh2018) carries n_inputs on its mode_converter.mdm_mux row'
+  - metric_id: cmp_lit_haq2020a_mtp_dfb_laser-m21
+    component_id: cmp_lit_haq2020a_mtp_dfb_laser
+    parameter: length_um
+    value: '490'
+    unit: um
+    condition: DFB grating length; III-V gain waveguide 500 um between two 224 um tapers
+    basis: design_target
+    locator: p.6 Sec. 5; p.4 Sec. 3
+    why: 'miss (layout geometry): p.6 Sec. 5 "The DFB characterized in this paper has a 490 um long grating"; length_um
+      is the required top-view dimension of the ridge-laser template, and the merged transfer-printed DFB of the same
+      group (zhang2018) enters its grating length the same way'

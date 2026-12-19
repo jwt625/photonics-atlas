@@ -1,0 +1,79 @@
+# Audit patch lit_665 (fresh-context audit, DevLog/audits/2026-12-19-lit_665-audit.md).
+# luo2011: 20 metrics ok, 1 locator extended (nanotaper 1.5 dB); 2 geometry misses added on the nanotaper row.
+# grassani2015: 13 metrics ok; 2 geometry misses added on the spot-size converter row.
+# kippenberg2007: 3 metrics ok; both component notes state the residual risk that the figures reprint earlier work.
+components:
+  cmp_lit_kippenberg2007_toroid_fig4_40p6mhz:
+    notes: "Review of the authors' cavity optomechanics work; this row holds only a value shown in a figure that the review
+      does not credit to an earlier paper. The review says it covers both earlier and new experimental results of the
+      authors (p.6), so the figure may reprint data from one of their earlier papers. No fabrication statement, no facility
+      named. Material not restated for this device (the review's toroid experiments elsewhere are silica on silicon), so
+      platform empty; dimensions and optical Q not printed. Fig. 4 shows the displacement noise of the mode at room
+      temperature with negligible pump, with blue-detuned pump (linewidth narrowing, below the oscillation threshold) and
+      red-detuned pump (broadening); linewidths are not printed."
+    why: the review's scope sentence (p.6 Sec. 1, 'reviewing both old and new experimental results', refs. [22]-[24]) leaves
+      open whether the uncredited Fig. 4 (p.11) is new; atlas users should see that residual risk
+  cmp_lit_kippenberg2007_toroid_fig9_probe_imaging:
+    notes: "Review of the authors' cavity optomechanics work; this row holds only values shown in a figure that the review
+      does not credit to an earlier paper. The review says it covers both earlier and new experimental results of the
+      authors (p.6), so the figure may reprint data from one of their earlier papers. No fabrication statement, no facility
+      named. Material not restated for this device (the review's toroid experiments elsewhere are silica on silicon), so
+      platform empty; dimensions and optical Q not printed. The mechanical modes are imaged by the eigenfrequency shift a
+      micro-mechanical probe causes as it is scanned across the toroid; the simulated mode shapes come from finite-element
+      models of the SEM-inferred geometry, which is not printed. Fig. 4 and Fig. 9 are not stated to be the same device."
+    why: same residual risk as the Fig. 4 row (p.6 Sec. 1 scope sentence; Fig. 9 on p.19 has no reference); the row holds two
+      values, so 'only a value' became 'only values'
+metrics:
+  cmp_lit_luo2011_etchless_inverse_nanotaper-m1:
+    locator: p.4-5 Sec. 3; p.5 Sec. 4; p.3 Sec. 1; p.6 Sec. 5
+    why: the 'reduced to approximately 1.5 dB. This measured coupling loss' sentence quoted in the notes is the end of Sec. 3
+      (runs from p.4 to the top of p.5), not Sec. 4
+add_metrics:
+- metric_id: cmp_lit_luo2011_etchless_inverse_nanotaper-m7
+  component_id: cmp_lit_luo2011_etchless_inverse_nanotaper
+  parameter: width_nm
+  value: '800'
+  unit: nm
+  condition: wide end of the nanotaper, the 800 nm etchless waveguide it is integrated at (input and output)
+  basis: design_target
+  locator: p.4 Sec. 3
+  notes: the taper is integrated at the input and output waveguides, which are designed 800 nm wide; the taper's own Si
+    height after oxidation is not printed
+  why: 'miss (layout geometry): p.4 Sec. 3 names the 800 nm waveguide as the one the 220 nm nanotaper is integrated at; the
+    edge-taper template uses width_nm for the wide end'
+  verified_on: '2026-12-19'
+- metric_id: cmp_lit_luo2011_etchless_inverse_nanotaper-m8
+  component_id: cmp_lit_luo2011_etchless_inverse_nanotaper
+  parameter: box_thickness_um
+  value: '3'
+  unit: um
+  basis: design_target
+  locator: p.3 Sec. 2
+  notes: purchased SOI wafer BOX, the same wafer as the ring
+  why: 'miss (layout geometry): p.3 Sec. 2 states the 3 um BOX of the SOI wafer all etchless devices are made from; the ring
+    row carries it, the edge-coupler row (template cross-section) did not'
+  verified_on: '2026-12-19'
+- metric_id: cmp_lit_grassani2015_ssc_polymer-m5
+  component_id: cmp_lit_grassani2015_ssc_polymer
+  parameter: core_thickness_nm
+  value: '220'
+  unit: nm
+  condition: Si layer of the inverse taper (the 500 x 220 nm bus waveguide it ends)
+  basis: design_target
+  locator: p.2 Sec. 2; p.2 Fig. 1
+  notes: the bus waveguide is 220 nm high and ends at both sides in the silicon inverse tapers
+  why: 'miss (layout geometry): p.2 Sec. 2 gives the bus waveguide 220 nm height and the Fig. 1 caption says the waveguide ends
+    in the Si inverse tapers; core_thickness_nm is the required cross-section dimension of the edge-taper template'
+  verified_on: '2026-12-19'
+- metric_id: cmp_lit_grassani2015_ssc_polymer-m6
+  component_id: cmp_lit_grassani2015_ssc_polymer
+  parameter: width_nm
+  value: '500'
+  unit: nm
+  condition: wide end of the inverse taper, the 500 nm bus waveguide
+  basis: design_target
+  locator: p.2 Sec. 2; p.2 Fig. 1
+  notes: ''
+  why: 'miss (layout geometry): p.2 Sec. 2 gives the bus waveguide 500 nm width; the Fig. 1 caption says it ends in the
+    300 um inverse tapers'
+  verified_on: '2026-12-19'

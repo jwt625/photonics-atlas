@@ -1,0 +1,62 @@
+# Audit patch lit_669 (fresh-context audit, DevLog/audits/2026-12-19-lit_669-audit.md).
+# absil2015a: 41 metrics ok, 4 attributes ok. xiao2007: 70 ok, 1 note extended, 1 miss added (Table 1 channel 7-8
+# isolation printed with the misprinted pair label), demux component note updated. barwicz2004: 19 ok, 2 methods set.
+# dumon2006: 30 ok, 2 halved two-coupler efficiencies re-scoped.
+components:
+  cmp_lit_xiao2007_demux_8ch_2nd_order:
+    notes: "Fab org_purdue_university: patterns exposed in HSQ with the 100 kV EBL system in the Birck Nanotechnology
+      Center at Purdue University and 'we used' ICP RIE to etch through the 250 nm Si (p.5); all authors at the Birck
+      Nanotechnology Center, Purdue University. Facility: Birck Nanotechnology Center. SOI wafer from SOITEC (250 nm Si, 3
+      um buried oxide); the 200 nm HSQ etch mask stays on as top cladding. Eight second-order (two coupled racetracks,
+      symmetric design) drop filters along one bus; perimeters P - 0.24 um (#1) to P + 0.32 um (#8) in 80 nm steps, P = 10
+      pi um (p.8); the linear model predicts 1.8 nm spacing. Racetracks have a fixed 4.5 um bend radius (p.10). Per-channel
+      rows from Table 1 ('typical channel parameters' for the channels near 1550 nm; the response repeats every about 16
+      nm over 1520-1630 nm). Table 1 uncertainties: bandwidths +/-0.1 nm (scan step), drop losses +/-1 dB (Fabry-Perot
+      ripples on the through port). Drop-port responses normalized to the through port. Channel 7 is degraded by a
+      particle on one racetrack (9 dB drop loss, about 20 dB isolation, p.10). 20-dB bandwidths per channel 1.5 / 1.8 /
+      1.8 / 2.0 / 1.8 / 1.7 / 2.6 / 2.2 nm not entered (no registry parameter). The Table 1 isolation entry in the channel
+      7-8 position is printed with the pair label 1-2; it is entered for channels 7-8 (position in the table and the text
+      on channel 7). Abstract summaries (3 dB bandwidth about 0.7 +/- 0.1 nm, drop loss <= 4 +/- 1 dB except one channel,
+      out-of-band rejection about 40 dB) restate Table 1 and are not entered separately."
+    why: the misprinted channel 7-8 isolation entry is now entered (add_metrics m58); the note said it was not
+metrics:
+  cmp_lit_xiao2007_demux_8ch_2nd_order-m42:
+    notes: "Table 1 lists the channels near 1550 nm and calls the values typical (one FSR of the repeated response).
+      Printed 1.8 nm; the Table 1 centre wavelengths of channels 7 and 8 (1553.9 and 1555.6 nm) differ by 1.7 nm."
+    why: p.9 Table 1 printed spacing 1.8 nm (7-8) against 1555.6 - 1553.9 = 1.7 nm from the same table; value kept as
+      printed, conflict made visible
+  cmp_lit_barwicz2004_sin_wg-m1:
+    method: direct
+    why: Fabry-Perot loss measurement on straight waveguides (p.4 Sec. 4); merged Fabry-Perot propagation-loss rows use
+      method direct
+  cmp_lit_barwicz2004_sin_wg-m3:
+    method: loss_breakdown
+    why: the bound is the measured 3.6 dB/cm minus the simulated 2.1 dB/cm stitching term (p.4 Sec. 4), a loss breakdown
+  cmp_lit_dumon2006_gc_shallow-m4:
+    scope: loopback_half
+    method: loss_breakdown
+    why: about 24 % is half of the two-coupler alignment-waveguide transmission (-13 dB) after removing about 0.5 dB of
+      waveguide loss (p.6 Sec. 5); a halved two-coupler value is not an individually isolated coupler
+  cmp_lit_dumon2006_gc_shallow-m5:
+    scope: loopback_half
+    method: loss_breakdown
+    excludes: AWG insertion loss (estimated upper limit 3.5 dB)
+    why: the 35 % bound is half of the 12.5 dB fiber-to-fiber loss after removing the estimated 3.5 dB AWG loss (p.6 Sec.
+      5); a halved two-coupler value, the removed term goes in excludes
+add_metrics:
+- metric_id: cmp_lit_xiao2007_demux_8ch_2nd_order-m58
+  component_id: cmp_lit_xiao2007_demux_8ch_2nd_order
+  parameter: crosstalk_adjacent_db
+  value: 20
+  unit: dB
+  qualifier: ge
+  polarization: te
+  condition: adjacent-channel isolation, channels 7-8
+  basis: measured
+  locator: p.9 Table 1; p.10 Sec. 3
+  notes: "Table 1 prints isolation '<= 20 dB' with the pair label 1-2 in the channel 7-8 position (the 1-2 pair has its own
+    '<= 30 dB' entry); the text gives about 20 dB adjacent isolation for the degraded channel 7 (p.10). Read as crosstalk
+    at or below -20 dB, as for the other Table 1 isolation entries. Table 1 lists the channels near 1550 nm and calls the
+    values typical (one FSR of the repeated response)."
+  why: 'miss: the pair is fixed by the table position (first sub-row 1-2, 3-4, 5-6, 7-8, as in the Spacing row above it)
+    and by the text on channel 7 (p.10); one component, so no ambiguous sample identity'

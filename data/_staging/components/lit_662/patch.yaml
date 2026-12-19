@@ -1,0 +1,180 @@
+# Audit patch lit_662 (fresh-context audit, DevLog/audits/2026-12-19-lit_662-audit.md).
+# xie2019: 3 halved Vpi / VpiL rows deleted (paper prints only V2pi); 6 mm-rescaled design dimensions derived;
+#   uncited overlap with the authors' ACP 2018 paper noted on the phase shifter and 32-channel OPA.
+# liu2007a: modeled thresholds simulated; assumed facet reflectivities author_estimate; 2 reflectivity rows added on the bulk row.
+# brasch2016a: D2 conversion keeps author_estimate; example resonator note names the match with ref. 15.
+components:
+  cmp_lit_xie2019_mod_ps_5mm:
+    notes: 'Phase shifter characterized in an unbalanced MZI (two 2 x 2 MMIs) with the shifter on one arm; built as the middle
+      channel of a 3-channel array (two dummies) to match the OPA (p.13). Voltage for a 2pi phase shift (V2pi): 0.9 V at 1550
+      nm from the dc bias sweep (Fig. 16(b), p.15) and 0.35-1.4 V over 1450-1650 nm, rising with wavelength (Fig. 16(c), p.15;
+      abstract ''across 200 nm''); V2pi barely changes at larger reverse bias. Not halved into a pi voltage: the paper prints
+      only 2pi values and does not show the phase to be linear in voltage. Not entered (no parameter for this class): simulated
+      MQW confinement factor 27 % for TE0 (p.13), III-V mesa width 2 um and array pitch 4 um (p.13), dark current 3 nA at
+      -2 V (p.14) and static power < 3 nW (p.15), bias-induced absorption at a 2pi shift (residual amplitude modulation) 0.1-0.15
+      dB over 1530-1650 nm (p.15, Fig. 16(c)). The phase-shifter design is credited to the authors'' arXiv paper ref. [52];
+      the values here are presented as this paper''s measurements. The same phase shifter (V2pi 0.9 V, > 23 dB extinction,
+      about 0.15 dB loss at a 2pi shift, < 3 nW, > 1 GHz) is reported in the authors'' ACP 2018 conference paper ''Dense III-V/Si
+      Phase Shifters for Optical Phased Arrays'', which this paper does not cite; this journal paper extends it with new data,
+      so its values are kept. Fab: first-person process description by the authors, all at UCSB (''we pattern the Si ridge
+      waveguide layer'', ''we have developed a triple-layer process for metal lift-off'', p.2 Sec. 2); a person thanked for
+      wafer-bonding help (p.21) is not a facility.'
+    why: the 2pi voltages move from deleted halved rows into the notes (p.15 Fig. 16(b)-(c)); uncited overlap with the authors'
+      ACP 2018 paper noted (journal extension keeps its values)
+  cmp_lit_xie2019_opa_32ch_4um:
+    notes: '1 x 32 star coupler, 32 III-V/Si phase shifters (reverse biased, probe card), 10 mm Si grating array; phases set
+      by gradient-descent optimization of the far-field image (98 % of the final objective after 5 iterations, p.18). Phase-shifter
+      dark current 1-3 nA at -1 V across the 32 channels (Fig. 19(b), p.17; no emitter parameter). Fig. 22 wavelength steering
+      (theta, about 28 deg over 1450-1650 nm, 0.138 deg/nm, FWHM 0.02 deg at 1550 nm, p.19) does not say which OPA (4 um or
+      2 um grating pitch) was measured, so it is not entered on either OPA row. A 240-channel version was fabricated (about
+      90 % working diodes, p.16) but not measured for beams, and a 2 um phase-shifter-pitch design had low diode yield; neither
+      is a row. The same 32-channel OPA (16 dB suppression after focus, about 22 deg, 0.78 deg, 0.138 deg/nm, 28 deg over
+      1450-1650 nm) is reported in the authors'' ACP 2018 conference paper ''Dense III-V/Si Phase Shifters for Optical Phased
+      Arrays'', which this paper does not cite; this journal paper extends it, so its values are kept. Fab: first-person process
+      description by the authors, all at UCSB (''we pattern the Si ridge waveguide layer'', ''we have developed a triple-layer
+      process for metal lift-off'', p.2 Sec. 2); a person thanked for wafer-bonding help (p.21) is not a facility.'
+    why: uncited overlap with the authors' ACP 2018 conference paper (same 32-channel OPA, p.18-19 against its p.2); journal
+      extension keeps its values
+  cmp_lit_brasch2016a_sin_resonator_189ghz:
+    notes: 'Resonator values of the example parameter set given for the power-kicking method (p.9 Sec. 4). The paper does
+      not say whether this is sample A, sample B or another resonator, so the values sit on their own row; how they were obtained
+      is not stated. Its 210 ns fast modulation length equals the Fig. 5(c) trace (p.8). Pump of the example: 2.5 W at 1560
+      nm, scan at 33 Hz (about 2 THz/s estimated); slow modulation 8 ms long, 70 % deep, offset < 1 us; fast modulation 30
+      % for 210 ns. FSR 189 GHz, average linewidth 300 MHz, D2/2pi 2.6 MHz and the 1560 nm pump match the resonator of the
+      authors'' Science 2016 paper on soliton Cherenkov radiation (ref. 15 here; there the 189.2 GHz line spacing and the
+      300 MHz average linewidth are measured and 2.6 MHz is the finite-element value); the paper cites that work for the setup
+      of Fig. 4(a) and for the subtractive process, not for these values, so they stay on this row. Not entered: D3/2pi 28
+      kHz (no parameter). Shape not stated (resonator.other). Fab: ''The Si3N4 microresonator samples were fabricated in the
+      EPFL center of MicroNanoTechnology (CMi)'' (p.9 Acknowledgments), a stated place, so EPFL is fab and CMi the facility.'
+    why: the p.9 Sec. 4 example values match the resonator of the authors' ref. 15 (Science 2016); the paper does not credit
+      them, so the row stays with a note for the later distill of that paper
+metrics:
+  cmp_lit_liu2007a_ge_dh_laser_strained-m1:
+    basis: simulated
+    notes: 'Printed 5.8 kA cm-2 (x1000 to A/cm2); the abstract rounds it to about 6 kA cm-2. Computed by the authors'' model
+      (''we found'') for an assumed structure (facets, length, Si free-carrier absorption, defect lifetime) with Auger and
+      radiative coefficients taken from other works: a model result, so simulated; the unit conversion keeps that basis.'
+    why: a design value computed by the authors' model from assumed inputs and literature constants is simulated, and a converted
+      simulated value stays simulated (p.6 Sec. 3)
+  cmp_lit_liu2007a_ge_dh_laser_bulk-m1:
+    basis: simulated
+    notes: 'Printed 21.1 kA cm-2 (x1000 to A/cm2). Computed by the authors'' model (''we found'') for an assumed structure
+      (facets, length, Si free-carrier absorption, defect lifetime) with Auger and radiative coefficients taken from other
+      works: a model result, so simulated; the unit conversion keeps that basis.'
+    why: same as the strained-Ge threshold (p.6 Sec. 3)
+  cmp_lit_liu2007a_ge_dh_laser_strained-m3:
+    basis: author_estimate
+    notes: Printed as an 'antireflection coating with 95% reflectivity' (the value is a high-reflection value; entered as
+      printed). Assumed model input, not a made coating, so an author estimate. No wavelength printed; C band from the design
+      goal of emission around 1550 nm.
+    why: reflectivity is a performance value; an assumed design value that is not computed is author_estimate, design_target
+      is only for dimensions (p.6 Sec. 3)
+  cmp_lit_liu2007a_ge_dh_laser_strained-m4:
+    basis: author_estimate
+    notes: Assumed model input (uncoated facet), so an author estimate. No wavelength printed; C band from the design goal
+      of emission around 1550 nm.
+    why: as m3 (p.6 Sec. 3)
+  cmp_lit_brasch2016a_sin_resonator_189ghz-m4:
+    basis: author_estimate
+    notes: Printed D2/2pi 2.6 MHz; MHz -> kHz. How it was obtained is not stated, so the converted value keeps the author-estimate
+      basis of the printed number (as the row's FSR and linewidths).
+    why: a unit conversion of a value of unstated origin keeps author_estimate (merged bruch2020 D2 rows); consistent with
+      the batch's own converted liu2007a estimate (p.9 Sec. 4)
+  cmp_lit_xie2019_sin_si_stripline_grating-m7:
+    basis: derived
+    notes: Printed 10 mm design length of the optimized gratings; mm -> um. The fabricated length is not restated.
+    why: a design dimension rescaled from the printed mm is derived, printed value in notes (p.7 Sec. 4.1; p.8 Fig. 6 caption)
+  cmp_lit_xie2019_sin_si_fishbone_grating-m7:
+    basis: derived
+    notes: Printed 10 mm design length of the optimized gratings; mm -> um. The fabricated length is not restated.
+    why: a design dimension rescaled from the printed mm is derived, printed value in notes (p.7 Sec. 4.1; p.8 Fig. 6 caption)
+  cmp_lit_xie2019_opa_32ch_4um-m6:
+    basis: derived
+    notes: Printed 10 mm antenna array; mm -> um.
+    why: a design dimension rescaled from the printed mm is derived, printed value in notes (p.16)
+  cmp_lit_xie2019_opa_2um_grating-m4:
+    basis: derived
+    notes: Printed 10 mm antenna array; mm -> um.
+    why: a design dimension rescaled from the printed mm is derived, printed value in notes (p.16)
+  cmp_lit_xie2019_mod_ps_5mm-m9:
+    basis: derived
+    notes: Printed 5 mm; mm -> um.
+    why: a design dimension rescaled from the printed mm is derived, printed value in notes (p.13)
+  cmp_lit_xie2019_star_coupler_1x240-m4:
+    basis: derived
+    notes: Printed 'only 1 mm x 1 mm footprint for a 1 x 240 coupler'; 1000 um x 1000 um (rescaled from mm).
+    why: footprint computed from the printed 1 mm x 1 mm is derived (p.12)
+delete_metrics:
+- id: cmp_lit_xie2019_mod_ps_5mm-m1
+  why: the paper prints only V2pi 0.9 V (p.15, Fig. 16(b)); v_pi_v holds a pi voltage with 2pi values in notes, and halving
+    assumes a phase linear in voltage that the paper does not show; the same device's merged ACP 2018 row keeps the 2pi value
+    unhalved; V2pi now in the component notes
+- id: cmp_lit_xie2019_mod_ps_5mm-m2
+  why: halved V2pi range 0.35-1.4 V (p.15, Fig. 16(c)); same reason as m1; range in the component notes
+- id: cmp_lit_xie2019_mod_ps_5mm-m3
+  why: VpiL rests on the halved V2pi (m1), not on a printed pi voltage (p.13, p.15)
+add_metrics:
+- metric_id: cmp_lit_liu2007a_ge_dh_laser_bulk-m5
+  component_id: cmp_lit_liu2007a_ge_dh_laser_bulk
+  parameter: reflectivity_pct
+  value: '95'
+  value_max: ''
+  unit: '%'
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  condition: coated facet of the assumed DH structure
+  method: ''
+  basis: author_estimate
+  locator: p.6 Sec. 3
+  notes: Printed as an 'antireflection coating with 95% reflectivity' (the value is a high-reflection value; entered as printed).
+    Assumed model input, not a made coating, so an author estimate. No wavelength printed; C band from the design goal of
+    emission around 1550 nm.
+  why: 'miss: the same assumed facets belong to the shared DH structure of both design rows (p.6 Sec. 3); the bulk row already
+    repeats its length and Ge thickness'
+- metric_id: cmp_lit_liu2007a_ge_dh_laser_bulk-m6
+  component_id: cmp_lit_liu2007a_ge_dh_laser_bulk
+  parameter: reflectivity_pct
+  value: '34'
+  value_max: ''
+  unit: '%'
+  qualifier: ''
+  statistic: ''
+  n_samples: ''
+  wavelength_nm: ''
+  wavelength_max_nm: ''
+  band: c_band
+  wavelength_inferred: 'true'
+  polarization: ''
+  mode: ''
+  temperature_k: ''
+  bias_v: ''
+  ref_plane: ''
+  scope: ''
+  includes: ''
+  excludes: ''
+  condition: uncoated facet of the assumed DH structure
+  method: ''
+  basis: author_estimate
+  locator: p.6 Sec. 3
+  notes: Assumed model input (uncoated facet), so an author estimate. No wavelength printed; C band from the design goal of
+    emission around 1550 nm.
+  why: 'miss: the same assumed facets belong to the shared DH structure of both design rows (p.6 Sec. 3); the bulk row already
+    repeats its length and Ge thickness'
+attributes:
+  cmp_lit_xie2019_mod_ps_5mm|vpi_convention|per_arm_phase_shifter:
+    notes: the paper prints V2pi of the single phase shifter, measured in a single-arm MZI (not halved; values in the component
+      notes)
+    why: the halved Vpi rows are deleted (p.15)

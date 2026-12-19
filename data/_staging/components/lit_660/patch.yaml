@@ -1,0 +1,100 @@
+# Audit patch lit_660 (fresh-context audit, DevLog/audits/2026-12-19-lit_660-audit.md).
+# kono2007: 22 metrics ok; 1 miss added (B-sweep transfer-matrix bandwidth > 0.5 nm), component note.
+# xiong2011a: 20 ok, 1 imprecise (780 nm coupler polarization); SHG efficiency note extended.
+# turner2008: 23 ok, 3 imprecise (efficiencies / idler power resting on origin-not-stated loss terms -> author_estimate).
+# wolf2017: 8 ok, 2 imprecise (efficiency wavelength not tied to a mode; ridge width figure is the other wafer).
+components:
+  cmp_lit_kono2007_parallel_3disk_isolator_2d:
+    notes: 'Design only: numerical study (2-D finite-element method for nonreciprocal waveguides and a transfer-matrix ring
+      model; p.3, p.5); no device was fabricated, so no fab or facility org. Authors at Hokkaido University (p.1). Material
+      values are model inputs (garnet index 2.302 and Faraday rotation about 3000 deg/cm, p.3), not results. Disk radius,
+      bubble radius and waveguide-disk gap have no parameter for isolators and are kept in the label and notes. Three identical
+      R_D 2 um disks (R_B 1.76 um) parallel-coupled between two waveguides, disk separation L = 5.8 um, gaps D1 = D3 = 0.157
+      um and D2 = 0.06 um set from Fig. 11 to give kappa1 = kappa3 = 0.156 and kappa2 = 0.219 for a 1-dB transmission bandwidth
+      B = 125 GHz (p.11). Four ports: T12 through, T21 isolated, T24 drop, so it can also work as a circulator (p.11); T24
+      not quantified in text. FSR of the R_D 2 um disk 11.28 THz (calculated, p.11; no isolator parameter). The Fig. 14
+      caption prints B = 100 GHz and the Fig. 15 caption L = 5.82 um; the text gives B = 125 GHz and L = 5.8 um for the
+      same design maps (text used).'
+    why: the > 0.5 nm transfer-matrix bandwidth of the B sweep (p.11, Fig. 15) is added as a metric, treated like the >
+      0.4 nm L-sweep row already entered despite its own caption conflict (Fig. 14 caption B = 100 GHz); notes now state
+      both caption conflicts
+  cmp_lit_wolf2017_ln_wgr_d200_cascaded:
+    notes: 'Fab empty: first-person fabrication (''We use mass-production processes'', ''we developed a chemo-mechanical
+      polishing process'', p.3-4) by authors at the University of Freiburg, two of them also at Fraunhofer IPM (p.1); the
+      site is not stated. LNOI wafers bought from NANOLN (p.3): wafer supplier, not fab. No facility acknowledged. Light
+      is coupled evanescently from a second chip with straight 3 um wide ridge waveguides (end-fire input), gap set by a
+      piezo stage (about 100 nm/V, p.5-6); the coupling chip has no value of its own. Not entered: intrinsic Q 0.9e6 to
+      3.0e6 at 976 nm (from the critical-coupling linewidth, p.5) and more than 95 % of the pump coupled into the resonator
+      at critical coupling (p.5): the paper uses two wafers (0.7 um film to establish the polishing, 2 um film for the nonlinear
+      work, p.3-4) and does not say which one these measurements come from. Sidewall roughness 4 nm after polishing (AFM,
+      statistic not stated, p.4). Raman shift 632 cm-1 (p.6). Pump power for the first spectrum printed as 4 mW in the text
+      and 3 mW in Fig. 4. The Fig. 1 SEM images (ring, sidewall before and after polishing) show the 0.7 um film process
+      wafer; the 200 um diameter and 7 um ridge width are stated in the text for the rings of the process in general (p.4).'
+    why: 'sample identity of Fig. 1 (p.4 caption: 0.7 um LN on 2 um SiO2) made visible on the 2 um film row'
+metrics:
+  cmp_lit_xiong2011a_gan_ring_shg-m1:
+    notes: Printed 'conversion efficiency of 45 dB at 120 mW pump power' (p.7) and 'roughly -45 dB' (Fig. 5(b) caption);
+      100 x 10^(-4.5) = 0.00316 %. 2.2 uW per direction over 120 mW is -47.4 dB, both directions -44.4 dB; the paper does
+      not say which it counts. The Fig. 5(b) resonance peaks read about -47 to -48 dB (+/- 1 dB), closer to the per-direction
+      value; the last Fig. 5(c) point sits near 113 mW and 2.2 uW.
+    why: Fig. 5(b) (p.8) peak heights read on the render are near -48 dB, so users see that the printed -45 dB is the rounded
+      headline; value kept as printed (judgment call b)
+  cmp_lit_xiong2011a_gc_780-m1:
+    polarization: te
+    why: all grating couplers are matched to TE-polarized light (p.5 Sec. 4), as on the 1550 nm coupler row
+  cmp_lit_turner2008_fwm_ring_r50-m1:
+    basis: author_estimate
+    notes: Printed 'peak conversion efficiency of -25.4 dB with only 11.3 mW of CW pump power'; 100 x 10^(-2.54) = 0.288
+      %. Wavelength = pump resonance (1550 nm, p.4). The value rests on the paper's de-embedding terms (5 dB input coupling,
+      3 dB/cm bus loss, 5 dB output coupling, p.4), whose origin is not stated, so it is an author estimate.
+    why: the conversion efficiency and the in-bus idler power are obtained by removing the 5 dB / 3 dB/cm / 5 dB loss-budget
+      terms (p.4), which this batch itself holds as author_estimate (origin not stated); dependent values take the same
+      basis (park2007 and zhang2018 precedents), and a unit conversion keeps author_estimate
+  cmp_lit_turner2008_fwm_ring_r10-m1:
+    basis: author_estimate
+    notes: Printed 'net conversion efficiency ... of about -30 dB' (100 nW idler from 100 uW signal); 100 x 10^(-3) = 0.1
+      %. The Fig. 3(a) point at 1 mW sits near -32.5 dB. No pump wavelength printed for this ring; C-band operation. The
+      value rests on the paper's de-embedding terms (5 dB input coupling, 3 dB/cm bus loss, 5 dB output coupling, p.4),
+      whose origin is not stated, so it is an author estimate.
+    why: the conversion efficiency and the in-bus idler power are obtained by removing the 5 dB / 3 dB/cm / 5 dB loss-budget
+      terms (p.4), which this batch itself holds as author_estimate (origin not stated); dependent values take the same
+      basis (park2007 and zhang2018 precedents), and a unit conversion keeps author_estimate
+  cmp_lit_turner2008_fwm_ring_r10-m2:
+    basis: author_estimate
+    notes: Printed 100 nW; nW -> mW. The value rests on the paper's de-embedding terms (5 dB input coupling, 3 dB/cm bus
+      loss, 5 dB output coupling, p.4), whose origin is not stated, so it is an author estimate.
+    why: the conversion efficiency and the in-bus idler power are obtained by removing the 5 dB / 3 dB/cm / 5 dB loss-budget
+      terms (p.4), which this batch itself holds as author_estimate (origin not stated); dependent values take the same
+      basis (park2007 and zhang2018 precedents), and a unit conversion keeps author_estimate
+  cmp_lit_wolf2017_ln_wgr_d200_cascaded-m1:
+    wavelength_nm: '970'
+    wavelength_max_nm: '980'
+    notes: Printed 'maximum measured conversion efficiency at 19 mW pump power is in the range of 1.9 x 10^-5'; x 100 =
+      0.0019 %. Pump on a WGM in the 970-980 nm scan range (p.6); the paper does not say which mode gave the 19 mW value
+      (the Fig. 4 spectra use the 975.79 nm mode).
+    why: the 19 mW maximum is not tied to the 975.79 nm mode (p.7); the stated pump scan range 970-980 nm (p.6) is used
+      instead of a mode the paper does not name
+  cmp_lit_wolf2017_ln_wgr_d200_cascaded-m10:
+    locator: p.4
+    notes: 'Printed 7 um; um -> nm. The text states 200 um diameter and 7 um ridge width for the finished rings of the process
+      (p.4). The Fig. 1(b) SEM with the same labels shows a ring of the 0.7 um film process wafer (Fig. 1(c) caption: 2
+      um SiO2, 0.7 um LN), not the 2 um film device.'
+    why: Fig. 1(b)-(d) show the 0.7 um film / 2 um SiO2 wafer used to establish the polishing (p.4 Fig. 1 caption), so the
+      figure is not a locator for the 2 um film device; the text statement (p.4) carries the value
+add_metrics:
+- metric_id: cmp_lit_kono2007_parallel_3disk_isolator_2d-m5
+  component_id: cmp_lit_kono2007_parallel_3disk_isolator_2d
+  parameter: isolation_bw_nm
+  value: '0.5'
+  unit: nm
+  qualifier: gt
+  polarization: tm
+  condition: full width with isolation above 20 dB and insertion loss below 0.1 dB; transfer-matrix design map for L = 5.8
+    um, N = 3, valid for 1-dB transmission bandwidths 120 GHz < B < 130 GHz (the design uses B = 125 GHz)
+  basis: simulated
+  locator: p.11; p.10 Fig. 15
+  notes: Printed 'the operation bandwidth wider than 0.5 nm can be achieved in the range of 120 GHz < B < 130 GHz'. The
+    text gives L = 5.8 um for this map, the Fig. 15 caption L = 5.82 um (text used); both lie inside the 5.80-5.83 um window
+    of the L sweep.
+  why: 'miss: printed simulated bandwidth of this design (p.11); the L-sweep value with a similar caption conflict was entered,
+    so the B-sweep value is entered the same way'
